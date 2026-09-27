@@ -1,0 +1,28 @@
+# Dependencies and build output are rebuilt inside the image.
+node_modules
+.next
+out
+build
+*.tsbuildinfo
+next-env.d.ts
+
+# Test artifacts
+coverage
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+# Never send local env files or VCS metadata into the build context.
+.env
+.env.*
+.git
+.gitignore
+
+# Docker and editor files
+Dockerfile
+.dockerignore
+.vscode
+.idea
+npm-debug.log*
+.DS_Store

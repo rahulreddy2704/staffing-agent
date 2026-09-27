@@ -1,0 +1,109 @@
+"use client";
+
+import {
+  BriefcaseBusiness,
+  Building,
+  FileCheck,
+  Inbox,
+  LayoutDashboard,
+  Settings,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { UserMenu } from "@/components/app-shell/user-menu";
+import { APP_NAME } from "@/lib/constants";
+import type { Agency, User } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Path prefix that marks the item active (defaults to href). */
+  match?: string;
+}
+
+const NAV_ITEMS: readonly NavItem[] = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/jobs", label: "Jobs", icon: BriefcaseBusiness },
+  { href: "/candidates", label: "Candidates", icon: Users },
+  { href: "/submittals", label: "Submittals", icon: FileCheck },
+  { href: "/inbox", label: "Inbox", icon: Inbox },
+  { href: "/settings/team", label: "Settings", icon: Settings, match: "/settings" },
+];
+
+function isActive(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+interface SidebarContentProps {
+  user: User;
+  agency: Agency;
+  /** Called after a nav link is clicked (closes the mobile sheet). */
+  onNavigate?: () => void;
+  /** "sheet" leaves room for the sheet's close button. */
+  variant?: "sidebar" | "sheet";
+}
+
+export function SidebarContent({ user, agency, onNavigate, variant = "sidebar" }: SidebarContentProps) {
+  const pathname = usePathname();
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      {/* Workspace header. A future org switcher will replace this block. */}
+      <div
+        className={cn(
+          "flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border px-4",
+          variant === "sheet" && "pr-12",
+        )}
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground"
+        >
+          <Building className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold" title={agency.name}>
+            {agency.name}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">{APP_NAME}</p>
+        </div>
+      </div>
+
+      <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto p-3">
+        <ul className="space-y-1">
+          {NAV_ITEMS.map((item) => {
+            const active = isActive(pathname, item.match ?? item.href);
+            const Icon = item.icon;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/50",
+                    active
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                      : "text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
+                  )}
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div className="shrink-0 border-t border-sidebar-border p-3">
+        <UserMenu user={user} />
+      </div>
+    </div>
+  );
+}

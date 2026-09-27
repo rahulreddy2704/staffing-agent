@@ -1,0 +1,86 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+interface StepProps {
+  number: number;
+  title: string;
+  description: string;
+  action: ReactNode;
+}
+
+function Step({ number, title, description, action }: StepProps) {
+  return (
+    <li className="flex gap-4 py-4 first:pt-0 last:pb-0">
+      <span
+        aria-hidden="true"
+        className="flex size-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold"
+      >
+        {number}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-0.5">
+          <h3 className="text-sm font-medium">{title}</h3>
+          <p className="text-sm text-muted-foreground">{description}</p>
+        </div>
+        <div className="shrink-0">{action}</div>
+      </div>
+    </li>
+  );
+}
+
+function ComingSoon() {
+  return <Badge variant="secondary">Coming soon</Badge>;
+}
+
+export function GetStartedCard({ canInvite, className }: { canInvite: boolean; className?: string }) {
+  return (
+    <section aria-labelledby="get-started-title" className={className}>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2 id="get-started-title">Get started</h2>
+          </CardTitle>
+          <CardDescription>A few steps to set up your workspace.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ol className="divide-y">
+            <Step
+              number={1}
+              title="Invite your team"
+              description={
+                canInvite
+                  ? "Add recruiters and admins so everyone works from the same workspace."
+                  : "See who's on your team. Owners and admins can send invites."
+              }
+              action={
+                <Button asChild size="sm" variant="outline">
+                  <Link href="/settings/team">
+                    {canInvite ? "Invite teammates" : "View team"}
+                    <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                  </Link>
+                </Button>
+              }
+            />
+            <Step
+              number={2}
+              title="Import candidates"
+              description="Upload resumes or a CSV export from your ATS."
+              action={<ComingSoon />}
+            />
+            <Step
+              number={3}
+              title="Add your first job order"
+              description="Paste a job description and get ranked matches from your database."
+              action={<ComingSoon />}
+            />
+          </ol>
+        </CardContent>
+      </Card>
+    </section>
+  );
+}

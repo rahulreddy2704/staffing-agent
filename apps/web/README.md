@@ -1,0 +1,43 @@
+# StaffPilot web
+
+The Next.js 15 (App Router) app: sign-in, signup, invite acceptance and the signed-in shell.
+
+## Run
+
+```bash
+npm install
+API_INTERNAL_URL=http://localhost:8000 npm run dev   # http://localhost:3000
+```
+
+In Docker, `make dev` starts it with `API_INTERNAL_URL=http://api:8000`.
+
+## How it talks to the API
+
+- The browser only calls same-origin `/api/*`. `next.config.ts` rewrites it to
+  `API_INTERNAL_URL`.
+- The API's httpOnly `sp_session` cookie is therefore first-party, and page scripts never see
+  the token.
+- Server components call the API directly through `lib/server-api.ts`, forwarding that cookie.
+- `middleware.ts` sends signed-out visitors of app routes to `/login?next=...`. The `(app)`
+  layout then validates the session with `GET /api/v1/auth/me`.
+
+`next build` bakes the rewrite destination into the build, so production images need
+`API_INTERNAL_URL` at build time (a Dockerfile build arg).
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run check` | Typecheck and lint (part of `make test`) |
+| `npm run build` | Production build (`output: "standalone"`) |
+| `npm run test:e2e` | Playwright against a running stack (`E2E_BASE_URL`, default `http://localhost:3000`) |
+
+## Layout
+
+- `app/(auth)`: login and signup
+- `app/invite/[token]`: accept an invite
+- `app/(app)`: signed-in pages
+- `components/ui`: shadcn/ui
+- `lib/api.ts`: client fetch wrapper
+- `lib/server-api.ts`: server-side API access
+- `tests/e2e`: Playwright specs
