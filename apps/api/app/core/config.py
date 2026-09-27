@@ -1,0 +1,101 @@
+"""Application settings, read from environment variables (and a .env file in development)."""
+
+import re
+from functools import lru_cache
+from typing import Annotated, Literal
+
+from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+DEV_SECRET_KEY = "dev-only-insecure-secret-key-change-me"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        # apps/api/.env first, then the repo-root .env when running from apps/api.
+        env_file=(".env", "../../.env"),
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,  # `ANTHROPIC_API_KEY=` in .env means "not set"
+        extra="ignore",
+    )
+
+    # Required, so a deployment can't silently run with development defaults. The production
+    # Docker image sets it to "production"; docker-compose and .env.example say "development".
+    environment: Literal["development", "test", "production"]
+    log_level: str = "INFO"
+
+    # Postgres. The API and worker connect as a restricted role that row-level security
+    # applies to; migrations and test setup use the table owner ("admin") connection.
+    database_url: str = (
+        "postgresql+psycopg://staffpilot_app:staffpilot_app@localhost:5432/staffpilot"
+    )
+    database_admin_url: str = "postgresql+psycopg://staffpilot:staffpilot@localhost:5432/staffpilot"
+    db_app_role: str = "staffpilot_app"
+
+    redis_url: str = "redis://localhost:6379/0"
+    celery_task_always_eager: bool = False
+
+    # Auth. The default key is public and only accepted outside production.
+    secret_key: SecretStr = SecretStr(DEV_SECRET_KEY)
+    access_token_ttl_minutes: int = Field(default=720, ge=5, le=60 * 24 * 30)
+    session_cookie_name: str = "sp_session"
+    cookie_secure: bool = False
+    invite_ttl_days: int = Field(default=7, ge=1, le=30)
+    # Abuse limits on invite email (rate limiting in general comes with C13).
+    invite_resend_cooldown_seconds: int = Field(default=60, ge=0)
+    invite_daily_limit: int = Field(default=50, ge=1)
+
+    # Web app (invite links point here) and browsers allowed to call the API directly.
+    web_app_url: str = "http://localhost:3000"
+    cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
+
+    # Email
+    email_backend: Literal["console", "sendgrid"] = "console"
+    email_from: str = "StaffPilot <no-reply@staffpilot.local>"
+    sendgrid_api_key: SecretStr | None = None
+
+    # LLM (all calls go through app/ai/llm.py)
+    anthropic_api_key: SecretStr | None = None
+    llm_model: str = "claude-opus-5"
+    llm_timeout_seconds: float = Field(default=120.0, gt=0)
+    llm_max_retries: int = Field(default=3, ge=0, le=10)
+    llm_refusal_fallback: bool = True
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @field_validator("db_app_role")
+    @classmethod
+    def _plain_identifier(cls, value: str) -> str:
+        if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", value):
+            raise ValueError("must be a plain lowercase Postgres identifier")
+        return value
+
+    @model_validator(mode="after")
+    def _production_safety(self) -> "Settings":
+        if self.environment != "production":
+            return self
+        key = self.secret_key.get_secret_value()
+        problems = []
+        if key == DEV_SECRET_KEY or len(key) < 32:
+            problems.append("SECRET_KEY must be a random value of at least 32 characters")
+        if not self.cookie_secure:
+            problems.append("COOKIE_SECURE must be true")
+        if self.email_backend == "console":
+            problems.append("EMAIL_BACKEND=console would only log invite links, not send them")
+        if not self.web_app_url.startswith("https://"):
+            problems.append("WEB_APP_URL must be https")
+        if self.database_url == self.database_admin_url:
+            problems.append("DATABASE_URL must use the restricted app role, not the owner")
+        if problems:
+            raise ValueError("Unsafe production settings: " + "; ".join(problems))
+        return self
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

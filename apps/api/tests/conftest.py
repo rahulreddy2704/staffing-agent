@@ -1,0 +1,140 @@
+"""Test setup.
+
+Tests run against a real Postgres database named `<dev database>_test`, dropped, recreated and
+migrated once per run. The app connects as the restricted app role, so row-level security is
+exercised exactly as in production. Every table is truncated before each test.
+"""
+
+import os
+from collections.abc import Callable, Iterator
+from pathlib import Path
+
+import pytest
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import Engine, make_url
+from sqlalchemy.pool import NullPool
+
+from app.core.config import Settings, get_settings
+
+API_DIR = Path(__file__).resolve().parents[1]
+
+
+def _test_database(url: str) -> str:
+    parsed = make_url(url)
+    name = parsed.database or "staffpilot"
+    if not name.endswith("_test"):
+        name = f"{name}_test"
+    return parsed.set(database=name).render_as_string(hide_password=False)
+
+
+# Point the app at the test database before anything creates an engine.
+os.environ["ENVIRONMENT"] = "test"
+_base = Settings()
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or _test_database(
+    _base.database_url
+)
+os.environ["DATABASE_ADMIN_URL"] = os.environ.get("TEST_DATABASE_ADMIN_URL") or _test_database(
+    _base.database_admin_url
+)
+os.environ.update(
+    {
+        "EMAIL_BACKEND": "console",
+        "CELERY_TASK_ALWAYS_EAGER": "true",
+        "COOKIE_SECURE": "false",
+        "WEB_APP_URL": "http://web.test",
+        # Tests resend invites back to back; the cooldown has its own test.
+        "INVITE_RESEND_COOLDOWN_SECONDS": "0",
+    }
+)
+get_settings.cache_clear()
+for _var in ("DATABASE_URL", "DATABASE_ADMIN_URL"):
+    if not (make_url(os.environ[_var]).database or "").endswith("_test"):
+        raise RuntimeError(f"{_var} must point at a *_test database; refusing to wipe it")
+
+from alembic import command  # noqa: E402
+from alembic.config import Config  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.core.db import Base, get_engine  # noqa: E402
+from app.main import create_app  # noqa: E402
+from app.modules.integrations.email_sender import EmailMessage  # noqa: E402
+from tests.support import ActivityGuard  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def admin_engine() -> Iterator[Engine]:
+    engine = create_engine(os.environ["DATABASE_ADMIN_URL"], poolclass=NullPool)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _migrated_database() -> Iterator[None]:
+    url = make_url(os.environ["DATABASE_ADMIN_URL"])
+    server = create_engine(
+        url.set(database="postgres"), isolation_level="AUTOCOMMIT", poolclass=NullPool
+    )
+    with server.connect() as conn:
+        conn.execute(text(f'DROP DATABASE IF EXISTS "{url.database}" WITH (FORCE)'))
+        conn.execute(text(f'CREATE DATABASE "{url.database}"'))
+    server.dispose()
+
+    config = Config(str(API_DIR / "alembic.ini"))
+    config.attributes["database_url"] = os.environ["DATABASE_ADMIN_URL"]
+    config.attributes["skip_logging_config"] = True
+    command.upgrade(config, "head")
+    yield
+    get_engine().dispose()
+
+
+@pytest.fixture(autouse=True)
+def _clean_database(admin_engine: Engine) -> None:
+    tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
+    with admin_engine.begin() as conn:
+        conn.execute(text(f"TRUNCATE {tables} CASCADE"))
+
+
+@pytest.fixture(autouse=True)
+def activity_guard(request: pytest.FixtureRequest) -> Iterator[ActivityGuard]:
+    """Fail any test whose commits write tenant rows without an activity row (rule 2)."""
+    guard = ActivityGuard()
+    guard.install()
+    yield guard
+    guard.uninstall()
+    if guard.violations and request.node.get_closest_marker("allow_silent_writes") is None:
+        pytest.fail(
+            "Committed tenant writes without log_activity(): " + "; ".join(guard.violations)
+        )
+
+
+@pytest.fixture(autouse=True)
+def outbox(monkeypatch: pytest.MonkeyPatch) -> list[EmailMessage]:
+    """Capture outgoing email instead of logging or sending it."""
+    sent: list[EmailMessage] = []
+
+    class _Recorder:
+        def send(self, message: EmailMessage) -> None:
+            sent.append(message)
+
+    monkeypatch.setattr("app.modules.auth.tasks.get_email_sender", lambda: _Recorder())
+    return sent
+
+
+@pytest.fixture
+def client() -> Iterator[TestClient]:
+    with TestClient(create_app()) as test_client:
+        yield test_client
+
+
+@pytest.fixture
+def configure(monkeypatch: pytest.MonkeyPatch) -> Iterator[Callable[..., Settings]]:
+    """Override settings for one test: configure(llm_model="...") -> fresh Settings."""
+
+    def apply(**env: str) -> Settings:
+        for key, value in env.items():
+            monkeypatch.setenv(key.upper(), value)
+        get_settings.cache_clear()
+        return get_settings()
+
+    yield apply
+    get_settings.cache_clear()

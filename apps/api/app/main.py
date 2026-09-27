@@ -1,0 +1,75 @@
+import logging
+
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from app import __version__
+from app import models as _models  # noqa: F401  (register every table before the first query)
+from app.core.config import get_settings
+from app.core.db import get_engine
+from app.core.errors import DomainError
+from app.events.router import router as activities_router
+from app.modules.auth.router import router as auth_router
+
+API_PREFIX = "/api/v1"
+logger = logging.getLogger(__name__)
+
+health_router = APIRouter(tags=["health"])
+
+
+@health_router.get("/health")
+def health() -> JSONResponse:
+    try:
+        with get_engine().connect() as conn:
+            conn.execute(text("SELECT 1"))
+        database = "ok"
+    except SQLAlchemyError:
+        logger.exception("health check: database unavailable")
+        database = "unavailable"
+    healthy = database == "ok"
+    return JSONResponse(
+        {"status": "ok" if healthy else "degraded", "database": database, "version": __version__},
+        status_code=200 if healthy else 503,
+    )
+
+
+async def _domain_error(_: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, DomainError)
+    headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
+    return JSONResponse({"detail": exc.message}, status_code=exc.status_code, headers=headers)
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    logging.basicConfig(
+        level=settings.log_level.upper(),
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    # The database role is checked on every new connection (app/core/db.py).
+    public_docs = settings.environment != "production"
+    app = FastAPI(
+        title="StaffPilot API",
+        version=__version__,
+        docs_url="/api/docs" if public_docs else None,
+        redoc_url=None,
+        openapi_url="/api/openapi.json" if public_docs else None,
+    )
+    # The web app calls the API through its own origin (Next.js rewrites), so CORS only
+    # matters for direct browser clients listed in CORS_ORIGINS.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+    app.add_exception_handler(DomainError, _domain_error)
+    for router in (health_router, auth_router, activities_router):
+        app.include_router(router, prefix=API_PREFIX)
+    return app
+
+
+app = create_app()

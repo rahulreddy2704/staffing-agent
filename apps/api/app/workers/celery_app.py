@@ -1,0 +1,25 @@
+"""Celery app for slow work: sending, parsing, embeddings, bulk LLM calls.
+
+Run a worker with: celery -A app.workers.celery_app worker --loglevel=INFO
+Enqueue from services with run_after_commit() so tasks only see committed rows.
+"""
+
+from celery import Celery
+
+from app.core.config import get_settings
+from app.workers.schedules import BEAT_SCHEDULE
+
+settings = get_settings()
+
+celery_app = Celery("staffpilot", broker=settings.redis_url, include=["app.modules.auth.tasks"])
+celery_app.conf.update(
+    task_always_eager=settings.celery_task_always_eager,
+    task_eager_propagates=True,
+    task_ignore_result=True,
+    task_acks_late=True,
+    task_reject_on_worker_lost=True,
+    worker_prefetch_multiplier=1,
+    broker_connection_retry_on_startup=True,
+    timezone="UTC",
+    beat_schedule=BEAT_SCHEDULE,
+)

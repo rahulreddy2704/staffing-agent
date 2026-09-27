@@ -1,0 +1,108 @@
+import uuid
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
+
+from sqlalchemy import CheckConstraint, Enum, Index, String, UniqueConstraint, text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.db import Base, Timestamps, UUIDPrimaryKey
+from app.core.security import Role
+from app.core.tenancy import TenantRoot, TenantScoped, same_agency_fk
+
+
+def _role_type(name: str) -> Enum:
+    return Enum(
+        Role,
+        name=name,
+        native_enum=False,
+        create_constraint=True,
+        length=20,
+        values_callable=lambda members: [m.value for m in members],
+    )
+
+
+class Agency(TenantRoot, Timestamps, Base):
+    __tablename__ = "agencies"
+
+    name: Mapped[str] = mapped_column(String(200))
+    plan: Mapped[str] = mapped_column(String(50), default="trial", server_default="trial")
+    settings: Mapped[dict[str, Any]] = mapped_column(
+        default=dict, server_default=text("'{}'::jsonb")
+    )
+
+
+class User(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("email = lower(email)", name="email_lowercase"),
+        # Target of same-agency foreign keys (see same_agency_fk).
+        UniqueConstraint("agency_id", "id", name="uq_users_agency_id_id"),
+    )
+
+    # One account per email across the platform, so login needs only email + password.
+    email: Mapped[str] = mapped_column(String(320), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[Role] = mapped_column(_role_type("user_role"))
+    # Users are deactivated, never deleted: activities keep pointing at them.
+    is_active: Mapped[bool] = mapped_column(default=True, server_default=text("true"))
+    last_login_at: Mapped[datetime | None]
+
+
+class InviteStatus(StrEnum):
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    REVOKED = "revoked"
+    EXPIRED = "expired"
+
+
+class Invite(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
+    __tablename__ = "invites"
+    __table_args__ = (
+        CheckConstraint("email = lower(email)", name="email_lowercase"),
+        CheckConstraint("role <> 'owner'", name="role_not_owner"),
+        # At most one open invite per email per agency; re-inviting rotates its link.
+        Index(
+            "uq_invites_open_email",
+            "agency_id",
+            "email",
+            unique=True,
+            postgresql_where=text("accepted_at IS NULL AND revoked_at IS NULL"),
+        ),
+        same_agency_fk("invites", "invited_by_user_id", "users"),
+        same_agency_fk("invites", "accepted_user_id", "users"),
+    )
+
+    email: Mapped[str] = mapped_column(String(320))
+    role: Mapped[Role] = mapped_column(_role_type("invite_role"))
+    # The link token is derived from SECRET_KEY + id + nonce (never stored or queued); a new
+    # nonce rotates the link. token_hash (SHA-256 of the token) finds the invite.
+    token_nonce: Mapped[str] = mapped_column(String(32))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    invited_by_user_id: Mapped[uuid.UUID | None]
+    expires_at: Mapped[datetime]
+    accepted_at: Mapped[datetime | None]
+    accepted_user_id: Mapped[uuid.UUID | None]
+    revoked_at: Mapped[datetime | None]
+
+    # Relationships (not just foreign keys) also make the unit of work insert users first.
+    invited_by: Mapped[User | None] = relationship(
+        primaryjoin="Invite.invited_by_user_id == User.id",
+        foreign_keys="Invite.invited_by_user_id",
+    )
+    accepted_user: Mapped[User | None] = relationship(
+        primaryjoin="Invite.accepted_user_id == User.id",
+        foreign_keys="Invite.accepted_user_id",
+        lazy="raise",
+    )
+
+    @property
+    def status(self) -> InviteStatus:
+        if self.accepted_at is not None:
+            return InviteStatus.ACCEPTED
+        if self.revoked_at is not None:
+            return InviteStatus.REVOKED
+        if self.expires_at <= datetime.now(UTC):
+            return InviteStatus.EXPIRED
+        return InviteStatus.PENDING

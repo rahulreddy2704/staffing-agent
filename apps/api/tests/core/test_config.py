@@ -1,0 +1,53 @@
+import pytest
+from pydantic import ValidationError
+
+from app.core.config import Settings
+
+SAFE_PRODUCTION = {
+    "environment": "production",
+    "secret_key": "x" * 40,
+    "cookie_secure": True,
+    "email_backend": "sendgrid",
+    "web_app_url": "https://app.staffpilot.example",
+    "database_url": "postgresql+psycopg://staffpilot_app:pw@db/staffpilot",
+    "database_admin_url": "postgresql+psycopg://staffpilot:pw@db/staffpilot",
+}
+
+
+def test_environment_must_be_set(monkeypatch):
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    with pytest.raises(ValidationError, match="environment"):
+        Settings(_env_file=None)
+
+
+def test_safe_production_settings_are_accepted():
+    assert Settings(_env_file=None, **SAFE_PRODUCTION).environment == "production"
+
+
+@pytest.mark.parametrize(
+    "override,message",
+    [
+        ({"secret_key": "dev-only-insecure-secret-key-change-me"}, "SECRET_KEY"),
+        ({"secret_key": "short"}, "SECRET_KEY"),
+        ({"cookie_secure": False}, "COOKIE_SECURE"),
+        ({"email_backend": "console"}, "EMAIL_BACKEND"),
+        ({"web_app_url": "http://app.staffpilot.example"}, "WEB_APP_URL"),
+        ({"database_url": SAFE_PRODUCTION["database_admin_url"]}, "DATABASE_URL"),
+    ],
+)
+def test_production_refuses_unsafe_settings(override, message):
+    with pytest.raises(ValidationError, match=message):
+        Settings(_env_file=None, **(SAFE_PRODUCTION | override))
+
+
+def test_cors_origins_accept_a_comma_separated_list(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGINS", "http://localhost:3000, https://app.example.com")
+    assert Settings(_env_file=None, environment="test").cors_origins == [
+        "http://localhost:3000",
+        "https://app.example.com",
+    ]
+
+
+def test_db_app_role_must_be_a_plain_identifier():
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, environment="test", db_app_role='app"; DROP TABLE users; --')

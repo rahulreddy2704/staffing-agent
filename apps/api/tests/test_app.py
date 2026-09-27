@@ -1,0 +1,52 @@
+"""App-level behavior: health check, CORS, and that no endpoint skips authentication."""
+
+import re
+import uuid
+
+from tests.support import API
+
+PUBLIC_ENDPOINTS = {
+    ("GET", f"{API}/health"),
+    ("POST", f"{API}/auth/signup"),
+    ("POST", f"{API}/auth/login"),
+    ("POST", f"{API}/auth/logout"),
+    ("POST", f"{API}/invites/preview"),
+    ("POST", f"{API}/invites/accept"),
+}
+
+
+def test_health_reports_the_database(client):
+    response = client.get(f"{API}/health")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ok"
+    assert body["database"] == "ok"
+
+
+def test_cors_allows_only_configured_origins(client):
+    preflight = {"Access-Control-Request-Method": "GET"}
+    allowed = client.options(
+        f"{API}/auth/me", headers=preflight | {"Origin": "http://localhost:3000"}
+    )
+    assert allowed.status_code == 200
+    assert allowed.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert allowed.headers["access-control-allow-credentials"] == "true"
+    denied = client.options(
+        f"{API}/auth/me", headers=preflight | {"Origin": "https://evil.example"}
+    )
+    assert "access-control-allow-origin" not in denied.headers
+
+
+def test_every_non_public_endpoint_requires_a_session(client):
+    """Guards every future endpoint too: anything not listed as public must return 401."""
+    checked = []
+    for path, operations in client.app.openapi()["paths"].items():
+        for method in operations:
+            key = (method.upper(), path)
+            if key in PUBLIC_ENDPOINTS:
+                continue
+            url = re.sub(r"\{[^}]+\}", str(uuid.uuid4()), path)
+            response = client.request(method.upper(), url, json={})
+            assert response.status_code == 401, f"{key} returned {response.status_code}"
+            checked.append(key)
+    assert len(checked) >= 7
