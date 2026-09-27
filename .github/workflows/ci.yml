@@ -1,0 +1,135 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql+psycopg://staffpilot_app:staffpilot_app@localhost:5432/staffpilot
+  DATABASE_ADMIN_URL: postgresql+psycopg://staffpilot:staffpilot@localhost:5432/staffpilot
+  NEXT_TELEMETRY_DISABLED: "1"
+  ENVIRONMENT: development
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: staffpilot
+          POSTGRES_PASSWORD: staffpilot
+          POSTGRES_DB: staffpilot
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U staffpilot"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Create the restricted app role
+        env:
+          PGHOST: localhost
+          PGPASSWORD: staffpilot
+          POSTGRES_USER: staffpilot
+          POSTGRES_DB: staffpilot
+        run: bash ../../config/postgres/init/01-app-role.sh
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          version: "0.12.19"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+
+  e2e:
+    needs: [api, web]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: staffpilot
+          POSTGRES_PASSWORD: staffpilot
+          POSTGRES_DB: staffpilot
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U staffpilot"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      CELERY_TASK_ALWAYS_EAGER: "true"
+      API_INTERNAL_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Create the restricted app role
+        env:
+          PGHOST: localhost
+          PGPASSWORD: staffpilot
+          POSTGRES_USER: staffpilot
+          POSTGRES_DB: staffpilot
+        run: bash config/postgres/init/01-app-role.sh
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          version: "0.12.19"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Start the API
+        working-directory: apps/api
+        run: |
+          uv sync --frozen
+          uv run alembic upgrade head
+          nohup uv run uvicorn app.main:app --port 8000 > ../../api.log 2>&1 &
+      - name: Build and start the web app
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run build
+          nohup npm run start > ../../web.log 2>&1 &
+      - name: Wait for both servers
+        run: |
+          for url in http://localhost:8000/api/v1/health http://localhost:3000/login; do
+            for i in $(seq 1 60); do curl -fsS "$url" > /dev/null && break; sleep 1; done
+            curl -fsS "$url" > /dev/null
+          done
+      - name: Playwright
+        working-directory: apps/web
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-report
+          path: |
+            apps/web/playwright-report
+            api.log
+            web.log
