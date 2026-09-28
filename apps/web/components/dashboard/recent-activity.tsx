@@ -52,7 +52,11 @@ export async function RecentActivityList({ limit }: { limit: number }) {
   if (items.length === 0) {
     return <p className="text-sm text-muted-foreground">No activity yet. Actions your team takes will show up here.</p>;
   }
+  return <ActivityItems items={items} />;
+}
 
+/** A list of activities, newest first: who did what, and when. */
+export function ActivityItems({ items }: { items: Activity[] }) {
   const now = Date.now();
   return (
     <ol className="space-y-4">

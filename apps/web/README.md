@@ -37,7 +37,11 @@ In Docker, `make dev` starts it with `API_INTERNAL_URL=http://api:8000`.
 - `app/(auth)`: login and signup
 - `app/invite/[token]`: accept an invite
 - `app/(app)`: signed-in pages
+  - `candidates`: search and filters (a plain GET form, state in the URL), `candidates/[id]`
+    (profile, resume viewer, timeline), `candidates/import` (upload resumes or a CSV),
+    `candidates/imports/[id]` (column mapping and live progress)
 - `components/ui`: shadcn/ui
 - `lib/api.ts`: client fetch wrapper
 - `lib/server-api.ts`: server-side API access
+- `lib/candidates.ts`: candidate labels, formatting and the filter-to-query mapping
 - `tests/e2e`: Playwright specs

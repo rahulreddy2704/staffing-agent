@@ -1,11 +1,28 @@
+import { MATCH_REASON_LABELS, fieldLabel } from "@/lib/candidates";
 import { roleLabel } from "@/lib/format";
-import type { Activity } from "@/lib/types";
+import type { Activity, MatchReason } from "@/lib/types";
 
 const listFormatter = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
 function text(metadata: Record<string, unknown>, key: string): string | undefined {
   const value = metadata[key];
   return typeof value === "string" && value.trim() !== "" ? value : undefined;
+}
+
+function fields(metadata: Record<string, unknown>): string[] {
+  return Array.isArray(metadata.fields)
+    ? metadata.fields.filter((field): field is string => typeof field === "string")
+    : [];
+}
+
+function count(metadata: Record<string, unknown>, key: string): number {
+  const value = metadata[key];
+  return typeof value === "number" ? value : 0;
+}
+
+function matchedOn(metadata: Record<string, unknown>): string {
+  const reason = text(metadata, "matched_on");
+  return reason && reason in MATCH_REASON_LABELS ? ` (${MATCH_REASON_LABELS[reason as MatchReason]})` : "";
 }
 
 function asRole(metadata: Record<string, unknown>): string {
@@ -60,6 +77,49 @@ export function activityLabel(activity: Activity): string {
     case "invite.sent":
       return email ? `Invite email sent to ${email}` : "Invite email sent";
     default:
-      return activity.action;
+      return candidateActivityLabel(activity.action, metadata) ?? activity.action;
+  }
+}
+
+function candidateActivityLabel(action: string, metadata: Record<string, unknown>): string | null {
+  const filename = text(metadata, "filename");
+  const file = filename ? ` ${filename}` : " a resume";
+  switch (action) {
+    case "candidate.created":
+      if (text(metadata, "via") === "csv") return "Imported the candidate from a CSV file";
+      return filename ? `Created the candidate from ${filename}` : "Created the candidate from a resume";
+    case "candidate.merged":
+      if (text(metadata, "matched_on") === "uploaded_to_candidate") return `Added a new resume version${filename ? `, ${filename}` : ""}`;
+      if (text(metadata, "via") === "csv") return `Updated from a CSV import${matchedOn(metadata)}`;
+      return `Merged a newer resume${matchedOn(metadata)}`;
+    case "candidate.updated": {
+      const changed = fields(metadata);
+      return changed.length ? `Edited ${listFormatter.format(changed.map(fieldLabel))}` : "Edited the candidate";
+    }
+    case "candidate.embedded":
+      return "Refreshed the search profile";
+    case "resume.uploaded":
+      return `Uploaded${file}`;
+    case "resume.parsed":
+      return `Parsed${file}`;
+    case "resume.parse_failed": {
+      const error = text(metadata, "error");
+      return `Couldn't parse${file}${error ? `: ${error}` : ""}`;
+    }
+    case "resume.duplicate":
+      return filename ? `${filename} is already on file` : "A duplicate resume was uploaded";
+    case "resume.retry_requested":
+      return `Retried parsing${file}`;
+    case "import.created":
+      if (text(metadata, "kind") === "csv") return `Uploaded a CSV file${filename ? `, ${filename}` : ""}`;
+      return "Started a resume upload";
+    case "import.started":
+      return "Started a CSV import";
+    case "import.completed":
+      return `Finished a CSV import: ${count(metadata, "created")} created, ${count(metadata, "merged")} merged`;
+    case "import.failed":
+      return "A CSV import failed";
+    default:
+      return null;
   }
 }

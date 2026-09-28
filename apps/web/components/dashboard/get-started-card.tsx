@@ -70,7 +70,14 @@ export function GetStartedCard({ canInvite, className }: { canInvite: boolean; c
               number={2}
               title="Import candidates"
               description="Upload resumes or a CSV export from your ATS."
-              action={<ComingSoon />}
+              action={
+                <Button asChild size="sm" variant="outline">
+                  <Link href="/candidates/import">
+                    Add candidates
+                    <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                  </Link>
+                </Button>
+              }
             />
             <Step
               number={3}
