@@ -1,0 +1,262 @@
+[
+  {
+    "key": "m01",
+    "title": "Senior Java Developer",
+    "must_have_skills": [
+      "Java",
+      "Spring Boot",
+      "PostgreSQL",
+      "REST APIs",
+      "JUnit"
+    ],
+    "nice_to_have_skills": [
+      "Kafka",
+      "AWS",
+      "Kubernetes"
+    ],
+    "min_years_experience": 7,
+    "city": "Dallas",
+    "state": "TX",
+    "remote_type": "hybrid",
+    "employment_type": "contract",
+    "pay_rate_max": 75,
+    "bill_rate": null,
+    "rate_unit": "hour",
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card"
+    ],
+    "description": "Senior Java Developer - Dallas, TX (hybrid, 3 days a week onsite)\n12-month contract on W2, pay up to $75/hr. US citizens and green card holders only.\n\nOur client, a Dallas mortgage servicer, is rebuilding the services behind borrower payments, escrow and payoff quotes. You will join a Scrum team of eight engineers and take features from design through production support.\n\nWhat you will do:\n- Design and build Spring Boot microservices in Java 17\n- Build and document the REST APIs used by the borrower portal and call center tools\n- Design schemas and tune queries in PostgreSQL\n- Write unit and integration tests with JUnit and review teammates' code\n- Share the production support rotation\n\nMust have: 7+ years of professional Java development; Java, Spring Boot, PostgreSQL, REST APIs and JUnit.\n\nNice to have: Kafka for event streaming, AWS (ECS, RDS and S3) and Kubernetes."
+  },
+  {
+    "key": "m02",
+    "title": "ICU Registered Nurse",
+    "must_have_skills": [
+      "RN license",
+      "ICU experience",
+      "BLS certification",
+      "ACLS certification"
+    ],
+    "nice_to_have_skills": [
+      "CCRN certification",
+      "Epic"
+    ],
+    "min_years_experience": 2,
+    "city": "Atlanta",
+    "state": "GA",
+    "remote_type": "onsite",
+    "employment_type": "contract",
+    "pay_rate_max": 64,
+    "bill_rate": null,
+    "rate_unit": "hour",
+    "work_auth_allowed": [],
+    "description": "ICU Registered Nurse - Atlanta, GA (onsite)\n13-week contract, 3 x 12-hour night shifts, pay up to $64/hr.\n\nA 480-bed Level I trauma center in Atlanta needs an ICU Registered Nurse for its 24-bed medical ICU. All shifts are worked onsite at the main campus. Nurses care for one or two critically ill adults per shift, including ventilated patients and patients on vasoactive drips, and work closely with intensivists, respiratory therapists and pharmacists.\n\nRequirements:\n- Active Georgia or multistate compact RN license\n- 2+ years of recent ICU experience in an adult ICU\n- BLS certification from the American Heart Association\n- ACLS certification from the American Heart Association\n\nPreferred:\n- CCRN certification\n- Charting experience in Epic\n\nStart date is October 19, 2026. Contract nurses complete a two-shift orientation before taking a full assignment. Local nurses and nurses willing to relocate for the contract are both welcome."
+  },
+  {
+    "key": "m03",
+    "title": "Senior Data Engineer",
+    "must_have_skills": [
+      "Python",
+      "SQL",
+      "Apache Spark",
+      "Snowflake",
+      "Apache Airflow"
+    ],
+    "nice_to_have_skills": [
+      "dbt",
+      "Kafka",
+      "Terraform"
+    ],
+    "min_years_experience": 5,
+    "city": null,
+    "state": null,
+    "remote_type": "remote",
+    "employment_type": "contract",
+    "pay_rate_max": 88,
+    "bill_rate": null,
+    "rate_unit": "hour",
+    "work_auth_allowed": [],
+    "description": "Senior Data Engineer - Remote (US)\n6-month contract with a likely extension, pay up to $88/hr.\n\nOur client, a national specialty retailer, is rebuilding its customer data platform to bring online and in-store sales together. You will design and run the batch and streaming pipelines that feed marketing, finance and merchandising analytics.\n\nWhat you will do:\n- Build pipelines in Python and SQL that load 2-3 TB of new data a day\n- Process large data sets with Apache Spark\n- Model and tune data in Snowflake, including warehouse sizing and cost control\n- Schedule and monitor jobs as Apache Airflow DAGs with SLA alerts\n- Work with analysts on data contracts and quality checks\n\nMust have: 5+ years in data engineering; Python, SQL, Apache Spark, Snowflake and Apache Airflow.\n\nNice to have: dbt for transformations, Kafka for streaming ingestion and Terraform for infrastructure as code.\n\nThe team works US Central hours with core overlap from 10:00 to 3:00."
+  },
+  {
+    "key": "m04",
+    "title": "Forklift Operator",
+    "must_have_skills": [
+      "Forklift certification",
+      "Sit-down forklift",
+      "Stand-up reach truck",
+      "RF scanner"
+    ],
+    "nice_to_have_skills": [
+      "Order picker",
+      "Manhattan WMS"
+    ],
+    "min_years_experience": 1,
+    "city": "Joliet",
+    "state": "IL",
+    "remote_type": "onsite",
+    "employment_type": "contract_to_hire",
+    "pay_rate_max": 22.5,
+    "bill_rate": null,
+    "rate_unit": "hour",
+    "work_auth_allowed": [],
+    "description": "Forklift Operator - Joliet, IL (onsite)\nContract-to-hire, 2nd shift (2:00 PM - 10:30 PM, Monday to Friday), pay up to $22.50/hr. Operators convert to full-time after 90 days with good attendance.\n\nA third-party logistics warehouse in Joliet that ships home goods to retail stores needs forklift operators for second shift. Operators unload trailers, put away pallets to high racking, replenish pick locations and load outbound trailers.\n\nRequirements:\n- 1+ year of warehouse forklift experience\n- Current forklift certification (we recertify on site during orientation)\n- Experience driving a sit-down forklift to load and unload trailers\n- Experience running a stand-up reach truck in racking up to 30 feet\n- Comfortable using an RF scanner for putaway, picks and cycle counts\n\nNice to have:\n- Experience on an order picker\n- Manhattan WMS\n\nSteel-toe shoes are required. Candidates must pass a background check and drug screen before starting."
+  },
+  {
+    "key": "m05",
+    "title": "DevOps Engineer",
+    "must_have_skills": [
+      "AWS",
+      "Terraform",
+      "Kubernetes",
+      "Python",
+      "GitHub Actions"
+    ],
+    "nice_to_have_skills": [
+      "Datadog",
+      "Golang",
+      "Argo CD"
+    ],
+    "min_years_experience": 6,
+    "city": null,
+    "state": null,
+    "remote_type": "remote",
+    "employment_type": "contract",
+    "pay_rate_max": null,
+    "bill_rate": 110,
+    "rate_unit": "hour",
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card",
+      "gc_ead",
+      "h1b"
+    ],
+    "description": "DevOps Engineer - Remote (US)\n12-month contract, bill rate $110/hr. US citizens, green card holders, GC EAD holders and H-1B transfers are welcome.\n\nA B2B software company is moving its product from a handful of EC2 servers to a container platform. You will build the infrastructure and delivery pipelines and help five product teams move their services over.\n\nWhat you will do:\n- Build and run AWS infrastructure (VPC, EKS, RDS and IAM) as code with Terraform\n- Run Kubernetes clusters, including upgrades, autoscaling and access control\n- Build CI/CD pipelines and reusable workflow templates in GitHub Actions\n- Write Python tooling for deployments and routine operations\n- Take part in the on-call rotation\n\nMust have: 6+ years in DevOps or infrastructure engineering; AWS, Terraform, Kubernetes, Python and GitHub Actions.\n\nNice to have: Datadog for monitoring, Golang for internal tools and Argo CD for GitOps deployments."
+  },
+  {
+    "key": "m06",
+    "title": "Accounts Payable Clerk",
+    "must_have_skills": [
+      "NetSuite",
+      "3-way matching",
+      "Excel",
+      "10-key"
+    ],
+    "nice_to_have_skills": [
+      "Concur",
+      "Coupa"
+    ],
+    "min_years_experience": 2,
+    "city": "Denver",
+    "state": "CO",
+    "remote_type": "onsite",
+    "employment_type": "contract",
+    "pay_rate_max": 30,
+    "bill_rate": null,
+    "rate_unit": "hour",
+    "work_auth_allowed": [],
+    "description": "Accounts Payable Clerk - Denver, CO (onsite)\n6-month contract, Monday to Friday 8:00 to 4:30, pay up to $30/hr.\n\nA building supply distributor with 14 branches is adding an Accounts Payable Clerk to its Denver finance team for its busy season. You will process a high volume of vendor invoices and help keep the monthly close on schedule.\n\nResponsibilities:\n- Enter and code 300+ vendor invoices a week in NetSuite\n- Perform 3-way matching of purchase orders, receiving records and invoices, and resolve exceptions with buyers and branches\n- Reconcile vendor statements and answer vendor calls and emails\n- Prepare the weekly check and ACH payment runs\n- Build aging and exception reports in Excel\n\nRequirements:\n- 2+ years of accounts payable experience\n- NetSuite\n- 3-way matching\n- Excel (VLOOKUP and pivot tables)\n- 10-key by touch\n\nNice to have: Concur for employee expenses and Coupa for purchasing.\n\nThis role is fully onsite at the Denver office."
+  },
+  {
+    "key": "m07",
+    "title": "Medical Coder",
+    "must_have_skills": [
+      "CPC certification",
+      "ICD-10-CM",
+      "CPT",
+      "E/M coding"
+    ],
+    "nice_to_have_skills": [
+      "Epic",
+      "HCC risk adjustment"
+    ],
+    "min_years_experience": 3,
+    "city": null,
+    "state": null,
+    "remote_type": "remote",
+    "employment_type": "direct_hire",
+    "pay_rate_max": 66000,
+    "bill_rate": null,
+    "rate_unit": "year",
+    "work_auth_allowed": [],
+    "description": "Medical Coder - Remote (US)\nDirect hire, full-time, salary up to $66,000 per year plus benefits.\n\nA multi-specialty physician group with 60 providers is hiring a remote Medical Coder for its professional coding team. You will code office visits and minor procedures for primary care, cardiology and orthopedics from provider documentation.\n\nResponsibilities:\n- Assign ICD-10-CM diagnosis codes and CPT procedure codes to professional claims\n- Apply E/M coding guidelines to select visit levels for new and established patients\n- Query providers when documentation does not support the code\n- Work coding-related denials and claim edits\n- Meet productivity targets and 95% accuracy on quarterly audits\n\nRequirements:\n- 3+ years of professional-fee coding experience\n- CPC certification from AAPC\n- ICD-10-CM, CPT and E/M coding\n\nPreferred:\n- Coding in Epic\n- HCC risk adjustment experience\n\nCoders work US Eastern business hours with flexible start times. A home office with a secure internet connection is required."
+  },
+  {
+    "key": "m08",
+    "title": "CNC Machinist",
+    "must_have_skills": [
+      "CNC mill setup",
+      "Blueprint reading",
+      "GD&T",
+      "Fanuc controls"
+    ],
+    "nice_to_have_skills": [
+      "Mastercam",
+      "5-axis machining"
+    ],
+    "min_years_experience": 3,
+    "city": "Wichita",
+    "state": "KS",
+    "remote_type": "onsite",
+    "employment_type": "direct_hire",
+    "pay_rate_max": 32,
+    "bill_rate": null,
+    "rate_unit": "hour",
+    "work_auth_allowed": [],
+    "description": "CNC Machinist - Wichita, KS (onsite)\nDirect hire, full-time, 1st shift (6:00 AM - 2:30 PM), pay up to $32/hr plus overtime and benefits.\n\nAn aerospace machine shop in Wichita is hiring an experienced CNC Machinist to set up and run vertical machining centers that make aluminum and titanium parts for aircraft structures.\n\nResponsibilities:\n- Perform CNC mill setup: load programs, set work offsets and tool lengths, and prove out new jobs\n- Run production and inspect parts to the print\n- Adjust offsets and make minor program edits at the machine\n- Complete first article inspections and keep records for AS9100 audits\n\nRequirements:\n- 3+ years of CNC machining, including your own setups\n- Blueprint reading\n- GD&T\n- Fanuc controls\n\nNice to have:\n- Mastercam programming\n- 5-axis machining experience\n\nThe shop runs Fanuc-controlled Doosan vertical mills and one 5-axis cell. Machinists stand for a full shift and lift up to 50 pounds."
+  },
+  {
+    "key": "m09",
+    "title": "QA Automation Engineer",
+    "must_have_skills": [
+      "Selenium WebDriver",
+      "Java",
+      "TestNG",
+      "REST Assured",
+      "Jenkins"
+    ],
+    "nice_to_have_skills": [
+      "Playwright",
+      "Cucumber"
+    ],
+    "min_years_experience": 4,
+    "city": null,
+    "state": null,
+    "remote_type": "remote",
+    "employment_type": "contract",
+    "pay_rate_max": 70,
+    "bill_rate": null,
+    "rate_unit": "hour",
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card",
+      "gc_ead",
+      "h4_ead",
+      "l2_ead"
+    ],
+    "description": "QA Automation Engineer - Remote (US)\n9-month contract, pay up to $70/hr. Open to US citizens, green card holders and GC EAD, H4 EAD and L2 EAD holders. No sponsorship.\n\nA payments company is growing its test automation team as it moves to releases every two weeks. You will build and maintain automated UI and API tests and keep the regression suite fast and reliable.\n\nWhat you will do:\n- Build UI tests in Java with Selenium WebDriver and TestNG\n- Build API tests with REST Assured for payment and account services\n- Run the suites in Jenkins on every merge and triage failures with developers\n- Review test coverage with product owners before each release\n\nMust have: 4+ years in test automation; Selenium WebDriver, Java, TestNG, REST Assured and Jenkins.\n\nNice to have: Playwright for the new merchant portal and Cucumber for behavior-driven tests.\n\nThe team works across US time zones with a daily standup at 10:00 Eastern."
+  },
+  {
+    "key": "m10",
+    "title": "Certified Nursing Assistant",
+    "must_have_skills": [
+      "CNA certification",
+      "BLS certification",
+      "Hoyer lift"
+    ],
+    "nice_to_have_skills": [
+      "PointClickCare",
+      "Dementia care"
+    ],
+    "min_years_experience": null,
+    "city": "Tampa",
+    "state": "FL",
+    "remote_type": "onsite",
+    "employment_type": "contract",
+    "pay_rate_max": 23,
+    "bill_rate": null,
+    "rate_unit": "hour",
+    "work_auth_allowed": [],
+    "description": "Certified Nursing Assistant - Tampa, FL (onsite)\n13-week contract, day and evening shifts, pay up to $23/hr.\n\nA 120-bed skilled nursing and memory care community in Tampa needs Certified Nursing Assistants to cover open shifts. CNAs care for 10-12 residents per shift and help with bathing, dressing, eating, toileting and moving safely.\n\nRequirements:\n- Active Florida CNA certification\n- Current BLS certification\n- Experience with safe resident transfers using a Hoyer lift\n\nNice to have:\n- PointClickCare charting\n- Dementia care experience in a memory care unit\n\nResponsibilities:\n- Provide daily care and record vital signs and intake\n- Reposition residents and assist with transfers using mechanical lifts\n- Chart care and report changes in condition to the charge nurse\n- Support residents living with dementia with patience and calm redirection\n\nScrubs and closed-toe shoes are required. Orientation is two shifts with a preceptor."
+  }
+]

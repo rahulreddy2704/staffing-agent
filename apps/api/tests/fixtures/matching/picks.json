@@ -1,0 +1,102 @@
+{
+  "m01": {
+    "picks": [
+      "c034",
+      "c056",
+      "c012",
+      "c078",
+      "c100"
+    ],
+    "notes": "c034 has every must-have plus Kafka, AWS and Kubernetes and 11 years; c056 is nearly as strong (lists AWS and Kubernetes as Amazon Web Services and K8s). c012 and c078 are solid mid-seniors (c078's work authorization is unknown and JUnit shows only in a bullet); c100 has no PostgreSQL and asks slightly above the pay max."
+  },
+  "m02": {
+    "picks": [
+      "c046",
+      "c002",
+      "c068",
+      "c090",
+      "c035"
+    ],
+    "notes": "c046 is a 10-year CCRN ICU nurse in Atlanta with Epic; c002 and c068 have every requirement with less experience and no CCRN. c090's ICU time shows only in the work history, and c035 meets the 2-year minimum with no Epic or CCRN."
+  },
+  "m03": {
+    "picks": [
+      "c025",
+      "c058",
+      "c003",
+      "c080",
+      "c102"
+    ],
+    "notes": "c025 has all five must-haves plus dbt, Kafka and Terraform over 10 years; c058 is a close second with Kafka and Terraform. c003 and c080 cover the must-haves (c080 names Airflow only in a bullet); c102 is strong on Spark and Airflow but has never used Snowflake."
+  },
+  "m04": {
+    "picks": [
+      "c048",
+      "c004",
+      "c070",
+      "c026",
+      "c092"
+    ],
+    "notes": "c048 is a Joliet lead operator with every must-have plus order picker and Manhattan WMS; c004 is close with 5 years and order picker. c070 and c026 cover the must-haves under other names or only in bullets; c092 has 1.5 years and no RF scanner work."
+  },
+  "m05": {
+    "picks": [
+      "c027",
+      "c049",
+      "c005",
+      "c082",
+      "c093"
+    ],
+    "notes": "c027 has all five must-haves and all three nice-to-haves over 10 years; c049 adds Datadog to the must-haves. c005 and c082 have the must-haves under other names or in a bullet; c093 has no Terraform (CloudFormation instead) and unknown work authorization."
+  },
+  "m06": {
+    "picks": [
+      "c017",
+      "c072",
+      "c028",
+      "c094",
+      "c050"
+    ],
+    "notes": "c017 is an 8-year Denver AP specialist with every must-have plus Concur and Coupa; c072 is close with Coupa. c028 has the must-haves under other names, c094 has only about a year on NetSuite, and c050 is at the 2-year minimum with 3-way matching only in a bullet."
+  },
+  "m07": {
+    "picks": [
+      "c062",
+      "c007",
+      "c095",
+      "c029",
+      "c106"
+    ],
+    "notes": "c062 is a 9-year CPC with HCC and Epic; c007 has all must-haves plus Epic and c095 all must-haves plus HCC. c029 lists the must-haves under other names; c106 meets the 3-year minimum and shows CPC and E/M only in certifications and bullets."
+  },
+  "m08": {
+    "picks": [
+      "c030",
+      "c052",
+      "c008",
+      "c074",
+      "c107"
+    ],
+    "notes": "c030 is a 12-year Wichita lead machinist with every must-have plus Mastercam and 5-axis; c052 is close with Mastercam. c008 and c074 cover the must-haves (c074 shows GD&T only in a bullet); c107 meets the minimum but has run Haas controls, not Fanuc."
+  },
+  "m09": {
+    "picks": [
+      "c031",
+      "c053",
+      "c009",
+      "c075",
+      "c108"
+    ],
+    "notes": "c031 is a 9-year SDET with every must-have plus Playwright and Cucumber; c053 has all must-haves plus Cucumber. c009 lists them as Selenium and RestAssured, c075 has fewer years, and c108 is at the 4-year minimum with Postman instead of REST Assured."
+  },
+  "m10": {
+    "picks": [
+      "c054",
+      "c010",
+      "c076",
+      "c032",
+      "c109"
+    ],
+    "notes": "c054 is a 9-year Tampa CNA with every must-have plus PointClickCare and dementia care; c010 is close with PointClickCare. c076 and c032 cover the must-haves under other names (c032's Hoyer work is only in a bullet); c109 has every must-have but only six months' experience."
+  }
+}

@@ -2,6 +2,7 @@
 apps/api/tests/fixtures/jobs, through the real paste intake. Instead of Claude, a stand-in
 returns each job's ground truth, so seeding is free, offline and repeatable. Clients are
 created for the named companies, and the jobs get a spread of statuses, owners and priorities.
+Activating a job runs matching (C3), so the active jobs come with ranked candidates.
 """
 
 import json
@@ -22,6 +23,8 @@ from app.modules.jobs import parsing, service
 from app.modules.jobs.models import JobOrder, JobPriority, JobStatus
 from app.modules.jobs.parsing import JobLocation, JobRates, ParsedJobOrder
 from app.modules.jobs.schemas import JobPasteIn, JobUpdateIn
+from app.modules.matching import service as matching
+from app.modules.matching.models import MatchRun
 
 FIXTURES = next(
     path
@@ -123,3 +126,21 @@ def seed_jobs(agency_id: uuid.UUID, owner_id: uuid.UUID) -> int:
             if status is not JobStatus.ACTIVE:
                 service.update_job(tenant, job.id, JobUpdateIn(status=status))
         return db.scalar(select(func.count()).select_from(JobOrder)) or 0
+
+
+def seed_matching(agency_id: uuid.UUID, owner_id: uuid.UUID) -> int:
+    """Match open jobs that have never been matched (jobs seeded before matching existed).
+    Returns how many runs were started."""
+    started = 0
+    with tenant_session(agency_id) as db:
+        tenant = TenantContext(db=db, agency_id=agency_id, user_id=owner_id, role=Role.OWNER)
+        matched = select(MatchRun.job_id)
+        open_jobs = db.scalars(
+            select(JobOrder.id).where(
+                JobOrder.status.in_(matching.MATCHABLE), JobOrder.id.not_in(matched)
+            )
+        )
+        for job_id in list(open_jobs):
+            matching.request_run(tenant, job_id)
+            started += 1
+    return started

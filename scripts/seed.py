@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.environ["CELERY_TASK_ALWAYS_EAGER"] = "true"
 
 from seed_candidates import seed_candidates  # noqa: E402
-from seed_jobs import seed_jobs  # noqa: E402
+from seed_jobs import seed_jobs, seed_matching  # noqa: E402
 
 from app import models  # noqa: E402,F401
 from app.core.security import Role, hash_password  # noqa: E402
@@ -56,6 +56,7 @@ def main() -> None:
         if found is not None:
             count = seed_candidates(found.agency_id, found.user_id)
             jobs = seed_jobs(found.agency_id, found.user_id)
+            seed_matching(found.agency_id, found.user_id)
             print(f"= {spec['name']} already exists ({count} candidates, {jobs} jobs)")
             continue
         session = service.signup(
