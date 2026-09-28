@@ -12,7 +12,7 @@ Needs Docker Desktop (Compose v2) and GNU make.
 ```bash
 cp .env.example .env
 make dev     # builds and starts db, redis, api, worker and web
-make seed    # demo accounts, password: staffpilot-demo
+make seed    # demo accounts (password: staffpilot-demo) and 200 candidates per agency
 ```
 
 Open http://localhost:3000 and sign in as `owner@demo.staffpilot.dev`.
@@ -37,6 +37,24 @@ Open http://localhost:3000 and sign in as `owner@demo.staffpilot.dev`.
 | `make logs` / `make down` | Follow logs / stop everything                             |
 
 Backend tests create and migrate a throwaway `staffpilot_test` database; dev data is untouched.
+They never call Claude or Voyage: both are faked.
+
+## Settings for AI and files
+
+Set these in `.env` (see `.env.example`):
+
+| Variable | What it's for |
+|---|---|
+| `ANTHROPIC_API_KEY` | Resume parsing. Without it, uploads fail with a clear "AI parsing isn't set up" message |
+| `VOYAGE_API_KEY`, `EMBEDDING_MODEL` | Candidate embeddings for matching (default `voyage-4`). Without a key, embedding is skipped |
+| `STORAGE_BACKEND` | `local` (development, files under `STORAGE_LOCAL_DIR`) or `s3` (required in production) |
+| `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | For `s3`. The endpoint URL is for R2 or MinIO; without keys, boto3 uses its usual credential chain |
+
+To measure resume parsing accuracy (about 50 real Claude calls, against a throwaway database):
+
+```bash
+cd apps/api && uv run python ../../scripts/eval_resume_parsing.py
+```
 
 ## Running without Docker
 
@@ -47,10 +65,12 @@ and Node 24.
    `config/postgres/init/01-app-role.sh`, or the equivalent SQL:
    `CREATE ROLE staffpilot_app LOGIN PASSWORD 'staffpilot_app' NOSUPERUSER NOBYPASSRLS;`
 2. Point `DATABASE_URL` / `DATABASE_ADMIN_URL` in `.env` at your server. Without Redis,
-   set `CELERY_TASK_ALWAYS_EAGER=true` so tasks run inline.
+   set `CELERY_TASK_ALWAYS_EAGER=true` so tasks (resume parsing, imports) run inline during
+   the request. Uploaded files go to `apps/api/var/storage` (gitignored).
 3. API: `cd apps/api && uv sync && uv run alembic upgrade head && uv run uvicorn app.main:app --reload`
 4. Web: `cd apps/web && npm install && npm run dev`
 5. Tests: `cd apps/api && uv run pytest` and `cd apps/web && npm run check`
+6. Demo data: `cd apps/api && uv run python ../../scripts/seed.py`
 
 ## Layout
 

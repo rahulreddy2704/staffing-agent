@@ -39,4 +39,4 @@ pre-screen → submittal → schedule → follow-up → analytics. Full plan: do
 - Without Docker: see "Running without Docker" in README.md
 
 ## Current focus
-Component: C0 — Foundation is built. Its only open check is `make dev` in Docker (Docker Desktop wasn't installed yet). Next: C1 — Candidate database + resume parsing.
+Component: C1 — Candidate database + resume parsing is built (backend, UI, tests, docs). Open: the 50-resume accuracy eval needs `ANTHROPIC_API_KEY` in `.env` (`scripts/eval_resume_parsing.py`), and `make dev` in Docker is still unverified (Docker Desktop is installed but wasn't running). Next: C2 — Job order intake + parsing.

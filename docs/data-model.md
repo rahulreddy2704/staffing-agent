@@ -78,3 +78,81 @@ These are the only cross-agency reads. The app role may execute them; nobody els
 |---|---|
 | `lookup_login(p_email text)` | `user_id, agency_id, password_hash, is_active` |
 | `lookup_invite(p_token_hash text)` | `invite_id, agency_id` |
+
+## C1: Candidates
+
+Extensions: `vector` (pgvector). Helper functions: `sp_array_text(text[])` and
+`sp_lower_array(text[])`, both `IMMUTABLE`, which the generated columns below use.
+
+### candidates
+| Column             | Type          | Notes |
+|--------------------|---------------|-------|
+| full_name          | varchar(200)  | |
+| name_key           | varchar(200)  | normalized, surname first ("smith john"), for duplicate detection; indexed with `varchar_pattern_ops` |
+| emails / phones    | text[]        | lowercase emails, E.164 phones; the first is primary; GIN indexes |
+| linkedin_url       | varchar(300)  | normalized `linkedin.com/in/<slug>` |
+| title              | varchar(200)  | current or most recent title |
+| summary            | text          | the resume's own summary, never generated |
+| city, state, country | varchar(100) | US states as two-letter codes, US as `US` |
+| work_authorization | varchar(20)   | `us_citizen`, `green_card`, `gc_ead`, `h1b`, `h4_ead`, `l2_ead`, `opt_ead`, `cpt`, `tn`, `other` (CHECK); null = not stated |
+| skills             | text[]        | as written |
+| skill_keys         | text[]        | generated: lowercased skills; GIN |
+| years_experience   | numeric(4,1)  | calculated from dated roles |
+| rate_expectation, rate_unit | numeric(10,2), `hour`/`year` | set together (CHECK) |
+| availability       | varchar(200)  | |
+| source             | varchar(20)   | `resume_upload` or `csv_import` |
+| source_detail      | varchar(200)  | the ATS's source, e.g. "Dice" |
+| status             | varchar(20)   | `active` (default), `placed`, `inactive`, `do_not_use` |
+| sms_opt_in         | boolean       | default false: no SMS consent assumed |
+| email_opt_out      | boolean       | default false |
+| last_contacted_at  | timestamptz   | |
+| edited_fields      | text[]        | fields a recruiter edited; parses and imports leave them alone |
+| search_vector      | tsvector      | generated from name, title, skills, location and summary; GIN |
+
+`UNIQUE (agency_id, id)` is the target of same-agency foreign keys.
+
+### candidate_imports
+| Column | Type | Notes |
+|---|---|---|
+| kind | varchar(10) | `resumes` or `csv` |
+| status | varchar(20) | `pending_mapping`, `queued`, `processing`, `completed`, `failed`. For resume batches, the API derives it from the resumes |
+| filename, file_key | varchar | CSV only |
+| preview | jsonb | CSV: headers, sample rows, suggested mapping, delimiter, encoding |
+| column_mapping | jsonb | CSV: `{header: field}` |
+| total_rows, created_count, merged_count, skipped_count, failed_count | integer | CSV counters. Resume batches are counted from their resumes |
+| row_errors | jsonb | `[{row, message}]`, the first 200 |
+| error_message | varchar(500) | |
+| created_by_user_id | uuid | same-agency FK → users |
+| started_at, completed_at | timestamptz | |
+
+### candidate_resumes
+| Column | Type | Notes |
+|---|---|---|
+| candidate_id | uuid | same-agency FK → candidates. Null until parsed (or failed), unless uploaded to a candidate |
+| import_id | uuid | same-agency FK → candidate_imports |
+| version | integer | `UNIQUE (candidate_id, version)`. Set when parsed |
+| filename, content_type, file_size | | the type is checked from the bytes |
+| file_key | varchar(300) | `agencies/<agency>/resumes/<id>` |
+| file_sha256 | varchar(64) | identical files are recorded as `duplicate` |
+| status | varchar(20) | `queued`, `parsed`, `failed`, `duplicate` |
+| match_reason | varchar(30) | `email`, `phone`, `linkedin`, `name`, `uploaded_to_candidate`. Null = created a new candidate |
+| error_message, attempts | | shown to the user; retry increments `attempts` |
+| raw_text | text | extracted text, at most 60,000 characters |
+| parsed_json | jsonb | the grounded parse, plus `_dropped` (the fields grounding removed) |
+| prompt_id, model, parsed_at | | the AI audit trail, e.g. `resume_parse@v1` |
+| uploaded_by_user_id | uuid | same-agency FK → users |
+| search_vector | tsvector | generated from `raw_text`; GIN |
+
+### candidate_embeddings
+| Column | Type | Notes |
+|---|---|---|
+| candidate_id | uuid | unique; same-agency FK → candidates |
+| model | varchar(100) | e.g. `voyage-4` |
+| content_sha256 | varchar(64) | hash of the model and embedded text; unchanged text isn't re-embedded |
+| embedding | vector(1024) | no ANN index yet (C3) |
+
+Actions logged in C1:
+- candidates: `candidate.created`, `candidate.merged`, `candidate.updated`, `candidate.embedded`
+- resumes: `resume.uploaded`, `resume.parsed`, `resume.parse_failed`, `resume.duplicate`,
+  `resume.retry_requested`
+- imports: `import.created`, `import.started`, `import.completed`, `import.failed`
