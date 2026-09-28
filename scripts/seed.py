@@ -4,8 +4,8 @@ tenant isolation can be seen in the browser. Safe to run more than once.
     make seed                                              # Docker
     cd apps/api && uv run python ../../scripts/seed.py     # without Docker
 
-Each agency also gets 200 demo candidates (scripts/seed_candidates.py). Job orders (C2) get
-added here when that component lands.
+Each agency also gets 200 demo candidates (scripts/seed_candidates.py) and 10 job orders with
+their clients (scripts/seed_jobs.py).
 """
 
 import os
@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.environ["CELERY_TASK_ALWAYS_EAGER"] = "true"
 
 from seed_candidates import seed_candidates  # noqa: E402
+from seed_jobs import seed_jobs  # noqa: E402
 
 from app import models  # noqa: E402,F401
 from app.core.security import Role, hash_password  # noqa: E402
@@ -54,7 +55,8 @@ def main() -> None:
         found = service.find_login(owner_email)
         if found is not None:
             count = seed_candidates(found.agency_id, found.user_id)
-            print(f"= {spec['name']} already exists ({count} candidates)")
+            jobs = seed_jobs(found.agency_id, found.user_id)
+            print(f"= {spec['name']} already exists ({count} candidates, {jobs} jobs)")
             continue
         session = service.signup(
             SignupIn(
@@ -84,7 +86,9 @@ def main() -> None:
                 )
             db.commit()
         count = seed_candidates(session.agency.id, session.user.id)
-        print(f"+ {spec['name']}: {owner_email}, {len(spec['team'])} teammates, {count} candidates")
+        jobs = seed_jobs(session.agency.id, session.user.id)
+        people = f"{len(spec['team'])} teammates, {count} candidates"
+        print(f"+ {spec['name']}: {owner_email}, {people}, {jobs} jobs")
     print(f"Every demo account uses the password: {DEMO_PASSWORD}")
 
 

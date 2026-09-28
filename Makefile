@@ -3,7 +3,7 @@ COMPOSE ?= docker compose
 API_RUN = $(COMPOSE) run --rm api
 
 .DEFAULT_GOAL := help
-.PHONY: help dev down logs test test-api test-web e2e migrate migration seed eval-parsing lint shell
+.PHONY: help dev down logs test test-api test-web e2e migrate migration seed eval-parsing eval-jobs lint shell
 
 help:
 	@echo make dev        - build and start db, redis, api, worker and web
@@ -15,6 +15,7 @@ help:
 	@echo make migration m=... - create a migration from model changes
 	@echo make seed       - load demo data
 	@echo make eval-parsing - resume parsing accuracy on 50 fixtures (real Claude calls)
+	@echo make eval-jobs  - job order parsing accuracy and speed on 20 fixtures (real Claude calls)
 	@echo make lint       - lint the backend
 	@echo make shell      - open a shell in the api container
 
@@ -53,6 +54,10 @@ seed:
 # Needs ANTHROPIC_API_KEY. Uses a throwaway <db>_eval database.
 eval-parsing:
 	$(API_RUN) python /scripts/eval_resume_parsing.py
+
+# Needs ANTHROPIC_API_KEY. Writes nothing to the database.
+eval-jobs:
+	$(API_RUN) python /scripts/eval_job_parsing.py
 
 lint:
 	$(COMPOSE) run --rm --no-deps api ruff check .

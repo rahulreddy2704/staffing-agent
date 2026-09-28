@@ -85,6 +85,8 @@ jobs:
     env:
       CELERY_TASK_ALWAYS_EAGER: "true"
       API_INTERNAL_URL: http://localhost:8000
+      # The jobs e2e spec posts a job order email to the inbound webhook.
+      INBOUND_WEBHOOK_SECRET: e2e-inbound-secret-0123456789abcdef0123
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Create the restricted app role
