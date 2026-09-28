@@ -17,7 +17,7 @@ Claude reads the requirements, and a recruiter reviews, edits, assigns and activ
 | GET | `/jobs` | signed in | Filters: `q` (title, skills, location, description, client name), `status`, `priority`, `owner` (a user id, `me` or `unassigned`), `client_id`, `sort` (`received`, `priority`, `updated`), `limit`, `offset` → `{items, total}` |
 | GET | `/jobs/{id}` | signed in | Detail, plus `activation_problems`, `suggested_client_name` (a client the parse named that doesn't exist yet) and `intake_email` |
 | PATCH | `/jobs/{id}` | signed in | Edit fields (they're locked against re-parses) and change status. `draft → active` is not allowed here |
-| POST | `/jobs/{id}/activate` | signed in | Draft → active. Requires a title, at least one must-have, and a location or remote type. The activating user becomes the owner if there is none. C3 starts matching here |
+| POST | `/jobs/{id}/activate` | signed in | Draft → active. Requires a title, at least one must-have, and a location or remote type. The activating user becomes the owner if there is none. Starts matching (see the matching module) |
 | POST | `/jobs/{id}/reparse` | signed in | Read the description again (after a failure, or after editing the text) |
 | GET | `/jobs/{id}/activity` | signed in | Timeline |
 | GET | `/intake-address` | signed in | `{address: "jobs+<token>@INBOUND_EMAIL_DOMAIN", enabled}` |
@@ -26,7 +26,7 @@ Claude reads the requirements, and a recruiter reviews, edits, assigns and activ
 
 **Status workflow:**
 - `draft` → (activate) `active`
-- `active` ⇄ `on_hold`
+- `active` ⇄ `on_hold` (back to `active` runs matching again)
 - `active` / `on_hold` → `filled` / `closed`
 - A draft can only be closed (discarded).
 - `filled` and `closed` are final.

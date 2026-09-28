@@ -106,6 +106,20 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
 - **The clock.** A job's `received_at` starts time-to-submit. For email it's the message's
   Date header. See [ADR 005](decisions/005-job-intake.md).
 
+## Matching (C3)
+
+- **When.** A Celery task runs when a job is activated or made active again, and when a
+  recruiter asks. It runs outside the request, and the Matches tab polls until it finishes.
+- **Stages.**
+  1. Hard filters in SQL (status, reachability, work authorization, state, rate).
+  2. Vector search (pgvector) merged with keyword search.
+  3. A rules score for every retrieved candidate.
+  4. A Claude rerank of the top 30 in parallel batches (`match_rerank` prompt).
+- **Fallback.** Without the keys, or when a vendor fails, keyword search and the rules
+  score still produce a ranked list, and the run says which ranker it used.
+- **Fairness.** The AI sees scrubbed profiles under opaque keys. See
+  [ADR 006](decisions/006-matching.md).
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,

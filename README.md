@@ -46,16 +46,18 @@ Set these in `.env` (see `.env.example`):
 | Variable | What it's for |
 |---|---|
 | `ANTHROPIC_API_KEY` | Resume parsing. Without it, uploads fail with a clear "AI parsing isn't set up" message |
-| `VOYAGE_API_KEY`, `EMBEDDING_MODEL` | Candidate embeddings for matching (default `voyage-4`). Without a key, embedding is skipped |
+| `VOYAGE_API_KEY`, `EMBEDDING_MODEL` | Candidate and job embeddings for matching (default `voyage-4`). Without a key, embedding is skipped and matching uses keyword search |
+| `LLM_RERANK_MODEL` | Optional: a faster Claude model for ranking match candidates (10-second budget). Unset uses `LLM_MODEL`. Without `ANTHROPIC_API_KEY`, matches are ranked by rules |
 | `STORAGE_BACKEND` | `local` (development, files under `STORAGE_LOCAL_DIR`) or `s3` (required in production) |
 | `INBOUND_EMAIL_DOMAIN`, `INBOUND_WEBHOOK_SECRET`, `INBOUND_DAILY_LIMIT` | Job orders by email. Point the domain's MX record at SendGrid, and set the Inbound Parse URL to `https://<api>/api/v1/inbound/email/<secret>`. Without the secret, email intake is off |
 | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | For `s3`. The endpoint URL is for R2 or MinIO; without keys, boto3 uses its usual credential chain |
 
-To measure parsing with real Claude calls (C1: 50 resumes against a throwaway database; C2: 20 job orders, must-haves and speed, no database writes):
+To measure parsing with real Claude calls (C1: 50 resumes against a throwaway database; C2: 20 job orders, must-haves and speed, no database writes), and matching (C3: 10 jobs and 220 candidates; AI ranking and embeddings when the keys are set, rules otherwise):
 
 ```bash
 cd apps/api && uv run python ../../scripts/eval_resume_parsing.py
 cd apps/api && uv run python ../../scripts/eval_job_parsing.py
+cd apps/api && uv run python ../../scripts/eval_matching.py
 ```
 
 ## Running without Docker

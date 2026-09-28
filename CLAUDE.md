@@ -39,4 +39,4 @@ pre-screen → submittal → schedule → follow-up → analytics. Full plan: do
 - Without Docker: see "Running without Docker" in README.md
 
 ## Current focus
-Component: C2 — Job order intake + parsing is built (paste, form and email intake; backend, UI, tests, docs). Parked until `ANTHROPIC_API_KEY` is in `.env`: the accuracy evals for C1 (`scripts/eval_resume_parsing.py`) and C2 (`scripts/eval_job_parsing.py`, which also checks the 15-second parse). `make dev` in Docker is still unverified. Next: C3 — Matching engine.
+Component: C3 — Matching engine is built (filters, hybrid retrieval, rules score, AI rerank, Matches tab; backend, UI, tests, docs). Parked until `ANTHROPIC_API_KEY` (and `VOYAGE_API_KEY`) are in `.env`: the AI-ranked matching eval (`scripts/eval_matching.py`, which also checks the 10-second run) and the C1/C2 parsing evals (`scripts/eval_resume_parsing.py`, `scripts/eval_job_parsing.py`). The matching eval's picks are a stand-in until a recruiter reviews them. `make dev` in Docker is still unverified. Next: C4 — Candidate outreach (SMS + email).

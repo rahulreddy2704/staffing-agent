@@ -229,3 +229,58 @@ Actions logged in C2:
   `job.activated`, `job.status_changed`
 - clients: `client.created`, `client.updated`
 - the forwarding address: `intake_address.rotated`
+
+## C3: Matching
+
+### job_embeddings
+| Column | Type | Notes |
+|---|---|---|
+| job_id | uuid | same-agency FK -> job_orders; unique |
+| model | varchar(100) | |
+| content_sha256 | varchar(64) | the embedded text and model; an unchanged job isn't embedded again |
+| embedding | vector(1024) | |
+
+### match_runs
+| Column | Type | Notes |
+|---|---|---|
+| job_id | uuid | same-agency FK -> job_orders |
+| status | varchar(20) | `queued`, `completed`, `failed` |
+| trigger | varchar(20) | `activation`, `reactivation` (on hold -> active), `manual` |
+| requested_by_user_id | uuid | same-agency FK -> users; null when the system started it |
+| inputs_sha256 | varchar(64) | the job fields the run read; a later edit makes the results out of date |
+| ranker | varchar(10) | `ai` or `rules` (the AI was off or failed) |
+| used_embeddings | boolean | |
+| prompt_id, model | | AI audit trail (`match_rerank@v1`) |
+| candidates_total, eligible_count, retrieved_count, ranked_count | integer | the funnel |
+| excluded | jsonb | how many each hard filter removed: `status`, `opted_out`, `work_authorization`, `location`, `rate` |
+| timings | jsonb | milliseconds per stage: `embed`, `filter`, `retrieve`, `rank`, `total` |
+| warning, error | varchar | shown to the user |
+| completed_at | timestamptz | |
+
+Index: `(agency_id, job_id, created_at)`.
+
+### matches
+| Column | Type | Notes |
+|---|---|---|
+| job_id, candidate_id | uuid | same-agency FKs; `UNIQUE (job_id, candidate_id)` |
+| run_id | uuid | same-agency FK -> match_runs: the latest run that ranked it |
+| score | integer | 0-100 (CHECK); the AI's when `scored_by` is `ai` |
+| rank | integer | 1 = best in the latest run; null when the latest run didn't rank it |
+| scored_by | varchar(10) | `ai` or `rules` |
+| rules_score | integer | kept next to an AI score |
+| similarity | float | vector cosine similarity; null without embeddings |
+| reasons | jsonb | `{summary, strengths, gaps}` (plus `dropped`: AI strengths grounding removed) |
+| skill_coverage | jsonb | `[{skill, kind: must/nice, found, evidence: skills/resume}]` |
+| flags | text[] | `work_authorization_unknown`, `location_unknown`, `rate_above_max` |
+| status | varchar(20) | `new`, `shortlisted`, `rejected`, `contacted` |
+| rejection_reason | varchar(30) | required exactly when rejected (CHECK): `missing_skills`, `not_enough_experience`, `rate_too_high`, `location`, `work_authorization`, `not_available`, `not_interested`, `other` |
+| rejection_note | varchar(500) | required for `other` |
+| decided_by_user_id, decided_at | | who made the latest decision |
+| contacted_at, contact_channel | | `phone`, `email`, `sms`, `other` |
+
+Indexes: `(agency_id, job_id, status)` and `(agency_id, candidate_id)`.
+
+Actions logged in C3:
+- runs: `match_run.requested`, `match_run.completed`, `match_run.failed`
+- matches: `match.shortlisted`, `match.rejected`, `match.reset`, `match.contacted` (no
+  candidate names in the metadata)
