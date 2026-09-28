@@ -6,6 +6,10 @@ Enqueue from services with run_after_commit() so tasks only see committed rows.
 
 from celery import Celery
 
+# A worker never imports app/main.py, so register every model here. Otherwise a task that
+# loads a model with a relationship to one nobody imported fails to configure the mappers,
+# and every later task in that process fails with it (tests/core/test_worker_boot.py).
+from app import models as _models  # noqa: F401
 from app.core.config import get_settings
 from app.workers.schedules import BEAT_SCHEDULE
 
