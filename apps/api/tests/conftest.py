@@ -128,9 +128,14 @@ def outbox(monkeypatch: pytest.MonkeyPatch) -> list[EmailMessage]:
 
 @pytest.fixture(autouse=True)
 def llm(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
-    """Replaces the LLM for resume and job parsing. Tests set `llm.handler` to answer."""
+    """Replaces the LLM for parsing and match ranking. Tests set `llm.handler` to answer;
+    without one, calls fail as if no API key were set."""
     fake = FakeLLM()
-    for module in ("app.modules.candidates.parsing", "app.modules.jobs.parsing"):
+    for module in (
+        "app.modules.candidates.parsing",
+        "app.modules.jobs.parsing",
+        "app.modules.matching.rerank",
+    ):
         monkeypatch.setattr(f"{module}.get_llm", lambda: fake)
     return fake
 
@@ -139,7 +144,8 @@ def llm(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
 def embedder(monkeypatch: pytest.MonkeyPatch) -> FakeEmbedder:
     """Replaces the embeddings provider; records what would have been embedded."""
     fake = FakeEmbedder()
-    monkeypatch.setattr("app.modules.candidates.embedding.get_embedder", lambda: fake)
+    for module in ("app.modules.candidates.embedding", "app.modules.matching.pipeline"):
+        monkeypatch.setattr(f"{module}.get_embedder", lambda: fake)
     return fake
 
 

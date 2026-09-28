@@ -19,6 +19,7 @@ from app.core.errors import ConflictError, DomainError, NotFoundError
 from app.core.tenancy import TenantContext
 from app.events import service as events
 from app.events.activity import log_activity
+from app.events.actor import Actor
 from app.events.models import Activity
 from app.modules.auth.models import Agency, User
 from app.modules.candidates import normalize
@@ -33,6 +34,8 @@ from app.modules.jobs.models import (
     RemoteType,
 )
 from app.modules.jobs.schemas import JobCreateIn, JobPasteIn, JobUpdateIn
+from app.modules.matching import service as matching
+from app.modules.matching.models import RunTrigger
 
 # A queued parse whose task was lost (e.g. the broker restarted) can be re-run after this.
 STUCK_AFTER = timedelta(minutes=15)
@@ -312,6 +315,15 @@ def _change_status(tenant: TenantContext, job: JobOrder, status: JobStatus) -> N
         entity_id=job.id,
         metadata={"from": previous, "to": status},
     )
+    if status is JobStatus.ACTIVE:
+        # Back from on hold: candidates may have changed while it waited.
+        matching.queue_run(
+            tenant.db,
+            agency_id=tenant.agency_id,
+            job=job,
+            trigger=RunTrigger.REACTIVATION,
+            actor=Actor.system(),
+        )
 
 
 def activate_job(tenant: TenantContext, job_id: uuid.UUID) -> JobOrder:
@@ -336,7 +348,9 @@ def activate_job(tenant: TenantContext, job_id: uuid.UUID) -> JobOrder:
         entity_id=job.id,
         metadata={"title": job.title},
     )
-    # C3 starts matching here.
+    matching.queue_run(
+        db, agency_id=tenant.agency_id, job=job, trigger=RunTrigger.ACTIVATION, actor=Actor.system()
+    )
     db.commit()
     return get_job(tenant, job.id)
 
@@ -374,7 +388,7 @@ def job_activity(
         is_admin=tenant.is_admin,
         limit=limit,
         before_id=before_id,
-        entities=[("job", job_id)],
+        entities=[("job", job_id), *matching.job_run_entities(tenant.db, job_id)],
     )
 
 

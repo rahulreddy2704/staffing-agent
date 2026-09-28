@@ -26,6 +26,7 @@ from app.modules.candidates.models import (
     WorkAuthorization,
 )
 from app.modules.candidates.schemas import CandidateUpdateIn
+from app.modules.matching import service as matching
 
 
 @dataclass
@@ -220,7 +221,11 @@ def candidate_activity(
     resume_ids = tenant.db.scalars(
         select(CandidateResume.id).where(CandidateResume.candidate_id == candidate.id)
     )
-    entities = [("candidate", candidate.id), *(("resume", rid) for rid in resume_ids)]
+    entities = [
+        ("candidate", candidate.id),
+        *(("resume", rid) for rid in resume_ids),
+        *matching.candidate_match_entities(tenant.db, candidate.id),
+    ]
     return events.list_activities(
         tenant.db, is_admin=tenant.is_admin, limit=limit, before_id=before_id, entities=entities
     )

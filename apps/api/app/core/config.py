@@ -60,6 +60,9 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = Field(default=120.0, gt=0)
     llm_max_retries: int = Field(default=3, ge=0, le=10)
     llm_refusal_fallback: bool = True
+    # Optional model for ranking match candidates, which has a 10-second budget; a faster model
+    # than LLM_MODEL helps. Unset uses LLM_MODEL.
+    llm_rerank_model: str | None = None
 
     # File storage (resumes, CSV imports). `local` keeps files under STORAGE_LOCAL_DIR, which
     # the API and worker must share; production uses `s3` (AWS S3, Cloudflare R2, MinIO).

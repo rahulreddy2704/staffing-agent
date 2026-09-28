@@ -13,6 +13,7 @@ from app.modules.candidates.models import (
 )
 from app.modules.clients.models import Client
 from app.modules.jobs.models import JobIntakeEmail, JobOrder
+from app.modules.matching.models import JobEmbedding, Match, MatchRun
 
 __all__ = [
     "Activity",
@@ -23,7 +24,10 @@ __all__ = [
     "CandidateResume",
     "Client",
     "Invite",
+    "JobEmbedding",
     "JobIntakeEmail",
     "JobOrder",
+    "Match",
+    "MatchRun",
     "User",
 ]

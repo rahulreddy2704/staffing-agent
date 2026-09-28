@@ -2,6 +2,8 @@
 real keys). tests/conftest.py installs them for every test."""
 
 import hashlib
+import math
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -32,18 +34,27 @@ class FakeLLM:
 
 
 class FakeEmbedder:
-    """Deterministic unit-length-ish vectors derived from the text; records every call."""
+    """Deterministic bag-of-words vectors: texts sharing words are similar, so vector search
+    behaves sensibly in tests. Records every call."""
 
     model = "fake-embed-1"
 
     def __init__(self) -> None:
         self.calls: list[list[str]] = []
+        self.error: Exception | None = None
 
     def embed(self, texts: list[str], *, input_type: str) -> list[list[float]]:
         self.calls.append(list(texts))
+        if self.error is not None:
+            raise self.error
         return [self.vector(text) for text in texts]
 
     @staticmethod
     def vector(text: str) -> list[float]:
-        seed = hashlib.sha256(text.encode()).digest()
-        return [((seed[i % 32] + i) % 256) / 255 for i in range(EMBEDDING_DIMENSIONS)]
+        vector = [0.0] * EMBEDDING_DIMENSIONS
+        vector[0] = 0.1  # never all zeros (cosine distance is undefined for a zero vector)
+        for word in re.findall(r"[a-z0-9+#]+", text.lower()):
+            index = int.from_bytes(hashlib.sha256(word.encode()).digest()[:4], "big")
+            vector[1 + index % (EMBEDDING_DIMENSIONS - 1)] += 1.0
+        norm = math.sqrt(sum(v * v for v in vector))
+        return [v / norm for v in vector]
