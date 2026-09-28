@@ -61,6 +61,21 @@ class Settings(BaseSettings):
     llm_max_retries: int = Field(default=3, ge=0, le=10)
     llm_refusal_fallback: bool = True
 
+    # File storage (resumes, CSV imports). `local` keeps files under STORAGE_LOCAL_DIR, which
+    # the API and worker must share; production uses `s3` (AWS S3, Cloudflare R2, MinIO).
+    storage_backend: Literal["local", "s3"] = "local"
+    storage_local_dir: str = "var/storage"
+    s3_bucket: str | None = None
+    s3_region: str | None = None
+    s3_endpoint_url: str | None = None
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: SecretStr | None = None
+
+    # Embeddings (all calls go through app/ai/embeddings.py). Without a key, candidates are
+    # not embedded and C3 matching falls back to filters.
+    voyage_api_key: SecretStr | None = None
+    embedding_model: str = "voyage-4"
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -91,6 +106,10 @@ class Settings(BaseSettings):
             problems.append("WEB_APP_URL must be https")
         if self.database_url == self.database_admin_url:
             problems.append("DATABASE_URL must use the restricted app role, not the owner")
+        if self.storage_backend == "local":
+            problems.append("STORAGE_BACKEND=local keeps resumes on one container's disk; use s3")
+        elif not self.s3_bucket:
+            problems.append("STORAGE_BACKEND=s3 requires S3_BUCKET")
         if problems:
             raise ValueError("Unsafe production settings: " + "; ".join(problems))
         return self

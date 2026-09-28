@@ -108,6 +108,10 @@ def run_after_commit(session: Session, callback: Callable[[], None]) -> None:
 
 @event.listens_for(Session, "after_commit")
 def _run_after_commit_callbacks(session: Session) -> None:
+    # SQLAlchemy also fires after_commit when a SAVEPOINT is released; only the real commit
+    # makes rows visible to workers.
+    if session.in_nested_transaction():
+        return
     for callback in session.info.pop("after_commit", []):
         try:
             callback()

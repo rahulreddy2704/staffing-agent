@@ -5,5 +5,20 @@ Add each new module's models here.
 
 from app.events.models import Activity
 from app.modules.auth.models import Agency, Invite, User
+from app.modules.candidates.models import (
+    Candidate,
+    CandidateEmbedding,
+    CandidateImport,
+    CandidateResume,
+)
 
-__all__ = ["Activity", "Agency", "Invite", "User"]
+__all__ = [
+    "Activity",
+    "Agency",
+    "Candidate",
+    "CandidateEmbedding",
+    "CandidateImport",
+    "CandidateResume",
+    "Invite",
+    "User",
+]

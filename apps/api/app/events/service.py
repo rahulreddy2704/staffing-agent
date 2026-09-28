@@ -1,6 +1,7 @@
 import uuid
+from collections.abc import Sequence
 
-from sqlalchemy import select, tuple_
+from sqlalchemy import and_, or_, select, tuple_
 from sqlalchemy.orm import Session
 
 from app.events.models import Activity
@@ -18,8 +19,12 @@ def list_activities(
     before_id: uuid.UUID | None = None,
     entity_type: str | None = None,
     entity_id: uuid.UUID | None = None,
+    entities: Sequence[tuple[str, uuid.UUID]] | None = None,
 ) -> list[tuple[Activity, str | None]]:
     """Newest first, with the acting user's name.
+
+    `entities` limits the list to any of several (entity_type, entity_id) pairs, e.g. a
+    candidate and its resumes.
 
     Pages backwards with `before_id` (the last id of the previous page). The cursor compares
     (occurred_at, id) because rows written in one transaction share a timestamp.
@@ -43,4 +48,10 @@ def list_activities(
         stmt = stmt.where(Activity.entity_type == entity_type)
     if entity_id is not None:
         stmt = stmt.where(Activity.entity_id == entity_id)
+    if entities is not None:
+        if not entities:
+            return []
+        stmt = stmt.where(
+            or_(*(and_(Activity.entity_type == t, Activity.entity_id == i) for t, i in entities))
+        )
     return [(row[0], row[1]) for row in db.execute(stmt)]

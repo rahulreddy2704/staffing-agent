@@ -6,6 +6,8 @@ exercised exactly as in production. Every table is truncated before each test.
 """
 
 import os
+import shutil
+import tempfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -44,6 +46,8 @@ os.environ.update(
         "WEB_APP_URL": "http://web.test",
         # Tests resend invites back to back; the cooldown has its own test.
         "INVITE_RESEND_COOLDOWN_SECONDS": "0",
+        "STORAGE_BACKEND": "local",
+        "STORAGE_LOCAL_DIR": tempfile.mkdtemp(prefix="staffpilot-test-storage-"),
     }
 )
 get_settings.cache_clear()
@@ -58,6 +62,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app.core.db import Base, get_engine  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.modules.integrations.email_sender import EmailMessage  # noqa: E402
+from tests.fakes import FakeEmbedder, FakeLLM  # noqa: E402
 from tests.support import ActivityGuard  # noqa: E402
 
 
@@ -85,6 +90,7 @@ def _migrated_database() -> Iterator[None]:
     command.upgrade(config, "head")
     yield
     get_engine().dispose()
+    shutil.rmtree(os.environ["STORAGE_LOCAL_DIR"], ignore_errors=True)
 
 
 @pytest.fixture(autouse=True)
@@ -118,6 +124,22 @@ def outbox(monkeypatch: pytest.MonkeyPatch) -> list[EmailMessage]:
 
     monkeypatch.setattr("app.modules.auth.tasks.get_email_sender", lambda: _Recorder())
     return sent
+
+
+@pytest.fixture(autouse=True)
+def llm(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
+    """Replaces the LLM for resume parsing. Tests set `llm.handler` to answer."""
+    fake = FakeLLM()
+    monkeypatch.setattr("app.modules.candidates.parsing.get_llm", lambda: fake)
+    return fake
+
+
+@pytest.fixture(autouse=True)
+def embedder(monkeypatch: pytest.MonkeyPatch) -> FakeEmbedder:
+    """Replaces the embeddings provider; records what would have been embedded."""
+    fake = FakeEmbedder()
+    monkeypatch.setattr("app.modules.candidates.embedding.get_embedder", lambda: fake)
+    return fake
 
 
 @pytest.fixture

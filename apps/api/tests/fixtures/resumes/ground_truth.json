@@ -1,0 +1,3298 @@
+[
+  {
+    "file": "r01_chloe_dubois.pdf",
+    "full_name": "Chloé Dubois",
+    "emails": [
+      "cdubois@example.com"
+    ],
+    "phones": [
+      "+18605550180"
+    ],
+    "linkedin_url": "linkedin.com/in/chloe-dubois",
+    "title": "Data Analyst",
+    "city": "Hartford",
+    "state": "CT",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Python",
+      "SQL",
+      "Scala",
+      "Apache Spark",
+      "Apache Kafka",
+      "Airflow",
+      "dbt",
+      "Hadoop",
+      "Snowflake",
+      "BigQuery",
+      "Redshift",
+      "Databricks",
+      "AWS Glue",
+      "Google Cloud Platform"
+    ],
+    "work_history": [
+      {
+        "title": "Data Analyst",
+        "company": "Ironclad Cloud LLC",
+        "start": "2024-01",
+        "end": null
+      },
+      {
+        "title": "Data Analyst",
+        "company": "Keystone Digital",
+        "start": "2021-12",
+        "end": "2023-11"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Michigan",
+        "degree": "Bachelor of Science",
+        "field_of_study": "Statistics",
+        "end_year": 2021
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r02_lauren_fitzgerald.pdf",
+    "full_name": "Lauren Fitzgerald",
+    "emails": [
+      "lauren.fitzgerald78@example.org"
+    ],
+    "phones": [
+      "+14085550190"
+    ],
+    "linkedin_url": null,
+    "title": "Picker/Packer",
+    "city": "San Jose",
+    "state": "CA",
+    "country": "US",
+    "work_authorization": "green_card",
+    "skills": [
+      "Order Fulfillment",
+      "Cycle Counting",
+      "Labeling",
+      "Lean 5S",
+      "Manhattan WMS",
+      "SAP",
+      "Box Cutter Safety",
+      "Conveyor Systems"
+    ],
+    "work_history": [
+      {
+        "title": "Picker/Packer",
+        "company": "Ironworks Manufacturing",
+        "start": "2025-04",
+        "end": null
+      },
+      {
+        "title": "Warehouse Associate",
+        "company": "Crossroads Fulfillment",
+        "start": "2024-05",
+        "end": "2025-01"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Central High School",
+        "degree": "High School Diploma",
+        "field_of_study": null,
+        "end_year": 2023
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r03_tyler_jensen.pdf",
+    "full_name": "Tyler Jensen",
+    "emails": [
+      "tyler.jensen4@example.org",
+      "tjensen@example.com"
+    ],
+    "phones": [
+      "+12055550186"
+    ],
+    "linkedin_url": "linkedin.com/in/tjensen",
+    "title": "Lead Software Engineer",
+    "city": "Birmingham",
+    "state": "AL",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Java",
+      "Go",
+      "Flask",
+      "Spring Boot",
+      "React",
+      "PostgreSQL",
+      "Docker",
+      "Kubernetes",
+      "Git",
+      "CI/CD"
+    ],
+    "work_history": [
+      {
+        "title": "Lead Software Engineer",
+        "company": "Ironclad Cloud LLC",
+        "start": "2024",
+        "end": null
+      },
+      {
+        "title": "Senior Software Engineer",
+        "company": "Brightline Data Inc.",
+        "start": "2021",
+        "end": "2024"
+      },
+      {
+        "title": "Software Engineer",
+        "company": "Cobalt Ridge Software",
+        "start": "2016",
+        "end": "2020"
+      },
+      {
+        "title": "Junior Software Developer",
+        "company": "Keystone Digital",
+        "start": "2014",
+        "end": "2016"
+      },
+      {
+        "title": "Junior Software Developer",
+        "company": "Tailspin Technologies",
+        "start": "2010",
+        "end": "2014"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Georgia Institute of Technology",
+        "degree": "B.S.",
+        "field_of_study": "Software Engineering",
+        "end_year": 2008
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r04_emily_nguyen.docx",
+    "full_name": "Emily Nguyen",
+    "emails": [
+      "emilynguyen@example.org"
+    ],
+    "phones": [
+      "+12065550149"
+    ],
+    "linkedin_url": "linkedin.com/in/enguyen",
+    "title": "DevOps Engineer",
+    "city": "Seattle",
+    "state": "WA",
+    "country": "US",
+    "work_authorization": "h4_ead",
+    "skills": [
+      "Azure",
+      "GCP",
+      "Ansible",
+      "Docker",
+      "Kubernetes",
+      "Helm",
+      "Jenkins",
+      "Prometheus",
+      "Datadog"
+    ],
+    "work_history": [
+      {
+        "title": "DevOps Engineer",
+        "company": "Fabrikam Software",
+        "start": "2025-02",
+        "end": "2026-04"
+      },
+      {
+        "title": "DevOps Engineer",
+        "company": "Contoso Systems",
+        "start": "2023-03",
+        "end": "2024-11"
+      },
+      {
+        "title": "Systems Administrator",
+        "company": "Contoso Systems",
+        "start": "2020-03",
+        "end": "2023-02"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Florida International University",
+        "degree": "B.S.",
+        "field_of_study": "Computer Science",
+        "end_year": 2019
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r05_deshawn_carter.docx",
+    "full_name": "DeShawn Carter",
+    "emails": [
+      "deshawn_c@example.org"
+    ],
+    "phones": [
+      "+16145550154"
+    ],
+    "linkedin_url": "linkedin.com/in/deshawn-carter-a7cc",
+    "title": "Electrical Engineer",
+    "city": "Columbus",
+    "state": "OH",
+    "country": "US",
+    "work_authorization": "h1b",
+    "skills": [
+      "Altium Designer",
+      "AutoCAD Electrical",
+      "PCB Layout",
+      "PLC Programming",
+      "Power Distribution",
+      "Motor Controls",
+      "NEC",
+      "MATLAB",
+      "Simulink",
+      "LabVIEW",
+      "Embedded C",
+      "Microcontrollers"
+    ],
+    "work_history": [
+      {
+        "title": "Electrical Engineer",
+        "company": "Vector Dynamics",
+        "start": "2025-09",
+        "end": null
+      },
+      {
+        "title": "Electrical Engineer",
+        "company": "Allied Thermal Systems",
+        "start": "2024-03",
+        "end": "2025-06"
+      },
+      {
+        "title": "Electrical Engineering Co-op",
+        "company": "Beacon Grid Services",
+        "start": "2022-09",
+        "end": "2024-01"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Colorado Boulder",
+        "degree": "M.S.",
+        "field_of_study": "Electrical Engineering",
+        "end_year": null
+      },
+      {
+        "institution": "Ohio State University",
+        "degree": "Bachelor of Science",
+        "field_of_study": "Electrical and Computer Engineering",
+        "end_year": 2022
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Six Sigma Green Belt",
+        "issuer": null,
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r06_patrick_sullivan.pdf",
+    "full_name": "Patrick Sullivan",
+    "emails": [
+      "patrick.sullivan4@example.com"
+    ],
+    "phones": [
+      "+17135550184"
+    ],
+    "linkedin_url": "linkedin.com/in/patricksullivan",
+    "title": "Customer Service Representative",
+    "city": "Houston",
+    "state": "TX",
+    "country": "US",
+    "work_authorization": "l2_ead",
+    "skills": [
+      "Call Handling",
+      "Complaint Resolution",
+      "Upselling",
+      "Salesforce Service Cloud",
+      "Microsoft Office"
+    ],
+    "work_history": [
+      {
+        "title": "Customer Service Representative",
+        "company": "Everline Property Management",
+        "start": "2024-01",
+        "end": null
+      },
+      {
+        "title": "Retail Sales Associate",
+        "company": "Bluebird Wireless",
+        "start": "2020-02",
+        "end": "2023-11"
+      },
+      {
+        "title": "Retail Sales Associate",
+        "company": "Maple Street Credit Union",
+        "start": "2018-11",
+        "end": "2019-11"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Austin Community College",
+        "degree": "Associate of Arts",
+        "field_of_study": "General Studies",
+        "end_year": 2016
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Microsoft Office Specialist: Excel Associate",
+        "issuer": "Microsoft",
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r07_rebecca_stein.pdf",
+    "full_name": "Rebecca Stein",
+    "emails": [
+      "rebecca.stein@example.com"
+    ],
+    "phones": [
+      "+18015550100"
+    ],
+    "linkedin_url": "linkedin.com/in/rebecca-stein-b43b",
+    "title": "Warehouse Lead",
+    "city": "Salt Lake City",
+    "state": "UT",
+    "country": "US",
+    "work_authorization": "us_citizen",
+    "skills": [
+      "Sit-Down Forklift",
+      "Pallet Jack",
+      "Loading/Unloading",
+      "Cycle Counting",
+      "RF Scanning",
+      "OSHA Compliance",
+      "Hazmat Handling"
+    ],
+    "work_history": [
+      {
+        "title": "Warehouse Lead",
+        "company": "Ironworks Manufacturing",
+        "start": "2023-04",
+        "end": "2025-09"
+      },
+      {
+        "title": "Warehouse Lead",
+        "company": "Crossroads Fulfillment",
+        "start": "2018-09",
+        "end": "2022-04"
+      },
+      {
+        "title": "Warehouse Lead",
+        "company": "Titan Machining",
+        "start": "2014-05",
+        "end": "2018-08"
+      },
+      {
+        "title": "Forklift Operator II",
+        "company": "Great Plains Logistics",
+        "start": "2009-09",
+        "end": "2014-03"
+      },
+      {
+        "title": "Forklift Operator II",
+        "company": "Riverside Cold Storage",
+        "start": "2008-05",
+        "end": "2009-07"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Salt Lake Community College",
+        "degree": "GED",
+        "field_of_study": null,
+        "end_year": 2007
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r08_samantha_reyes.docx",
+    "full_name": "Samantha Reyes",
+    "emails": [
+      "samantha.reyes22@example.net"
+    ],
+    "phones": [
+      "+16195550176"
+    ],
+    "linkedin_url": "linkedin.com/in/sreyes",
+    "title": "Accounting Manager",
+    "city": "San Diego",
+    "state": "CA",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "GAAP",
+      "Month-End Close",
+      "Account Reconciliation",
+      "Journal Entries",
+      "Accounts Payable",
+      "Accounts Receivable",
+      "Fixed Assets",
+      "Audit Preparation",
+      "NetSuite",
+      "SAP",
+      "Sage Intacct",
+      "Microsoft Excel"
+    ],
+    "work_history": [
+      {
+        "title": "Accounting Manager",
+        "company": "Prairie State Bank",
+        "start": "2023-06",
+        "end": null
+      },
+      {
+        "title": "Accounting Manager",
+        "company": "Blue Ash Holdings",
+        "start": "2020-10",
+        "end": "2023-04"
+      },
+      {
+        "title": "Senior Accountant",
+        "company": "Sterling Crest Capital",
+        "start": "2018-04",
+        "end": "2021-02"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Georgia Institute of Technology",
+        "degree": "Bachelor of Business Administration",
+        "field_of_study": "Accounting",
+        "end_year": 2018
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Public Accountant (CPA)",
+        "issuer": null,
+        "year": 2019
+      },
+      {
+        "name": "Certified Management Accountant (CMA)",
+        "issuer": null,
+        "year": 2020
+      }
+    ]
+  },
+  {
+    "file": "r09_rachel_goldberg.docx",
+    "full_name": "Rachel Goldberg",
+    "emails": [
+      "rachel_g@example.org"
+    ],
+    "phones": [
+      "+14125550112"
+    ],
+    "linkedin_url": "linkedin.com/in/rachelgoldberg",
+    "title": "Senior Mechanical Engineer",
+    "city": "Pittsburgh",
+    "state": "PA",
+    "country": "US",
+    "work_authorization": "gc_ead",
+    "skills": [
+      "SolidWorks",
+      "AutoCAD",
+      "Creo",
+      "CATIA",
+      "GD&T",
+      "ANSYS",
+      "MATLAB",
+      "Lean Manufacturing",
+      "Sheet Metal Design",
+      "Injection Molding"
+    ],
+    "work_history": [
+      {
+        "title": "Senior Mechanical Engineer",
+        "company": "Helix Automation",
+        "start": "2024-05",
+        "end": null
+      },
+      {
+        "title": "Mechanical Engineer",
+        "company": "Cascade HVAC Engineering",
+        "start": "2021-10",
+        "end": "2024-02"
+      },
+      {
+        "title": "Mechanical Engineering Intern",
+        "company": "Granite Power & Controls",
+        "start": "2017-05",
+        "end": "2021-08"
+      },
+      {
+        "title": "Mechanical Engineering Intern",
+        "company": "Northstar Aerospace Components",
+        "start": "2016-01",
+        "end": "2017-02"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Indiana University",
+        "degree": "M.S.",
+        "field_of_study": "Mechanical Engineering",
+        "end_year": 2021
+      },
+      {
+        "institution": "University of Minnesota",
+        "degree": "B.S.",
+        "field_of_study": "Mechanical Engineering",
+        "end_year": 2015
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r10_olusegun_adeyemi.docx",
+    "full_name": "Olusegun Adeyemi",
+    "emails": [
+      "olusegunadeyemi@example.org"
+    ],
+    "phones": [
+      "+16025550145"
+    ],
+    "linkedin_url": null,
+    "title": "Certified Nursing Assistant",
+    "city": "Phoenix",
+    "state": "AZ",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Vital Signs",
+      "ADL Assistance",
+      "Infection Control",
+      "Charting",
+      "CPR",
+      "Hoyer Lift"
+    ],
+    "work_history": [
+      {
+        "title": "Certified Nursing Assistant",
+        "company": "Northgate Urgent Care",
+        "start": "2023-07",
+        "end": null
+      },
+      {
+        "title": "Caregiver",
+        "company": "Northgate Urgent Care",
+        "start": "2019-07",
+        "end": "2023-06"
+      },
+      {
+        "title": "Caregiver",
+        "company": "Harmony Home Health",
+        "start": "2016-04",
+        "end": "2019-06"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Salt Lake Community College",
+        "degree": "GED",
+        "field_of_study": null,
+        "end_year": 2016
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Nursing Assistant (CNA)",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "CPR and First Aid",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "Basic Life Support (BLS)",
+        "issuer": null,
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r11_lakshmi_iyer.pdf",
+    "full_name": "Lakshmi Iyer",
+    "emails": [
+      "liyer@example.com"
+    ],
+    "phones": [
+      "+12105550172"
+    ],
+    "linkedin_url": "linkedin.com/in/lakshmi-iyer",
+    "title": "Medical Coder",
+    "city": "San Antonio",
+    "state": "TX",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "CPT",
+      "HCPCS Level II",
+      "E/M Coding",
+      "Medical Terminology",
+      "Claims Review",
+      "Charge Entry",
+      "3M Encoder",
+      "Epic",
+      "Cerner"
+    ],
+    "work_history": [
+      {
+        "title": "Medical Coder",
+        "company": "Riverbend Regional Medical Center",
+        "start": "2024",
+        "end": null
+      },
+      {
+        "title": "Medical Records Clerk",
+        "company": "Lakeside Family Clinic",
+        "start": "2022",
+        "end": "2023"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Miami Dade College",
+        "degree": "Certificate",
+        "field_of_study": "Medical Billing and Coding",
+        "end_year": 2021
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Professional Coder (CPC)",
+        "issuer": "AAPC",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "file": "r12_mai_pham.docx",
+    "full_name": "Mai Pham",
+    "emails": [
+      "mai.pham@example.net"
+    ],
+    "phones": [
+      "+18135550134"
+    ],
+    "linkedin_url": "linkedin.com/in/maipham",
+    "title": "Customer Service Team Lead",
+    "city": "Tampa",
+    "state": "FL",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Call Handling",
+      "Order Processing",
+      "Complaint Resolution",
+      "Upselling",
+      "Data Entry",
+      "Zendesk",
+      "Salesforce Service Cloud",
+      "Five9",
+      "Freshdesk",
+      "Microsoft Office"
+    ],
+    "work_history": [
+      {
+        "title": "Customer Service Team Lead",
+        "company": "Horizon Telecom Services",
+        "start": "2025-11",
+        "end": null
+      },
+      {
+        "title": "Senior Customer Service Representative",
+        "company": "Clearview Realty",
+        "start": "2022-11",
+        "end": "2025-08"
+      },
+      {
+        "title": "Customer Service Representative",
+        "company": "Oakmont Consulting",
+        "start": "2018-04",
+        "end": "2022-08"
+      },
+      {
+        "title": "Retail Sales Associate",
+        "company": "Pioneer Mutual",
+        "start": "2017-04",
+        "end": "2018-02"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Houston Community College",
+        "degree": "Associate of Arts",
+        "field_of_study": "General Studies",
+        "end_year": 2017
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Microsoft Office Specialist: Excel Associate",
+        "issuer": null,
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r13_siobhan_murphy.pdf",
+    "full_name": "Siobhan Murphy",
+    "emails": [
+      "siobhan.murphy@example.org"
+    ],
+    "phones": [
+      "+13035550169"
+    ],
+    "linkedin_url": "linkedin.com/in/smurphy",
+    "title": "Senior Executive Assistant",
+    "city": "Denver",
+    "state": "CO",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Calendar Management",
+      "Travel Coordination",
+      "Expense Reports",
+      "Meeting Planning",
+      "Microsoft Outlook",
+      "Microsoft Excel",
+      "PowerPoint",
+      "Zoom"
+    ],
+    "work_history": [
+      {
+        "title": "Senior Executive Assistant",
+        "company": "Maple Street Credit Union",
+        "start": "2025-02",
+        "end": null
+      },
+      {
+        "title": "Senior Executive Assistant",
+        "company": "Everline Property Management",
+        "start": "2020-07",
+        "end": "2024-12"
+      },
+      {
+        "title": "Executive Assistant",
+        "company": "Bluebird Wireless",
+        "start": "2019-04",
+        "end": "2020-06"
+      },
+      {
+        "title": "Administrative Assistant",
+        "company": "Hollis & Park LLP",
+        "start": "2015-11",
+        "end": "2019-01"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Arizona State University",
+        "degree": "Bachelor of Arts",
+        "field_of_study": "English",
+        "end_year": 2015
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Administrative Professional (CAP)",
+        "issuer": null,
+        "year": 2017
+      },
+      {
+        "name": "Microsoft Office Specialist: Excel Associate",
+        "issuer": null,
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "file": "r14_aisha_bello.docx",
+    "full_name": "Aisha Bello",
+    "emails": [
+      "aisha.bello@example.net"
+    ],
+    "phones": [
+      "+12165550137"
+    ],
+    "linkedin_url": "linkedin.com/in/abello",
+    "title": "Project Coordinator",
+    "city": "Cleveland",
+    "state": "OH",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Waterfall",
+      "Kanban",
+      "Risk Management",
+      "Budget Management",
+      "Stakeholder Management",
+      "Resource Planning",
+      "MS Project",
+      "JIRA",
+      "Smartsheet",
+      "Asana",
+      "Confluence"
+    ],
+    "work_history": [
+      {
+        "title": "Project Coordinator",
+        "company": "Brightline Data Inc.",
+        "start": "2024-12",
+        "end": "2026-06"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Utah",
+        "degree": "B.S.",
+        "field_of_study": "Business Administration",
+        "end_year": 2023
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Project Management Professional (PMP)",
+        "issuer": null,
+        "year": 2026
+      },
+      {
+        "name": "Certified ScrumMaster (CSM)",
+        "issuer": null,
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "file": "r15_dmitri_volkov.pdf",
+    "full_name": "Dmitri Volkov",
+    "emails": [
+      "dmitrivolkov@example.org"
+    ],
+    "phones": [
+      "+18165550114"
+    ],
+    "linkedin_url": "linkedin.com/in/dmitrivolkov",
+    "title": "Forklift Operator II",
+    "city": null,
+    "state": null,
+    "country": null,
+    "work_authorization": null,
+    "skills": [
+      "Stand-Up Reach Truck",
+      "Order Picker",
+      "Pallet Jack",
+      "Clamp Truck",
+      "RF Scanning",
+      "OSHA Compliance",
+      "Hazmat Handling"
+    ],
+    "work_history": [
+      {
+        "title": "Forklift Operator II",
+        "company": "Crossroads Fulfillment",
+        "start": "2024-07",
+        "end": null
+      },
+      {
+        "title": "Forklift Operator",
+        "company": "Crossroads Fulfillment",
+        "start": "2023-04",
+        "end": "2024-06"
+      },
+      {
+        "title": "Forklift Operator",
+        "company": "Keystone Fabrication",
+        "start": "2020-03",
+        "end": "2023-03"
+      },
+      {
+        "title": "Warehouse Associate",
+        "company": "Precision Tool & Die",
+        "start": "2017-10",
+        "end": "2020-02"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Lincoln High School",
+        "degree": "High School Diploma",
+        "field_of_study": null,
+        "end_year": 2017
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Forklift Operator",
+        "issuer": null,
+        "year": 2023
+      }
+    ]
+  },
+  {
+    "file": "r16_marcus_washington.pdf",
+    "full_name": "Marcus Washington",
+    "emails": [
+      "marcus.washington12@example.org"
+    ],
+    "phones": [],
+    "linkedin_url": null,
+    "title": "Senior Executive Assistant",
+    "city": "Memphis",
+    "state": "TN",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Calendar Management",
+      "Travel Coordination",
+      "Expense Reports",
+      "Microsoft Outlook",
+      "Microsoft Excel",
+      "PowerPoint",
+      "Concur",
+      "Zoom",
+      "Google Workspace",
+      "Salesforce"
+    ],
+    "work_history": [
+      {
+        "title": "Senior Executive Assistant",
+        "company": "Brightwater Insurance Group",
+        "start": "2024-10",
+        "end": null
+      },
+      {
+        "title": "Executive Assistant",
+        "company": "Brightwater Insurance Group",
+        "start": "2024-03",
+        "end": "2024-09"
+      },
+      {
+        "title": "Executive Assistant",
+        "company": "Lantern Home Goods",
+        "start": "2022-01",
+        "end": "2024-01"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Ohio State University",
+        "degree": "Bachelor of Arts",
+        "field_of_study": "English",
+        "end_year": 2021
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Administrative Professional (CAP)",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "Microsoft Office Specialist: Excel Associate",
+        "issuer": null,
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r17_maria_garcia.pdf",
+    "full_name": "Maria Garcia",
+    "emails": [
+      "mariagarcia@example.com"
+    ],
+    "phones": [
+      "+12145550197"
+    ],
+    "linkedin_url": "linkedin.com/in/mariagarcia",
+    "title": "Senior QA Automation Engineer",
+    "city": "Dallas",
+    "state": "TX",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Selenium",
+      "Cypress",
+      "Playwright",
+      "Appium",
+      "JavaScript",
+      "Python",
+      "JIRA",
+      "Postman",
+      "Regression Testing",
+      "API Testing",
+      "Agile"
+    ],
+    "work_history": [
+      {
+        "title": "Senior QA Automation Engineer",
+        "company": "Fabrikam Software",
+        "start": "2025-06",
+        "end": null
+      },
+      {
+        "title": "QA Automation Engineer",
+        "company": "Tailspin Technologies",
+        "start": "2024-01",
+        "end": "2025-03"
+      },
+      {
+        "title": "QA Analyst",
+        "company": "Keystone Digital",
+        "start": "2020-02",
+        "end": "2023-12"
+      },
+      {
+        "title": "QA Tester",
+        "company": "Harborview Analytics",
+        "start": "2018-10",
+        "end": "2020-01"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Minnesota",
+        "degree": "M.S.",
+        "field_of_study": "Computer Science",
+        "end_year": 2023
+      },
+      {
+        "institution": "Rutgers University",
+        "degree": "Bachelor of Arts",
+        "field_of_study": "Economics",
+        "end_year": null
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified ScrumMaster (CSM)",
+        "issuer": null,
+        "year": 2024
+      },
+      {
+        "name": "ISTQB Certified Tester Foundation Level",
+        "issuer": null,
+        "year": 2023
+      }
+    ]
+  },
+  {
+    "file": "r18_tomas_ruiz.docx",
+    "full_name": "Tomás Ruiz",
+    "emails": [
+      "tomas.ruiz96@example.net"
+    ],
+    "phones": [
+      "+14075550126"
+    ],
+    "linkedin_url": "linkedin.com/in/tomas-ruiz-e397",
+    "title": "Lead Data Engineer",
+    "city": "Orlando",
+    "state": "FL",
+    "country": "US",
+    "work_authorization": "opt_ead",
+    "skills": [
+      "Python",
+      "SQL",
+      "Scala",
+      "Apache Spark",
+      "Airflow",
+      "dbt",
+      "Hadoop",
+      "Snowflake",
+      "BigQuery",
+      "Redshift",
+      "AWS Glue",
+      "Azure Data Factory",
+      "Google Cloud Platform"
+    ],
+    "work_history": [
+      {
+        "title": "Lead Data Engineer",
+        "company": "Northwind Labs",
+        "start": "2024-07",
+        "end": null
+      },
+      {
+        "title": "Lead Data Engineer",
+        "company": "Cobalt Ridge Software",
+        "start": "2024-05",
+        "end": "2024-12"
+      },
+      {
+        "title": "Senior Data Engineer",
+        "company": "Brightline Data Inc.",
+        "start": "2023-05",
+        "end": "2024-09"
+      },
+      {
+        "title": "Data Engineer",
+        "company": "Meridian Softworks",
+        "start": "2022-05",
+        "end": "2023-04"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Purdue University",
+        "degree": "Master of Science",
+        "field_of_study": "Business Analytics",
+        "end_year": 2026
+      },
+      {
+        "institution": "Texas A&M University",
+        "degree": "B.S.",
+        "field_of_study": "Computer Science",
+        "end_year": null
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Microsoft Certified: Azure Data Engineer Associate",
+        "issuer": "Microsoft",
+        "year": null
+      },
+      {
+        "name": "SnowPro Core Certification",
+        "issuer": "Snowflake",
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r19_kwame_mensah.pdf",
+    "full_name": "Kwame Mensah",
+    "emails": [
+      "kmensah@example.com"
+    ],
+    "phones": [
+      "+19165550159"
+    ],
+    "linkedin_url": "linkedin.com/in/kwame-mensah-5e4c",
+    "title": "Warehouse Associate",
+    "city": "Sacramento",
+    "state": "CA",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Order Fulfillment",
+      "RF Scanning",
+      "SAP",
+      "Pallet Jack",
+      "Conveyor Systems"
+    ],
+    "work_history": [
+      {
+        "title": "Warehouse Associate",
+        "company": "Riverside Cold Storage",
+        "start": "2023-03",
+        "end": "2025-10"
+      },
+      {
+        "title": "Warehouse Associate",
+        "company": "Crossroads Fulfillment",
+        "start": "2021-04",
+        "end": "2023-02"
+      },
+      {
+        "title": "Seasonal Warehouse Associate",
+        "company": "Titan Machining",
+        "start": "2019-02",
+        "end": "2021-02"
+      }
+    ],
+    "education": [],
+    "certifications": [
+      {
+        "name": "OSHA 10-Hour General Industry",
+        "issuer": "OSHA",
+        "year": 2021
+      }
+    ]
+  },
+  {
+    "file": "r20_ahmed_hassan.pdf",
+    "full_name": "Ahmed Hassan",
+    "emails": [
+      "ahassan@example.com"
+    ],
+    "phones": [
+      "+12085550138"
+    ],
+    "linkedin_url": "linkedin.com/in/ahmed-hassan-891d",
+    "title": "Medical Assistant",
+    "city": "Boise",
+    "state": "ID",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Phlebotomy",
+      "EKG",
+      "Injections",
+      "Specimen Collection",
+      "Patient Intake",
+      "Epic"
+    ],
+    "work_history": [
+      {
+        "title": "Medical Assistant",
+        "company": "Golden Oak Senior Living",
+        "start": "2024",
+        "end": null
+      },
+      {
+        "title": "Front Desk Receptionist",
+        "company": "St. Brigid Medical Center",
+        "start": "2020",
+        "end": "2024"
+      },
+      {
+        "title": "Front Desk Receptionist",
+        "company": "Northgate Urgent Care",
+        "start": "2017",
+        "end": "2020"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Miami Dade College",
+        "degree": "Associate of Applied Science",
+        "field_of_study": "Medical Assisting",
+        "end_year": 2017
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r21_grace_kim.pdf",
+    "full_name": "Grace Kim",
+    "emails": [
+      "gracekim@example.com"
+    ],
+    "phones": [
+      "+15055550131",
+      "+15055550183"
+    ],
+    "linkedin_url": "linkedin.com/in/grace-kim-f5e5",
+    "title": "CNC Setup Machinist",
+    "city": "Albuquerque",
+    "state": "NM",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Mazak",
+      "Mastercam",
+      "Blueprint Reading",
+      "SolidWorks",
+      "Setup & Changeover"
+    ],
+    "work_history": [
+      {
+        "title": "CNC Setup Machinist",
+        "company": "Summit Packaging Co.",
+        "start": "2025-10",
+        "end": null
+      },
+      {
+        "title": "CNC Machinist",
+        "company": "Crossroads Fulfillment",
+        "start": "2024-09",
+        "end": "2025-09"
+      },
+      {
+        "title": "CNC Operator",
+        "company": "Titan Machining",
+        "start": "2021-04",
+        "end": "2024-06"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Miami Dade College",
+        "degree": "Certificate",
+        "field_of_study": "CNC Machining",
+        "end_year": 2019
+      }
+    ],
+    "certifications": [
+      {
+        "name": "OSHA 10-Hour General Industry",
+        "issuer": "OSHA",
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r22_luis_ortega.pdf",
+    "full_name": "Luis Ortega",
+    "emails": [
+      "lortega@example.org"
+    ],
+    "phones": [
+      "+13055550181"
+    ],
+    "linkedin_url": "linkedin.com/in/luis-ortega-fabe",
+    "title": "Senior Accounts Payable Specialist",
+    "city": "Miami",
+    "state": "FL",
+    "country": "US",
+    "work_authorization": "us_citizen",
+    "skills": [
+      "Three-Way Matching",
+      "Vendor Reconciliation",
+      "Month-End Close",
+      "General Ledger",
+      "QuickBooks",
+      "SAP",
+      "Oracle NetSuite",
+      "Coupa"
+    ],
+    "work_history": [
+      {
+        "title": "Senior Accounts Payable Specialist",
+        "company": "Hollis & Park LLP",
+        "start": "2024-09",
+        "end": "2025-12"
+      },
+      {
+        "title": "Accounts Payable Specialist",
+        "company": "Horizon Telecom Services",
+        "start": "2024-01",
+        "end": "2024-08"
+      },
+      {
+        "title": "Accounts Payable Clerk",
+        "company": "Clearview Realty",
+        "start": "2020-02",
+        "end": "2023-11"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Salt Lake Community College",
+        "degree": "Associate of Applied Science",
+        "field_of_study": "Accounting",
+        "end_year": null
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Microsoft Office Specialist: Excel Associate",
+        "issuer": "Microsoft",
+        "year": 2025
+      },
+      {
+        "name": "Certified Accounts Payable Specialist (CAPS)",
+        "issuer": "Institute of Finance & Management",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "file": "r23_omar_farouk.docx",
+    "full_name": "Omar Farouk",
+    "emails": [
+      "omar.farouk4@example.net",
+      "omar.farouk@example.com"
+    ],
+    "phones": [
+      "+16125550178"
+    ],
+    "linkedin_url": "linkedin.com/in/omar-farouk-ab79",
+    "title": "Staff Accountant",
+    "city": "Minneapolis",
+    "state": "MN",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "GAAP",
+      "Month-End Close",
+      "Account Reconciliation",
+      "Accounts Payable",
+      "Accounts Receivable",
+      "Audit Preparation",
+      "QuickBooks",
+      "NetSuite",
+      "SAP",
+      "Sage Intacct",
+      "Microsoft Excel"
+    ],
+    "work_history": [
+      {
+        "title": "Staff Accountant",
+        "company": "Ledgerwise CPAs",
+        "start": "2025-06",
+        "end": null
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Colorado Boulder",
+        "degree": "B.S.",
+        "field_of_study": "Accounting",
+        "end_year": 2025
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r24_erik_lindqvist.pdf",
+    "full_name": "Erik Lindqvist",
+    "emails": [
+      "erik_l@example.com"
+    ],
+    "phones": [
+      "+13175550143"
+    ],
+    "linkedin_url": null,
+    "title": "Senior Software Engineer",
+    "city": "Indianapolis",
+    "state": "IN",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Java",
+      "TypeScript",
+      "Django",
+      "Flask",
+      "Spring Boot",
+      "Redis",
+      "MongoDB",
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform",
+      "CI/CD"
+    ],
+    "work_history": [
+      {
+        "title": "Senior Software Engineer",
+        "company": "Silverpine Technologies",
+        "start": "2024-06",
+        "end": null
+      },
+      {
+        "title": "Senior Software Engineer",
+        "company": "Keystone Digital",
+        "start": "2020-07",
+        "end": "2024-04"
+      },
+      {
+        "title": "Software Engineer",
+        "company": "Meridian Softworks",
+        "start": "2015-11",
+        "end": "2019-11"
+      },
+      {
+        "title": "Junior Software Developer",
+        "company": "Meridian Softworks",
+        "start": "2011-08",
+        "end": "2015-10"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Arizona State University",
+        "degree": "B.S.",
+        "field_of_study": "Software Engineering",
+        "end_year": 2009
+      }
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified Developer - Associate",
+        "issuer": null,
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "file": "r25_keisha_morgan-wells.pdf",
+    "full_name": "Keisha Morgan-Wells",
+    "emails": [
+      "kmorgan-wells@example.com"
+    ],
+    "phones": [
+      "+19735550188"
+    ],
+    "linkedin_url": "linkedin.com/in/keishamorgan-wells",
+    "title": "Senior Mechanical Engineer",
+    "city": "Newark",
+    "state": "NJ",
+    "country": "US",
+    "work_authorization": "h1b",
+    "skills": [
+      "AutoCAD",
+      "Creo",
+      "GD&T",
+      "DFM",
+      "FEA",
+      "Tolerance Analysis",
+      "Root Cause Analysis",
+      "Lean Manufacturing",
+      "Sheet Metal Design"
+    ],
+    "work_history": [
+      {
+        "title": "Senior Mechanical Engineer",
+        "company": "Voltline Electric",
+        "start": "2024",
+        "end": null
+      },
+      {
+        "title": "Mechanical Engineer",
+        "company": "Ridgeway Industrial Equipment",
+        "start": "2021",
+        "end": "2024"
+      },
+      {
+        "title": "Mechanical Engineering Intern",
+        "company": "Beacon Grid Services",
+        "start": "2018",
+        "end": "2020"
+      },
+      {
+        "title": "Mechanical Engineering Intern",
+        "company": "Allied Thermal Systems",
+        "start": "2015",
+        "end": "2018"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Arizona State University",
+        "degree": "Bachelor of Science",
+        "field_of_study": "Mechanical Engineering",
+        "end_year": 2015
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r26_hannah_schmidt.docx",
+    "full_name": "Hannah Schmidt",
+    "emails": [
+      "hannah.schmidt@example.org"
+    ],
+    "phones": [
+      "+15125550194"
+    ],
+    "linkedin_url": "linkedin.com/in/hschmidt",
+    "title": "Certified Nursing Assistant",
+    "city": "Austin",
+    "state": "TX",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Vital Signs",
+      "Patient Transfers",
+      "Dementia Care",
+      "Charting",
+      "Hoyer Lift",
+      "PointClickCare"
+    ],
+    "work_history": [
+      {
+        "title": "Certified Nursing Assistant",
+        "company": "Riverbend Regional Medical Center",
+        "start": "2023-12",
+        "end": null
+      }
+    ],
+    "education": [
+      {
+        "institution": "Tarrant County College",
+        "degree": "Certificate",
+        "field_of_study": "Nursing Assistant",
+        "end_year": 2023
+      }
+    ],
+    "certifications": [
+      {
+        "name": "CPR and First Aid",
+        "issuer": "American Red Cross",
+        "year": 2024
+      },
+      {
+        "name": "Basic Life Support (BLS)",
+        "issuer": "American Heart Association",
+        "year": 2024
+      }
+    ]
+  },
+  {
+    "file": "r27_sofia_rossi.pdf",
+    "full_name": "Sofia Rossi",
+    "emails": [
+      "sofiarossi@example.org"
+    ],
+    "phones": [
+      "+16165550156"
+    ],
+    "linkedin_url": "linkedin.com/in/sofia-rossi",
+    "title": "Electrical Engineering Manager",
+    "city": "Grand Rapids",
+    "state": "MI",
+    "country": "US",
+    "work_authorization": "us_citizen",
+    "skills": [
+      "Altium Designer",
+      "OrCAD",
+      "AutoCAD Electrical",
+      "PCB Layout",
+      "Circuit Design",
+      "PLC Programming",
+      "Power Distribution",
+      "Motor Controls",
+      "NEC",
+      "MATLAB",
+      "Simulink",
+      "SPICE",
+      "Embedded C"
+    ],
+    "work_history": [
+      {
+        "title": "Electrical Engineering Manager",
+        "company": "Cascade HVAC Engineering",
+        "start": "2022-08",
+        "end": "2025-10"
+      },
+      {
+        "title": "Electrical Engineering Manager",
+        "company": "Helix Automation",
+        "start": "2020-10",
+        "end": "2021-09"
+      },
+      {
+        "title": "Senior Electrical Engineer",
+        "company": "Vector Dynamics",
+        "start": "2019-09",
+        "end": "2020-09"
+      },
+      {
+        "title": "Electrical Engineer",
+        "company": "Granite Power & Controls",
+        "start": "2017-05",
+        "end": "2019-01"
+      },
+      {
+        "title": "Electrical Engineer",
+        "company": "Allied Thermal Systems",
+        "start": "2015-12",
+        "end": "2017-03"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Arizona State University",
+        "degree": "B.S.",
+        "field_of_study": "Electrical Engineering",
+        "end_year": 2015
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r28_jamal_robinson.docx",
+    "full_name": "Jamal Robinson",
+    "emails": [
+      "jamal.robinson3@example.net",
+      "jrobinson@example.com"
+    ],
+    "phones": [
+      "+16155550166"
+    ],
+    "linkedin_url": "linkedin.com/in/jrobinson",
+    "title": "Nurse Manager",
+    "city": "Nashville",
+    "state": "TN",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Patient Assessment",
+      "IV Therapy",
+      "Wound Care",
+      "Telemetry",
+      "Patient Education",
+      "Care Planning",
+      "Epic",
+      "Meditech",
+      "ICU",
+      "Emergency Care"
+    ],
+    "work_history": [
+      {
+        "title": "Nurse Manager",
+        "company": "Riverbend Regional Medical Center",
+        "start": "2025-10",
+        "end": null
+      },
+      {
+        "title": "Nurse Manager",
+        "company": "Harmony Home Health",
+        "start": "2023-02",
+        "end": "2025-09"
+      },
+      {
+        "title": "Nurse Manager",
+        "company": "Lakeside Family Clinic",
+        "start": "2020-03",
+        "end": "2022-11"
+      },
+      {
+        "title": "Charge Nurse",
+        "company": "St. Brigid Medical Center",
+        "start": "2016-04",
+        "end": "2020-01"
+      },
+      {
+        "title": "Charge Nurse",
+        "company": "Northgate Urgent Care",
+        "start": "2013-08",
+        "end": "2016-01"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Phoenix College",
+        "degree": "Associate of Science",
+        "field_of_study": "Nursing",
+        "end_year": 2012
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Emergency Nurse (CEN)",
+        "issuer": "Board of Certification for Emergency Nursing",
+        "year": 2025
+      },
+      {
+        "name": "Basic Life Support (BLS)",
+        "issuer": "American Heart Association",
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "file": "r29_zainab_okafor.pdf",
+    "full_name": "Zainab Okafor",
+    "emails": [
+      "zokafor@example.net"
+    ],
+    "phones": [
+      "+15035550151"
+    ],
+    "linkedin_url": "linkedin.com/in/zainabokafor",
+    "title": "Software Engineer",
+    "city": "Portland",
+    "state": "OR",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "TypeScript",
+      "Go",
+      "JavaScript",
+      "React",
+      "FastAPI",
+      "PostgreSQL",
+      "MySQL",
+      "Docker",
+      "Terraform",
+      "Git"
+    ],
+    "work_history": [
+      {
+        "title": "Software Engineer",
+        "company": "Harborview Analytics",
+        "start": "2025-07",
+        "end": null
+      },
+      {
+        "title": "Junior Software Developer",
+        "company": "Meridian Softworks",
+        "start": "2024-05",
+        "end": "2025-04"
+      },
+      {
+        "title": "Junior Software Developer",
+        "company": "Ironclad Cloud LLC",
+        "start": "2022-07",
+        "end": "2024-04"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Pittsburgh",
+        "degree": "Bachelor of Science",
+        "field_of_study": "Computer Science",
+        "end_year": 2022
+      }
+    ],
+    "certifications": [
+      {
+        "name": "AWS Certified Solutions Architect - Associate",
+        "issuer": null,
+        "year": 2025
+      },
+      {
+        "name": "Certified Kubernetes Administrator (CKA)",
+        "issuer": null,
+        "year": 2023
+      },
+      {
+        "name": "AWS Certified Developer - Associate",
+        "issuer": null,
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "file": "r30_daniel_cohen.pdf",
+    "full_name": "Daniel Cohen",
+    "emails": [
+      "daniel.cohen13@example.net"
+    ],
+    "phones": [
+      "+13135550132"
+    ],
+    "linkedin_url": "linkedin.com/in/daniel-cohen-17f2",
+    "title": "Systems Administrator",
+    "city": "Detroit",
+    "state": "MI",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "AWS",
+      "Terraform",
+      "Ansible",
+      "Docker",
+      "Jenkins",
+      "GitHub Actions",
+      "Datadog",
+      "Python"
+    ],
+    "work_history": [
+      {
+        "title": "Systems Administrator",
+        "company": "Tailspin Technologies",
+        "start": "2025-06",
+        "end": null
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Washington",
+        "degree": "B.S.",
+        "field_of_study": "Computer Science",
+        "end_year": 2025
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Kubernetes Administrator (CKA)",
+        "issuer": "The Linux Foundation",
+        "year": null
+      },
+      {
+        "name": "AWS Certified Solutions Architect - Associate",
+        "issuer": "Amazon Web Services",
+        "year": null
+      },
+      {
+        "name": "HashiCorp Certified: Terraform Associate",
+        "issuer": "HashiCorp",
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r31_priya_raman.pdf",
+    "full_name": "Priya K. Raman",
+    "emails": [
+      "priya.raman@example.com"
+    ],
+    "phones": [
+      "+16175550118"
+    ],
+    "linkedin_url": "linkedin.com/in/priya-raman-bbe1",
+    "title": "Senior Business Analyst",
+    "city": "Boston",
+    "state": "MA",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Requirements Gathering",
+      "Process Mapping",
+      "Gap Analysis",
+      "User Stories",
+      "UAT",
+      "JIRA",
+      "Confluence",
+      "Visio",
+      "Tableau",
+      "SQL",
+      "Excel",
+      "Agile",
+      "Scrum",
+      "BPMN"
+    ],
+    "work_history": [
+      {
+        "title": "Senior Business Analyst",
+        "company": "Silverpine Technologies",
+        "start": "2025-07",
+        "end": null
+      },
+      {
+        "title": "Senior Business Analyst",
+        "company": "Contoso Systems",
+        "start": "2022-11",
+        "end": "2025-06"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Wisconsin-Madison",
+        "degree": "B.A.",
+        "field_of_study": "Economics",
+        "end_year": 2022
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified ScrumMaster (CSM)",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "Certified Business Analysis Professional (CBAP)",
+        "issuer": null,
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r32_fatima_al-sayed.pdf",
+    "full_name": "Fatima Al-Sayed",
+    "emails": [
+      "fatima.al-sayed@example.net"
+    ],
+    "phones": [
+      "+14025550144"
+    ],
+    "linkedin_url": "linkedin.com/in/fatima-al-sayed",
+    "title": "Lead CNA",
+    "city": "Omaha",
+    "state": "NE",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "ADL Assistance",
+      "Feeding Assistance",
+      "Infection Control",
+      "Dementia Care",
+      "Charting",
+      "CPR",
+      "PointClickCare"
+    ],
+    "work_history": [
+      {
+        "title": "Lead CNA",
+        "company": "Lakeside Family Clinic",
+        "start": "2025-10",
+        "end": null
+      },
+      {
+        "title": "Certified Nursing Assistant",
+        "company": "Harmony Home Health",
+        "start": "2021-08",
+        "end": "2025-09"
+      },
+      {
+        "title": "Certified Nursing Assistant",
+        "company": "Northgate Urgent Care",
+        "start": "2018-08",
+        "end": "2021-05"
+      },
+      {
+        "title": "Certified Nursing Assistant",
+        "company": "Pinecrest Rehabilitation Center",
+        "start": "2016-01",
+        "end": "2017-12"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Houston Community College",
+        "degree": "Certificate",
+        "field_of_study": "Nursing Assistant",
+        "end_year": null
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Basic Life Support (BLS)",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "CPR and First Aid",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "Certified Nursing Assistant (CNA)",
+        "issuer": null,
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r33_tanisha_harris.pdf",
+    "full_name": "Tanisha Harris",
+    "emails": [
+      "tanisha.harris88@example.org"
+    ],
+    "phones": [
+      "+12155550165"
+    ],
+    "linkedin_url": "linkedin.com/in/tharris",
+    "title": "Customer Service Team Lead",
+    "city": null,
+    "state": null,
+    "country": null,
+    "work_authorization": "green_card",
+    "skills": [
+      "Call Handling",
+      "Order Processing",
+      "Complaint Resolution",
+      "De-escalation",
+      "Upselling",
+      "Data Entry",
+      "Zendesk",
+      "Salesforce Service Cloud",
+      "Five9",
+      "Microsoft Office"
+    ],
+    "work_history": [
+      {
+        "title": "Customer Service Team Lead",
+        "company": "Horizon Telecom Services",
+        "start": "2023",
+        "end": null
+      },
+      {
+        "title": "Senior Customer Service Representative",
+        "company": "Oakmont Consulting",
+        "start": "2021",
+        "end": "2023"
+      },
+      {
+        "title": "Customer Service Representative",
+        "company": "Bluebird Wireless",
+        "start": "2019",
+        "end": "2021"
+      },
+      {
+        "title": "Retail Sales Associate",
+        "company": "Lantern Home Goods",
+        "start": "2017",
+        "end": "2019"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Lincoln High School",
+        "degree": "High School Diploma",
+        "field_of_study": null,
+        "end_year": null
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r34_jennifer_brooks.pdf",
+    "full_name": "Jennifer L. Brooks",
+    "emails": [
+      "jenniferbrooks@example.org"
+    ],
+    "phones": [
+      "+14145550199"
+    ],
+    "linkedin_url": "linkedin.com/in/jenniferbrooks",
+    "title": "Charge Nurse",
+    "city": "Milwaukee",
+    "state": "WI",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Patient Assessment",
+      "Patient Education",
+      "Epic",
+      "Cerner",
+      "Meditech",
+      "Med-Surg",
+      "Emergency Care"
+    ],
+    "work_history": [
+      {
+        "title": "Charge Nurse",
+        "company": "Mercy Valley Hospital",
+        "start": "2025-10",
+        "end": null
+      },
+      {
+        "title": "Charge Nurse",
+        "company": "Bayview Physicians Group",
+        "start": "2024-12",
+        "end": "2025-09"
+      },
+      {
+        "title": "Registered Nurse",
+        "company": "Golden Oak Senior Living",
+        "start": "2019-12",
+        "end": "2023-10"
+      }
+    ],
+    "education": [
+      {
+        "institution": "North Carolina State University",
+        "degree": "B.S.",
+        "field_of_study": "Nursing",
+        "end_year": 2019
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Advanced Cardiovascular Life Support (ACLS)",
+        "issuer": null,
+        "year": 2023
+      },
+      {
+        "name": "Pediatric Advanced Life Support (PALS)",
+        "issuer": null,
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "file": "r35_ana_lopez-rivera.pdf",
+    "full_name": "Ana López-Rivera",
+    "emails": [
+      "ana.lopez-rivera13@example.org"
+    ],
+    "phones": [
+      "+18045550189"
+    ],
+    "linkedin_url": null,
+    "title": "Nurse Manager",
+    "city": "Richmond",
+    "state": "VA",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Patient Assessment",
+      "IV Therapy",
+      "Telemetry",
+      "Cerner",
+      "Med-Surg",
+      "ICU"
+    ],
+    "work_history": [
+      {
+        "title": "Nurse Manager",
+        "company": "Mercy Valley Hospital",
+        "start": "2023-11",
+        "end": null
+      },
+      {
+        "title": "Charge Nurse",
+        "company": "Harmony Home Health",
+        "start": "2021-07",
+        "end": "2023-09"
+      },
+      {
+        "title": "Registered Nurse",
+        "company": "St. Brigid Medical Center",
+        "start": "2019-05",
+        "end": "2021-04"
+      },
+      {
+        "title": "Registered Nurse",
+        "company": "Golden Oak Senior Living",
+        "start": "2016-10",
+        "end": "2019-04"
+      },
+      {
+        "title": "Registered Nurse",
+        "company": "Northgate Urgent Care",
+        "start": "2013-09",
+        "end": "2017-01"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Tarrant County College",
+        "degree": "Associate of Science",
+        "field_of_study": "Nursing",
+        "end_year": 2011
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Pediatric Advanced Life Support (PALS)",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "Basic Life Support (BLS)",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "Advanced Cardiovascular Life Support (ACLS)",
+        "issuer": null,
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r36_isabella_martinez.pdf",
+    "full_name": "Isabella Martínez",
+    "emails": [
+      "isabella_m@example.org"
+    ],
+    "phones": [],
+    "linkedin_url": "linkedin.com/in/isabella-martinez-a557",
+    "title": "Senior QA Automation Engineer",
+    "city": "Jacksonville",
+    "state": "FL",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Selenium",
+      "Cypress",
+      "Playwright",
+      "Appium",
+      "Java",
+      "JavaScript",
+      "Python",
+      "JIRA",
+      "TestRail",
+      "JMeter",
+      "Regression Testing",
+      "API Testing",
+      "Agile"
+    ],
+    "work_history": [
+      {
+        "title": "Senior QA Automation Engineer",
+        "company": "Ironclad Cloud LLC",
+        "start": "2025-04",
+        "end": null
+      },
+      {
+        "title": "QA Automation Engineer",
+        "company": "Keystone Digital",
+        "start": "2023-09",
+        "end": "2025-01"
+      },
+      {
+        "title": "QA Automation Engineer",
+        "company": "Silverpine Technologies",
+        "start": "2022-07",
+        "end": "2023-06"
+      },
+      {
+        "title": "QA Analyst",
+        "company": "Harborview Analytics",
+        "start": "2018-01",
+        "end": "2022-04"
+      }
+    ],
+    "education": [
+      {
+        "institution": "San Jose State University",
+        "degree": "M.S.",
+        "field_of_study": "Computer Science",
+        "end_year": 2019
+      },
+      {
+        "institution": "University of Michigan",
+        "degree": "B.S.",
+        "field_of_study": "Information Technology",
+        "end_year": 2016
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r37_jose_hernandez.docx",
+    "full_name": "José Hernández",
+    "emails": [
+      "jose_h@example.org"
+    ],
+    "phones": [
+      "+14045550163"
+    ],
+    "linkedin_url": null,
+    "title": "Senior Medical Coder",
+    "city": "Atlanta",
+    "state": "GA",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "CPT",
+      "HCPCS Level II",
+      "Medical Terminology",
+      "Anatomy",
+      "Claims Review",
+      "HIPAA Compliance",
+      "3M Encoder"
+    ],
+    "work_history": [
+      {
+        "title": "Senior Medical Coder",
+        "company": "Lakeside Family Clinic",
+        "start": "2023",
+        "end": null
+      },
+      {
+        "title": "Senior Medical Coder",
+        "company": "Mercy Valley Hospital",
+        "start": "2018",
+        "end": "2023"
+      },
+      {
+        "title": "Senior Medical Coder",
+        "company": "Harmony Home Health",
+        "start": "2017",
+        "end": "2018"
+      },
+      {
+        "title": "Certified Professional Coder",
+        "company": "Harmony Home Health",
+        "start": "2016",
+        "end": "2017"
+      },
+      {
+        "title": "Certified Professional Coder",
+        "company": "Golden Oak Senior Living",
+        "start": "2012",
+        "end": "2015"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Purdue University",
+        "degree": "B.S.",
+        "field_of_study": "Health Information Management",
+        "end_year": 2012
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Professional Coder (CPC)",
+        "issuer": "AAPC",
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r38_victor_pena.pdf",
+    "full_name": "Víctor Peña",
+    "emails": [
+      "victor.pena45@example.net"
+    ],
+    "phones": [
+      "+13145550110"
+    ],
+    "linkedin_url": "linkedin.com/in/victorpena",
+    "title": "Senior Financial Analyst",
+    "city": "St. Louis",
+    "state": "MO",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Financial Modeling",
+      "Forecasting",
+      "Variance Analysis",
+      "DCF Valuation",
+      "Advanced Excel",
+      "Power BI",
+      "Tableau",
+      "SQL",
+      "Hyperion",
+      "SAP BPC",
+      "Adaptive Insights"
+    ],
+    "work_history": [
+      {
+        "title": "Senior Financial Analyst",
+        "company": "Prairie State Bank",
+        "start": "2025-11",
+        "end": null
+      },
+      {
+        "title": "Financial Analyst",
+        "company": "Evergreen Manufacturing Co.",
+        "start": "2024-03",
+        "end": "2025-10"
+      },
+      {
+        "title": "Financial Analyst",
+        "company": "Copperleaf Advisors",
+        "start": "2022-09",
+        "end": "2024-02"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Florida International University",
+        "degree": "Bachelor of Science",
+        "field_of_study": "Economics",
+        "end_year": 2022
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Financial Modeling & Valuation Analyst (FMVA)",
+        "issuer": null,
+        "year": 2023
+      },
+      {
+        "name": "Certified Management Accountant (CMA)",
+        "issuer": null,
+        "year": 2023
+      }
+    ]
+  },
+  {
+    "file": "r39_yuki_sato.pdf",
+    "full_name": "Yuki Sato",
+    "emails": [
+      "yuki.sato@example.com",
+      "yukisato@example.org"
+    ],
+    "phones": [
+      "+17045550192"
+    ],
+    "linkedin_url": "linkedin.com/in/yuki-sato-7ced",
+    "title": "Senior Business Analyst",
+    "city": "Charlotte",
+    "state": "NC",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Process Mapping",
+      "Gap Analysis",
+      "UAT",
+      "Confluence",
+      "Visio",
+      "Power BI",
+      "Excel",
+      "Scrum",
+      "BPMN"
+    ],
+    "work_history": [
+      {
+        "title": "Senior Business Analyst",
+        "company": "Tailspin Technologies",
+        "start": "2023-12",
+        "end": null
+      },
+      {
+        "title": "Business Analyst",
+        "company": "Keystone Digital",
+        "start": "2022-11",
+        "end": "2023-09"
+      },
+      {
+        "title": "Business Analyst",
+        "company": "Cobalt Ridge Software",
+        "start": "2018-05",
+        "end": "2021-11"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Wisconsin-Madison",
+        "degree": "B.B.A.",
+        "field_of_study": "Management Information Systems",
+        "end_year": 2017
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Business Analysis Professional (CBAP)",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "Certified ScrumMaster (CSM)",
+        "issuer": null,
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r40_hiroshi_tanaka.docx",
+    "full_name": "Hiroshi Tanaka",
+    "emails": [
+      "htanaka@example.org"
+    ],
+    "phones": [
+      "+16305550135"
+    ],
+    "linkedin_url": "linkedin.com/in/hiroshi-tanaka-7062",
+    "title": "IT Project Manager",
+    "city": "Naperville",
+    "state": "IL",
+    "country": "US",
+    "work_authorization": "h1b",
+    "skills": [
+      "Agile",
+      "Scrum",
+      "Kanban",
+      "Risk Management",
+      "Budget Management",
+      "Stakeholder Management",
+      "Resource Planning",
+      "MS Project",
+      "JIRA",
+      "Smartsheet",
+      "Asana"
+    ],
+    "work_history": [
+      {
+        "title": "IT Project Manager",
+        "company": "Keystone Digital",
+        "start": "2024",
+        "end": "2025"
+      },
+      {
+        "title": "IT Project Manager",
+        "company": "Brightline Data Inc.",
+        "start": "2020",
+        "end": "2024"
+      },
+      {
+        "title": "IT Project Manager",
+        "company": "Northwind Labs",
+        "start": "2017",
+        "end": "2020"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Colorado Boulder",
+        "degree": "B.S.",
+        "field_of_study": "Information Systems",
+        "end_year": 2017
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified ScrumMaster (CSM)",
+        "issuer": "Scrum Alliance",
+        "year": 2024
+      }
+    ]
+  },
+  {
+    "file": "r41_aarav_patel.docx",
+    "full_name": "Aarav Patel",
+    "emails": [
+      "aaravpatel@example.com"
+    ],
+    "phones": [],
+    "linkedin_url": "linkedin.com/in/aarav-patel",
+    "title": "Principal DevOps Engineer",
+    "city": null,
+    "state": null,
+    "country": null,
+    "work_authorization": null,
+    "skills": [
+      "AWS",
+      "Azure",
+      "GCP",
+      "Terraform",
+      "CloudFormation",
+      "Docker",
+      "Jenkins",
+      "GitLab CI",
+      "Prometheus",
+      "Grafana",
+      "Splunk",
+      "PowerShell"
+    ],
+    "work_history": [
+      {
+        "title": "Principal DevOps Engineer",
+        "company": "Keystone Digital",
+        "start": "2025-04",
+        "end": null
+      },
+      {
+        "title": "Senior DevOps Engineer",
+        "company": "Summit Peak Systems",
+        "start": "2020-12",
+        "end": "2025-01"
+      },
+      {
+        "title": "DevOps Engineer",
+        "company": "Brightline Data Inc.",
+        "start": "2018-12",
+        "end": "2021-02"
+      },
+      {
+        "title": "Systems Administrator",
+        "company": "Harborview Analytics",
+        "start": "2017-07",
+        "end": "2018-11"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Michigan",
+        "degree": "B.S.",
+        "field_of_study": "Computer Science",
+        "end_year": null
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Kubernetes Administrator (CKA)",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "AWS Certified Solutions Architect - Associate",
+        "issuer": null,
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r42_brandon_oneill.docx",
+    "full_name": "Brandon O'Neill",
+    "emails": [
+      "boneill@example.com"
+    ],
+    "phones": [
+      "+19195550104"
+    ],
+    "linkedin_url": null,
+    "title": "Lead Data Engineer",
+    "city": "Raleigh",
+    "state": "NC",
+    "country": "US",
+    "work_authorization": "cpt",
+    "skills": [
+      "Python",
+      "SQL",
+      "Apache Spark",
+      "Apache Kafka",
+      "Airflow",
+      "dbt",
+      "Snowflake",
+      "BigQuery",
+      "Databricks",
+      "AWS Glue",
+      "Azure Data Factory",
+      "Google Cloud Platform"
+    ],
+    "work_history": [
+      {
+        "title": "Lead Data Engineer",
+        "company": "Ironclad Cloud LLC",
+        "start": "2023-10",
+        "end": "2026-05"
+      },
+      {
+        "title": "Senior Data Engineer",
+        "company": "Cobalt Ridge Software",
+        "start": "2020-03",
+        "end": "2023-08"
+      },
+      {
+        "title": "Data Engineer",
+        "company": "Tailspin Technologies",
+        "start": "2017-03",
+        "end": "2020-01"
+      },
+      {
+        "title": "Data Analyst",
+        "company": "Meridian Softworks",
+        "start": "2015-03",
+        "end": "2017-01"
+      }
+    ],
+    "education": [
+      {
+        "institution": "North Carolina State University",
+        "degree": "M.S.",
+        "field_of_study": "Data Science",
+        "end_year": 2017
+      },
+      {
+        "institution": "University of Wisconsin-Madison",
+        "degree": "Bachelor of Science",
+        "field_of_study": "Statistics",
+        "end_year": 2015
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Microsoft Certified: Azure Data Engineer Associate",
+        "issuer": null,
+        "year": 2018
+      },
+      {
+        "name": "AWS Certified Solutions Architect - Associate",
+        "issuer": null,
+        "year": 2023
+      },
+      {
+        "name": "Google Cloud Professional Data Engineer",
+        "issuer": null,
+        "year": 2017
+      }
+    ]
+  },
+  {
+    "file": "r43_kevin_tran.docx",
+    "full_name": "Kevin T. Tran",
+    "emails": [
+      "kevin.tran38@example.com"
+    ],
+    "phones": [
+      "+13125550155"
+    ],
+    "linkedin_url": "linkedin.com/in/ktran",
+    "title": "Mechanical Engineering Intern",
+    "city": "Chicago",
+    "state": "IL",
+    "country": "US",
+    "work_authorization": "opt_ead",
+    "skills": [
+      "SolidWorks",
+      "AutoCAD",
+      "Creo",
+      "CATIA",
+      "GD&T",
+      "DFM",
+      "ANSYS",
+      "FEA",
+      "MATLAB",
+      "Root Cause Analysis",
+      "Lean Manufacturing",
+      "Sheet Metal Design",
+      "Injection Molding"
+    ],
+    "work_history": [
+      {
+        "title": "Mechanical Engineering Intern",
+        "company": "Cascade HVAC Engineering",
+        "start": "2025-08",
+        "end": null
+      },
+      {
+        "title": "Mechanical Engineering Intern",
+        "company": "Granite Power & Controls",
+        "start": "2023-04",
+        "end": "2025-12"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Boise State University",
+        "degree": "Bachelor of Science",
+        "field_of_study": "Mechanical Engineering",
+        "end_year": 2023
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Six Sigma Green Belt",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "Certified SolidWorks Professional (CSWP)",
+        "issuer": null,
+        "year": null
+      },
+      {
+        "name": "Engineer in Training (EIT)",
+        "issuer": null,
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r44_gabriela_souza.pdf",
+    "full_name": "Gabriela Souza",
+    "emails": [
+      "gsouza@example.net"
+    ],
+    "phones": [],
+    "linkedin_url": null,
+    "title": "Software Engineer",
+    "city": "Louisville",
+    "state": "KY",
+    "country": "US",
+    "work_authorization": "tn",
+    "skills": [
+      "Python",
+      "Go",
+      "SQL",
+      "Django",
+      "Spring Boot",
+      "Node.js",
+      "PostgreSQL",
+      "MySQL",
+      "MongoDB",
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform",
+      "Git"
+    ],
+    "work_history": [
+      {
+        "title": "Software Engineer",
+        "company": "Ironclad Cloud LLC",
+        "start": "2023",
+        "end": null
+      },
+      {
+        "title": "Software Engineer",
+        "company": "Brightline Data Inc.",
+        "start": "2019",
+        "end": "2022"
+      },
+      {
+        "title": "Software Engineer",
+        "company": "Meridian Softworks",
+        "start": "2016",
+        "end": "2019"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Texas at Austin",
+        "degree": "B.S.",
+        "field_of_study": "Software Engineering",
+        "end_year": 2014
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Kubernetes Administrator (CKA)",
+        "issuer": "The Linux Foundation",
+        "year": null
+      },
+      {
+        "name": "AWS Certified Solutions Architect - Associate",
+        "issuer": "Amazon Web Services",
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r45_nadia_haddad.docx",
+    "full_name": "Nadia Haddad",
+    "emails": [
+      "nadia.haddad@example.com"
+    ],
+    "phones": [
+      "+18605550198"
+    ],
+    "linkedin_url": "linkedin.com/in/nadia-haddad",
+    "title": "Medical Assistant",
+    "city": "Hartford",
+    "state": "CT",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Phlebotomy",
+      "Specimen Collection",
+      "Scheduling",
+      "Insurance Verification",
+      "Epic",
+      "athenahealth",
+      "eClinicalWorks"
+    ],
+    "work_history": [
+      {
+        "title": "Medical Assistant",
+        "company": "Harmony Home Health",
+        "start": "2024",
+        "end": null
+      },
+      {
+        "title": "Medical Assistant",
+        "company": "St. Brigid Medical Center",
+        "start": "2020",
+        "end": "2024"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Austin Community College",
+        "degree": "Associate of Applied Science",
+        "field_of_study": "Medical Assisting",
+        "end_year": 2020
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Certified Medical Assistant (CMA)",
+        "issuer": "American Association of Medical Assistants",
+        "year": null
+      },
+      {
+        "name": "Basic Life Support (BLS)",
+        "issuer": "American Heart Association",
+        "year": null
+      }
+    ]
+  },
+  {
+    "file": "r46_ethan_cole.docx",
+    "full_name": "Ethan Cole",
+    "emails": [
+      "ethan.cole79@example.org"
+    ],
+    "phones": [
+      "+14085550147"
+    ],
+    "linkedin_url": "linkedin.com/in/ethancole",
+    "title": "CNC Setup Machinist",
+    "city": "San Jose",
+    "state": "CA",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Mastercam",
+      "Calipers",
+      "CMM",
+      "Setup & Changeover"
+    ],
+    "work_history": [
+      {
+        "title": "CNC Setup Machinist",
+        "company": "Riverside Cold Storage",
+        "start": "2023-09",
+        "end": "2025-11"
+      },
+      {
+        "title": "CNC Machinist",
+        "company": "Titan Machining",
+        "start": "2020-12",
+        "end": "2023-08"
+      },
+      {
+        "title": "CNC Operator",
+        "company": "Titan Machining",
+        "start": "2019-05",
+        "end": "2020-11"
+      },
+      {
+        "title": "Machine Operator",
+        "company": "Precision Tool & Die",
+        "start": "2015-04",
+        "end": "2019-02"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Austin Community College",
+        "degree": "Certificate",
+        "field_of_study": "CNC Machining",
+        "end_year": 2015
+      }
+    ],
+    "certifications": []
+  },
+  {
+    "file": "r47_rahul_mehta.pdf",
+    "full_name": "Rahul Mehta",
+    "emails": [
+      "rahul.mehta95@example.net"
+    ],
+    "phones": [
+      "+12055550116"
+    ],
+    "linkedin_url": null,
+    "title": "Seasonal Warehouse Associate",
+    "city": "Birmingham",
+    "state": "AL",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Order Fulfillment",
+      "Cycle Counting",
+      "Labeling",
+      "Lean 5S",
+      "RF Scanning",
+      "Manhattan WMS",
+      "SAP",
+      "Pallet Jack",
+      "Box Cutter Safety",
+      "Conveyor Systems"
+    ],
+    "work_history": [
+      {
+        "title": "Seasonal Warehouse Associate",
+        "company": "Apex Distribution Center",
+        "start": "2025-11",
+        "end": null
+      },
+      {
+        "title": "Seasonal Warehouse Associate",
+        "company": "Precision Tool & Die",
+        "start": "2023-06",
+        "end": "2025-09"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Westview High School",
+        "degree": "High School Diploma",
+        "field_of_study": null,
+        "end_year": 2022
+      }
+    ],
+    "certifications": [
+      {
+        "name": "OSHA 10-Hour General Industry",
+        "issuer": null,
+        "year": 2026
+      },
+      {
+        "name": "Certified Forklift Operator",
+        "issuer": null,
+        "year": 2026
+      }
+    ]
+  },
+  {
+    "file": "r48_anthony_russo.docx",
+    "full_name": "Anthony Russo",
+    "emails": [
+      "anthonyrusso@example.org"
+    ],
+    "phones": [],
+    "linkedin_url": "linkedin.com/in/anthonyrusso",
+    "title": "Accounting Clerk",
+    "city": "Seattle",
+    "state": "WA",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Invoice Processing",
+      "Three-Way Matching",
+      "Vendor Reconciliation",
+      "1099 Reporting",
+      "Month-End Close",
+      "QuickBooks",
+      "SAP",
+      "Oracle NetSuite",
+      "Coupa",
+      "Microsoft Excel",
+      "Bill.com"
+    ],
+    "work_history": [
+      {
+        "title": "Accounting Clerk",
+        "company": "Brightwater Insurance Group",
+        "start": "2024",
+        "end": null
+      },
+      {
+        "title": "Accounting Clerk",
+        "company": "Oakmont Consulting",
+        "start": "2020",
+        "end": "2024"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Ivy Tech Community College",
+        "degree": "Associate of Applied Science",
+        "field_of_study": "Accounting",
+        "end_year": 2019
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Microsoft Office Specialist: Excel Associate",
+        "issuer": "Microsoft",
+        "year": 2025
+      }
+    ]
+  },
+  {
+    "file": "r49_carlos_mendoza.pdf",
+    "full_name": "Carlos Mendoza",
+    "emails": [
+      "carlos_m@example.net"
+    ],
+    "phones": [
+      "+16145550152",
+      "+16145550150"
+    ],
+    "linkedin_url": "linkedin.com/in/cmendoza",
+    "title": "Warehouse Lead",
+    "city": "Columbus",
+    "state": "OH",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Sit-Down Forklift",
+      "Order Picker",
+      "Clamp Truck",
+      "Loading/Unloading",
+      "Inventory Control",
+      "Cycle Counting",
+      "RF Scanning",
+      "Shipping & Receiving",
+      "Hazmat Handling"
+    ],
+    "work_history": [
+      {
+        "title": "Warehouse Lead",
+        "company": "Riverside Cold Storage",
+        "start": "2024-09",
+        "end": null
+      },
+      {
+        "title": "Forklift Operator II",
+        "company": "Riverside Cold Storage",
+        "start": "2022-02",
+        "end": "2024-08"
+      },
+      {
+        "title": "Forklift Operator",
+        "company": "Great Plains Logistics",
+        "start": "2018-10",
+        "end": "2022-01"
+      },
+      {
+        "title": "Forklift Operator",
+        "company": "Titan Machining",
+        "start": "2015-11",
+        "end": "2018-09"
+      }
+    ],
+    "education": [],
+    "certifications": [
+      {
+        "name": "Certified Forklift Operator",
+        "issuer": null,
+        "year": 2021
+      }
+    ]
+  },
+  {
+    "file": "r50_wei_zhang.docx",
+    "full_name": "Wei Zhang",
+    "emails": [
+      "wei.zhang@example.org"
+    ],
+    "phones": [
+      "+17135550179"
+    ],
+    "linkedin_url": null,
+    "title": "FP&A Manager",
+    "city": "Houston",
+    "state": "TX",
+    "country": "US",
+    "work_authorization": null,
+    "skills": [
+      "Financial Modeling",
+      "Forecasting",
+      "Budgeting",
+      "Variance Analysis",
+      "DCF Valuation",
+      "Advanced Excel",
+      "Power BI",
+      "Tableau",
+      "SQL",
+      "SAP BPC",
+      "Adaptive Insights"
+    ],
+    "work_history": [
+      {
+        "title": "FP&A Manager",
+        "company": "Tidewater Health Partners",
+        "start": "2024-01",
+        "end": "2026-03"
+      },
+      {
+        "title": "FP&A Manager",
+        "company": "Copperleaf Advisors",
+        "start": "2023-05",
+        "end": "2023-11"
+      },
+      {
+        "title": "FP&A Manager",
+        "company": "Evergreen Manufacturing Co.",
+        "start": "2020-06",
+        "end": "2023-04"
+      },
+      {
+        "title": "Senior Financial Analyst",
+        "company": "Blue Ash Holdings",
+        "start": "2017-08",
+        "end": "2019-05"
+      },
+      {
+        "title": "Senior Financial Analyst",
+        "company": "Sterling Crest Capital",
+        "start": "2016-05",
+        "end": "2017-05"
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Wisconsin-Madison",
+        "degree": "Bachelor of Science",
+        "field_of_study": "Economics",
+        "end_year": 2016
+      }
+    ],
+    "certifications": [
+      {
+        "name": "Financial Modeling & Valuation Analyst (FMVA)",
+        "issuer": "Corporate Finance Institute",
+        "year": 2025
+      }
+    ]
+  }
+]

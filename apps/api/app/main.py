@@ -11,8 +11,10 @@ from app import models as _models  # noqa: F401  (register every table before th
 from app.core.config import get_settings
 from app.core.db import get_engine
 from app.core.errors import DomainError
+from app.core.limits import BodySizeLimitMiddleware
 from app.events.router import router as activities_router
 from app.modules.auth.router import router as auth_router
+from app.modules.candidates import router as candidates
 
 API_PREFIX = "/api/v1"
 logger = logging.getLogger(__name__)
@@ -66,8 +68,17 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    # Uploads get room; every other body is small JSON.
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        routes=[
+            (f"{API_PREFIX}/candidate-imports/resumes", candidates.MAX_RESUME_REQUEST_BYTES),
+            (f"{API_PREFIX}/candidate-imports/csv", candidates.MAX_CSV_REQUEST_BYTES),
+            (f"{API_PREFIX}/candidates/[^/]+/resumes", candidates.MAX_SINGLE_RESUME_REQUEST_BYTES),
+        ],
+    )
     app.add_exception_handler(DomainError, _domain_error)
-    for router in (health_router, auth_router, activities_router):
+    for router in (health_router, auth_router, activities_router, candidates.router):
         app.include_router(router, prefix=API_PREFIX)
     return app
 

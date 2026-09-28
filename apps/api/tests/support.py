@@ -167,9 +167,13 @@ class ActivityGuard:
                 state["writes"].add(f"delete {type(obj).__name__}")
 
     def _after_commit(self, session: Session) -> None:
+        if session.in_nested_transaction():
+            return  # a SAVEPOINT was released; the real commit comes later
         state = session.info.pop(self._key, None)
         if state and state["writes"] and not state["activities"]:
             self.violations.append(", ".join(sorted(state["writes"])))
 
     def _after_rollback(self, session: Session) -> None:
+        if session.in_nested_transaction():
+            return
         session.info.pop(self._key, None)

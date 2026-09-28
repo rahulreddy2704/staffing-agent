@@ -11,6 +11,8 @@ SAFE_PRODUCTION = {
     "web_app_url": "https://app.staffpilot.example",
     "database_url": "postgresql+psycopg://staffpilot_app:pw@db/staffpilot",
     "database_admin_url": "postgresql+psycopg://staffpilot:pw@db/staffpilot",
+    "storage_backend": "s3",
+    "s3_bucket": "staffpilot-files",
 }
 
 
@@ -33,6 +35,8 @@ def test_safe_production_settings_are_accepted():
         ({"email_backend": "console"}, "EMAIL_BACKEND"),
         ({"web_app_url": "http://app.staffpilot.example"}, "WEB_APP_URL"),
         ({"database_url": SAFE_PRODUCTION["database_admin_url"]}, "DATABASE_URL"),
+        ({"storage_backend": "local"}, "STORAGE_BACKEND"),
+        ({"s3_bucket": None}, "S3_BUCKET"),
     ],
 )
 def test_production_refuses_unsafe_settings(override, message):

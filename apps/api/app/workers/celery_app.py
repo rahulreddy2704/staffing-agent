@@ -11,7 +11,11 @@ from app.workers.schedules import BEAT_SCHEDULE
 
 settings = get_settings()
 
-celery_app = Celery("staffpilot", broker=settings.redis_url, include=["app.modules.auth.tasks"])
+celery_app = Celery(
+    "staffpilot",
+    broker=settings.redis_url,
+    include=["app.modules.auth.tasks", "app.modules.candidates.tasks"],
+)
 celery_app.conf.update(
     task_always_eager=settings.celery_task_always_eager,
     task_eager_propagates=True,
