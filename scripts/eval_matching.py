@@ -45,6 +45,37 @@ from sqlalchemy.pool import NullPool  # noqa: E402
 from app.core.config import Settings, get_settings  # noqa: E402
 
 TIME_BUDGET_SECONDS = 10.0
+# A run whose job embedding was rate limited falls back to keyword search; re-run it.
+VECTOR_RERUNS = 5
+VECTOR_WAIT_SECONDS = 20
+
+
+def rerun_without_vectors(agency_id, owner_id, job_ids) -> None:
+    """Re-run matching for jobs whose latest run had no vector search (Voyage rate limits)."""
+    import time
+
+    from app.core.security import Role
+    from app.core.tenancy import TenantContext, tenant_session
+    from app.modules.matching import service as matching
+
+    for _ in range(VECTOR_RERUNS):
+        with tenant_session(agency_id) as db:
+            missing = [
+                job_id
+                for job_id in job_ids.values()
+                if not (run := matching.latest_run(db, job_id)) or not run.used_embeddings
+            ]
+        if not missing:
+            return
+        wait = VECTOR_WAIT_SECONDS
+        print(f"{len(missing)} runs had no vector search (rate limited); retrying in {wait}s")
+        time.sleep(wait)
+        for job_id in missing:
+            with tenant_session(agency_id) as db:
+                tenant = TenantContext(
+                    db=db, agency_id=agency_id, user_id=owner_id, role=Role.OWNER
+                )
+                matching.request_run(tenant, job_id)
 
 
 def _eval_url(url: str) -> str:
@@ -122,7 +153,10 @@ def main() -> int:
         f"retrieval: {'vectors + keywords' if use_vectors else 'keywords'}"
     )
     keys = fixture_set.load_candidates(agency_id, embed=use_vectors)
-    report = fixture_set.evaluate(agency_id, fixture_set.create_jobs(agency_id, owner_id), keys)
+    job_ids = fixture_set.create_jobs(agency_id, owner_id)
+    if use_vectors:
+        rerun_without_vectors(agency_id, owner_id, job_ids)
+    report = fixture_set.evaluate(agency_id, job_ids, keys)
 
     print(
         f"\n{'job':4} {'title':30} {'eligible':>8} {'picks in top 10':>16} {'secs':>6}  pick ranks"

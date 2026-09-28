@@ -28,10 +28,12 @@ def parse_resume(self, agency_id: str, resume_id: str) -> None:  # type: ignore[
         raise self.retry(exc=exc, countdown=min(600, 30 * 2**self.request.retries)) from None
 
 
+# Voyage's rate limits are per minute: back off 15, 30, 60, 120 and 240 seconds (with jitter),
+# not the default 1-16, which would spend every retry inside one limit window.
 @celery_app.task(
     name="candidates.embed_candidates",
     autoretry_for=(EmbeddingsUnavailableError,),
-    retry_backoff=True,
+    retry_backoff=15,
     max_retries=5,
 )
 def embed_candidates(agency_id: str, candidate_ids: list[str]) -> None:

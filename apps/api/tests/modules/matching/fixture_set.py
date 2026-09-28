@@ -9,6 +9,7 @@ for that job. Target: at least 70%.
 """
 
 import json
+import time
 import uuid
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -17,6 +18,7 @@ from typing import Any
 
 from sqlalchemy import select
 
+from app.ai.embeddings import EmbeddingsUnavailableError
 from app.core.security import Role
 from app.core.tenancy import TenantContext, tenant_session
 from app.events.activity import log_activity
@@ -38,6 +40,11 @@ from app.modules.matching.models import Match, MatchRun
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "matching"
 TOP_N = 10
 TARGET = 0.70
+# Embedding in small chunks, waiting out rate limits (new Voyage accounts get a few requests a
+# minute). Already-embedded candidates are skipped on a retry.
+EMBED_CHUNK = 25
+EMBED_ATTEMPTS = 8
+EMBED_WAIT_SECONDS = 20
 
 
 def _read(name: str) -> Any:
@@ -113,8 +120,21 @@ def load_candidates(agency_id: uuid.UUID, *, embed: bool) -> dict[uuid.UUID, str
             keys[candidate.id] = person["key"]
         db.commit()
     if embed:
-        embedding.embed_candidates(agency_id, list(keys))
+        ids = list(keys)
+        for start in range(0, len(ids), EMBED_CHUNK):
+            _embed_with_retries(agency_id, ids[start : start + EMBED_CHUNK])
     return keys
+
+
+def _embed_with_retries(agency_id: uuid.UUID, ids: list[uuid.UUID]) -> None:
+    for attempt in range(1, EMBED_ATTEMPTS + 1):
+        try:
+            embedding.embed_candidates(agency_id, ids)
+            return
+        except EmbeddingsUnavailableError:
+            if attempt == EMBED_ATTEMPTS:
+                raise
+            time.sleep(EMBED_WAIT_SECONDS)
 
 
 def create_jobs(agency_id: uuid.UUID, owner_id: uuid.UUID) -> dict[str, uuid.UUID]:
