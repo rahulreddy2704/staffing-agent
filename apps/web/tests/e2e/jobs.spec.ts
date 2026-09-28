@@ -19,6 +19,8 @@ test.describe("jobs", () => {
     await signUp(page, newOwnerAccount());
     await page.goto("/jobs");
     await expect(page.getByRole("heading", { name: "No open job orders" })).toBeVisible();
+    // Next.js 15.5 can drop a <Link> click made during hydration (vercel/next.js#98305).
+    await page.waitForLoadState("networkidle");
     await page.getByRole("link", { name: "New job order" }).click();
 
     await page.getByRole("tab", { name: "Fill in a form" }).click();
@@ -42,7 +44,8 @@ test.describe("jobs", () => {
     await page.getByRole("button", { name: "Put on hold" }).click();
     await expect(page.getByText("On hold", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Reactivate" }).click();
-    await expect(page.getByRole("button", { name: "Mark as filled" })).toBeVisible();
+    // "Put on hold" only shows once the job is active again (reactivating also re-runs matching).
+    await expect(page.getByRole("button", { name: "Put on hold" })).toBeVisible();
     // Server-rendered timeline: reload rather than rely on router.refresh() (vercel/next.js#98305).
     await page.reload();
     await expect(page.getByText("Changed the status from on hold to active")).toBeVisible();
@@ -67,7 +70,8 @@ test.describe("jobs", () => {
     await expect(page.getByText("USC/GC only. No C2C.")).toBeVisible();
     await expect(page.getByRole("tab", { name: "Matches" })).toBeVisible();
     await page.getByRole("tab", { name: "Matches" }).click();
-    await expect(page.getByText("Ranked candidate matches arrive with the matching engine.")).toBeVisible();
+    // A draft isn't matched until it's activated (tests/e2e/matching.spec.ts covers matching).
+    await expect(page.getByText("Activate the job to match candidates.")).toBeVisible();
   });
 
   test("a job order emailed to the agency's address becomes a draft", async ({ page }) => {

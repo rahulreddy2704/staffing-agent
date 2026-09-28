@@ -7,6 +7,7 @@ import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { SkillChips } from "@/components/candidates/badges";
 import { JobStatusBadge, PriorityBadge } from "@/components/jobs/badges";
 import { JobForm } from "@/components/jobs/job-form";
+import { MatchesPanel } from "@/components/matching/matches-panel";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +21,7 @@ import { cn } from "@/lib/utils";
 const POLL_MS = 2000;
 const TABS = [
   { id: "overview", label: "Overview" },
-  { id: "matches", label: "Matches", later: "Ranked candidate matches arrive with the matching engine." },
+  { id: "matches", label: "Matches" },
   { id: "outreach", label: "Outreach", later: "Texting and emailing candidates arrives with outreach." },
   { id: "screenings", label: "Screenings", later: "AI pre-screens arrive with the pre-screen step." },
   { id: "submittals", label: "Submittals", later: "Submittal packs arrive with the submittal step." },
@@ -218,7 +219,9 @@ export function JobView({ initial, clients, team, timeline }: { initial: JobDeta
 
       {TABS.map((item) => (
         <div key={item.id} id={`job-panel-${item.id}`} role="tabpanel" aria-labelledby={`job-tab-${item.id}`} hidden={tab !== item.id}>
-          {"later" in item ? (
+          {item.id === "matches" ? (
+            tab === "matches" ? <MatchesPanel jobId={job.id} jobStatus={job.status} /> : null
+          ) : "later" in item ? (
             <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{item.later}</p>
           ) : (
             <div className="grid items-start gap-6 lg:grid-cols-5">

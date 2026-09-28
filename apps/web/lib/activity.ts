@@ -1,5 +1,6 @@
 import { MATCH_REASON_LABELS, fieldLabel } from "@/lib/candidates";
 import { JOB_STATUS_LABELS } from "@/lib/jobs";
+import { CHANNEL_LABELS, REJECTION_LABELS, type ContactChannel, type RejectionReason } from "@/lib/matching";
 import { roleLabel } from "@/lib/format";
 import type { Activity, JobStatus, MatchReason } from "@/lib/types";
 
@@ -79,7 +80,10 @@ export function activityLabel(activity: Activity): string {
       return email ? `Invite email sent to ${email}` : "Invite email sent";
     default:
       return (
-        candidateActivityLabel(activity.action, metadata) ?? jobActivityLabel(activity.action, metadata) ?? activity.action
+        candidateActivityLabel(activity.action, metadata) ??
+        jobActivityLabel(activity.action, metadata) ??
+        matchActivityLabel(activity.action, metadata) ??
+        activity.action
       );
   }
 }
@@ -169,6 +173,44 @@ function jobActivityLabel(action: string, metadata: Record<string, unknown>): st
       return "Edited a client";
     case "intake_address.rotated":
       return "Changed the job order email address";
+    default:
+      return null;
+  }
+}
+
+const RUN_TRIGGERS: Record<string, string> = {
+  activation: "Started matching when the job was activated",
+  reactivation: "Started matching when the job was made active again",
+  manual: "Re-ran matching",
+};
+
+function matchActivityLabel(action: string, metadata: Record<string, unknown>): string | null {
+  const job = text(metadata, "job_title");
+  const forJob = job ? ` for ${job}` : "";
+  switch (action) {
+    case "match_run.requested":
+      return RUN_TRIGGERS[text(metadata, "trigger") ?? ""] ?? "Started matching";
+    case "match_run.completed": {
+      const ranked = count(metadata, "ranked");
+      const by = text(metadata, "ranker") === "ai" ? "by AI" : "by rules";
+      return `Ranked ${ranked} ${ranked === 1 ? "candidate" : "candidates"} ${by}`;
+    }
+    case "match_run.failed":
+      return "Matching failed";
+    case "match.shortlisted":
+      return `Shortlisted${forJob}`;
+    case "match.rejected": {
+      const reason = text(metadata, "reason");
+      const label = reason && reason in REJECTION_LABELS ? REJECTION_LABELS[reason as RejectionReason].toLowerCase() : null;
+      return `Marked not a fit${forJob}${label ? ` (${label})` : ""}`;
+    }
+    case "match.reset":
+      return `Moved back to new${forJob}`;
+    case "match.contacted": {
+      const channel = text(metadata, "channel");
+      const how = channel && channel in CHANNEL_LABELS ? ` ${CHANNEL_LABELS[channel as ContactChannel]}` : "";
+      return `Contacted${how}${job ? ` about ${job}` : ""}`;
+    }
     default:
       return null;
   }
