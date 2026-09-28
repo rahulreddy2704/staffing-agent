@@ -29,6 +29,13 @@ const POLL_MS = 2000;
 const FIRST_PAGE = 20;
 const FETCH_LIMIT = 100;
 
+function fetchMatches(jobId: string, view: MatchView): Promise<MatchList> {
+  const statuses = MATCH_VIEWS.find((item) => item.id === view)?.statuses ?? [];
+  const query = new URLSearchParams({ limit: String(FETCH_LIMIT) });
+  for (const status of statuses) query.append("status", status);
+  return api<MatchList>(`/jobs/${encodeURIComponent(jobId)}/matches?${query}`);
+}
+
 function message(error: unknown): string {
   return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
 }
@@ -102,16 +109,18 @@ export function MatchesPanel({ jobId, jobStatus }: { jobId: string; jobStatus: J
   const [contacting, setContacting] = useState<Match | null>(null);
   const [sheetError, setSheetError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const statuses = MATCH_VIEWS.find((item) => item.id === view)?.statuses ?? [];
-    const query = new URLSearchParams({ limit: String(FETCH_LIMIT) });
-    for (const status of statuses) query.append("status", status);
-    setList(await api<MatchList>(`/jobs/${encodeURIComponent(jobId)}/matches?${query}`));
-  }, [jobId, view]);
+  const load = useCallback(async () => setList(await fetchMatches(jobId, view)), [jobId, view]);
 
   useEffect(() => {
-    load().catch((err) => setError(message(err)));
-  }, [load]);
+    // Ignore a response for a view the user has already left.
+    let current = true;
+    fetchMatches(jobId, view)
+      .then((next) => current && setList(next))
+      .catch((err) => current && setError(message(err)));
+    return () => {
+      current = false;
+    };
+  }, [jobId, view]);
 
   const running = list?.run?.status === "queued";
   useEffect(() => {

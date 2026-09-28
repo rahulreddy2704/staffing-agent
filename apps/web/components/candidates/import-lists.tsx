@@ -20,7 +20,6 @@ export function RecentImports({ items }: { items: CandidateImport[] }) {
   if (items.length === 0) {
     return <p className="text-sm text-muted-foreground">Nothing imported yet.</p>;
   }
-  const now = Date.now();
   return (
     <ul className="divide-y">
       {items.map((item) => {
@@ -38,7 +37,7 @@ export function RecentImports({ items }: { items: CandidateImport[] }) {
               </Link>
               <p className="text-xs text-muted-foreground">
                 {importSummary(item)} · {item.created_by?.name ?? "Someone"},{" "}
-                <RelativeTime value={item.created_at} now={now} />
+                <RelativeTime value={item.created_at} />
               </p>
             </div>
             <ImportStatusBadge status={item.status} />

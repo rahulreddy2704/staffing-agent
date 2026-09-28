@@ -127,12 +127,9 @@ export function ImportView({ initial }: { initial: CandidateImportDetail }) {
             <Counter label="Failed" value={detail.failed} />
           </div>
           {!working ? (
-            // A full page load, not a client navigation: the list is surely fresh after an
-            // import, and Next.js 15.5 sometimes drops a <Link> click here (vercel/next.js#98305).
-            // eslint-disable-next-line @next/next/no-html-link-for-pages
-            <a href="/candidates" className="text-sm font-medium underline underline-offset-4">
+            <Link href="/candidates" className="text-sm font-medium underline underline-offset-4">
               View candidates
-            </a>
+            </Link>
           ) : null}
         </CardContent>
       </Card>

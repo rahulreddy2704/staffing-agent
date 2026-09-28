@@ -54,8 +54,6 @@ test.describe("candidates", () => {
     await page.goto("/candidates?skills=python&work_authorization=h1b");
     await expect(table.getByRole("link")).toHaveText(["Wei Zhang"]);
     await page.goto("/candidates?location=Dallas%2C%20TX");
-    // Next.js 15.5 can drop a <Link> click made during hydration (vercel/next.js#98305).
-    await page.waitForLoadState("networkidle");
     await table.getByRole("link", { name: "Maria Garcia" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: "Maria Garcia" })).toBeVisible();
@@ -70,10 +68,7 @@ test.describe("candidates", () => {
     await page.getByRole("button", { name: "Save changes" }).click();
 
     await expect(profile.getByText("2 weeks notice")).toBeVisible();
-    // The timeline is rendered on the server; reload rather than rely on router.refresh(),
-    // which Next.js 15.5 sometimes drops (vercel/next.js#98305).
-    await page.reload();
-    await expect(page.getByRole("heading", { level: 1, name: "Maria Garcia" })).toBeVisible();
+    // The server-rendered timeline updates through router.refresh().
     const activity = page.getByRole("region", { name: "Activity" });
     await expect(activity.getByText("Edited availability and title")).toBeVisible();
     await expect(activity.getByText(/Updated from a CSV import \(same email\)/)).toBeVisible();

@@ -1,6 +1,7 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
+import { useState } from "react";
 
 import { FormAlert } from "@/components/form";
 import { RelativeTime } from "@/components/relative-time";
@@ -26,7 +27,8 @@ interface PendingInvitesCardProps {
 }
 
 export function PendingInvitesCard({ invites, revokingId, notice, error, onRevoke }: PendingInvitesCardProps) {
-  const now = Date.now();
+  // The time the card mounted: expiry is shown as of then, not re-checked on every render.
+  const [now] = useState(() => Date.now());
   // Accepted invites show up as members; revoked ones are no longer actionable.
   const rows = invites
     .map((invite) => ({ invite, status: effectiveStatus(invite, now) }))

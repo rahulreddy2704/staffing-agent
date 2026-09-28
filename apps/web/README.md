@@ -1,6 +1,6 @@
 # StaffPilot web
 
-The Next.js 15 (App Router) app: sign-in, signup, invite acceptance and the signed-in shell.
+The Next.js 16 (App Router) app: sign-in, signup, invite acceptance and the signed-in shell.
 
 ## Run
 
@@ -18,7 +18,7 @@ In Docker, `make dev` starts it with `API_INTERNAL_URL=http://api:8000`.
 - The API's httpOnly `sp_session` cookie is therefore first-party, and page scripts never see
   the token.
 - Server components call the API directly through `lib/server-api.ts`, forwarding that cookie.
-- `middleware.ts` sends signed-out visitors of app routes to `/login?next=...`. The `(app)`
+- `proxy.ts` (Next.js 16's name for middleware) sends signed-out visitors of app routes to `/login?next=...`. The `(app)`
   layout then validates the session with `GET /api/v1/auth/me`.
 
 `next build` bakes the rewrite destination into the build, so production images need

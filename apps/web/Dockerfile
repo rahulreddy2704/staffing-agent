@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# StaffPilot web (Next.js 15).
+# StaffPilot web (Next.js 16).
 #   Dev:  docker build --target dev -t staffpilot-web:dev .
 #         (mount the source over /app and keep /app/node_modules in a volume)
 #   Prod: docker build --target runner --build-arg API_INTERNAL_URL=http://api:8000 -t staffpilot-web .

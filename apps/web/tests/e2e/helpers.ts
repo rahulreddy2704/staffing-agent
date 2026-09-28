@@ -34,7 +34,9 @@ export async function signUp(page: Page, account: OwnerAccount): Promise<void> {
   await page.getByLabel("Work email", { exact: true }).fill(account.email);
   await page.getByLabel("Password", { exact: true }).fill(account.password);
   await page.getByRole("button", { name: "Create workspace" }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
+  // Signup hashes the password with Argon2id (deliberately costly). When a run starts, every
+  // worker signs up at once while browsers launch, which can take several seconds on a laptop.
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
 }
 
 export async function logIn(page: Page, email: string, password: string): Promise<void> {

@@ -6,7 +6,7 @@ pre-screen → submittal → schedule → follow-up → analytics. Full plan: do
 
 ## Stack
 - Backend: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Celery + Redis, Postgres 16 + pgvector. Dependencies via uv (apps/api/pyproject.toml + uv.lock).
-- Frontend: Next.js 15 App Router, TypeScript, Tailwind, shadcn/ui
+- Frontend: Next.js 16 App Router, TypeScript, Tailwind, shadcn/ui
 - AI: all LLM calls go through apps/api/app/ai/llm.py. Prompts live in app/ai/prompts/.
 - How it fits together: docs/architecture.md. Why: docs/decisions/.
 

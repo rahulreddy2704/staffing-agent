@@ -92,7 +92,6 @@ test.describe("matching", () => {
     await expect(cards.filter({ hasText: "Ana Silva" }).getByText("Contacted", { exact: true })).toBeVisible();
 
     // The candidate's timeline records the contact.
-    await page.waitForLoadState("networkidle");
     await cards.getByRole("link", { name: "Ana Silva" }).click();
     await expect(page).toHaveURL(/\/candidates\/[0-9a-f-]{36}$/);
     await expect(page.getByText("Contacted by phone about Senior Java Developer")).toBeVisible();

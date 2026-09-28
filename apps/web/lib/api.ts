@@ -56,6 +56,9 @@ function redirectToLogin(): void {
   if (typeof window === "undefined") return;
   const { pathname, search } = window.location;
   if (pathname === "/login") return;
+  // A full page load on purpose: the session is gone, so drop all client state. This helper
+  // runs outside React, where there's no router to push with.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`/login?next=${encodeURIComponent(`${pathname}${search}`)}`);
 }
 

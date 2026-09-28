@@ -86,7 +86,6 @@ export function JobFiltersForm({ filters }: { filters: JobFilters }) {
 }
 
 export function JobTable({ items }: { items: JobListItem[] }) {
-  const now = Date.now();
   return (
     <Table aria-label="Jobs">
       <TableHeader>
@@ -103,7 +102,7 @@ export function JobTable({ items }: { items: JobListItem[] }) {
         {items.map((job) => (
           <TableRow key={job.id}>
             <TableCell className="max-w-72">
-              {/* No prefetch: Next.js 15.5 can drop a click that races one (vercel/next.js#98684). */}
+              {/* No prefetch: the target is dynamic (see candidate-table.tsx). */}
               <Link href={`/jobs/${job.id}`} prefetch={false} className="font-medium underline-offset-4 hover:underline">
                 {jobTitle(job)}
               </Link>
@@ -125,7 +124,7 @@ export function JobTable({ items }: { items: JobListItem[] }) {
             </TableCell>
             <TableCell className="text-muted-foreground">{job.owner?.name ?? "Unassigned"}</TableCell>
             <TableCell className="text-muted-foreground">
-              <RelativeTime value={job.received_at} now={now} />
+              <RelativeTime value={job.received_at} />
             </TableCell>
           </TableRow>
         ))}

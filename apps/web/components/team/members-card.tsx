@@ -11,7 +11,6 @@ interface MembersCardProps {
 }
 
 export function MembersCard({ members, currentUserId }: MembersCardProps) {
-  const now = Date.now();
   const summary =
     members.length === 1 ? "1 person has access to this workspace." : `${members.length} people have access to this workspace.`;
 
@@ -49,7 +48,7 @@ export function MembersCard({ members, currentUserId }: MembersCardProps) {
                     <RoleBadge role={member.role} />
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {member.last_login_at ? <RelativeTime value={member.last_login_at} now={now} /> : "Never"}
+                    {member.last_login_at ? <RelativeTime value={member.last_login_at} /> : "Never"}
                   </TableCell>
                 </TableRow>
               ))}

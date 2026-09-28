@@ -14,7 +14,8 @@ The plan fixed the stack. C0 settled the details it left open:
   `claude-opus-5`, configurable with `LLM_MODEL`.
 - **Email:** SendGrid over plain HTTP behind `integrations/email_sender.py`, with a console
   backend for development.
-- **Frontend:** Next.js 15 (pinned below 16), React 19, Tailwind 4, shadcn/ui, Playwright.
+- **Frontend:** Next.js 15 at first (pinned below 16), React 19, Tailwind 4, shadcn/ui,
+  Playwright. Upgraded to Next.js 16.3.6 on 2026-09-28 (see ADR 004).
 
 ## Deferred
 

@@ -10,7 +10,7 @@ export const API_PREFIX = "/api/v1";
 /** Where users land after signing in when there is no valid ?next= path. */
 export const DEFAULT_APP_PATH = "/dashboard";
 
-/** App routes that need a session. Keep in sync with the matcher in middleware.ts. */
+/** App routes that need a session. Keep in sync with the matcher in proxy.ts. */
 export const PROTECTED_PREFIXES = [
   "/dashboard",
   "/jobs",

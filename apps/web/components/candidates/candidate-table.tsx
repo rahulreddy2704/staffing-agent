@@ -15,7 +15,6 @@ import {
 import type { CandidateListItem } from "@/lib/types";
 
 export function CandidateTable({ items }: { items: CandidateListItem[] }) {
-  const now = Date.now();
   return (
     <Table aria-label="Candidates">
       <TableHeader>
@@ -34,8 +33,8 @@ export function CandidateTable({ items }: { items: CandidateListItem[] }) {
           return (
             <TableRow key={candidate.id}>
               <TableCell className="max-w-64">
-                {/* No prefetch: the target is dynamic (prefetch only fetches the loading shell),
-                    and Next.js 15.5 can drop a click that races a pending prefetch (#98684). */}
+                {/* No prefetch: the target is dynamic, so prefetching a page of rows would only
+                    fetch loading shells. */}
                 <Link
                   href={`/candidates/${candidate.id}`}
                   prefetch={false}
@@ -56,7 +55,7 @@ export function CandidateTable({ items }: { items: CandidateListItem[] }) {
                 <CandidateStatusBadge status={candidate.status} />
               </TableCell>
               <TableCell className="text-muted-foreground">
-                {candidate.last_contacted_at ? <RelativeTime value={candidate.last_contacted_at} now={now} /> : "Never"}
+                {candidate.last_contacted_at ? <RelativeTime value={candidate.last_contacted_at} /> : "Never"}
               </TableCell>
             </TableRow>
           );

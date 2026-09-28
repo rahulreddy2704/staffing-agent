@@ -19,8 +19,6 @@ test.describe("jobs", () => {
     await signUp(page, newOwnerAccount());
     await page.goto("/jobs");
     await expect(page.getByRole("heading", { name: "No open job orders" })).toBeVisible();
-    // Next.js 15.5 can drop a <Link> click made during hydration (vercel/next.js#98305).
-    await page.waitForLoadState("networkidle");
     await page.getByRole("link", { name: "New job order" }).click();
 
     await page.getByRole("tab", { name: "Fill in a form" }).click();
@@ -46,8 +44,7 @@ test.describe("jobs", () => {
     await page.getByRole("button", { name: "Reactivate" }).click();
     // "Put on hold" only shows once the job is active again (reactivating also re-runs matching).
     await expect(page.getByRole("button", { name: "Put on hold" })).toBeVisible();
-    // Server-rendered timeline: reload rather than rely on router.refresh() (vercel/next.js#98305).
-    await page.reload();
+    // The server-rendered timeline updates through router.refresh().
     await expect(page.getByText("Changed the status from on hold to active")).toBeVisible();
 
     await page.goto("/jobs?q=forklift");

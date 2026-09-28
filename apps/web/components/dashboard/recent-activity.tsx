@@ -57,7 +57,6 @@ export async function RecentActivityList({ limit }: { limit: number }) {
 
 /** A list of activities, newest first: who did what, and when. */
 export function ActivityItems({ items }: { items: Activity[] }) {
-  const now = Date.now();
   return (
     <ol className="space-y-4">
       {items.map((activity) => (
@@ -68,7 +67,6 @@ export function ActivityItems({ items }: { items: Activity[] }) {
               <p className="truncate text-sm font-medium">{activityActorName(activity)}</p>
               <RelativeTime
                 value={activity.occurred_at}
-                now={now}
                 className="shrink-0 text-xs text-muted-foreground"
               />
             </div>
