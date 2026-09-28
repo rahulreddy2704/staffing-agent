@@ -1,0 +1,13 @@
+{
+  "from": "ReqStream VMS <notifications@reqstream.example>",
+  "to": "jobs+<TOKEN>@inbound.staffpilot.test",
+  "subject": "New Requisition Released: MS-30912 Registered Nurse - Med/Surg (Alder Crest Regional Hospital)",
+  "text": "ReqStream VMS - New Requisition Released\n\nA new requisition has been released to your agency. Review the details below and submit candidates in ReqStream.\n\nRequisition: MS-30912\nClient: Alder Crest Regional Hospital\nMSP: Bramblewood MSP\nJob Title: Registered Nurse - Med/Surg\nLocation: Sacramento, CA\nWork Arrangement: Onsite\nAssignment Type: Contract\nDuration: 13 weeks\nShift: Nights, 7:00 PM - 7:00 AM, 36 hours/week\nPositions: 2\nBill Rate: $118.00/hr\nResponse Due: 09/25/2026 5:00 PM PT\n\nRequired Qualifications:\n- Active California RN license\n- 2+ years of recent acute care Med/Surg experience\n- BLS (AHA)\n- ACLS (AHA)\n- NIHSS certification\n\nPreferred Qualifications:\n- Epic\n- Telemetry experience\n\nThis is an automated message from ReqStream VMS. Do not reply to this email.\n",
+  "html": "",
+  "headers": "Message-ID: <47be5543e684460b.j14@mail.reqstream.example>\nDate: Tue, 15 Sep 2026 10:30:00 -0700\nFrom: ReqStream VMS <notifications@reqstream.example>\nTo: jobs+<TOKEN>@inbound.staffpilot.test\nSubject: New Requisition Released: MS-30912 Registered Nurse - Med/Surg (Alder Crest Regional Hospital)\nMIME-Version: 1.0\nContent-Type: text/plain; charset=\"UTF-8\"",
+  "envelope": "{\"to\":[\"jobs+<TOKEN>@inbound.staffpilot.test\"],\"from\":\"notifications@reqstream.example\"}",
+  "SPF": "pass",
+  "dkim": "{@reqstream.example : pass}",
+  "attachments": "0",
+  "attachment-info": "{}"
+}

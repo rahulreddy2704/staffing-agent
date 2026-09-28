@@ -1,0 +1,22 @@
+Salesforce Developer | Remote | Contract
+
+Client: Harborlight Nonprofit Network
+Location: 100% remote, anywhere in the US
+Duration: 6 months, likely extension
+Pay rate: $65 - $72/hr
+Experience: 4+ years
+Visa: USC, GC, GC EAD, H4 EAD. H1B transfer OK.
+C2C OK
+
+Harborlight Nonprofit Network runs fundraising and case management for 40 member charities on a single Salesforce org. They need a developer to build and maintain custom features, integrations and automation.
+
+Must have:
+- Apex
+- Lightning Web Components (LWC)
+- SOQL
+- Salesforce Platform Developer I certification
+
+Nice to have:
+- Nonprofit Cloud
+- MuleSoft
+- Salesforce Platform Developer II certification

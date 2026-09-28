@@ -1,0 +1,13 @@
+{
+  "from": "Sam Rivera <sam.rivera@northstarstaffing.example>",
+  "to": "jobs+<TOKEN>@inbound.staffpilot.test",
+  "subject": "Fwd: .NET Developer - Columbus hybrid - contract to hire",
+  "text": "Team - new contract-to-hire req from Scioto Valley below. Please start sourcing today.\n\nSam Rivera\nAccount Manager | Northstar Staffing\n\n---------- Forwarded message ---------\nFrom: Megan Doyle <megan.doyle@sciotovalleyins.example>\nDate: Mon, Sep 14, 2026 at 8:41 AM\nSubject: .NET Developer - Columbus hybrid - contract to hire\nTo: Sam Rivera <sam.rivera@northstarstaffing.example>\n\nHi Sam,\n\nWe have an opening for a .NET Developer on the policy administration team at Scioto Valley Insurance Group. Details below.\n\nPosition: .NET Developer\nLocation: Columbus, OH - hybrid, onsite Tuesday through Thursday\nType: Contract-to-hire (6-month contract, then conversion to full-time)\nBill rate: $88/hr\nWork authorization: USC, GC and GC EAD only. No H1B and no sponsorship now or in the future.\nNo C2C.\n\nMust have:\n- C#\n- ASP.NET Core\n- SQL Server\n- Entity Framework\n- Azure DevOps\n\nNice to have:\n- Angular\n- Azure Functions\n\nWe're looking for someone with 5+ years of professional development experience who can work independently.\n\nThanks,\nMegan Doyle\nIT Manager, Policy Systems\nScioto Valley Insurance Group\n",
+  "html": "",
+  "headers": "Message-ID: <8caafc59aff91663.j13@mail.northstarstaffing.example>\nDate: Mon, 14 Sep 2026 09:02:00 -0500\nFrom: Sam Rivera <sam.rivera@northstarstaffing.example>\nTo: jobs+<TOKEN>@inbound.staffpilot.test\nSubject: Fwd: .NET Developer - Columbus hybrid - contract to hire\nMIME-Version: 1.0\nContent-Type: text/plain; charset=\"UTF-8\"",
+  "envelope": "{\"to\":[\"jobs+<TOKEN>@inbound.staffpilot.test\"],\"from\":\"sam.rivera@northstarstaffing.example\"}",
+  "SPF": "pass",
+  "dkim": "{@northstarstaffing.example : pass}",
+  "attachments": "0",
+  "attachment-info": "{}"
+}

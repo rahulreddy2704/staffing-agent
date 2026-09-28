@@ -128,9 +128,10 @@ def outbox(monkeypatch: pytest.MonkeyPatch) -> list[EmailMessage]:
 
 @pytest.fixture(autouse=True)
 def llm(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
-    """Replaces the LLM for resume parsing. Tests set `llm.handler` to answer."""
+    """Replaces the LLM for resume and job parsing. Tests set `llm.handler` to answer."""
     fake = FakeLLM()
-    monkeypatch.setattr("app.modules.candidates.parsing.get_llm", lambda: fake)
+    for module in ("app.modules.candidates.parsing", "app.modules.jobs.parsing"):
+        monkeypatch.setattr(f"{module}.get_llm", lambda: fake)
     return fake
 
 

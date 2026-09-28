@@ -1,0 +1,27 @@
+Job Title: Senior Data Engineer
+Client: Confidential
+Location: Remote (US)
+Type: Contract
+Duration: 6 months, likely extension
+Pay Rate: $80 - $88/hr
+Experience: 5+ years
+
+About the role
+Our confidential client, a national specialty retailer, is rebuilding its customer data platform to bring online and in-store sales data together. You will design and run the pipelines that feed marketing, finance and merchandising analytics. Day to day you will work alongside the client's Tableau team, who build the executive dashboards, to make sure the data they rely on is accurate and on time.
+
+Responsibilities
+- Build and maintain batch and streaming data pipelines
+- Model curated data sets for analytics and reporting
+- Set up data quality checks and alerting
+
+Required Qualifications
+- Python
+- SQL
+- Apache Spark
+- Snowflake
+- Apache Airflow
+
+Preferred Qualifications
+- dbt
+- Kafka
+- Terraform

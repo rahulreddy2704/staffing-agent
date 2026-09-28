@@ -1,0 +1,13 @@
+{
+  "from": "HireLedger VMS <no-reply@hireledger.example>",
+  "to": "jobs+<TOKEN>@inbound.staffpilot.test",
+  "subject": "Requisition GFE-7753: Desktop Support Technician - Salt Lake City, UT",
+  "text": "HireLedger VMS | Supplier Notification\n\nReq ID: GFE-7753\nJob Title: Desktop Support Technician\nClient: Granitefall Energy\nLocation: Salt Lake City, UT\nRemote Status: Onsite\nAssignment Type: Contract\nDuration: 6 months, likely extension\nPositions: 2\nBill Rate: $42.00/hr\nPay Rate: up to $30.00/hr\nHours: 40/week, Monday-Friday 7:00 AM - 4:00 PM\nWork Authorization: USC/GC only\nC2C: Not allowed\n\nDescription:\nProvide Tier 2 desktop support for about 1,200 users at the Salt Lake City headquarters and two field offices. Image and deploy laptops, resolve escalated tickets and support conference room equipment.\n\nExperience: 2+ years of desktop support\n\nRequired Skills:\n- Windows 11\n- Active Directory\n- Microsoft 365 administration\n- ServiceNow\n- CompTIA A+ certification\n\nDesired Skills:\n- Intune\n- JAMF\n",
+  "html": "",
+  "headers": "Message-ID: <183bb3b2f27fe165.j18@mail.hireledger.example>\nDate: Fri, 18 Sep 2026 07:45:00 -0600\nFrom: HireLedger VMS <no-reply@hireledger.example>\nTo: jobs+<TOKEN>@inbound.staffpilot.test\nSubject: Requisition GFE-7753: Desktop Support Technician - Salt Lake City, UT\nMIME-Version: 1.0\nContent-Type: text/plain; charset=\"UTF-8\"",
+  "envelope": "{\"to\":[\"jobs+<TOKEN>@inbound.staffpilot.test\"],\"from\":\"no-reply@hireledger.example\"}",
+  "SPF": "pass",
+  "dkim": "{@hireledger.example : pass}",
+  "attachments": "0",
+  "attachment-info": "{}"
+}

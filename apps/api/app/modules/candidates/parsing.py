@@ -18,6 +18,7 @@ from typing import Any, Literal
 
 from pydantic import field_validator
 
+from app.ai.grounding import SourceText
 from app.ai.llm import get_llm
 from app.ai.prompts import load_prompt
 from app.ai.schemas import StructuredOutput
@@ -137,28 +138,13 @@ def call_llm(text: str) -> ParseResult:
 # --- Grounding -------------------------------------------------------------------------------
 
 
-def _squash(value: str) -> str:
-    """Lowercase ASCII letters and digits only, so PDF spacing and hyphenation don't matter."""
-    return re.sub(r"[^a-z0-9]", "", normalize.ascii_fold(value).lower())
-
-
 _PHONE_LIKE = re.compile(r"\+?\d[\d\s().\-]{7,}\d")
 
 
-class _Source:
+class _Source(SourceText):
     def __init__(self, text: str) -> None:
-        self.squashed = _squash(text)
-        self.lowered = normalize.ascii_fold(text).lower()
+        super().__init__(text)
         self.phones = {p for m in _PHONE_LIKE.findall(text) if (p := normalize.normalize_phone(m))}
-
-    def has(self, value: str | None) -> bool:
-        if not value:
-            return False
-        needle = _squash(value)
-        return bool(needle) and needle in self.squashed
-
-    def has_word(self, value: str) -> bool:
-        return re.search(rf"\b{re.escape(value.lower())}\b", self.lowered) is not None
 
 
 def ground(parsed: ParsedResume, text: str) -> tuple[ParsedResume, list[str]]:

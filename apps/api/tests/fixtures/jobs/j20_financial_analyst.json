@@ -1,0 +1,14 @@
+{
+  "from": "Owen Parker <oparker@lakefrontbrands.example>",
+  "to": "jobs+<TOKEN>@inbound.staffpilot.test",
+  "subject": "Financial Analyst JD - Chicago hybrid C2H",
+  "text": "Hi Northstar team,\n\nPlease see the attached JD, need resumes by Friday.\n\nThanks,\nOwen Parker\nFP&A Manager | Lakefront Consumer Brands\n",
+  "html": "",
+  "headers": "Message-ID: <9f645a0dea0268bd.j20@mail.lakefrontbrands.example>\nDate: Tue, 22 Sep 2026 13:05:00 -0500\nFrom: Owen Parker <oparker@lakefrontbrands.example>\nTo: jobs+<TOKEN>@inbound.staffpilot.test\nSubject: Financial Analyst JD - Chicago hybrid C2H\nMIME-Version: 1.0\nContent-Type: multipart/mixed; boundary=\"fcb6321ed607\"",
+  "envelope": "{\"to\":[\"jobs+<TOKEN>@inbound.staffpilot.test\"],\"from\":\"oparker@lakefrontbrands.example\"}",
+  "SPF": "pass",
+  "dkim": "{@lakefrontbrands.example : pass}",
+  "attachments": "1",
+  "attachment-info": "{\"attachment1\": {\"filename\": \"Financial_Analyst_JD.docx\", \"name\": \"Financial_Analyst_JD.docx\", \"type\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\"}}",
+  "_attachment_file": "j20_financial_analyst.docx"
+}

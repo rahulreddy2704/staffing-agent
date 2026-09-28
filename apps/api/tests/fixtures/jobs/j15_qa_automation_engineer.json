@@ -1,0 +1,13 @@
+{
+  "from": "Priya Shah <priya.shah@northstarstaffing.example>",
+  "to": "jobs+<TOKEN>@inbound.staffpilot.test",
+  "subject": "Fwd: QA Automation Engineer - remote contract",
+  "text": "FYI - Tidewell opened another QA req. Fully remote and they're open to OPT. No rate yet, I'm confirming with the client.\n\nPriya Shah\nAccount Manager | Northstar Staffing\n\n---------- Forwarded message ---------\nFrom: Marcus Bell <mbell@tidewellpay.example>\nDate: Wed, Sep 16, 2026 at 3:12 PM\nSubject: QA Automation Engineer - remote contract\nTo: Priya Shah <priya.shah@northstarstaffing.example>\n\nHi Priya,\n\nTidewell Payments is hiring a QA Automation Engineer for our merchant onboarding squad. The role is 100% remote; candidates can live anywhere in the continental US.\n\nIt's a 12-month contract with a strong chance of extension, and we need 2 people.\n\nRequired:\n1. Selenium WebDriver\n2. Java\n3. TestNG\n4. REST Assured\n5. Jenkins\n\nMinimum 4 years of relevant experience.\n\nPreferred:\n1. Playwright\n2. Cucumber\n\nWork authorization: USC, GC, GC EAD, H4 EAD, L2 EAD, OPT EAD and CPT are all fine. W2 only, no C2C.\n\nThanks,\nMarcus Bell\nQA Manager | Tidewell Payments\n",
+  "html": "",
+  "headers": "Message-ID: <c9c6de1db050fcb1.j15@mail.northstarstaffing.example>\nDate: Wed, 16 Sep 2026 15:40:00 -0500\nFrom: Priya Shah <priya.shah@northstarstaffing.example>\nTo: jobs+<TOKEN>@inbound.staffpilot.test\nSubject: Fwd: QA Automation Engineer - remote contract\nMIME-Version: 1.0\nContent-Type: text/plain; charset=\"UTF-8\"",
+  "envelope": "{\"to\":[\"jobs+<TOKEN>@inbound.staffpilot.test\"],\"from\":\"priya.shah@northstarstaffing.example\"}",
+  "SPF": "pass",
+  "dkim": "{@northstarstaffing.example : pass}",
+  "attachments": "0",
+  "attachment-info": "{}"
+}

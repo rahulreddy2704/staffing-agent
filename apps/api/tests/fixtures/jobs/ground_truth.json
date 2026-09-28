@@ -1,0 +1,614 @@
+[
+  {
+    "file": "j01_senior_java_developer.txt",
+    "kind": "paste",
+    "title": "Senior Java Developer",
+    "client_name": "Pecanwood Financial",
+    "must_have_skills": [
+      "Java",
+      "Spring Boot",
+      "PostgreSQL",
+      "REST APIs",
+      "JUnit"
+    ],
+    "nice_to_have_skills": [
+      "Kafka",
+      "AWS",
+      "Kubernetes"
+    ],
+    "min_years_experience": 7,
+    "city": "Dallas",
+    "state": "TX",
+    "remote_type": "hybrid",
+    "employment_type": "contract",
+    "openings": 2,
+    "rate_unit": "hour",
+    "bill_rate": 95,
+    "pay_rate_min": null,
+    "pay_rate_max": null,
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card"
+    ],
+    "c2c_allowed": false
+  },
+  {
+    "file": "j02_icu_registered_nurse.txt",
+    "kind": "paste",
+    "title": "ICU Registered Nurse",
+    "client_name": "Magnolia Ridge Medical Center",
+    "must_have_skills": [
+      "RN license",
+      "ICU experience",
+      "BLS certification",
+      "ACLS certification"
+    ],
+    "nice_to_have_skills": [
+      "CCRN certification",
+      "Epic"
+    ],
+    "min_years_experience": 2,
+    "city": "Atlanta",
+    "state": "GA",
+    "remote_type": "onsite",
+    "employment_type": "contract",
+    "openings": 1,
+    "rate_unit": "hour",
+    "bill_rate": null,
+    "pay_rate_min": 58,
+    "pay_rate_max": 64,
+    "work_auth_allowed": [],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j03_senior_data_engineer.txt",
+    "kind": "paste",
+    "title": "Senior Data Engineer",
+    "client_name": null,
+    "must_have_skills": [
+      "Python",
+      "SQL",
+      "Apache Spark",
+      "Snowflake",
+      "Apache Airflow"
+    ],
+    "nice_to_have_skills": [
+      "dbt",
+      "Kafka",
+      "Terraform"
+    ],
+    "min_years_experience": 5,
+    "city": null,
+    "state": null,
+    "remote_type": "remote",
+    "employment_type": "contract",
+    "openings": 1,
+    "rate_unit": "hour",
+    "bill_rate": null,
+    "pay_rate_min": 80,
+    "pay_rate_max": 88,
+    "work_auth_allowed": [],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j04_forklift_operator.txt",
+    "kind": "paste",
+    "title": "Forklift Operator",
+    "client_name": "Halvorsen Freight Systems",
+    "must_have_skills": [
+      "Forklift certification",
+      "sit-down forklift",
+      "Stand-up reach truck",
+      "RF scanner"
+    ],
+    "nice_to_have_skills": [
+      "Order picker",
+      "Manhattan WMS"
+    ],
+    "min_years_experience": 1,
+    "city": "Joliet",
+    "state": "IL",
+    "remote_type": "onsite",
+    "employment_type": "contract_to_hire",
+    "openings": 6,
+    "rate_unit": "hour",
+    "bill_rate": null,
+    "pay_rate_min": 20,
+    "pay_rate_max": 22.5,
+    "work_auth_allowed": [],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j05_devops_engineer.txt",
+    "kind": "paste",
+    "title": "DevOps Engineer",
+    "client_name": "Quillfeather Software",
+    "must_have_skills": [
+      "AWS",
+      "Terraform",
+      "Kubernetes",
+      "Python",
+      "GitHub Actions"
+    ],
+    "nice_to_have_skills": [
+      "Datadog",
+      "Golang",
+      "Argo CD"
+    ],
+    "min_years_experience": 6,
+    "city": null,
+    "state": null,
+    "remote_type": "remote",
+    "employment_type": "contract",
+    "openings": 1,
+    "rate_unit": "hour",
+    "bill_rate": 110,
+    "pay_rate_min": null,
+    "pay_rate_max": null,
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card",
+      "gc_ead",
+      "h1b"
+    ],
+    "c2c_allowed": true
+  },
+  {
+    "file": "j06_accounts_payable_clerk.txt",
+    "kind": "paste",
+    "title": "Accounts Payable Clerk",
+    "client_name": "Bristlecone Building Supply",
+    "must_have_skills": [
+      "NetSuite",
+      "3-way matching",
+      "Excel",
+      "10-key"
+    ],
+    "nice_to_have_skills": [
+      "Concur",
+      "Coupa"
+    ],
+    "min_years_experience": 2,
+    "city": "Denver",
+    "state": "CO",
+    "remote_type": "onsite",
+    "employment_type": "contract_to_hire",
+    "openings": 1,
+    "rate_unit": null,
+    "bill_rate": null,
+    "pay_rate_min": null,
+    "pay_rate_max": null,
+    "work_auth_allowed": [],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j07_business_analyst.txt",
+    "kind": "paste",
+    "title": "Business Analyst",
+    "client_name": "Piedmont Crescent Bank",
+    "must_have_skills": [
+      "SQL",
+      "Jira",
+      "Confluence",
+      "ACH payments"
+    ],
+    "nice_to_have_skills": [
+      "SQL Server Reporting Services",
+      "Visio",
+      "CBAP certification"
+    ],
+    "min_years_experience": 5,
+    "city": "Charlotte",
+    "state": "NC",
+    "remote_type": "hybrid",
+    "employment_type": "contract",
+    "openings": 1,
+    "rate_unit": "hour",
+    "bill_rate": null,
+    "pay_rate_min": null,
+    "pay_rate_max": 62,
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card"
+    ],
+    "c2c_allowed": false
+  },
+  {
+    "file": "j08_certified_nursing_assistant.txt",
+    "kind": "paste",
+    "title": "Certified Nursing Assistant",
+    "client_name": "Heronwood Senior Living",
+    "must_have_skills": [
+      "CNA certification",
+      "BLS certification",
+      "Hoyer lift"
+    ],
+    "nice_to_have_skills": [
+      "PointClickCare",
+      "Dementia care"
+    ],
+    "min_years_experience": null,
+    "city": "Tampa",
+    "state": "FL",
+    "remote_type": "onsite",
+    "employment_type": "contract",
+    "openings": 3,
+    "rate_unit": "hour",
+    "bill_rate": 31.5,
+    "pay_rate_min": 21,
+    "pay_rate_max": 23,
+    "work_auth_allowed": [],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j09_mechanical_design_engineer.txt",
+    "kind": "paste",
+    "title": "Mechanical Design Engineer",
+    "client_name": "Kestrel Motion Systems",
+    "must_have_skills": [
+      "SolidWorks",
+      "GD&T",
+      "Tolerance stack-up analysis",
+      "Weldment design"
+    ],
+    "nice_to_have_skills": [
+      "FEA",
+      "PE license",
+      "Autodesk Inventor"
+    ],
+    "min_years_experience": 4,
+    "city": "Grand Rapids",
+    "state": "MI",
+    "remote_type": "onsite",
+    "employment_type": "direct_hire",
+    "openings": 1,
+    "rate_unit": "year",
+    "bill_rate": null,
+    "pay_rate_min": 95000,
+    "pay_rate_max": 115000,
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card",
+      "tn"
+    ],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j10_salesforce_developer.txt",
+    "kind": "paste",
+    "title": "Salesforce Developer",
+    "client_name": "Harborlight Nonprofit Network",
+    "must_have_skills": [
+      "Apex",
+      "Lightning Web Components",
+      "SOQL",
+      "Salesforce Platform Developer I certification"
+    ],
+    "nice_to_have_skills": [
+      "Nonprofit Cloud",
+      "MuleSoft",
+      "Salesforce Platform Developer II certification"
+    ],
+    "min_years_experience": 4,
+    "city": null,
+    "state": null,
+    "remote_type": "remote",
+    "employment_type": "contract",
+    "openings": 1,
+    "rate_unit": "hour",
+    "bill_rate": null,
+    "pay_rate_min": 65,
+    "pay_rate_max": 72,
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card",
+      "gc_ead",
+      "h1b",
+      "h4_ead"
+    ],
+    "c2c_allowed": true
+  },
+  {
+    "file": "j11_medical_coder.txt",
+    "kind": "paste",
+    "title": "Medical Coder",
+    "client_name": null,
+    "must_have_skills": [
+      "CPC certification",
+      "ICD-10-CM",
+      "CPT",
+      "E/M coding"
+    ],
+    "nice_to_have_skills": [
+      "Epic",
+      "HCC risk adjustment"
+    ],
+    "min_years_experience": 3,
+    "city": null,
+    "state": null,
+    "remote_type": "remote",
+    "employment_type": "direct_hire",
+    "openings": 1,
+    "rate_unit": "year",
+    "bill_rate": null,
+    "pay_rate_min": 58000,
+    "pay_rate_max": 66000,
+    "work_auth_allowed": [],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j12_cnc_machinist.txt",
+    "kind": "paste",
+    "title": "CNC Machinist",
+    "client_name": "Ironquill Machining Co.",
+    "must_have_skills": [
+      "CNC mill setup",
+      "Blueprint reading",
+      "GD&T",
+      "Fanuc controls"
+    ],
+    "nice_to_have_skills": [
+      "Mastercam",
+      "5-axis machining"
+    ],
+    "min_years_experience": 3,
+    "city": "Wichita",
+    "state": "KS",
+    "remote_type": "onsite",
+    "employment_type": "contract_to_hire",
+    "openings": 2,
+    "rate_unit": "hour",
+    "bill_rate": null,
+    "pay_rate_min": 27,
+    "pay_rate_max": null,
+    "work_auth_allowed": [],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j13_dotnet_developer.json",
+    "kind": "email",
+    "title": ".NET Developer",
+    "client_name": "Scioto Valley Insurance Group",
+    "must_have_skills": [
+      "C#",
+      "ASP.NET Core",
+      "SQL Server",
+      "Entity Framework",
+      "Azure DevOps"
+    ],
+    "nice_to_have_skills": [
+      "Angular",
+      "Azure Functions"
+    ],
+    "min_years_experience": 5,
+    "city": "Columbus",
+    "state": "OH",
+    "remote_type": "hybrid",
+    "employment_type": "contract_to_hire",
+    "openings": 1,
+    "rate_unit": "hour",
+    "bill_rate": 88,
+    "pay_rate_min": null,
+    "pay_rate_max": null,
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card",
+      "gc_ead"
+    ],
+    "c2c_allowed": false
+  },
+  {
+    "file": "j14_registered_nurse_med_surg.json",
+    "kind": "email",
+    "title": "Registered Nurse - Med/Surg",
+    "client_name": "Alder Crest Regional Hospital",
+    "must_have_skills": [
+      "RN license",
+      "Med/Surg experience",
+      "BLS",
+      "ACLS",
+      "NIHSS certification"
+    ],
+    "nice_to_have_skills": [
+      "Epic",
+      "Telemetry experience"
+    ],
+    "min_years_experience": 2,
+    "city": "Sacramento",
+    "state": "CA",
+    "remote_type": "onsite",
+    "employment_type": "contract",
+    "openings": 2,
+    "rate_unit": "hour",
+    "bill_rate": 118,
+    "pay_rate_min": null,
+    "pay_rate_max": null,
+    "work_auth_allowed": [],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j15_qa_automation_engineer.json",
+    "kind": "email",
+    "title": "QA Automation Engineer",
+    "client_name": "Tidewell Payments",
+    "must_have_skills": [
+      "Selenium WebDriver",
+      "Java",
+      "TestNG",
+      "REST Assured",
+      "Jenkins"
+    ],
+    "nice_to_have_skills": [
+      "Playwright",
+      "Cucumber"
+    ],
+    "min_years_experience": 4,
+    "city": null,
+    "state": null,
+    "remote_type": "remote",
+    "employment_type": "contract",
+    "openings": 2,
+    "rate_unit": null,
+    "bill_rate": null,
+    "pay_rate_min": null,
+    "pay_rate_max": null,
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card",
+      "gc_ead",
+      "h4_ead",
+      "l2_ead",
+      "opt_ead",
+      "cpt"
+    ],
+    "c2c_allowed": false
+  },
+  {
+    "file": "j16_executive_assistant.json",
+    "kind": "email",
+    "title": "Executive Assistant",
+    "client_name": "Aldergrove Capital Partners",
+    "must_have_skills": [
+      "Microsoft Outlook",
+      "Microsoft PowerPoint",
+      "Microsoft Excel",
+      "Concur"
+    ],
+    "nice_to_have_skills": [
+      "Asana",
+      "Notary public commission"
+    ],
+    "min_years_experience": 5,
+    "city": "Boston",
+    "state": "MA",
+    "remote_type": "onsite",
+    "employment_type": "direct_hire",
+    "openings": 1,
+    "rate_unit": "year",
+    "bill_rate": null,
+    "pay_rate_min": 78000,
+    "pay_rate_max": 92000,
+    "work_auth_allowed": [],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j17_warehouse_associate.json",
+    "kind": "email",
+    "title": "Warehouse Associate",
+    "client_name": "Ridgeback Distribution",
+    "must_have_skills": [
+      "RF scanner",
+      "pallet jack",
+      "pick and pack"
+    ],
+    "nice_to_have_skills": [
+      "forklift certification"
+    ],
+    "min_years_experience": null,
+    "city": "Reno",
+    "state": "NV",
+    "remote_type": "onsite",
+    "employment_type": "contract",
+    "openings": 10,
+    "rate_unit": "hour",
+    "bill_rate": null,
+    "pay_rate_min": 19,
+    "pay_rate_max": 21,
+    "work_auth_allowed": [],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j18_desktop_support_technician.json",
+    "kind": "email",
+    "title": "Desktop Support Technician",
+    "client_name": "Granitefall Energy",
+    "must_have_skills": [
+      "Windows 11",
+      "Active Directory",
+      "Microsoft 365",
+      "ServiceNow",
+      "CompTIA A+ certification"
+    ],
+    "nice_to_have_skills": [
+      "Intune",
+      "JAMF"
+    ],
+    "min_years_experience": 2,
+    "city": "Salt Lake City",
+    "state": "UT",
+    "remote_type": "onsite",
+    "employment_type": "contract",
+    "openings": 2,
+    "rate_unit": "hour",
+    "bill_rate": 42,
+    "pay_rate_min": null,
+    "pay_rate_max": 30,
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card"
+    ],
+    "c2c_allowed": false
+  },
+  {
+    "file": "j19_electrical_engineer.json",
+    "kind": "email",
+    "title": "Electrical Engineer",
+    "client_name": "Sonoran Grid Solutions",
+    "must_have_skills": [
+      "AutoCAD Electrical",
+      "Substation design",
+      "Protective relaying",
+      "National Electrical Code"
+    ],
+    "nice_to_have_skills": [
+      "PE license",
+      "ETAP",
+      "SEL relays"
+    ],
+    "min_years_experience": 5,
+    "city": "Phoenix",
+    "state": "AZ",
+    "remote_type": "hybrid",
+    "employment_type": "direct_hire",
+    "openings": 2,
+    "rate_unit": "year",
+    "bill_rate": null,
+    "pay_rate_min": 105000,
+    "pay_rate_max": 128000,
+    "work_auth_allowed": [
+      "us_citizen"
+    ],
+    "c2c_allowed": null
+  },
+  {
+    "file": "j20_financial_analyst.json",
+    "kind": "email",
+    "title": "Financial Analyst",
+    "client_name": "Lakefront Consumer Brands",
+    "must_have_skills": [
+      "Excel",
+      "Financial modeling",
+      "Variance analysis",
+      "SAP"
+    ],
+    "nice_to_have_skills": [
+      "Power BI",
+      "Anaplan"
+    ],
+    "min_years_experience": 3,
+    "city": "Chicago",
+    "state": "IL",
+    "remote_type": "hybrid",
+    "employment_type": "contract_to_hire",
+    "openings": 1,
+    "rate_unit": "hour",
+    "bill_rate": 78,
+    "pay_rate_min": 52,
+    "pay_rate_max": 58,
+    "work_auth_allowed": [
+      "us_citizen",
+      "green_card"
+    ],
+    "c2c_allowed": false
+  }
+]

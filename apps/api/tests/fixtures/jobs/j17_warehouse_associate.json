@@ -1,0 +1,13 @@
+{
+  "from": "Jordan Ellis <jordan.ellis@northstarstaffing.example>",
+  "to": "jobs+<TOKEN>@inbound.staffpilot.test",
+  "subject": "Fwd: need 10 warehouse associates - Reno",
+  "text": "Can we fill these by Monday?\n\nJordan\n\n---------- Forwarded message ---------\nFrom: Rick Alvarez <ralvarez@ridgebackdist.example>\nDate: Thu, Sep 17, 2026 at 8:05 AM\nSubject: need 10 warehouse associates - Reno\nTo: Jordan Ellis <jordan.ellis@northstarstaffing.example>\n\nJordan - Warehouse Associate openings, need 10 at our Reno, NV DC for peak. Onsite, 1st shift 6a-2:30p Mon-Fri. Temp contract through Jan 15, no conversion. Pay $19-$21/hr.\n\nMust have: RF scanner, pallet jack, pick and pack\nNice to have: forklift certification\n\nStart Monday 9/21 if possible.\n\nRick Alvarez\nOperations Manager, Ridgeback Distribution\n",
+  "html": "",
+  "headers": "Message-ID: <36ca734e082da43c.j17@mail.northstarstaffing.example>\nDate: Thu, 17 Sep 2026 08:20:00 -0500\nFrom: Jordan Ellis <jordan.ellis@northstarstaffing.example>\nTo: jobs+<TOKEN>@inbound.staffpilot.test\nSubject: Fwd: need 10 warehouse associates - Reno\nMIME-Version: 1.0\nContent-Type: text/plain; charset=\"UTF-8\"",
+  "envelope": "{\"to\":[\"jobs+<TOKEN>@inbound.staffpilot.test\"],\"from\":\"jordan.ellis@northstarstaffing.example\"}",
+  "SPF": "pass",
+  "dkim": "{@northstarstaffing.example : pass}",
+  "attachments": "0",
+  "attachment-info": "{}"
+}

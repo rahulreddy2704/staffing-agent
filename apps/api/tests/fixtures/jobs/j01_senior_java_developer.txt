@@ -1,0 +1,32 @@
+REQUISITION DETAILS
+Req ID: PWF-4471
+Job Title: Senior Java Developer
+Client: Pecanwood Financial
+Location: Dallas, TX
+Work Arrangement: Hybrid - 3 days onsite per week
+Assignment Type: Contract
+Duration: 12+ months
+Positions: 2
+Bill Rate: $95.00/hr (max)
+Experience: 7+ years
+Work Authorization: USC/GC only
+Tax Terms: W2 only, no C2C
+
+Description:
+Pecanwood Financial is modernizing its loan servicing platform and needs two senior engineers to build and support the services behind borrower payments, escrow and payoff quotes. You will join a Scrum team of eight and report to the Director of Servicing Technology.
+
+Responsibilities:
+- Design, build and maintain services for loan servicing workflows
+- Take part in code reviews, sprint planning and the production support rotation
+
+Required Skills:
+- Java
+- Spring Boot
+- PostgreSQL
+- REST APIs
+- JUnit
+
+Nice to Have:
+- Kafka
+- AWS
+- Kubernetes

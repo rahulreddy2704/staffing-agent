@@ -12,6 +12,8 @@ PUBLIC_ENDPOINTS = {
     ("POST", f"{API}/auth/logout"),
     ("POST", f"{API}/invites/preview"),
     ("POST", f"{API}/invites/accept"),
+    # SendGrid Inbound Parse can't sign in; the secret in the path guards it (jobs/router.py).
+    ("POST", f"{API}/inbound/email/{{secret}}"),
 }
 
 

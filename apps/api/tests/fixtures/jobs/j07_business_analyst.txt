@@ -1,0 +1,29 @@
+Job Title: Business Analyst
+Client: Piedmont Crescent Bank
+Team: Treasury Services
+Location: Hybrid - 3 days onsite in Charlotte, NC
+Duration: 6-month contract, likely extension
+Pay rate: up to $62/hr
+Experience: 5+ years
+Work authorization: USC/GC only
+No C2C
+
+Overview
+Piedmont Crescent Bank's Treasury Services group is replacing its wire and ACH payment platform. We need a Business Analyst who can work between treasury operations and the development team, turning business needs into clear, testable requirements.
+
+Responsibilities
+- Lead requirements workshops with treasury operations staff
+- Write user stories with clear acceptance criteria
+- Plan UAT cycles, triage defects and support release sign-off
+
+Required Qualifications
+- Strong SQL skills for data analysis and validation
+- Hands-on experience with Jira
+- Confluence
+- Working knowledge of ACH payments
+- Excellent written and verbal communication
+
+Preferred Qualifications
+- SQL Server Reporting Services (SSRS)
+- Visio
+- CBAP certification

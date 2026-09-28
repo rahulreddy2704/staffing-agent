@@ -76,6 +76,13 @@ class Settings(BaseSettings):
     voyage_api_key: SecretStr | None = None
     embedding_model: str = "voyage-4"
 
+    # Job orders by email (SendGrid Inbound Parse): each agency forwards to
+    # jobs+<agency token>@INBOUND_EMAIL_DOMAIN, and SendGrid posts each message to
+    # /api/v1/inbound/email/<INBOUND_WEBHOOK_SECRET>. Without the secret the webhook is off.
+    inbound_email_domain: str = "inbound.staffpilot.local"
+    inbound_webhook_secret: SecretStr | None = None
+    inbound_daily_limit: int = Field(default=200, ge=1)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -106,6 +113,9 @@ class Settings(BaseSettings):
             problems.append("WEB_APP_URL must be https")
         if self.database_url == self.database_admin_url:
             problems.append("DATABASE_URL must use the restricted app role, not the owner")
+        secret = self.inbound_webhook_secret
+        if secret is not None and len(secret.get_secret_value()) < 32:
+            problems.append("INBOUND_WEBHOOK_SECRET must be a random value of 32+ characters")
         if self.storage_backend == "local":
             problems.append("STORAGE_BACKEND=local keeps resumes on one container's disk; use s3")
         elif not self.s3_bucket:

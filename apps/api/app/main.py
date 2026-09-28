@@ -15,6 +15,8 @@ from app.core.limits import BodySizeLimitMiddleware
 from app.events.router import router as activities_router
 from app.modules.auth.router import router as auth_router
 from app.modules.candidates import router as candidates
+from app.modules.clients.router import router as clients_router
+from app.modules.jobs import router as jobs
 
 API_PREFIX = "/api/v1"
 logger = logging.getLogger(__name__)
@@ -75,10 +77,19 @@ def create_app() -> FastAPI:
             (f"{API_PREFIX}/candidate-imports/resumes", candidates.MAX_RESUME_REQUEST_BYTES),
             (f"{API_PREFIX}/candidate-imports/csv", candidates.MAX_CSV_REQUEST_BYTES),
             (f"{API_PREFIX}/candidates/[^/]+/resumes", candidates.MAX_SINGLE_RESUME_REQUEST_BYTES),
+            (f"{API_PREFIX}/inbound/email/[^/]+", jobs.MAX_INBOUND_REQUEST_BYTES),
         ],
     )
     app.add_exception_handler(DomainError, _domain_error)
-    for router in (health_router, auth_router, activities_router, candidates.router):
+    routers = (
+        health_router,
+        auth_router,
+        activities_router,
+        candidates.router,
+        clients_router,
+        jobs.router,
+    )
+    for router in routers:
         app.include_router(router, prefix=API_PREFIX)
     return app
 

@@ -11,6 +11,8 @@ from app.modules.candidates.models import (
     CandidateImport,
     CandidateResume,
 )
+from app.modules.clients.models import Client
+from app.modules.jobs.models import JobIntakeEmail, JobOrder
 
 __all__ = [
     "Activity",
@@ -19,6 +21,9 @@ __all__ = [
     "CandidateEmbedding",
     "CandidateImport",
     "CandidateResume",
+    "Client",
     "Invite",
+    "JobIntakeEmail",
+    "JobOrder",
     "User",
 ]

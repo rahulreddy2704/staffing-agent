@@ -30,6 +30,11 @@ class Agency(TenantRoot, Timestamps, Base):
     settings: Mapped[dict[str, Any]] = mapped_column(
         default=dict, server_default=text("'{}'::jsonb")
     )
+    # Job orders emailed to jobs+<token>@INBOUND_EMAIL_DOMAIN become draft jobs (C2). Random,
+    # so strangers can't guess another agency's address; owners and admins can rotate it.
+    inbound_email_token: Mapped[str] = mapped_column(
+        String(32), unique=True, server_default=text("replace(gen_random_uuid()::text, '-', '')")
+    )
 
 
 class User(UUIDPrimaryKey, TenantScoped, Timestamps, Base):

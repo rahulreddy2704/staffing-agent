@@ -1,0 +1,14 @@
+{
+  "from": "Sam Rivera <sam.rivera@northstarstaffing.example>",
+  "to": "jobs+<TOKEN>@inbound.staffpilot.test",
+  "subject": "Fwd: Electrical Engineer req - Phoenix hybrid",
+  "text": "Sonoran sent over their EE req, JD attached. Please start sourcing today.\n\nSam Rivera\nAccount Manager | Northstar Staffing\n\n---------- Forwarded message ---------\nFrom: Nora Castillo <ncastillo@sonorangrid.example>\nDate: Mon, Sep 21, 2026 at 8:57 AM\nSubject: Electrical Engineer req - Phoenix hybrid\nTo: Sam Rivera <sam.rivera@northstarstaffing.example>\n\nHi Sam,\n\nPlease see the attached JD, need resumes by Friday.\n\nNora Castillo\nTalent Acquisition | Sonoran Grid Solutions\n",
+  "html": "",
+  "headers": "Message-ID: <71c429a7c9458e93.j19@mail.northstarstaffing.example>\nDate: Mon, 21 Sep 2026 09:14:00 -0500\nFrom: Sam Rivera <sam.rivera@northstarstaffing.example>\nTo: jobs+<TOKEN>@inbound.staffpilot.test\nSubject: Fwd: Electrical Engineer req - Phoenix hybrid\nMIME-Version: 1.0\nContent-Type: multipart/mixed; boundary=\"5a10f69d4336\"",
+  "envelope": "{\"to\":[\"jobs+<TOKEN>@inbound.staffpilot.test\"],\"from\":\"sam.rivera@northstarstaffing.example\"}",
+  "SPF": "pass",
+  "dkim": "{@northstarstaffing.example : pass}",
+  "attachments": "1",
+  "attachment-info": "{\"attachment1\": {\"filename\": \"JD_Electrical_Engineer.pdf\", \"name\": \"JD_Electrical_Engineer.pdf\", \"type\": \"application/pdf\"}}",
+  "_attachment_file": "j19_electrical_engineer.pdf"
+}

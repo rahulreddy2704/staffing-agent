@@ -37,6 +37,7 @@ def test_safe_production_settings_are_accepted():
         ({"database_url": SAFE_PRODUCTION["database_admin_url"]}, "DATABASE_URL"),
         ({"storage_backend": "local"}, "STORAGE_BACKEND"),
         ({"s3_bucket": None}, "S3_BUCKET"),
+        ({"inbound_webhook_secret": "short"}, "INBOUND_WEBHOOK_SECRET"),
     ],
 )
 def test_production_refuses_unsafe_settings(override, message):

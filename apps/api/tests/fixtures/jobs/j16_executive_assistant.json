@@ -1,0 +1,13 @@
+{
+  "from": "Laura Chen <lchen@aldergrovecap.example>",
+  "to": "jobs+<TOKEN>@inbound.staffpilot.test",
+  "subject": "Direct hire search - Executive Assistant (Boston)",
+  "text": "Hello Northstar team,\n\nAldergrove Capital Partners would like to engage you on a direct hire search for an Executive Assistant to support our CEO. Details are below, and I'm happy to discuss on a call this week.\n\nTitle: Executive Assistant\nLocation: Boston, MA - onsite five days a week at our Back Bay office\nEmployment type: Direct hire, full-time\nSalary range: $78,000 - $92,000 base, plus annual bonus\nExperience: 5+ years\n\nRequired skills:\n- Microsoft Outlook\n- Microsoft PowerPoint\n- Microsoft Excel\n- Concur\n- Discretion with confidential information\n\nNice to have:\n- Asana\n- Notary public commission\n\nBest regards,\nLaura Chen\nChief of Staff\nAldergrove Capital Partners\n",
+  "html": "",
+  "headers": "Message-ID: <d5b39162c1984cc4.j16@mail.aldergrovecap.example>\nDate: Thu, 17 Sep 2026 11:15:00 -0400\nFrom: Laura Chen <lchen@aldergrovecap.example>\nTo: jobs+<TOKEN>@inbound.staffpilot.test\nSubject: Direct hire search - Executive Assistant (Boston)\nMIME-Version: 1.0\nContent-Type: text/plain; charset=\"UTF-8\"",
+  "envelope": "{\"to\":[\"jobs+<TOKEN>@inbound.staffpilot.test\"],\"from\":\"lchen@aldergrovecap.example\"}",
+  "SPF": "pass",
+  "dkim": "{@aldergrovecap.example : pass}",
+  "attachments": "0",
+  "attachment-info": "{}"
+}

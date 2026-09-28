@@ -14,7 +14,7 @@ settings = get_settings()
 celery_app = Celery(
     "staffpilot",
     broker=settings.redis_url,
-    include=["app.modules.auth.tasks", "app.modules.candidates.tasks"],
+    include=["app.modules.auth.tasks", "app.modules.candidates.tasks", "app.modules.jobs.tasks"],
 )
 celery_app.conf.update(
     task_always_eager=settings.celery_task_always_eager,

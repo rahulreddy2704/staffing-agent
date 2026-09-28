@@ -1,0 +1,25 @@
+Position: DevOps Engineer
+Company: Quillfeather Software
+Work model: 100% remote (US-based candidates only)
+Engagement: Contract, 12+ months
+Bill rate: $110/hr
+Work authorization: USC, GC, GC EAD and H1B (transfer OK)
+C2C: OK
+
+Quillfeather Software builds scheduling software used by 3,000 clinics. The platform team is moving its last services off virtual machines and needs a hands-on DevOps Engineer to own infrastructure as code, deployment pipelines and observability.
+
+Total experience: 6+ years
+
+SKILLS MATRIX
++----------------+-----------+-------+
+| Skill          | Priority  | Years |
++----------------+-----------+-------+
+| AWS            | Required  | 4+    |
+| Terraform      | Required  | 3+    |
+| Kubernetes     | Required  | 3+    |
+| Python         | Required  | 3+    |
+| GitHub Actions | Required  | 2+    |
+| Datadog        | Preferred | -     |
+| Golang         | Preferred | -     |
+| Argo CD        | Preferred | -     |
++----------------+-----------+-------+
