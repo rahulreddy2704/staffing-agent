@@ -1,6 +1,7 @@
 import { MATCH_REASON_LABELS, fieldLabel } from "@/lib/candidates";
+import { JOB_STATUS_LABELS } from "@/lib/jobs";
 import { roleLabel } from "@/lib/format";
-import type { Activity, MatchReason } from "@/lib/types";
+import type { Activity, JobStatus, MatchReason } from "@/lib/types";
 
 const listFormatter = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
@@ -77,7 +78,9 @@ export function activityLabel(activity: Activity): string {
     case "invite.sent":
       return email ? `Invite email sent to ${email}` : "Invite email sent";
     default:
-      return candidateActivityLabel(activity.action, metadata) ?? activity.action;
+      return (
+        candidateActivityLabel(activity.action, metadata) ?? jobActivityLabel(activity.action, metadata) ?? activity.action
+      );
   }
 }
 
@@ -119,6 +122,53 @@ function candidateActivityLabel(action: string, metadata: Record<string, unknown
       return `Finished a CSV import: ${count(metadata, "created")} created, ${count(metadata, "merged")} merged`;
     case "import.failed":
       return "A CSV import failed";
+    default:
+      return null;
+  }
+}
+
+const JOB_VIA: Record<string, string> = {
+  manual: "Added a job order by hand",
+  paste: "Pasted a job order",
+  email: "Received a job order by email",
+};
+
+function statusLabel(value: string | undefined): string {
+  return value && value in JOB_STATUS_LABELS ? JOB_STATUS_LABELS[value as JobStatus].toLowerCase() : "unknown";
+}
+
+function jobActivityLabel(action: string, metadata: Record<string, unknown>): string | null {
+  switch (action) {
+    case "job.created": {
+      const via = text(metadata, "via") ?? "";
+      const label = JOB_VIA[via] ?? "Created a job order";
+      const sender = text(metadata, "from");
+      return via === "email" && sender ? `${label} from ${sender}` : label;
+    }
+    case "job.parsed":
+      return "Read the job order's requirements";
+    case "job.parse_failed": {
+      const error = text(metadata, "error");
+      return error ? `Couldn't read the job order: ${error}` : "Couldn't read the job order";
+    }
+    case "job.reparse_requested":
+      return "Asked to read the job order again";
+    case "job.updated": {
+      const changed = fields(metadata).map((field) => field.replace(/_/g, " "));
+      return changed.length ? `Edited ${listFormatter.format(changed)}` : "Edited the job order";
+    }
+    case "job.activated":
+      return "Activated the job";
+    case "job.status_changed":
+      return `Changed the status from ${statusLabel(text(metadata, "from"))} to ${statusLabel(text(metadata, "to"))}`;
+    case "client.created": {
+      const name = text(metadata, "name");
+      return name ? `Added the client ${name}` : "Added a client";
+    }
+    case "client.updated":
+      return "Edited a client";
+    case "intake_address.rotated":
+      return "Changed the job order email address";
     default:
       return null;
   }

@@ -2,7 +2,6 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -31,10 +30,6 @@ function Step({ number, title, description, action }: StepProps) {
       </div>
     </li>
   );
-}
-
-function ComingSoon() {
-  return <Badge variant="secondary">Coming soon</Badge>;
 }
 
 export function GetStartedCard({ canInvite, className }: { canInvite: boolean; className?: string }) {
@@ -82,8 +77,15 @@ export function GetStartedCard({ canInvite, className }: { canInvite: boolean; c
             <Step
               number={3}
               title="Add your first job order"
-              description="Paste a job description and get ranked matches from your database."
-              action={<ComingSoon />}
+              description="Paste a job description or forward a client's email; AI reads the requirements."
+              action={
+                <Button asChild size="sm" variant="outline">
+                  <Link href="/jobs/new">
+                    New job order
+                    <ArrowRight data-icon="inline-end" aria-hidden="true" />
+                  </Link>
+                </Button>
+              }
             />
           </ol>
         </CardContent>

@@ -316,3 +316,125 @@ export interface ResumeUploadResult {
   resumes: Resume[];
   rejected: { filename: string; reason: string }[];
 }
+
+// Clients and job orders (C2)
+
+export interface ClientContact {
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  title?: string | null;
+}
+
+export interface Client {
+  id: string;
+  name: string;
+  website: string | null;
+  contacts: ClientContact[];
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type JobStatus = "draft" | "active" | "on_hold" | "filled" | "closed";
+export type JobPriority = "low" | "normal" | "high" | "urgent";
+export type JobSource = "manual" | "paste" | "email";
+export type JobParseStatus = "queued" | "parsed" | "failed";
+export type RemoteType = "onsite" | "hybrid" | "remote";
+export type EmploymentType = "contract" | "contract_to_hire" | "direct_hire";
+
+/** GET /jobs items. Decimals arrive as strings ("95.00"). */
+export interface JobListItem {
+  id: string;
+  title: string | null;
+  status: JobStatus;
+  priority: JobPriority;
+  source: JobSource;
+  client: { id: string; name: string } | null;
+  owner: UserRef | null;
+  received_at: string;
+  city: string | null;
+  state: string | null;
+  remote_type: RemoteType | null;
+  employment_type: EmploymentType | null;
+  openings: number;
+  must_have_skills: string[];
+  parse_status: JobParseStatus | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface JobList {
+  items: JobListItem[];
+  total: number;
+}
+
+export interface JobIntakeEmail {
+  from_email: string | null;
+  from_name: string | null;
+  subject: string | null;
+  received_at: string;
+  attachment_names: string[];
+  spf: string | null;
+}
+
+/** GET /jobs/{id} */
+export interface JobDetail extends JobListItem {
+  nice_to_have_skills: string[];
+  min_years_experience: string | null;
+  country: string | null;
+  duration_text: string | null;
+  start_date: string | null;
+  bill_rate: string | null;
+  pay_rate_min: string | null;
+  pay_rate_max: string | null;
+  rate_unit: RateUnit | null;
+  work_auth_allowed: WorkAuthorization[];
+  c2c_allowed: boolean | null;
+  interview_process: string | null;
+  description_raw: string | null;
+  parse_error: string | null;
+  parsed_at: string | null;
+  prompt_id: string | null;
+  edited_fields: string[];
+  activated_at: string | null;
+  closed_at: string | null;
+  suggested_client_name: string | null;
+  intake_email: JobIntakeEmail | null;
+  /** What still blocks activation; empty when the draft can be activated. */
+  activation_problems: string[];
+}
+
+export type JobUpdateRequest = Partial<
+  Pick<
+    JobDetail,
+    | "title"
+    | "must_have_skills"
+    | "nice_to_have_skills"
+    | "min_years_experience"
+    | "city"
+    | "state"
+    | "country"
+    | "remote_type"
+    | "employment_type"
+    | "duration_text"
+    | "start_date"
+    | "openings"
+    | "bill_rate"
+    | "pay_rate_min"
+    | "pay_rate_max"
+    | "rate_unit"
+    | "work_auth_allowed"
+    | "c2c_allowed"
+    | "interview_process"
+    | "priority"
+    | "description_raw"
+    | "status"
+  > & { client_id: string | null; owner_user_id: string | null }
+>;
+
+export interface IntakeAddress {
+  address: string;
+  /** False until the server has an inbound webhook secret (email isn't received yet). */
+  enabled: boolean;
+}
