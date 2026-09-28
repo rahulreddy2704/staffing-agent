@@ -16,6 +16,9 @@ apps/web/test-results/
 apps/web/playwright-report/
 apps/web/blob-report/
 
+# Uploaded files in local development (STORAGE_BACKEND=local)
+apps/api/var/
+
 # Secrets
 .env
 .env.*
@@ -28,3 +31,5 @@ Thumbs.db
 .claude/*
 !.claude/settings.json
 .claude-flow/
+.swarm/
+ruvector.db

@@ -4,14 +4,21 @@ tenant isolation can be seen in the browser. Safe to run more than once.
     make seed                                              # Docker
     cd apps/api && uv run python ../../scripts/seed.py     # without Docker
 
-Candidates (C1) and job orders (C2) get added here as those components land.
+Each agency also gets 200 demo candidates (scripts/seed_candidates.py). Job orders (C2) get
+added here when that component lands.
 """
 
+import os
 import sys
 import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps" / "api"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+# Seeding parses and imports inline, not through a worker.
+os.environ["CELERY_TASK_ALWAYS_EAGER"] = "true"
+
+from seed_candidates import seed_candidates  # noqa: E402
 
 from app import models  # noqa: E402,F401
 from app.core.security import Role, hash_password  # noqa: E402
@@ -41,15 +48,13 @@ AGENCIES = [
 ]
 
 
-def _already_seeded(email: str) -> bool:
-    return service.find_login(email) is not None
-
-
 def main() -> None:
     for spec in AGENCIES:
         owner_name, owner_email = spec["owner"]
-        if _already_seeded(owner_email):
-            print(f"= {spec['name']} already exists")
+        found = service.find_login(owner_email)
+        if found is not None:
+            count = seed_candidates(found.agency_id, found.user_id)
+            print(f"= {spec['name']} already exists ({count} candidates)")
             continue
         session = service.signup(
             SignupIn(
@@ -78,7 +83,8 @@ def main() -> None:
                     metadata={"email": email, "role": role, "via": "seed"},
                 )
             db.commit()
-        print(f"+ {spec['name']}: {owner_email} and {len(spec['team'])} teammates")
+        count = seed_candidates(session.agency.id, session.user.id)
+        print(f"+ {spec['name']}: {owner_email}, {len(spec['team'])} teammates, {count} candidates")
     print(f"Every demo account uses the password: {DEMO_PASSWORD}")
 
 
