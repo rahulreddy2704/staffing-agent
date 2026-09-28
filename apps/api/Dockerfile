@@ -17,7 +17,7 @@ COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --frozen --no-install-project
 COPY . .
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--timeout-keep-alive", "75"]
 
 FROM base AS prod
 # Fails closed: production settings refuse the dev secret key, console email and http URLs.
@@ -28,4 +28,7 @@ COPY . .
 RUN rm -rf tests && useradd --system --no-create-home app
 USER app
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+# Keep idle connections open longer than the web server's proxy does (Node closes idle
+# sockets after 5 s, the same as uvicorn's default): otherwise the proxy can send a request on
+# a connection uvicorn just closed, and the user gets a 500 ("socket hang up").
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--timeout-keep-alive", "75"]

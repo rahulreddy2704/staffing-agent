@@ -109,7 +109,7 @@ jobs:
         run: |
           uv sync --frozen
           uv run alembic upgrade head
-          nohup uv run uvicorn app.main:app --port 8000 > ../../api.log 2>&1 &
+          nohup uv run uvicorn app.main:app --port 8000 --timeout-keep-alive 75 > ../../api.log 2>&1 &
       - name: Build and start the web app
         working-directory: apps/web
         run: |

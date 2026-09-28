@@ -71,7 +71,7 @@ and Node 24.
 2. Point `DATABASE_URL` / `DATABASE_ADMIN_URL` in `.env` at your server. Without Redis,
    set `CELERY_TASK_ALWAYS_EAGER=true` so tasks (resume parsing, imports) run inline during
    the request. Uploaded files go to `apps/api/var/storage` (gitignored).
-3. API: `cd apps/api && uv sync && uv run alembic upgrade head && uv run uvicorn app.main:app --reload`
+3. API: `cd apps/api && uv sync && uv run alembic upgrade head && uv run uvicorn app.main:app --reload --timeout-keep-alive 75`
 4. Web: `cd apps/web && npm install && npm run dev`
 5. Tests: `cd apps/api && uv run pytest` and `cd apps/web && npm run check`
 6. Demo data: `cd apps/api && uv run python ../../scripts/seed.py`
