@@ -45,6 +45,7 @@ small `SECURITY DEFINER` SQL functions called through `cross_tenant_lookup()`:
 |---|---|---|
 | `lookup_login(email)` | a login email | the user id, agency id, password hash and active flag |
 | `lookup_invite(token_hash)` | an invite link | the invite id and agency id |
+| `lookup_inbound_address(token)` | a job order email's `jobs+<token>@` recipient | the agency id |
 
 The caller then switches to a tenant session. Tests assert that every table is tenant-scoped
 with RLS on, and that every non-public endpoint returns 401 without a session.
@@ -92,6 +93,18 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   candidate. See [ADR 004](decisions/004-candidates.md).
 - **Embeddings.** `app/ai/embeddings.py` is the only caller of Voyage, just as `llm.py` is for
   Claude. Candidates are embedded after commit, from what they can do, never who they are.
+
+## Job order intake (C2)
+
+- **Three paths.** A pasted job description, a form, or an email to the agency's
+  `jobs+<token>@INBOUND_EMAIL_DOMAIN` address. Pasted and emailed text is parsed by the same
+  Celery task (`job_parse` prompt, then grounding in `app/ai/grounding.py`).
+- **Email.** SendGrid Inbound Parse posts each email to `/api/v1/inbound/email/<secret>`.
+  - `integrations/inbound_email.py` turns the form into an `InboundEmail`.
+  - `lookup_inbound_address` finds the agency.
+  - The message becomes a draft job; Message-IDs stop duplicate deliveries.
+- **The clock.** A job's `received_at` starts time-to-submit. For email it's the message's
+  Date header. See [ADR 005](decisions/005-job-intake.md).
 
 ## Email
 

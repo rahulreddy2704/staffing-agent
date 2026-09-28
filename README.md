@@ -12,7 +12,7 @@ Needs Docker Desktop (Compose v2) and GNU make.
 ```bash
 cp .env.example .env
 make dev     # builds and starts db, redis, api, worker and web
-make seed    # demo accounts (password: staffpilot-demo) and 200 candidates per agency
+make seed    # demo accounts (password: staffpilot-demo), 200 candidates and 10 jobs per agency
 ```
 
 Open http://localhost:3000 and sign in as `owner@demo.staffpilot.dev`.
@@ -48,12 +48,14 @@ Set these in `.env` (see `.env.example`):
 | `ANTHROPIC_API_KEY` | Resume parsing. Without it, uploads fail with a clear "AI parsing isn't set up" message |
 | `VOYAGE_API_KEY`, `EMBEDDING_MODEL` | Candidate embeddings for matching (default `voyage-4`). Without a key, embedding is skipped |
 | `STORAGE_BACKEND` | `local` (development, files under `STORAGE_LOCAL_DIR`) or `s3` (required in production) |
+| `INBOUND_EMAIL_DOMAIN`, `INBOUND_WEBHOOK_SECRET`, `INBOUND_DAILY_LIMIT` | Job orders by email. Point the domain's MX record at SendGrid, and set the Inbound Parse URL to `https://<api>/api/v1/inbound/email/<secret>`. Without the secret, email intake is off |
 | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | For `s3`. The endpoint URL is for R2 or MinIO; without keys, boto3 uses its usual credential chain |
 
-To measure resume parsing accuracy (about 50 real Claude calls, against a throwaway database):
+To measure parsing with real Claude calls (C1: 50 resumes against a throwaway database; C2: 20 job orders, must-haves and speed, no database writes):
 
 ```bash
 cd apps/api && uv run python ../../scripts/eval_resume_parsing.py
+cd apps/api && uv run python ../../scripts/eval_job_parsing.py
 ```
 
 ## Running without Docker

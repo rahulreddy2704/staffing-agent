@@ -39,4 +39,4 @@ pre-screen → submittal → schedule → follow-up → analytics. Full plan: do
 - Without Docker: see "Running without Docker" in README.md
 
 ## Current focus
-Component: C1 — Candidate database + resume parsing is built (backend, UI, tests, docs). Open: the 50-resume accuracy eval needs `ANTHROPIC_API_KEY` in `.env` (`scripts/eval_resume_parsing.py`), and `make dev` in Docker is still unverified (Docker Desktop is installed but wasn't running). Next: C2 — Job order intake + parsing.
+Component: C2 — Job order intake + parsing is built (paste, form and email intake; backend, UI, tests, docs). Parked until `ANTHROPIC_API_KEY` is in `.env`: the accuracy evals for C1 (`scripts/eval_resume_parsing.py`) and C2 (`scripts/eval_job_parsing.py`, which also checks the 15-second parse). `make dev` in Docker is still unverified. Next: C3 — Matching engine.

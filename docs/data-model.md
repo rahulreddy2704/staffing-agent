@@ -156,3 +156,76 @@ Actions logged in C1:
 - resumes: `resume.uploaded`, `resume.parsed`, `resume.parse_failed`, `resume.duplicate`,
   `resume.retry_requested`
 - imports: `import.created`, `import.started`, `import.completed`, `import.failed`
+
+## C2: Job orders
+
+### agencies (new column)
+| Column | Type | Notes |
+|---|---|---|
+| inbound_email_token | varchar(32) | random hex, unique; the address is `jobs+<token>@INBOUND_EMAIL_DOMAIN`. Existing agencies were backfilled, and it can be rotated |
+
+New lookup function: `lookup_inbound_address(p_token text) -> agency_id`.
+
+### clients
+| Column | Type | Notes |
+|---|---|---|
+| name | varchar(200) | |
+| name_key | varchar(200) | normalized (no case, punctuation or legal suffix); `UNIQUE (agency_id, name_key)` |
+| website | varchar(300) | |
+| contacts | jsonb | `[{name, email, phone, title}]` |
+| notes | text | |
+
+`UNIQUE (agency_id, id)` is the target of same-agency foreign keys.
+
+### job_orders
+| Column | Type | Notes |
+|---|---|---|
+| client_id | uuid | same-agency FK -> clients; null for confidential or unassigned |
+| owner_user_id | uuid | same-agency FK -> users; null = unassigned (emailed jobs) |
+| title | varchar(200) | null while a parse runs; required to activate |
+| status | varchar(20) | `draft` (default), `active`, `on_hold`, `filled`, `closed` |
+| priority | varchar(10) | `low`, `normal` (default), `high`, `urgent` |
+| source | varchar(10) | `manual`, `paste`, `email` |
+| received_at | timestamptz | when the job order arrived; starts the time-to-submit clock |
+| activated_at, closed_at | timestamptz | |
+| description_raw | text | pasted or emailed text, plus attachment text |
+| parse_status | varchar(10) | `queued`, `parsed`, `failed`; null for typed-in jobs |
+| parse_error | varchar(500) | shown to the user |
+| parsed_json | jsonb | the grounded parse, plus `_dropped` |
+| prompt_id, model, parsed_at | | AI audit trail (`job_parse@v1`) |
+| must_have_skills / nice_to_have_skills | text[] | as written; a skill is in one list only |
+| min_years_experience | numeric(4,1) | |
+| city, state, country | varchar(100) | US states as two-letter codes |
+| remote_type | varchar(10) | `onsite`, `hybrid`, `remote` |
+| employment_type | varchar(20) | `contract`, `contract_to_hire`, `direct_hire` |
+| duration_text | varchar(100) | "6 months, likely extension" |
+| start_date | date | |
+| openings | integer | 1 or more, default 1 |
+| bill_rate | numeric(10,2) | what the client pays the agency |
+| pay_rate_min, pay_rate_max | numeric(10,2) | what the candidate earns; min <= max (CHECK) |
+| rate_unit | varchar(10) | `hour` or `year`; required when any rate is set (CHECK) |
+| work_auth_allowed | text[] | C1's work authorization values (CHECK); empty = not restricted |
+| c2c_allowed | boolean | null = not stated |
+| interview_process | text | |
+| edited_fields | text[] | fields a recruiter set; a re-parse never overwrites them |
+| search_vector | tsvector | generated from title, skills, location and description; GIN |
+
+Indexes: `(agency_id, status, received_at)`, `(agency_id, owner_user_id)` and
+`(agency_id, client_id)`.
+
+### job_intake_emails
+| Column | Type | Notes |
+|---|---|---|
+| job_id | uuid | same-agency FK -> job_orders; unique |
+| message_id | varchar(300) | `UNIQUE (agency_id, message_id)`, so a redelivered email makes no second job |
+| from_email, from_name, subject | | |
+| spf, dkim | varchar | as reported by SendGrid |
+| attachment_names | text[] | |
+| file_key | varchar(300) | the raw fields in file storage |
+| received_at | timestamptz | the email's Date header, capped at the arrival time |
+
+Actions logged in C2:
+- jobs: `job.created`, `job.parsed`, `job.parse_failed`, `job.reparse_requested`, `job.updated`,
+  `job.activated`, `job.status_changed`
+- clients: `client.created`, `client.updated`
+- the forwarding address: `intake_address.rotated`
