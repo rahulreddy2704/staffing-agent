@@ -1,6 +1,8 @@
 # StaffPilot — AI Fulfillment Engine for Staffing Agencies
 
 > Working name. Replace "StaffPilot" everywhere once you choose a brand.
+>
+> **Status (2026-09-28):** C0–C3 built (`rahulreddy2704/staffing-agent`, head `a2bbc19`). **Next: Bench Sales Module BS0–BS6** (Section 5.1), then C4 onward.
 
 ## 1. What We Are Building
 
@@ -30,6 +32,26 @@ Job order in → Parse requirement → Match candidates (own DB first) → Outre
 3. **Everything is an event:** every action writes to the `activities` table, which powers analytics.
 4. **Configurable, not hardcoded:** screening questions, templates and rules live in per-agency settings.
 5. **Integrations use the adapter pattern:** the core never talks to Bullhorn, Ceipal or others directly.
+
+### Added feature: Bench Sales Module (build first)
+
+Alongside the recruiting flow above, StaffPilot adds a **Bench Sales Module** for the bench sales team. It runs the other way: the agency's own consultants → C2C requirements found on US job sites → apply.
+
+```
+Dice / Indeed / LinkedIn / vendor emails → Find C2C requirements → Match bench consultants
+→ Prepare & verify (tailored resume + checks) → "Apply" button → source site → Track submissions
+```
+
+- **Added, not a replacement:** same codebase, same `candidates` and `job_orders` tables, a "Bench Sales" section in the menu, switchable per agency.
+- **Built right after C3, before C4** (Section 5.1). C4–C13 then continue as planned and reuse the module's pieces.
+
+**Bench module rules**
+
+6. **Truthful profiles only:** tailoring may reword, reorder and emphasize; it never adds skills, employers, dates, certifications or projects.
+7. **A human clicks the final submit:** the portal prepares everything and opens the source page; no bot submits on a third-party site.
+8. **Sources are adapters:** each site is one adapter behind `SourceAdapter`, so a scraper can be swapped for a licensed API without touching the rest.
+9. **Visa and tax terms are hard filters:** a consultant is never matched to a role their visa or tax terms don't allow.
+10. **No duplicate submissions:** the same consultant is never sent to the same end client twice, through any vendor.
 
 ---
 
@@ -163,6 +185,35 @@ modules/<name>/
 └── README.md      # what this module does, key decisions
 ```
 
+**Bench Sales Module additions**
+
+```
+apps/api/app/modules/
+├── bench/                   # BS0 bench fields, BS3 hotlists
+├── sources/                 # BS1 SourceAdapter, scheduler, source settings
+│   └── adapters/
+│       ├── base.py
+│       ├── email_inbox.py   # vendor requirement emails (Gmail / Outlook API)
+│       ├── dice.py
+│       ├── indeed.py
+│       └── linkedin.py
+├── requirements/            # BS2 C2C classifier, dedupe, feed (extends jobs/)
+├── preparation/             # BS4 tailored resume + verification checklist
+├── submissions/             # BS5 apply, BS6 tracker
+└── vendors/                 # vendor records and stats
+
+apps/extension/              # BS5 step 2: Chrome extension (Manifest V3, TypeScript)
+├── manifest.json
+└── src/ (content/, background/, popup/)
+
+apps/web/app/(app)/
+├── bench/                   # consultants on bench, hotlists
+├── requirements/            # C2C requirement feed
+├── requirements/[id]/       # reuses the job detail + Matches tab, with Apply
+├── submissions/             # submission tracker
+└── settings/sources/        # source configuration
+```
+
 ---
 
 ## 4. Core Data Model
@@ -188,30 +239,266 @@ Every table has `id (uuid)`, `agency_id`, `created_at`, `updated_at`.
 | `templates` | type, channel, name, body |
 | `activities` | actor (user/system/ai), entity_type, entity_id, action, metadata (jsonb), occurred_at |
 
+**Bench Sales Module additions**
+
+| Table | Change / key fields |
+|---|---|
+| `candidates` (extend) | is_bench, bench_status (`on_bench`, `marketing`, `submitted`, `interviewing`, `placed`, `paused`), bench_since, visa_type (H1B, OPT, STEM-OPT, GC, USC, EAD, TN), visa_expiry, target_rate_min, target_rate_max, tax_terms_ok[] (C2C, W2, 1099), relocation_ok, preferred_locations[], remote_only, marketing_owner_user_id |
+| `job_orders` (extend) | kind (`client_job_order`, `external_requirement`), source_id, raw_posting_id, external_id, posting_url, posted_at, expires_at, tax_terms[], visa_allowed[], visa_blocked[], third_party_ok, is_c2c, c2c_confidence, vendor_id, vendor_contact_email, end_client, apply_method (`email`, `portal`, `easy_apply`, `unknown`), dedupe_group_id |
+| `sources` (new) | name, adapter, provider, config (jsonb), schedule, enabled, last_run_at, last_status |
+| `raw_postings` (new) | source_id, external_id, url, title, company, body, posted_at, fetched_at, hash |
+| `vendors` (new) | company, domain, contacts (jsonb), tier, response_rate, notes |
+| `tailored_resumes` (new) | candidate_id, job_id, base_resume_id, content (jsonb), diff (jsonb), file_url, status (`draft`, `approved`) |
+| `verifications` (new) | candidate_id, job_id, checks (jsonb: name, passed, detail), passed_all, overridden_by, override_reason |
+| `submissions` (new) | candidate_id, job_id, vendor_id, end_client, method, tailored_resume_id, rate_submitted, rtr_confirmed_at, status (`ready`, `applied`, `vendor_ack`, `interview`, `rejected`, `placed`, `withdrawn`), applied_by, applied_at |
+
 ---
 
 ## 5. Build Order: Component by Component
 
 Build **one component per Claude Code session**. Each component must pass its "Done when" checklist before you move to the next.
 
-| # | Component | Phase | Est. time |
-|---|---|---|---|
-| C0 | Foundation (repo, Docker, auth, multi-tenancy, activity log) | MVP | 3–4 days |
-| C1 | Candidate database + resume parsing | MVP | 4–5 days |
-| C2 | Job order intake + parsing | MVP | 3 days |
-| C3 | Matching engine | MVP | 4–5 days |
-| C4 | Candidate outreach (SMS + email) | MVP | 4 days |
-| C5 | AI pre-screen | MVP | 4–5 days |
-| C6 | Submittal pack + approval queue | MVP | 4 days |
-| C7 | KPI dashboard + analytics | MVP | 3 days |
-| C8 | Interview scheduling | v2 | 3–4 days |
-| C9 | Follow-up nudges (submit → start) | v2 | 3 days |
-| C10 | Candidate database reactivation | v2 | 2–3 days |
-| C11 | ATS integrations (Bullhorn first) | v2 | 5–7 days |
-| C12 | Agency settings, onboarding, billing | v2 | 4 days |
-| C13 | Hardening: security, audit, monitoring | v2 | 3–4 days |
+| # | Component | Phase | Est. time | Status |
+|---|---|---|---|---|
+| C0 | Foundation (repo, Docker, auth, multi-tenancy, activity log) | MVP | 3–4 days | ✅ Built |
+| C1 | Candidate database + resume parsing | MVP | 4–5 days | ✅ Built |
+| C2 | Job order intake + parsing | MVP | 3 days | ✅ Built |
+| C3 | Matching engine | MVP | 4–5 days | ✅ Built |
+| **BS0** | **Bench:** consultant bench fields | Bench | 1–2 days | **Next** |
+| **BS1** | **Bench:** requirement sources (email inbox + job boards) | Bench | 5–7 days | |
+| **BS2** | **Bench:** C2C requirement finder | Bench | 4–5 days | |
+| **BS3** | **Bench:** bench matching + daily hotlist | Bench | 3–4 days | |
+| **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | |
+| **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | |
+| **BS6** | **Bench:** submission tracker + bench dashboard | Bench | 3–4 days | |
+| C4 | Candidate outreach (SMS + email) | MVP | 4 days | |
+| C5 | AI pre-screen | MVP | 4–5 days | |
+| C6 | Submittal pack + approval queue | MVP | 4 days | |
+| C7 | KPI dashboard + analytics | MVP | 3 days | |
+| C8 | Interview scheduling | v2 | 3–4 days | |
+| C9 | Follow-up nudges (submit → start) | v2 | 3 days | |
+| C10 | Candidate database reactivation | v2 | 2–3 days | |
+| C11 | ATS integrations (Bullhorn first) | v2 | 5–7 days | |
+| C12 | Agency settings, onboarding, billing | v2 | 4 days | |
+| C13 | Hardening: security, audit, monitoring | v2 | 3–4 days | |
 
-**MVP = C0–C7** (about 5–6 weeks solo with Claude Code). That is enough to pilot with 1–2 agencies.
+**Build order:** C0–C3 ✅ → **BS0–BS6 (Bench Sales Module, about 5–6 weeks)** → C4–C13 as planned.
+
+**Bench pilot = C0–C3 + BS0–BS6.** Recruiting **MVP = C0–C7** (about 5–6 weeks solo with Claude Code, less with the Bench pieces reused). That is enough to pilot with 1–2 agencies.
+
+---
+
+## 5.1 Bench Sales Module (build first)
+
+**Who it's for:** the bench sales team, who today find C2C requirements on job sites by hand, match consultants, edit resumes and apply one by one.
+
+**Build tip:** do the vendor-email path end to end first (BS1 email adapter → BS2 → BS3 → BS4 → BS5 email apply). That is a working loop with no job-board risk. Then add the Dice / Indeed / LinkedIn adapters and the Chrome extension.
+
+**Data sources**
+
+| Source | How requirements come in | Notes |
+|---|---|---|
+| Vendor requirement emails | Shared Gmail / Outlook inbox via API | Usually the largest, cleanest C2C source; build first |
+| Dice | Jobs data provider or scraper actor (e.g. Apify) | Direct scraping conflicts with Dice's terms |
+| Indeed | Licensed jobs API (e.g. TheirStack) or scraper actor | Same as above |
+| LinkedIn | Licensed jobs data provider only | LinkedIn enforces its no-scraping terms strictly |
+| Other boards | One new adapter each | Add as the domain expert names them |
+| Manual paste | Already built in C2 | Fallback |
+
+---
+
+### BS0 — Consultant Bench Fields
+
+**Goal:** the candidates database holds everything needed to market a bench consultant.
+
+**Features**
+
+- Bench fields on `candidates` (Section 4 additions): migration, API, edit form
+- C1 parser also extracts visa type and location preferences when the resume states them
+- Bench page: consultants on bench, days on bench, owner, visa, target rate, filters
+- Bulk update of bench status
+
+**Done when**
+
+- [ ] Bench fields are editable and filterable
+- [ ] Days on bench is shown and correct
+- [ ] All existing C1 tests still pass
+
+---
+
+### BS1 — Requirement Sources
+
+**Goal:** fresh requirements flow in from every source automatically.
+
+**Features**
+
+- `SourceAdapter` interface: `fetch(since) -> list[RawPosting]`, `health_check()`
+- Adapters:
+  1. **Email inbox** (Gmail / Outlook API): read vendor requirement emails, split emails that list several requirements, capture the vendor sender
+  2. **Dice, Indeed, LinkedIn:** through a configurable provider; search with keyword sets built from the bench's skills (e.g. "Java AWS C2C")
+  3. **Manual paste:** reuse C2
+- Celery beat schedule per source (e.g. every 2 hours), with retry and backoff
+- Raw postings stored with a hash so exact repeats are skipped
+- Sources settings page: enable/disable, provider, keys, schedule, last run, errors
+
+**Done when**
+
+- [ ] The email adapter imports a test inbox and splits multi-requirement emails
+- [ ] At least one board adapter pulls live postings through a provider
+- [ ] Re-running a source creates no duplicate raw postings
+- [ ] A failing source shows its error and does not stop the others
+
+---
+
+### BS2 — C2C Requirement Finder
+
+**Goal:** turn raw postings into clean, deduplicated C2C requirements.
+
+**Features**
+
+- Each raw posting becomes a `job_orders` row with `kind = external_requirement`, parsed by the C2 parser
+- C2C classifier: tax terms (C2C / W2 / 1099 / unknown), visa allowed or blocked ("USC/GC only", "no H1B"), "no third party" flags, with a confidence score
+- Extract vendor, vendor contact email, end client, apply method, posting URL
+- Dedupe across sources: the same role from several vendors is grouped under one `dedupe_group_id`
+- Freshness: expire after N days or when the posting disappears
+- Requirements feed: C2C only by default; filters for skill, visa, rate, location, remote, source, posted date; grouped duplicates
+
+**Done when**
+
+- [ ] On 50 labelled postings, C2C classification is at least 90% correct
+- [ ] Visa restrictions are captured correctly on a labelled test set
+- [ ] The same role posted by 3 vendors shows as 1 group
+- [ ] "W2 only" and "no C2C" roles are hidden from the C2C feed
+
+---
+
+### BS3 — Bench Matching + Daily Hotlist
+
+**Goal:** every requirement gets its best bench consultants, and every consultant gets their best requirements.
+
+**Features**
+
+- Requirement → consultants: reuse C3, limited to `is_bench` consultants who are `on_bench` or `marketing`
+- Consultant → requirements: reverse ranking using the same filters, search and Claude rerank
+- Extra hard filters: visa allowed, tax terms, rate range, relocation / remote, requirement not expired
+- Daily hotlist per consultant (e.g. top 15 new requirements); recruiter view of their consultants
+- Runs on every new requirement and every morning for the whole bench
+
+**Done when**
+
+- [ ] A consultant never sees a role their visa or tax terms block (tested)
+- [ ] Hotlists for 50 consultants generate in under 2 minutes
+- [ ] Recruiter top-5 picks appear in the system's top 10 at least 70% of the time on the test set
+
+---
+
+### BS4 — Prepare & Verify Panel
+
+**Goal:** a consultant's profile is ready and checked for one requirement in a single panel. This is the "modifications / verification" step.
+
+**Features**
+
+- Opens as a side panel when the recruiter clicks **Apply** on a match (BS5)
+- **Tailored resume:**
+  - Rewrite the summary for the requirement
+  - Reorder skills and projects so the must-haves come first
+  - Align wording to the job description only where the experience already exists
+  - Side-by-side diff against the base resume; every change traces to the source resume
+  - Blocks any added skill, employer, date, certification or project
+  - Export DOCX and PDF with the agency template
+- **Verification checklist** (automatic, each pass/fail with a reason):
+  - Visa allowed for this role
+  - C2C / tax terms allowed
+  - Rate within the consultant's and the role's range
+  - Location / relocation / remote fits
+  - Not already submitted to this end client through any vendor in the last X days
+  - Resume updated within X days
+  - Consultant consent and right to represent (RTR) confirmed
+  - Must-have skills covered (C3 chips)
+- A failed check blocks Apply unless the recruiter overrides it with a reason (logged)
+
+**Done when**
+
+- [ ] 20 tailored resumes checked against source: zero invented items
+- [ ] The duplicate end-client check blocks a repeat submission (tested)
+- [ ] Every override is logged with user and reason
+
+---
+
+### BS5 — Apply Button
+
+**Goal:** one click in the Matches tab applies the consultant on the requirement's source.
+
+**Matches tab on a Bench requirement**
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│ Java Developer — C2C                                                      │
+│ [Dice] Posted 2h ago · Remote · C2C allowed · H1B OK · $65–70/hr          │
+│ Vendor: ABC Tech · End client: Bank of X      [View original posting ↗]   │
+├──────────────────────────────────────────────────────────────────────────┤
+│ Ranked 8 │ Shortlisted 2 │ Applied 3 │ Rejected 1                         │
+├──────────────────────────────────────────────────────────────────────────┤
+│ 84  Ravi K.  [H1B · on bench 12 days]                    [☆ Shortlist ]   │
+│     Java Developer · Dallas, TX · 8 yrs                  [  Apply ↗   ]   │
+│     ✓ Java  ✓ Spring  ✓ AWS  ✗ Kafka                        Not a fit     │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+- Actions on Bench requirements: **Shortlist · Apply · Not a fit**. **Apply** replaces **Contact now**; client job orders keep **Contact now**.
+- New **Applied** tab next to Ranked, Shortlisted, Rejected.
+- Header shows source badge, posted time, tax terms, visa rule, rate, vendor, end client and **View original posting ↗**.
+
+**What Apply does**
+
+1. Opens the BS4 prepare panel (tailored resume diff + checklist)
+2. Then by apply method:
+
+| Apply method | Button | What happens | Human step |
+|---|---|---|---|
+| Portal (Dice, Indeed, company site) | **Apply on Dice ↗** | Opens the original posting in a new tab and downloads the tailored resume; later, the Chrome extension fills the form and attaches it | Recruiter clicks the site's Submit |
+| LinkedIn | **Apply on LinkedIn ↗** | Opens the posting with the tailored resume downloaded and answers ready to paste | Recruiter applies manually |
+| Vendor email | **Email vendor** | Opens a ready email to the vendor contact with resume, rate, availability and RTR note, sent from the recruiter's mailbox | Recruiter clicks Send |
+
+3. Back in the portal: **"Applied?" → Yes** moves the card to the Applied tab and writes a `submissions` row + activity
+
+**Step 2 — Chrome extension (after the email and redirect paths work)**
+
+- Manifest V3, signs in with the portal account
+- Detects the posting, pulls the prepared submission from our API, fills known fields, attaches the resume
+- Never clicks Submit; marks the submission applied after the recruiter submits
+
+**Done when**
+
+- [ ] Apply opens the correct source URL and downloads the tailored resume
+- [ ] Email apply sends from the recruiter's mailbox and logs the submission
+- [ ] "Applied?" confirmation moves the card to Applied and logs it
+- [ ] Applying twice to the same end client is blocked
+- [ ] (Extension) fills and attaches on Dice and one careers site in testing; no auto-submit path exists
+
+---
+
+### BS6 — Submission Tracker + Bench Dashboard
+
+**Goal:** managers see where every consultant stands and how productive the team is.
+
+**Features**
+
+- Submissions board: ready → applied → vendor acknowledged → interview → placed / rejected
+- Follow-up reminder when a vendor hasn't replied in 48 hours
+- Vendor stats: response rate, interviews per vendor
+- Bench dashboard:
+  - Consultants on bench, days on bench, estimated bench cost
+  - Submissions per consultant per day and per recruiter per day
+  - Requirements found per source per day, C2C share
+  - Submission → interview → placement rates
+  - Consultants with zero submissions in 3 days (alert)
+- CSV export, weekly email to owners
+
+**Done when**
+
+- [ ] Numbers match a manual count on seeded data
+- [ ] Dashboard loads in under 2 seconds
 
 ---
 
@@ -315,6 +602,8 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Goal:** reach shortlisted candidates within minutes, personalized.
 
+> **Reuses:** BS5's email sending from the recruiter's mailbox and templates.
+
 **Features**
 
 - Templates per agency with variables (`{{first_name}}`, `{{job_title}}`, `{{rate}}`, `{{location}}`)
@@ -365,6 +654,8 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Goal:** a client-ready submittal in one click.
 
+> **Reuses:** BS4's resume tailoring, template export and duplicate end-client guard; BS6's `submissions` tracking.
+
 **Features**
 
 - Generate a **formatted resume** from the agency's branded template (DOCX + PDF)
@@ -388,6 +679,8 @@ Build **one component per Claude Code session**. Each component must pass its "D
 ### C7 — KPI Dashboard + Analytics
 
 **Goal:** owners see exactly where time and money go.
+
+> **Reuses:** BS6's dashboard layout and metric queries.
 
 **Features**
 
@@ -443,6 +736,8 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 ### C11 — ATS Integrations (v2)
 
+> **Reuses:** BS1's adapter pattern and scheduler; job-board adapters already exist from BS1.
+
 - `ATSAdapter` interface: `pull_candidates`, `pull_jobs`, `push_submittal`, `push_activity`, `push_note`
 - Bullhorn first, then Ceipal, JobDiva
 - Two-way sync with conflict rules (ATS is source of truth for records; StaffPilot adds activities and notes)
@@ -494,6 +789,12 @@ pre-screen → submittal → schedule → follow-up → analytics. Full plan: do
 9. Write tests for every service function. Run `make test` before saying a task is done.
 10. Create an Alembic migration for every model change.
 11. Keep secrets in .env; update .env.example when adding a variable.
+12. Bench module: tailored resumes may reword, reorder and emphasize only. Never add skills,
+    employers, dates, certifications or projects. Every change must trace to the base resume.
+13. Nothing submits on a third-party site without a human click. The extension never auto-submits.
+14. Each external source is an adapter in modules/sources/adapters/ behind SourceAdapter.
+15. Visa and tax terms are hard filters in matching; never rank a blocked consultant.
+16. Block duplicate submissions per consultant + end client across all vendors.
 
 ## Commands
 - make dev      # start all services
@@ -502,7 +803,7 @@ pre-screen → submittal → schedule → follow-up → analytics. Full plan: do
 - make seed     # load demo data
 
 ## Current focus
-Component: <C0 | C1 | ...>  (update this line each session)
+Component: <BS0 | BS1 | ... | C4 | ...>  (update this line each session)
 ```
 
 ---
@@ -524,6 +825,22 @@ We are building component <C#> — <name> only. Do not start other components.
 7. Update the module README.md and the "Current focus" line in CLAUDE.md.
 ```
 
+**For Bench Sales Module components, use:**
+
+```
+Read CLAUDE.md and docs/PROJECT_PLAN.md (Section 5.1 Bench Sales Module).
+C0–C3 are built. We are building component <BS#> — <name> only. Do not start other components.
+
+1. Summarize the goal and list the files you will create or change, including
+   which existing C1/C2/C3 code you will reuse.
+2. Propose data model changes and API endpoints. Wait for my OK.
+3. Build backend first (models, migration, service, router, tasks, tests).
+4. Then the frontend (and extension code for BS5 step 2).
+5. Run all tests and fix failures; existing tests must stay green.
+6. Walk through the "Done when" checklist with proof for each item.
+7. Update the module README.md and the "Current focus" line in CLAUDE.md.
+```
+
 **After each component:**
 
 - [ ] All tests pass
@@ -538,7 +855,8 @@ We are building component <C#> — <name> only. Do not start other components.
 
 | Milestone | Components | Outcome |
 |---|---|---|
-| **M1 — Internal demo** | C0–C3 | Upload candidates, paste a JD, see ranked matches |
+| **M1 — Internal demo** ✅ | C0–C3 | Upload candidates, paste a JD, see ranked matches |
+| **M1.5 — Bench pilot** | BS0–BS6 | C2C requirements pulled in, consultants matched, prepared, applied from the portal; bench team uses it daily |
 | **M2 — Pilot-ready MVP** | C4–C7 | Full job → submittal flow with dashboard; onboard 1–2 pilot agencies |
 | **M3 — Full workflow** | C8–C10 | Scheduling, follow-ups, reactivation; measure time-to-submit and starts |
 | **M4 — Sellable SaaS** | C11–C13 | ATS sync, self-serve onboarding, billing, hardened for scale |
@@ -554,3 +872,13 @@ We are building component <C#> — <name> only. Do not start other components.
 | Candidate reply rate | ___ % | +30% |
 | Recruiter admin hours per week | ___ | −10 hours |
 | Starts per month | ___ | +20% |
+
+**Bench pilot (M1.5) — measure before and after**
+
+| Metric | Baseline (ask the bench team) | Target after 30 days |
+|---|---|---|
+| Requirements reviewed per recruiter per day | ___ | 3x |
+| Submissions per recruiter per day | ___ | +50% |
+| Time from requirement posted to submission | ___ hours | under 2 hours |
+| Average days on bench | ___ | −25% |
+| Submissions rejected for eligibility or duplicates | ___ | near zero |

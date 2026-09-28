@@ -29,6 +29,12 @@ pre-screen → submittal → schedule → follow-up → analytics. Full plan: do
 11. Keep secrets in .env; update .env.example when adding a variable.
 12. Declare a `relationship()` for foreign keys between rows inserted in the same transaction. SQLAlchemy orders INSERTs by relationships, not by bare foreign keys.
 13. Endpoints require a session by default. A public endpoint must be added to `PUBLIC_ENDPOINTS` in tests/test_app.py.
+14. Bench module: tailored resumes may reword, reorder and emphasize only. Never add skills,
+    employers, dates, certifications or projects. Every change must trace to the base resume.
+15. Nothing submits on a third-party site without a human click. The extension never auto-submits.
+16. Each external source is an adapter in modules/sources/adapters/ behind SourceAdapter.
+17. Visa and tax terms are hard filters in matching; never rank a blocked consultant.
+18. Block duplicate submissions per consultant + end client across all vendors.
 
 ## Commands
 - make dev      # start all services
@@ -39,4 +45,4 @@ pre-screen → submittal → schedule → follow-up → analytics. Full plan: do
 - Without Docker: see "Running without Docker" in README.md
 
 ## Current focus
-Component: C3 — Matching engine is built (filters, hybrid retrieval, rules score, AI rerank, Matches tab; backend, UI, tests, docs). Parked until `ANTHROPIC_API_KEY` (and `VOYAGE_API_KEY`) are in `.env`: the AI-ranked matching eval (`scripts/eval_matching.py`, which also checks the 10-second run) and the C1/C2 parsing evals (`scripts/eval_resume_parsing.py`, `scripts/eval_job_parsing.py`). The matching eval's picks were reviewed by the owner (no changes). `make dev` in Docker works (all services healthy, `make test` and the browser tests pass against it). Next: C4 — Candidate outreach (SMS + email), on hold until C0–C3 are complete.
+Component: BS0 — Consultant Bench Fields.
