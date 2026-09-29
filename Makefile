@@ -6,7 +6,7 @@ API_RUN = $(COMPOSE) run --rm api
 .PHONY: help dev down logs test test-api test-web e2e migrate migration seed eval-parsing eval-jobs eval-matching lint shell
 
 help:
-	@echo make dev        - build and start db, redis, api, worker and web
+	@echo make dev        - build and start db, redis, api, worker, beat and web
 	@echo make down       - stop everything
 	@echo make logs       - follow the logs of every service
 	@echo make test       - backend tests plus frontend typecheck and lint

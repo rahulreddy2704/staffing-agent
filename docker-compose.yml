@@ -90,6 +90,28 @@ services:
       redis:
         condition: service_healthy
 
+  # Celery beat: queues periodic tasks (app/workers/schedules.py), e.g. due requirement
+  # sources every 5 minutes. Exactly one beat may run, or every schedule fires twice.
+  beat:
+    build:
+      context: ./apps/api
+      target: dev
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *app-environment
+      DATABASE_ADMIN_URL: ""
+    # The schedule state file stays out of the mounted source tree.
+    command: celery -A app.workers.celery_app beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
+    volumes:
+      - ./apps/api:/app
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   web:
     build:
       context: ./apps/web
