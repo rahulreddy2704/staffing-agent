@@ -86,6 +86,11 @@ class Settings(BaseSettings):
     inbound_webhook_secret: SecretStr | None = None
     inbound_daily_limit: int = Field(default=200, ge=1)
 
+    # Encrypts credentials agencies store in the app (BS1 source passwords and API keys).
+    # Development derives a key from SECRET_KEY; production needs its own. Changing it makes
+    # stored credentials unreadable, so they must be entered again.
+    secrets_encryption_key: SecretStr | None = None
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:
@@ -119,6 +124,9 @@ class Settings(BaseSettings):
         secret = self.inbound_webhook_secret
         if secret is not None and len(secret.get_secret_value()) < 32:
             problems.append("INBOUND_WEBHOOK_SECRET must be a random value of 32+ characters")
+        encryption_key = self.secrets_encryption_key
+        if encryption_key is None or len(encryption_key.get_secret_value()) < 32:
+            problems.append("SECRETS_ENCRYPTION_KEY must be a random value of 32+ characters")
         if self.storage_backend == "local":
             problems.append("STORAGE_BACKEND=local keeps resumes on one container's disk; use s3")
         elif not self.s3_bucket:

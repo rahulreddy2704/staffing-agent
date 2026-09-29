@@ -13,6 +13,7 @@ SAFE_PRODUCTION = {
     "database_admin_url": "postgresql+psycopg://staffpilot:pw@db/staffpilot",
     "storage_backend": "s3",
     "s3_bucket": "staffpilot-files",
+    "secrets_encryption_key": "k" * 40,
 }
 
 
@@ -38,6 +39,8 @@ def test_safe_production_settings_are_accepted():
         ({"storage_backend": "local"}, "STORAGE_BACKEND"),
         ({"s3_bucket": None}, "S3_BUCKET"),
         ({"inbound_webhook_secret": "short"}, "INBOUND_WEBHOOK_SECRET"),
+        ({"secrets_encryption_key": None}, "SECRETS_ENCRYPTION_KEY"),
+        ({"secrets_encryption_key": "short"}, "SECRETS_ENCRYPTION_KEY"),
     ],
 )
 def test_production_refuses_unsafe_settings(override, message):

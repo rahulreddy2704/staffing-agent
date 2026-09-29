@@ -19,6 +19,7 @@ from app.modules.candidates import router as candidates
 from app.modules.clients.router import router as clients_router
 from app.modules.jobs import router as jobs
 from app.modules.matching.router import router as matching_router
+from app.modules.sources.router import router as sources_router
 
 API_PREFIX = "/api/v1"
 logger = logging.getLogger(__name__)
@@ -92,6 +93,7 @@ def create_app() -> FastAPI:
         jobs.router,
         matching_router,
         bench_router,
+        sources_router,
     )
     for router in routers:
         app.include_router(router, prefix=API_PREFIX)

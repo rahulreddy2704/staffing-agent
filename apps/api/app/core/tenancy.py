@@ -95,12 +95,28 @@ def cross_tenant_lookup(function: str, *args: Any) -> Row[Any] | None:
     login (an email, a token hash) and returns just enough to find the tenant; the caller
     then switches to tenant_session(). New ones are created in migrations.
     """
+    rows = _lookup(function, args, first_only=True)
+    return rows[0] if rows else None
+
+
+def cross_tenant_lookup_all(function: str, *args: Any) -> list[Row[Any]]:
+    """Every row of a SECURITY DEFINER lookup function, e.g. the sources due to run across
+    agencies (lookup_due_sources). Same rules as cross_tenant_lookup: ids only, then
+    tenant_session() per agency."""
+    return _lookup(function, args, first_only=False)
+
+
+def _lookup(function: str, args: tuple[Any, ...], *, first_only: bool) -> list[Row[Any]]:
     if not _LOOKUP_FUNCTION.fullmatch(function):
         raise ValueError(f"not a lookup function: {function!r}")
     params = {f"arg{i}": value for i, value in enumerate(args)}
     placeholders = ", ".join(f":{name}" for name in params)
     with get_engine().connect() as conn:
-        return conn.execute(text(f"SELECT * FROM {function}({placeholders})"), params).first()
+        result = conn.execute(text(f"SELECT * FROM {function}({placeholders})"), params)
+        if first_only:
+            row = result.first()
+            return [row] if row is not None else []
+        return list(result.all())
 
 
 def _is_tenant_model(cls: type) -> bool:
