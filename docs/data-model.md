@@ -404,9 +404,13 @@ set by the classifier, and a recruiter's edit still wins.
 | end_client | varchar(200) | the named end client (placeholders ignored) |
 | apply_method | varchar(20) | `email`, `portal`, `easy_apply`, `unknown`; set exactly on requirements (CHECK) |
 | dedupe_group_id | uuid | shared by the same role from several vendors; a lone posting's is its own id |
+| source_id | uuid | same-agency FK -> sources; the requirement source it was fetched from |
+| raw_posting_id | uuid | same-agency FK -> raw_postings; `UNIQUE (agency_id, raw_posting_id)` |
 
 Indexes: `(agency_id, kind, received_at)`, `(agency_id, dedupe_group_id)`,
-`(agency_id, vendor_id)`.
+`(agency_id, vendor_id)`, `(agency_id, source_id)`.
+
+`job_orders.source` gains `inbox` (a vendor inbox source) and `board` (a job-board source).
 
 ### vendors
 | Column | Type | Notes |

@@ -266,7 +266,7 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | C3 | Matching engine | MVP | 4–5 days | ✅ Built |
 | **BS0** | **Bench:** consultant bench fields | Bench | 1–2 days | **Next** |
 | **BS1** | **Bench:** requirement sources (email inbox + job boards) | Bench | 5–7 days | ✅ Built (live checks pending) |
-| **BS2** | **Bench:** C2C requirement finder | Bench | 4–5 days | ✅ Built (BS1 hookup pending) |
+| **BS2** | **Bench:** C2C requirement finder | Bench | 4–5 days | ✅ Built |
 | **BS3** | **Bench:** bench matching + daily hotlist | Bench | 3–4 days | |
 | **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | |
 | **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | |

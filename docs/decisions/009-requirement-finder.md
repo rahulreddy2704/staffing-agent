@@ -66,8 +66,9 @@ wrong group.
 `is_open()`. A status would need a nightly job and an activity per requirement, and "closed"
 already means a person closed it.
 
-BS1 reports that email postings are read once, so they expire by age. Board postings that
-stop appearing across successful runs can be expired early once the BS1 hookup lands.
+Nothing expires a posting early for "disappearing". Email postings are read once. A board
+search only returns postings from its posted-within window (1 day by default), so a posting
+that's still open drops out of the results after a day and would look gone.
 
 ### Vendors are their own table
 
@@ -75,9 +76,19 @@ stop appearing across successful runs can be expired early once the BS1 hookup l
 domains never identify a vendor. BS5 references vendors for submissions, and BS6 their
 response rates.
 
+### BS1's postings become requirements in a task
+
+After a source run stores new raw postings, it queues `requirements.ingest_postings`. The run
+transaction stays as BS1 designed it: one per run, one activity. The task makes one
+requirement per raw posting, one transaction each, under the agency's intake lock, and
+`UNIQUE (agency_id, raw_posting_id)` backs that up. Postings stored before the hookup are
+made on the next run, unless they're already stale.
+
+A board's structured fields are given to the classifier as labelled lines. Dice's
+`THIRD_PARTY` reads as C2C, following ADR 008. So the evidence shows exactly what came from
+the board.
+
 ## Deferred
 
-- **BS1 hookup:** `source_id` / `raw_posting_id` on `job_orders`, the raw posting →
-  requirement task, the feed's source filter, and early expiry of vanished board postings.
 - A MinHash signature per row, once volume makes Python comparison slow.
 - An LLM second opinion for postings the rules leave unknown.

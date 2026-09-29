@@ -168,6 +168,9 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
 - **Duplicates.** `dedupe.py` compares content-word sets and gates on title, location, end
   client and seniority. Intake takes a per-agency advisory lock, so vendor creation and
   grouping never race.
+- **From BS1.** A source run that stored new postings queues `requirements.ingest_postings`,
+  which makes one requirement per raw posting (`ingest.py`, `postings.py`). A vendor email keeps
+  its subject line on top; a board posting's structured fields become labelled lines.
 - **Freshness** is `expires_at`, and `requirements.service.is_open()` is the one definition of
   a live requirement. See [ADR 009](decisions/009-requirement-finder.md).
 
