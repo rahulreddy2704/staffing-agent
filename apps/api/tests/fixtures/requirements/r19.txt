@@ -1,0 +1,29 @@
+Subject: Tableau Developer - Columbus, OH (Hybrid) - W2 Only
+
+Hi,
+
+Hope you are doing well.
+
+UPDATE (Tue 9/22): The client has now approved C2C for this role. Both W2 and C2C are fine - please ignore the "W2 Only" in the subject line of this email chain.
+
+Job Title: Tableau Developer
+Location: Columbus, OH (Hybrid - 2 days onsite)
+Duration: 9 months
+End Client: Marrowind Insurance Group
+Rate: $55/hr W2 or $62/hr C2C
+Visa: All visas fine (H1B transfer OK)
+
+Job Description:
+- 6+ years of BI development, 4+ years with Tableau Desktop and Tableau Server
+- Build dashboards for claims and underwriting leadership
+- Strong SQL (SQL Server and Snowflake)
+- Data modeling and performance tuning of Tableau extracts
+- Row level security and Tableau Server administration basics
+- Insurance domain experience preferred
+
+Thanks,
+Rohit Sharma
+Talent Acquisition
+Arcvista Technologies
+rohit.sharma@arcvistatech.com
+(614) 555-0177

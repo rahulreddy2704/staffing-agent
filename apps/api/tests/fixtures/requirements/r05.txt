@@ -1,0 +1,31 @@
+Subject: Salesforce Developer - Chicago, IL (Hybrid) - 6+ months
+
+Hi,
+
+Hope you are doing well. I have a new requirement with my client. Please take a look and let me know if you have anyone available.
+
+Job Title: Salesforce Developer
+Location: Chicago, IL (Hybrid - 3 days onsite)
+Client: Northgate Foods
+Job Type: Contract
+Duration: 6+ months
+Rate: DOE
+
+Job Description:
+- 6+ years of Salesforce development experience
+- Strong Apex, Lightning Web Components (LWC), SOQL and triggers
+- Experience with Sales Cloud and Service Cloud
+- Integration experience using REST/SOAP APIs and MuleSoft
+- Salesforce Platform Developer I certification required, PD II preferred
+- Experience with Copado or Gearset for deployments
+- CPG or food distribution experience is a plus
+
+Please reply with the resume, current location and expected rate.
+
+Thanks,
+Jason Albright
+Account Manager
+BrightOrbit Technologies
+(312) 555-0164
+jason.albright@brightorbit-tech.com
+brightorbit-tech.com

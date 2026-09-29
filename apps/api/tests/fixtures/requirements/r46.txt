@@ -1,0 +1,37 @@
+Subject: Direct Hire - DevOps Manager - Hybrid Raleigh, NC
+
+Hi,
+
+I hope this finds you well.
+
+We are conducting a direct hire search for a DevOps Manager with our client. This is a permanent position on the client's payroll. No C2C and No 3rd party vendors - we are looking for direct candidates only.
+
+Position: DevOps Manager
+Location: Hybrid - Raleigh, NC (3 days onsite)
+Type: Permanent / Direct Hire
+End Client: Wrenfield Software
+Compensation: $150k - $165k base + 15% bonus + equity
+
+About the role:
+Wrenfield Software is building out its platform engineering group. The DevOps Manager will lead a team of 7 engineers responsible for CI/CD, cloud infrastructure and developer tooling.
+
+Responsibilities:
+- Hire, mentor and manage a team of DevOps and platform engineers
+- Own the AWS and GCP infrastructure roadmap
+- Drive adoption of GitOps with Argo CD
+- Set SLOs and lead incident reviews
+- Manage cloud spend and vendor contracts
+
+Requirements:
+- 10+ years in DevOps / SRE, 3+ years managing engineers
+- Kubernetes, Terraform, Argo CD, GitHub Actions
+- Strong communication with executive stakeholders
+
+If interested, please reply with your resume or reach me at the number below.
+
+Kind regards,
+Jessica Moreno
+Executive Recruiter
+Oakhurst Search Partners
+jessica.moreno@oakhurstsearch.com
+(919) 555-0131

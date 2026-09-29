@@ -1,0 +1,30 @@
+ServiceNow Administrator
+Oakvine Staffing Group - Nashville, TN 37219
+$45 - $50 an hour - Temporary
+
+Job details
+Pay: $45 - $50 an hour
+Job type: Temporary
+
+Full job description
+
+Our client, a state government contractor in downtown Nashville, is looking for a ServiceNow Administrator for a 6 month assignment.
+
+Responsibilities:
+- Administer ServiceNow ITSM modules: Incident, Change, Problem, Knowledge
+- Manage users, groups, roles and ACLs
+- Build catalog items, UI policies and notifications
+- Maintain the CMDB and assist with data cleanup
+- Work with the development team on upgrades and clone requests
+
+Requirements:
+- 3+ years of ServiceNow administration
+- ServiceNow Certified System Administrator (CSA) required
+- Must be a US citizen (background check required for government contract)
+- Must be able to work onsite in Nashville, TN
+
+Job Type: Temporary
+Contract length: 6 months
+Pay: $45.00 - $50.00 per hour
+Schedule: 8 hour shift, Monday to Friday
+Work Location: In person

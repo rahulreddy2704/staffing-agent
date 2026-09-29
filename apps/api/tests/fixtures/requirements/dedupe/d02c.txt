@@ -1,0 +1,28 @@
+Subject: Urgent - Azure Databricks Data Engineer - Remote
+
+Hi,
+
+Urgent requirement, please share profiles ASAP.
+
+Role: Azure Databricks Data Engineer
+Location: Remote
+Duration: 6 months plus
+Client: Confidential
+Rate: $58/hr on C2C
+
+Requirements:
+- 8+ years of data engineering
+- Build ADF pipelines to ingest data from SQL Server, SAP and flat files into ADLS Gen2
+- PySpark notebooks in Azure Databricks using Delta Lake, medallion architecture
+- Unity Catalog permissions and data quality checks
+- Spark job tuning for cost and performance
+- CI/CD for Databricks with Azure DevOps
+- Strong SQL
+
+Send resume with visa and location details.
+
+Regards,
+Harsha Vardhan
+Vistara Cloud Solutions
+harsha.vistaracloud@outlook.com
+(510) 555-0163

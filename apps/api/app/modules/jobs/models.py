@@ -21,11 +21,12 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base, Timestamps, UUIDPrimaryKey
 from app.core.tenancy import TenantScoped, same_agency_fk
-from app.modules.candidates.models import RateUnit, WorkAuthorization
+from app.modules.candidates.models import TAX_TERM_VALUES, RateUnit, WorkAuthorization
 
 if TYPE_CHECKING:
     from app.modules.auth.models import User
     from app.modules.clients.models import Client
+    from app.modules.vendors.models import Vendor
 
 
 class JobStatus(StrEnum):
@@ -65,6 +66,22 @@ class EmploymentType(StrEnum):
     CONTRACT = "contract"
     CONTRACT_TO_HIRE = "contract_to_hire"
     DIRECT_HIRE = "direct_hire"
+
+
+class JobKind(StrEnum):
+    """A client's own job order (C2), or a requirement a vendor posted (BS2)."""
+
+    CLIENT_JOB_ORDER = "client_job_order"
+    EXTERNAL_REQUIREMENT = "external_requirement"
+
+
+class ApplyMethod(StrEnum):
+    """How a bench recruiter submits to an external requirement."""
+
+    EMAIL = "email"
+    PORTAL = "portal"
+    EASY_APPLY = "easy_apply"
+    UNKNOWN = "unknown"
 
 
 def _enum(cls: type[StrEnum], name: str, length: int) -> Enum:
@@ -117,10 +134,30 @@ class JobOrder(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         Index("ix_job_orders_agency_owner", "agency_id", "owner_user_id"),
         Index("ix_job_orders_agency_client", "agency_id", "client_id"),
         Index("ix_job_orders_search_vector", "search_vector", postgresql_using="gin"),
+        # --- External requirements (BS2) ---
+        same_agency_fk("job_orders", "vendor_id", "vendors"),
+        CheckConstraint(
+            f"work_auth_blocked <@ ARRAY[{WORK_AUTH_VALUES}]::text[]",
+            name="work_auth_blocked_values",
+        ),
+        CheckConstraint(f"tax_terms <@ ARRAY[{TAX_TERM_VALUES}]::text[]", name="tax_terms_values"),
+        CheckConstraint("c2c_confidence BETWEEN 0 AND 1", name="c2c_confidence_range"),
+        CheckConstraint(
+            "(kind = 'external_requirement') = (apply_method IS NOT NULL)",
+            name="requirement_has_apply_method",
+        ),
+        Index("ix_job_orders_agency_kind_received", "agency_id", "kind", "received_at"),
+        Index("ix_job_orders_agency_dedupe_group", "agency_id", "dedupe_group_id"),
+        Index("ix_job_orders_agency_vendor", "agency_id", "vendor_id"),
     )
 
     client_id: Mapped[uuid.UUID | None]
     owner_user_id: Mapped[uuid.UUID | None]
+    kind: Mapped[JobKind] = mapped_column(
+        _enum(JobKind, "job_kind", 30),
+        default=JobKind.CLIENT_JOB_ORDER,
+        server_default=JobKind.CLIENT_JOB_ORDER.value,
+    )
     # Null while a parse is still running; activation requires it.
     title: Mapped[str | None] = mapped_column(String(200))
     status: Mapped[JobStatus] = mapped_column(
@@ -175,6 +212,41 @@ class JobOrder(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     )
     # Corp-to-corp: null when the job order doesn't say.
     c2c_allowed: Mapped[bool | None]
+
+    # --- External requirements (BS2). The classifier fills the terms from the posting; see
+    # app/modules/requirements. On a requirement, work_auth_allowed and c2c_allowed are the
+    # classifier's too (a recruiter's edit still wins).
+    # Work authorizations the posting refuses ("No H1B").
+    work_auth_blocked: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), default=list, server_default=text("'{}'")
+    )
+    # TaxTerm values the posting accepts; empty means it doesn't say.
+    tax_terms: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), default=list, server_default=text("'{}'")
+    )
+    # How sure the classifier is of c2c_allowed (null when c2c_allowed is null).
+    c2c_confidence: Mapped[Decimal | None] = mapped_column(Numeric(3, 2))
+    # False for "no third party / no layers"; null when the posting doesn't say.
+    third_party_ok: Mapped[bool | None]
+    # The classifier's version and the clauses each verdict came from.
+    classification: Mapped[dict[str, Any]] = mapped_column(
+        default=dict, server_default=text("'{}'")
+    )
+    external_id: Mapped[str | None] = mapped_column(String(500))
+    posting_url: Mapped[str | None] = mapped_column(String(2000))
+    posted_at: Mapped[datetime | None]
+    # Past this, the requirement is stale and leaves the feed (requirements.service.is_open).
+    expires_at: Mapped[datetime | None]
+    vendor_id: Mapped[uuid.UUID | None]
+    vendor_contact_email: Mapped[str | None] = mapped_column(String(320))
+    vendor_contact_name: Mapped[str | None] = mapped_column(String(200))
+    end_client: Mapped[str | None] = mapped_column(String(200))
+    # Set on every requirement; null on client job orders.
+    apply_method: Mapped[ApplyMethod | None] = mapped_column(
+        _enum(ApplyMethod, "job_apply_method", 20)
+    )
+    # The same role posted by several vendors shares one id (a lone posting uses its own).
+    dedupe_group_id: Mapped[uuid.UUID | None]
     interview_process: Mapped[str | None] = mapped_column(Text)
     # Fields a recruiter edited. A re-parse never overwrites them.
     edited_fields: Mapped[list[str]] = mapped_column(
@@ -192,6 +264,12 @@ class JobOrder(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     owner: Mapped["User | None"] = relationship(
         primaryjoin="JobOrder.owner_user_id == User.id",
         foreign_keys="JobOrder.owner_user_id",
+        lazy="raise",
+    )
+    # Created in the same transaction as the requirement, so the relationship orders INSERTs.
+    vendor: Mapped["Vendor | None"] = relationship(
+        primaryjoin="JobOrder.vendor_id == Vendor.id",
+        foreign_keys="JobOrder.vendor_id",
         lazy="raise",
     )
 

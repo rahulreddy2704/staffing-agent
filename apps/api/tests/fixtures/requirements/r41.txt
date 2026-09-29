@@ -1,0 +1,34 @@
+Subject: Pega Developer (CSSA) - Remote - 6+ months
+
+Hi Partner,
+
+Hope you are doing well.
+
+Please find a new requirement below. Note: we do not accept resumes by email for this client. All candidates must be submitted through our supplier portal:
+https://suppliers.latticepoint-staffing.com/req/PG-2207
+
+Title: Pega Developer (CSSA)
+Location: Remote
+Duration: 6+ months
+End Client: Ridgeway Mutual
+Visa: No OPT/CPT
+Rate: Submit your best rate in the portal
+
+Job Description:
+- 6+ years of Pega PRPC development, Pega 8.x
+- Certified Senior System Architect (CSSA) required, LSA a plus
+- Case management, flows, activities, data pages, decision rules
+- Pega integration with REST/SOAP services and connectors
+- Pega Customer Service or Smart Claims framework experience
+- Insurance domain preferred
+
+Portal submissions must include the resume, a skills matrix and two references. Incomplete submissions will be returned.
+
+Thanks,
+Gregory Walsh
+Vendor Manager
+Latticepoint Staffing LLC
+gregory.walsh@latticepoint-staffing.com
+(317) 555-0121
+
+This communication is confidential and intended only for the recipient. Latticepoint Staffing LLC does not accept unsolicited resumes outside of the supplier portal.

@@ -1,0 +1,41 @@
+Subject: Data Engineer - Azure/Databricks :: 100% Remote :: 6+ Months
+
+Hello,
+
+Greetings from Kinetiq Staffing!
+
+We are looking for a Data Engineer (Azure / Databricks) for a remote project. Please find the JD below and reply with your best candidate.
+
+Title: Data Engineer - Azure/Databricks
+Location: 100% Remote
+Duration: 6+ months
+End Client: Confidential
+Rate: $60/hr C2C or W2
+
+About the role:
+The client is moving its on-premises SQL Server data warehouse to an Azure lakehouse. This Data Engineer will build ingestion and transformation pipelines using Azure Data Factory and Databricks.
+
+Must have:
+1. 8+ years in data engineering
+2. Azure Databricks, PySpark and Delta Lake
+3. Azure Data Factory
+4. Unity Catalog
+5. Strong SQL
+6. Azure DevOps CI/CD
+
+Key responsibilities:
+1. Develop PySpark notebooks in Azure Databricks with Delta Lake (bronze, silver, gold layers)
+2. Build Azure Data Factory pipelines to ingest SQL Server, SAP and flat file sources into ADLS Gen2
+3. Set up Databricks CI/CD with Azure DevOps
+4. Implement Unity Catalog permissions and data quality checks
+5. Tune Spark jobs for performance and cost
+
+Thanks,
+Melissa Grant
+Senior Recruiter
+Kinetiq Staffing LLC
+melissa.grant@kinetiqstaffing.com
+Office: (469) 555-0105
+
+Kinetiq Staffing LLC | Equal Opportunity Employer
+This message is confidential. If you are not the intended recipient, please delete it.

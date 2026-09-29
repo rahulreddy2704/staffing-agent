@@ -1,0 +1,33 @@
+Subject: Kafka Engineer - New York, NY (Hybrid 3 days) - Corp to Corp
+
+Hi Partner,
+
+Hope you are doing well.
+
+Please find the requirement below. Third party vendors OK - feel free to share with your partners as well.
+
+Job Title: Kafka Engineer
+Location: New York, NY (Hybrid - 3 days onsite)
+Duration: 12 months+
+End Client: Greywharf Capital
+Tax Terms: Corp to Corp
+Visa: No OPT
+Rate: $80/hr
+
+Job Description:
+- 8+ years of software engineering, 4+ years with Apache Kafka
+- Confluent Platform: Kafka Connect, Schema Registry, ksqlDB
+- Kafka cluster sizing, tuning, monitoring and upgrades
+- Kafka Streams applications in Java
+- Kubernetes (Strimzi or Confluent for Kubernetes)
+- Capital markets or trading systems experience preferred
+
+Please share resume, visa, location and rate. Local candidates preferred.
+
+Thanks & Regards,
+Aditya Menon
+Veltrix Consulting
+aditya.menon@veltrixconsulting.com
+(646) 555-0106
+
+Veltrix Consulting LLC, 14 Wall St, New York, NY

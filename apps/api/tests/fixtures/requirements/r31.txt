@@ -1,0 +1,31 @@
+Salesforce Administrator
+Nexolve Partners
+Remote
+Posted 2 days ago
+
+Employment Type: Contract - Corp-To-Corp, Contract - Independent, Contract - W2, 6 Month(s)
+Work Setting: Remote
+Pay: $50 - $60 per hour
+Skills: Salesforce Administration, Sales Cloud, Service Cloud, Flows, Reports, Dashboards
+
+Job Details
+
+Nexolve Partners is looking for a Salesforce Administrator for a 6 month remote engagement with a nonprofit client.
+
+Responsibilities:
+- Manage users, profiles, permission sets and sharing rules
+- Build and maintain Flows and approval processes
+- Create reports and dashboards for fundraising and program teams
+- Handle data imports with Data Loader and deduplication
+- Support release management using change sets
+
+Requirements:
+- 4+ years of Salesforce administration
+- Salesforce Certified Administrator required, Advanced Admin preferred
+- Nonprofit Success Pack (NPSP) experience is a plus
+- Strong communication skills
+
+Dice Id: 90955410
+Position Id: NXP-SFA-118
+
+Apply at https://nexolvepartners.com/jobs/NXP-SFA-118

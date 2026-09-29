@@ -1,0 +1,34 @@
+Business Systems Analyst
+Plainsview Technologies
+Omaha, NE
+Hybrid
+Posted 1 week ago
+
+Employment Type: Contract - W2, 12 Month(s)
+Work Setting: Hybrid
+Pay: $52 - $57 per hour
+Skills: Business Analysis, Requirements Gathering, SQL, Agile, Visio, Jira
+
+Job Details
+
+Plainsview Technologies is seeking a Business Systems Analyst for a 12 month hybrid contract with a railroad and freight client in Omaha, NE.
+
+Responsibilities:
+- Elicit and document business and system requirements
+- Translate requirements into user stories and acceptance criteria
+- Create process maps and data flow diagrams
+- Write SQL to analyze operational data
+- Support system testing and UAT
+
+Requirements:
+- 6+ years as a Business Systems Analyst
+- Strong SQL
+- Transportation or logistics experience preferred
+- Hybrid: 3 days onsite in Omaha, NE
+
+No C2C. Only USC/GC.
+
+Dice Id: 10119957
+Position Id: PVT-BSA-2044
+
+Apply at https://plainsviewtech.com/jobs/PVT-BSA-2044

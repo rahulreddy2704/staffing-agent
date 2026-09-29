@@ -1,0 +1,37 @@
+Subject: Python Developer || Onsite Nashville, TN || W2 Only
+
+Hi,
+
+Hope you're doing great!
+
+We have an immediate opening for a Python Developer with our client in Nashville. Please note this position is W2 only - No C2C. Please review the details and send me the resume if your consultant is a fit.
+
+Role: Python Developer
+Location: Onsite - Nashville, TN (5 days a week)
+Duration: 6 months+
+End Client: Brightwater Health System
+Pay Rate: $55/hr on W2 (without benefits)
+
+Responsibilities:
+- Develop backend services and APIs using Python 3 and FastAPI/Flask
+- Build data ingestion scripts for HL7 and FHIR feeds
+- Write automated tests with pytest
+- Work with PostgreSQL and Redis
+- Containerize services using Docker and deploy to AWS ECS
+
+Requirements:
+- 7+ years of Python development
+- Strong SQL skills
+- Healthcare IT experience strongly preferred
+- Must be local to Nashville, TN or willing to relocate before start
+
+Best regards,
+
+Megan Rhodes
+Lead Recruiter | Crestline IT Partners LLC
+Direct: (615) 555-0183
+megan.rhodes@crestlineitpartners.com
+www.crestlineitpartners.com
+
+Crestline IT Partners LLC is an equal opportunity employer.
+To unsubscribe from future emails, click here.

@@ -1,0 +1,32 @@
+Network Security Engineer (Palo Alto)
+Brasswell Technology Group
+Franklin, TN
+On-Site
+Posted 4 days ago
+
+Employment Type: Contract, 9 Month(s)
+Work Setting: On-Site
+Pay: Depends on Experience
+Skills: Palo Alto, Panorama, Firewalls, VPN, Network Security, Cisco
+
+Job Details
+
+Brasswell Technology Group is seeking a Network Security Engineer for an onsite engagement with a healthcare client in Franklin, TN.
+
+Responsibilities:
+- Manage Palo Alto firewalls and Panorama for 30+ sites
+- Migrate firewall policies from Cisco ASA to Palo Alto
+- Configure GlobalProtect VPN and site-to-site IPsec tunnels
+- Perform firewall rule reviews and cleanup
+- Support after-hours maintenance windows
+
+Qualifications:
+- 6+ years of network security engineering
+- PCNSE certification preferred
+- Strong TCP/IP, routing and switching fundamentals
+- Must be able to work onsite in Franklin, TN (Nashville area)
+
+Dice Id: 10331278
+Position Id: BTG-NSE-552
+
+Apply at https://brasswelltech.com/careers/BTG-NSE-552

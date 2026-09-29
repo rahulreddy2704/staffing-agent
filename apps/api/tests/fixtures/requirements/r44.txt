@@ -1,0 +1,29 @@
+Subject: Dynamics 365 CRM Developer - Hybrid Boston, MA - Long term
+
+Hi,
+
+Good morning.
+
+We have a long term contract with our client in Boston. Please send your consultant's resume only if they are on your own payroll. No layers.
+
+Role: Dynamics 365 CE / CRM Developer
+Location: Hybrid - Boston, MA (2 days onsite)
+Duration: Long term contract
+Client: Confidential
+Visa: USC, GC, GC-EAD
+Rate: Please quote
+
+Job Description:
+- 7+ years of Microsoft Dynamics CRM / Dynamics 365 Customer Engagement development
+- Plugins, custom workflow activities and JavaScript web resources in C#
+- Power Automate, Power Apps (model-driven and canvas)
+- Dataverse, solution management and ALM with Azure DevOps
+- Integrations using Azure Functions, Logic Apps and Service Bus
+- KingswaySoft or SSIS data migration experience
+- Financial services or asset management experience is a plus
+
+Best,
+Olivia Grant
+Brightspan Systems
+olivia.grant@brightspansystems.com
+(617) 555-0114

@@ -1,0 +1,35 @@
+Data Analyst
+Coralgate Analytics - Tampa, FL 33602
+$95,000 - $110,000 a year - Full-time
+
+Job details
+Pay: $95,000 - $110,000 a year
+Job type: Full-time, Permanent
+
+Benefits: Health insurance, Dental insurance, 401(k) matching, Paid time off
+
+Full job description
+
+Coralgate Analytics is a growing analytics firm serving hospital systems across the Southeast. This is a direct hire position on our payroll.
+
+Responsibilities:
+- Build reports and dashboards in Power BI
+- Write SQL queries against our Snowflake warehouse
+- Partner with client success managers to answer business questions
+- Clean and validate data from EHR extracts
+- Document metrics and definitions
+
+Qualifications:
+- 3+ years in a data analyst role
+- Strong SQL and Excel
+- Power BI or Tableau
+- Healthcare data experience preferred
+
+We are unable to sponsor or take over sponsorship of an employment visa at this time.
+
+Job Type: Full-time
+Salary: $95,000.00 - $110,000.00 per year
+Schedule: Monday to Friday
+Work Location: Hybrid remote in Tampa, FL 33602
+
+Apply at https://coralgateanalytics.com/careers/data-analyst

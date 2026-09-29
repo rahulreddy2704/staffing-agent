@@ -1,0 +1,39 @@
+Subject: SFMC Developer (Healthcare) - Tampa, FL Hybrid - 9 months
+
+Hello,
+
+This is Nicole with Trivium Staffing Partners. I am working on an SFMC Developer role for our healthcare client. Details are below - let me know if you have someone available.
+
+Title: SFMC Developer
+Client: Coralview Health Partners
+Location: Tampa, FL - Hybrid (onsite 2 days/week)
+Duration: 9 months
+Rate: $65/hr C2C
+
+What the project is:
+Coralview Health Partners is moving its member communications onto Salesforce Marketing Cloud. The SFMC Developer will build journeys and personalized emails for member onboarding and care-gap reminder campaigns.
+
+Qualifications:
+- 5+ years of hands-on Salesforce Marketing Cloud development
+- AMPscript, SSJS and SQL
+- Marketing Cloud Developer or Email Specialist certification
+- Healthcare / payer experience
+
+Day to day:
+- Write AMPscript and SSJS for personalized content
+- Build Journey Builder journeys and triggered sends
+- Configure Marketing Cloud Connect with Sales Cloud / Health Cloud
+- Manage data extensions and write SQL queries in Automation Studio
+- Build preference center CloudPages
+- Handle member data in line with HIPAA
+
+Please send resumes to nicole.barnes@triviumstaffing.com.
+
+Best,
+Nicole Barnes
+Account Manager
+Trivium Staffing Partners
+nicole.barnes@triviumstaffing.com
+(727) 555-0151
+
+To stop receiving job requirements from Trivium Staffing Partners, reply with "Unsubscribe".

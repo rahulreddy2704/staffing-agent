@@ -13,7 +13,7 @@ from app.core.tenancy import Tenant, TenantAdmin
 from app.events.schemas import ActivityListOut, ActivityOut
 from app.modules.integrations.inbound_email import MAX_ATTACHMENTS, parse_sendgrid
 from app.modules.jobs import intake, service
-from app.modules.jobs.models import JobOrder, JobPriority, JobStatus
+from app.modules.jobs.models import JobKind, JobOrder, JobPriority, JobStatus
 from app.modules.jobs.schemas import (
     IntakeAddressOut,
     IntakeEmailOut,
@@ -55,6 +55,7 @@ def list_jobs(
     priority: Annotated[list[JobPriority], Query()] = [],  # noqa: B006
     owner: Annotated[str | None, Query(max_length=40)] = None,
     client_id: uuid.UUID | None = None,
+    kind: JobKind = JobKind.CLIENT_JOB_ORDER,
     sort: Literal["received", "priority", "updated"] = "received",
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
@@ -65,6 +66,7 @@ def list_jobs(
         priority=priority,
         owner=owner,
         client_id=client_id,
+        kind=kind,
         sort=sort,
         limit=limit,
         offset=offset,

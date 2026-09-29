@@ -1,0 +1,40 @@
+Subject: Mobile QA Automation Engineer (Appium) || Hybrid Charlotte, NC || 12 months
+
+Hello,
+
+Good morning! This is Lakshmi from Aspenwise Technologies. We have another direct requirement with our banking client, this time for a Mobile QA Automation Engineer.
+
+Position: Mobile QA Automation Engineer (Appium)
+Client: Harrowgate Financial Services
+Location: Hybrid - Charlotte, NC (3 days a week in office)
+Duration: 12 months
+Pay Rate: $55/hr on C2C
+
+Overview:
+The QA engineer will join the Retail Banking Mobile team and own test automation for the iOS and Android consumer banking apps (login, bill pay, mobile check deposit and card controls).
+
+Must Have:
+* 7+ years of QA, 4+ years of mobile test automation
+* Appium with Java or JavaScript
+* XCUITest and Espresso exposure
+* API testing with Postman / Rest Assured
+* Device farm experience (Sauce Labs or BrowserStack)
+* Banking app testing experience
+
+What you will do:
+* Build and maintain the Appium automation framework
+* Automate regression suites for each two-week release
+* Run tests in Jenkins pipelines and report results
+* Log and triage defects in Jira
+* Perform accessibility checks on mobile screens
+
+Please send the resume to lakshmi@aspenwisetech.com with the candidate's LinkedIn and visa copy.
+
+Regards,
+Lakshmi Narayanan
+Lead Recruiter
+Aspenwise Technologies
+lakshmi@aspenwisetech.com
+Direct: (704) 555-0189
+
+Aspenwise Technologies is an E-Verify employer. This e-mail and any files transmitted with it are confidential.

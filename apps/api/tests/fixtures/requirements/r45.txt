@@ -1,0 +1,34 @@
+Data Scientist (NLP)
+Lyricsoft Analytics
+Remote
+Posted 6 hours ago
+
+Employment Type: Contract - Corp-To-Corp, 6 Month(s)
+Work Setting: Remote
+Pay: $85 - $95 per hour
+Skills: Python, NLP, PyTorch, Hugging Face, LLM, SQL, AWS SageMaker
+
+Job Details
+
+Lyricsoft Analytics is hiring a Data Scientist with NLP experience for a 6 month remote contract with an insurance client. The project automates classification and summarization of claim notes.
+
+Responsibilities:
+- Build and fine-tune transformer models for text classification and entity extraction
+- Evaluate LLM-based summarization and measure accuracy against labelled data
+- Build training and inference pipelines in AWS SageMaker
+- Present results to business stakeholders
+
+Requirements:
+- 5+ years of applied data science, 3+ years in NLP
+- Python, PyTorch, Hugging Face Transformers, scikit-learn
+- Strong SQL
+- Experience deploying models to production
+
+Tax Terms: C2C
+
+Questions about this role? Contact Omar Haddad at omar.haddad@lyricsoft-analytics.com.
+
+Dice Id: 91408816
+Position Id: LSA-DS-0907
+
+Apply at https://lyricsoft-analytics.com/careers/LSA-DS-0907

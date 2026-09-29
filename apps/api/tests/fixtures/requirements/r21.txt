@@ -1,0 +1,32 @@
+Python / AWS Engineer
+Quantaleap Inc
+Remote
+$65 - $72 an hour - Contract
+
+Job details
+Job type: Contract
+Shift and schedule: Monday to Friday
+
+Full job description
+
+Quantaleap Inc is hiring a Python / AWS Engineer for a 12 month remote contract with a healthcare analytics client.
+
+What you'll do:
+- Build serverless data services with Python, AWS Lambda, Step Functions and API Gateway
+- Develop and maintain infrastructure using AWS CDK
+- Work with DynamoDB, S3 and Aurora PostgreSQL
+- Write unit tests and maintain CI pipelines in GitHub Actions
+
+What we're looking for:
+- 6+ years of Python development
+- 3+ years building on AWS
+- Experience with event-driven architectures
+- AWS Developer Associate certification is a plus
+
+C2C accepted. H1B candidates welcome.
+
+Job Type: Contract
+Pay: $65.00 - $72.00 per hour
+Work Location: Remote
+
+Apply at https://quantaleap.io/careers/python-aws-engineer-7731

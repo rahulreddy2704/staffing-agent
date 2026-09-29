@@ -1,0 +1,30 @@
+Subject: Linux System Administrator - Onsite Pittsburgh, PA
+
+Hi Partner,
+
+Good Morning!
+
+I have a requirement for a Linux System Administrator. Corp-to-Corp is fine. No subvendors, please - only submit your own consultants.
+
+Title: Linux System Administrator (RHEL)
+Location: Onsite - Pittsburgh, PA
+Duration: 12 months
+End Client: Ferrovia Steelworks
+Rate: $52/hr
+
+Must Have:
+- 8+ years of Linux administration (RHEL 7/8/9)
+- Ansible automation
+- VMware vSphere
+- Patching with Red Hat Satellite
+- Shell scripting (Bash) and basic Python
+- Monitoring with Nagios or Zabbix
+- RHCE preferred
+
+Please share the resume with the rate and a good time to reach the consultant.
+
+Thanks,
+Sai Krishna
+Saanvi Tech LLC
+saanvitech.hr@outlook.com
+(412) 555-0103

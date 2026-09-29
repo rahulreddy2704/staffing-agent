@@ -14,7 +14,7 @@ Claude reads the requirements, and a recruiter reviews, edits, assigns and activ
 |---|---|---|---|
 | POST | `/jobs/intake/paste` | signed in | `{text, client_id?, priority?}` → a draft job. The parse is queued and the job is returned right away |
 | POST | `/jobs` | signed in | Type a job in (no LLM). The recruiter's fields are locked against later parses |
-| GET | `/jobs` | signed in | Filters: `q` (title, skills, location, description, client name), `status`, `priority`, `owner` (a user id, `me` or `unassigned`), `client_id`, `sort` (`received`, `priority`, `updated`), `limit`, `offset` → `{items, total}` |
+| GET | `/jobs` | signed in | Filters: `q` (title, skills, location, description, client name), `status`, `priority`, `owner` (a user id, `me` or `unassigned`), `client_id`, `kind` (`client_job_order` by default; vendor requirements have their own feed, see the requirements module), `sort` (`received`, `priority`, `updated`), `limit`, `offset` → `{items, total}` |
 | GET | `/jobs/{id}` | signed in | Detail, plus `activation_problems`, `suggested_client_name` (a client the parse named that doesn't exist yet) and `intake_email` |
 | PATCH | `/jobs/{id}` | signed in | Edit fields (they're locked against re-parses) and change status. `draft → active` is not allowed here |
 | POST | `/jobs/{id}/activate` | signed in | Draft → active. Requires a title, at least one must-have, and a location or remote type. The activating user becomes the owner if there is none. Starts matching (see the matching module) |
@@ -57,6 +57,7 @@ Anyone may email the address (a recruiter forwarding a client, or the client dir
 - **Recruiter edits win:** fields in `edited_fields` are never overwritten by a parse or re-parse.
 - **Clients:** a parsed client name is linked to an existing client with the same normalized name. Otherwise it's offered as `suggested_client_name`, and a new client is never created automatically.
 - **Failures:** a busy AI service is retried five times with backoff; other failures show on the job with a "Read again" action.
+- **Vendor requirements (BS2):** the same parse runs on them. The requirements module then puts its classifier's work authorization and C2C findings back, in the same transaction (`requirements.after_parse`).
 
 ## Activities
 

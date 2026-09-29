@@ -1,0 +1,35 @@
+Subject: MuleSoft Developer - Hybrid Denver, CO - 12+ months
+
+Hi,
+
+Hope you are doing well.
+
+We have a new opening with our client. Please review and reply with a resume if you have a strong fit.
+
+Job Title: MuleSoft Developer
+Location: Denver, CO (Hybrid, 2 days onsite)
+Duration: 12+ months
+End Client: Gilded Peak Energy
+Rate: DOE
+Visa: No H1B
+
+Job Description:
+- 6+ years of integration development, 4+ years with MuleSoft Anypoint Platform
+- Design and build APIs following API-led connectivity (System, Process, Experience layers)
+- DataWeave 2.0 transformations
+- Integrations with SAP, Salesforce and Oracle
+- CI/CD with Jenkins and Maven, deployments to CloudHub 2.0 and Runtime Fabric
+- MuleSoft Certified Developer - Level 1 required
+- Energy or utilities experience is a plus
+
+Please include the candidate's current location and availability to start.
+
+Regards,
+Tanvi Mehra
+Technical Recruiter
+Blueharbor Infotech
+tanvi.mehra@blueharborinfotech.com
+(720) 555-0112
+
+Blueharbor Infotech, 1600 Stout St, Denver, CO
+Please reply with "remove" to be taken off this mailing list.

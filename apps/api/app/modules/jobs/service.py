@@ -26,6 +26,7 @@ from app.modules.candidates import normalize
 from app.modules.clients.models import Client
 from app.modules.jobs.models import (
     JobIntakeEmail,
+    JobKind,
     JobOrder,
     JobPriority,
     JobSource,
@@ -67,6 +68,8 @@ class JobFilters:
     priority: list[JobPriority] = field(default_factory=list)
     owner: str | None = None  # a user id, "me" or "unassigned"
     client_id: uuid.UUID | None = None
+    # Vendor requirements (BS2) have their own feed; the jobs list shows client job orders.
+    kind: JobKind = JobKind.CLIENT_JOB_ORDER
     sort: str = "received"
     limit: int = 25
     offset: int = 0
@@ -185,7 +188,7 @@ def create_from_paste(tenant: TenantContext, data: JobPasteIn) -> JobOrder:
 
 
 def _filtered(filters: JobFilters, user_id: uuid.UUID) -> Select[tuple[JobOrder]]:
-    stmt = select(JobOrder)
+    stmt = select(JobOrder).where(JobOrder.kind == filters.kind)
     q = normalize.clean_text(filters.q, 200)
     if q:
         client_ids = select(Client.id).where(Client.name.icontains(q, autoescape=True))

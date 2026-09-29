@@ -1,0 +1,28 @@
+Subject: Oracle PL/SQL Developer - Richmond, VA - Only W2
+
+Hi,
+
+Hope all is well.
+
+We have the below position with our banking client. Please note - Only W2. We can't do C2C on this requirement, so please send only candidates who can work on our W2.
+
+Position: Oracle PL/SQL Developer
+Location: Richmond, VA (Hybrid, 2 days onsite)
+Duration: 12 months
+End Client: Quillwater Financial
+Visa: USC, GC, GC-EAD, TN
+Pay rate: $58/hr W2
+
+Job Description:
+- 8+ years of Oracle PL/SQL development
+- Packages, procedures, functions, triggers, materialized views
+- Performance tuning using explain plans, AWR reports, hints
+- Unix shell scripting
+- Experience with Informatica or ODI is a plus
+- Banking or credit card domain experience preferred
+
+Thanks & Regards,
+Sandeep Kulkarni
+Pravaha Tech Solutions
+Email: sandeep.k@pravahatech.com
+Phone: (804) 555-0187

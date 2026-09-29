@@ -1,0 +1,37 @@
+Subject: QA Automation Engineer (Selenium/Java) - Hybrid Atlanta, GA
+
+Hi,
+
+Hope you are doing well.
+
+I am Deepak from Syncwave Technologies. We have a direct requirement for a QA Automation Engineer. Please find the details below.
+
+Title: QA Automation Engineer
+Location: Hybrid - Atlanta, GA (Tue/Wed/Thu onsite)
+Duration: 9+ months
+End Client: Pinecrest Retail Group
+Rate: $60/hr C2C
+Visa: No OPT/CPT
+
+Responsibilities:
+- Design and maintain automation frameworks using Selenium WebDriver, Java and TestNG
+- API automation using Rest Assured and Postman
+- BDD using Cucumber
+- Integrate test suites into Jenkins pipelines
+- Log and track defects in Jira, participate in sprint ceremonies
+- Perform cross-browser and mobile web testing using BrowserStack
+
+Required Skills:
+- 8+ years of QA experience, 5+ years in automation
+- Strong core Java
+- Retail / e-commerce domain preferred
+
+If interested, please send the resume to deepak.r@syncwavetech.com or call me at (678) 555-0152.
+
+Regards,
+Deepak Rao
+Syncwave Technologies
+3350 Riverwood Pkwy, Suite 1900, Atlanta, GA
+deepak.r@syncwavetech.com | (678) 555-0152
+
+To stop receiving these emails, reply with REMOVE.

@@ -1,6 +1,7 @@
 """The job order parse (runs in the worker). Same shape as resume parsing: read, call the LLM
 outside any transaction, then save. Fields a recruiter edited are never overwritten, and a
-parsed client name is linked to an existing client when one matches.
+parsed client name is linked to an existing client when one matches. A vendor requirement
+(BS2) then gets its classifier terms back and a second look for duplicates.
 """
 
 import logging
@@ -15,7 +16,8 @@ from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.clients import service as clients
 from app.modules.jobs import parsing
-from app.modules.jobs.models import JobOrder, ParseStatus
+from app.modules.jobs.models import JobKind, JobOrder, ParseStatus
+from app.modules.requirements import service as requirements
 
 logger = logging.getLogger(__name__)
 
@@ -98,6 +100,8 @@ def save_parse(agency_id: uuid.UUID, job_id: uuid.UUID, result: parsing.JobParse
         job.parsed_at = datetime.now(UTC)
         job.parse_status = ParseStatus.PARSED
         job.parse_error = None
+        if job.kind is JobKind.EXTERNAL_REQUIREMENT:
+            requirements.after_parse(db, job)
         log_activity(
             db,
             actor=Actor.ai(),
