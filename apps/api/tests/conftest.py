@@ -38,6 +38,21 @@ os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or _test_databa
 os.environ["DATABASE_ADMIN_URL"] = os.environ.get("TEST_DATABASE_ADMIN_URL") or _test_database(
     _base.database_admin_url
 )
+# The developer's .env (and any real keys in the environment) only locate the database above.
+# Every other setting is the default or set by a test, so a real key never reaches a test and
+# "not configured" paths stay testable.
+Settings.model_config["env_file"] = None
+for _secret in (
+    "ANTHROPIC_API_KEY",
+    "VOYAGE_API_KEY",
+    "SENDGRID_API_KEY",
+    "INBOUND_WEBHOOK_SECRET",
+    "S3_ACCESS_KEY_ID",
+    "S3_SECRET_ACCESS_KEY",
+    "LLM_MODEL",
+    "LLM_RERANK_MODEL",
+):
+    os.environ.pop(_secret, None)
 os.environ.update(
     {
         "EMAIL_BACKEND": "console",

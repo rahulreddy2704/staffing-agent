@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { BenchCard } from "@/components/bench/bench-card";
 import { ExperienceCard } from "@/components/candidates/experience-card";
 import { ProfileCard } from "@/components/candidates/profile-card";
 import { ResumeViewer } from "@/components/candidates/resume-viewer";
@@ -9,8 +10,8 @@ import { ActivityItems } from "@/components/dashboard/recent-activity";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatLocation } from "@/lib/candidates";
-import { ServerApiError, serverApi } from "@/lib/server-api";
-import type { Activity, CandidateDetail, ListResponse } from "@/lib/types";
+import { ServerApiError, getSession, serverApi } from "@/lib/server-api";
+import type { Activity, CandidateDetail, ListResponse, User } from "@/lib/types";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -35,10 +36,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function CandidatePage({ params }: { params: Params }) {
   const { id } = await params;
-  const [candidate, activity] = await Promise.all([
+  const [candidate, activity, session, team] = await Promise.all([
     loadCandidate(id),
     serverApi<ListResponse<Activity>>(`/candidates/${id}/activity?limit=30`),
+    getSession(),
+    serverApi<ListResponse<User>>("/users"),
   ]);
+  const showBench = Boolean(session?.agency.bench_sales_enabled) || candidate.is_bench;
   const subtitle = [candidate.title, formatLocation(candidate)].filter(Boolean).join(" · ");
 
   return (
@@ -50,6 +54,7 @@ export default async function CandidatePage({ params }: { params: Params }) {
           <ResumeViewer candidateId={candidate.id} resumes={candidate.resumes} />
         </div>
         <div className="space-y-6 lg:col-span-2">
+          {showBench ? <BenchCard initial={candidate} team={team.items.filter((user) => user.is_active)} /> : null}
           <ExperienceCard profile={candidate.profile} />
           <section aria-labelledby="timeline-title">
             <Card>

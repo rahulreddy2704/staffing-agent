@@ -63,6 +63,7 @@ class AgencyOut(BaseModel):
     id: uuid.UUID
     name: str
     plan: str
+    bench_sales_enabled: bool
     created_at: datetime
 
 
@@ -83,6 +84,14 @@ class MeOut(BaseModel):
 
 class UpdateMeIn(BaseModel):
     name: PersonName
+
+
+class AgencySettingsIn(BaseModel):
+    """Only the settings sent are changed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    bench_sales_enabled: bool | None = None
 
 
 class UserListOut(BaseModel):

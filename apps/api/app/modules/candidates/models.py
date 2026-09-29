@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
@@ -35,6 +35,7 @@ class WorkAuthorization(StrEnum):
     H4_EAD = "h4_ead"
     L2_EAD = "l2_ead"
     OPT_EAD = "opt_ead"
+    STEM_OPT_EAD = "stem_opt_ead"
     CPT = "cpt"
     TN = "tn"
     OTHER = "other"
@@ -45,6 +46,28 @@ class CandidateStatus(StrEnum):
     PLACED = "placed"
     INACTIVE = "inactive"
     DO_NOT_USE = "do_not_use"
+
+
+class BenchStatus(StrEnum):
+    """Where a bench consultant is in being marketed (BS0)."""
+
+    ON_BENCH = "on_bench"
+    MARKETING = "marketing"
+    SUBMITTED = "submitted"
+    INTERVIEWING = "interviewing"
+    PLACED = "placed"
+    PAUSED = "paused"
+
+
+class TaxTerm(StrEnum):
+    """Employment terms a bench consultant accepts."""
+
+    C2C = "c2c"
+    W2 = "w2"
+    TEN99 = "1099"
+
+
+TAX_TERM_VALUES = ", ".join(f"'{term.value}'" for term in TaxTerm)
 
 
 class CandidateSource(StrEnum):
@@ -132,6 +155,28 @@ class Candidate(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         Index("ix_candidates_agency_linkedin", "agency_id", "linkedin_url"),
         Index("ix_candidates_agency_updated", "agency_id", "updated_at"),
         Index("ix_candidates_agency_contacted", "agency_id", "last_contacted_at"),
+        # Bench Sales (BS0).
+        same_agency_fk("candidates", "marketing_owner_user_id", "users"),
+        CheckConstraint("is_bench = (bench_status IS NOT NULL)", name="bench_has_status"),
+        CheckConstraint("is_bench = (bench_since IS NOT NULL)", name="bench_has_since"),
+        CheckConstraint(
+            "coalesce(target_rate_min, 0) >= 0 AND coalesce(target_rate_max, 0) >= 0",
+            name="target_rate_not_negative",
+        ),
+        CheckConstraint(
+            "target_rate_min IS NULL OR target_rate_max IS NULL"
+            " OR target_rate_min <= target_rate_max",
+            name="target_rate_ordered",
+        ),
+        CheckConstraint(
+            "(target_rate_unit IS NULL) = (target_rate_min IS NULL AND target_rate_max IS NULL)",
+            name="target_rate_has_unit",
+        ),
+        CheckConstraint(
+            f"tax_terms_ok <@ ARRAY[{TAX_TERM_VALUES}]::text[]", name="tax_terms_values"
+        ),
+        Index("ix_candidates_agency_bench", "agency_id", "is_bench", "bench_status"),
+        Index("ix_candidates_agency_marketing_owner", "agency_id", "marketing_owner_user_id"),
     )
 
     full_name: Mapped[str] = mapped_column(String(200))
@@ -184,9 +229,45 @@ class Candidate(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         TSVECTOR, Computed(_SEARCH_VECTOR, persisted=True), deferred=True
     )
 
+    # --- Bench Sales (BS0): the agency's own consultants, marketed to C2C requirements ---
+    is_bench: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
+    # Set exactly when is_bench (CHECK); cleared when a consultant leaves the bench.
+    bench_status: Mapped[BenchStatus | None] = mapped_column(_enum(BenchStatus, "bench_status", 20))
+    bench_since: Mapped[date | None]
+    visa_expiry: Mapped[date | None]
+    target_rate_min: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    target_rate_max: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    target_rate_unit: Mapped[RateUnit | None] = mapped_column(
+        _enum(RateUnit, "target_rate_unit", 10)
+    )
+    tax_terms_ok: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), default=list, server_default=text("'{}'")
+    )
+    # Null when unknown (the resume doesn't say and nobody entered it).
+    relocation_ok: Mapped[bool | None]
+    preferred_locations: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), default=list, server_default=text("'{}'")
+    )
+    remote_only: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
+    # The recruiter marketing this consultant.
+    marketing_owner_user_id: Mapped[uuid.UUID | None]
+
+    marketing_owner: Mapped["User | None"] = relationship(
+        primaryjoin="Candidate.marketing_owner_user_id == User.id",
+        foreign_keys="Candidate.marketing_owner_user_id",
+        lazy="raise",
+    )
+
     @property
     def email(self) -> str | None:
         return self.emails[0] if self.emails else None
+
+    @property
+    def days_on_bench(self) -> int | None:
+        """Whole days since bench_since (UTC dates). None off the bench, and once placed."""
+        if not self.is_bench or self.bench_since is None or self.bench_status == BenchStatus.PLACED:
+            return None
+        return max(0, (datetime.now(UTC).date() - self.bench_since).days)
 
     @property
     def phone(self) -> str | None:

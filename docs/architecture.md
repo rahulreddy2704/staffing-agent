@@ -120,6 +120,17 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
 - **Fairness.** The AI sees scrubbed profiles under opaque keys. See
   [ADR 006](decisions/006-matching.md).
 
+## Bench Sales (BS0)
+
+- **The bench.** A bench consultant is a candidate with `is_bench` set. Bench status, dates,
+  visa expiry, target rates, tax terms, preferences and a marketing owner are columns on
+  `candidates`, so C1's parsing, dedupe and search apply unchanged.
+- **One place for membership.** `bench/membership.py` handles joining, leaving and status
+  changes for both the candidate edit and bulk actions. It logs one activity per change and
+  keeps a placed consultant's candidate status `placed`.
+- **The section.** The web app shows a "Bench Sales" sidebar section unless the agency turned
+  it off (`agencies.settings.bench_sales_enabled`). See [ADR 007](decisions/007-bench.md).
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,

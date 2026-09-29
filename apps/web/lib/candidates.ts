@@ -16,6 +16,7 @@ export const WORK_AUTHORIZATION_LABELS: Record<WorkAuthorization, string> = {
   h4_ead: "H4 EAD",
   l2_ead: "L2 EAD",
   opt_ead: "OPT EAD",
+  stem_opt_ead: "STEM OPT EAD",
   cpt: "CPT",
   tn: "TN",
   other: "Other",
@@ -72,6 +73,16 @@ export const FIELD_LABELS: Record<string, string> = {
   sms_opt_in: "SMS consent",
   email_opt_out: "email opt-out",
   last_contacted_at: "last contacted date",
+  bench_since: "bench start date",
+  visa_expiry: "visa expiry",
+  target_rate_min: "minimum target rate",
+  target_rate_max: "maximum target rate",
+  target_rate_unit: "target rate unit",
+  tax_terms_ok: "tax terms",
+  relocation_ok: "relocation",
+  preferred_locations: "preferred locations",
+  remote_only: "remote only",
+  marketing_owner_user_id: "marketing owner",
 };
 
 export function fieldLabel(field: string): string {

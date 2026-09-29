@@ -14,6 +14,7 @@ from app.core.errors import DomainError
 from app.core.limits import BodySizeLimitMiddleware
 from app.events.router import router as activities_router
 from app.modules.auth.router import router as auth_router
+from app.modules.bench.router import router as bench_router
 from app.modules.candidates import router as candidates
 from app.modules.clients.router import router as clients_router
 from app.modules.jobs import router as jobs
@@ -90,6 +91,7 @@ def create_app() -> FastAPI:
         clients_router,
         jobs.router,
         matching_router,
+        bench_router,
     )
     for router in routers:
         app.include_router(router, prefix=API_PREFIX)

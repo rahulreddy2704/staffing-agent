@@ -12,7 +12,7 @@ Needs Docker Desktop (Compose v2) and GNU make.
 ```bash
 cp .env.example .env
 make dev     # builds and starts db, redis, api, worker and web
-make seed    # demo accounts (password: staffpilot-demo), 200 candidates and 10 jobs per agency
+make seed    # demo accounts (password: staffpilot-demo); per agency 200 candidates (40 on the bench) and 10 jobs
 ```
 
 Open http://localhost:3000 and sign in as `owner@demo.staffpilot.dev`.

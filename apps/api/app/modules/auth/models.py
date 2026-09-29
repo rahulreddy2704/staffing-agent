@@ -36,6 +36,11 @@ class Agency(TenantRoot, Timestamps, Base):
         String(32), unique=True, server_default=text("replace(gen_random_uuid()::text, '-', '')")
     )
 
+    @property
+    def bench_sales_enabled(self) -> bool:
+        """The Bench Sales section (BS0 onward). On unless an owner or admin turned it off."""
+        return bool((self.settings or {}).get("bench_sales_enabled", True))
+
 
 class User(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     __tablename__ = "users"

@@ -31,8 +31,10 @@ PARSE_MAX_TOKENS = 12_000
 MAX_SUMMARY_CHARS = 2_000
 
 WorkAuthorizationValue = Literal[
-    "us_citizen", "green_card", "gc_ead", "h1b", "h4_ead", "l2_ead", "opt_ead", "cpt", "tn", "other"
-]
+    "us_citizen", "green_card", "gc_ead", "h1b", "h4_ead", "l2_ead", "opt_ead", "stem_opt_ead",
+    "cpt", "tn", "other",
+]  # fmt: skip
+MAX_PREFERRED_LOCATIONS = 10
 _PARTIAL_DATE = re.compile(r"^(\d{4})(?:-(\d{1,2}))?")
 
 
@@ -105,6 +107,12 @@ class ParsedResume(StructuredOutput):
     work_history: list[ParsedJob]
     education: list[ParsedEducation]
     certifications: list[ParsedCertification]
+    # Location preferences (BS0), only when the resume states them, with its own words.
+    relocation_ok: bool | None = None
+    relocation_statement: str | None = None
+    remote_only: bool | None = None
+    remote_statement: str | None = None
+    preferred_locations: list[str] = []
 
 
 class ResumeParseError(Exception):
@@ -198,6 +206,20 @@ def ground(parsed: ParsedResume, text: str) -> tuple[ParsedResume, list[str]]:
         dropped.append("work_authorization")
         work_auth, statement = None, None
 
+    relocation, relocation_statement = parsed.relocation_ok, parsed.relocation_statement
+    if relocation is not None and not source.has(relocation_statement):
+        dropped.append("relocation_ok")
+        relocation, relocation_statement = None, None
+    remote, remote_statement = parsed.remote_only, parsed.remote_statement
+    if remote is not None and not source.has(remote_statement):
+        dropped.append("remote_only")
+        remote, remote_statement = None, None
+    preferred = [
+        place
+        for place in parsed.preferred_locations[:MAX_PREFERRED_LOCATIONS]
+        if keep("preferred_locations", place)
+    ]
+
     jobs = []
     for job in parsed.work_history:
         title, company = (
@@ -238,6 +260,11 @@ def ground(parsed: ParsedResume, text: str) -> tuple[ParsedResume, list[str]]:
             "location": location,
             "work_authorization": work_auth,
             "work_authorization_statement": statement,
+            "relocation_ok": relocation,
+            "relocation_statement": relocation_statement,
+            "remote_only": remote,
+            "remote_statement": remote_statement,
+            "preferred_locations": preferred,
             "skills": skills,
             "work_history": jobs,
             "education": education,
@@ -306,6 +333,12 @@ def candidate_fields(parsed: ParsedResume, today: date) -> dict[str, Any]:
         ),
         "skills": normalize.normalize_skills(list(parsed.skills)),
         "years_experience": years,
+        "relocation_ok": parsed.relocation_ok,
+        # Only a stated "remote only" is recorded; silence leaves the field as it is.
+        "remote_only": True if parsed.remote_only else None,
+        "preferred_locations": normalize.unique(
+            [place for place in map(normalize.clean_text, parsed.preferred_locations) if place]
+        ),
     }
 
 

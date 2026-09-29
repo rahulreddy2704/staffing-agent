@@ -1,6 +1,8 @@
 import { MATCH_REASON_LABELS, fieldLabel } from "@/lib/candidates";
 import { JOB_STATUS_LABELS } from "@/lib/jobs";
+import { BENCH_STATUS_LABELS } from "@/lib/bench";
 import { CHANNEL_LABELS, REJECTION_LABELS, type ContactChannel, type RejectionReason } from "@/lib/matching";
+import type { BenchStatus } from "@/lib/types";
 import { roleLabel } from "@/lib/format";
 import type { Activity, JobStatus, MatchReason } from "@/lib/types";
 
@@ -88,6 +90,10 @@ export function activityLabel(activity: Activity): string {
   }
 }
 
+function benchStatus(value: string | undefined, prefix: string): string {
+  return value && value in BENCH_STATUS_LABELS ? `${prefix}${BENCH_STATUS_LABELS[value as BenchStatus].toLowerCase()}` : "";
+}
+
 function candidateActivityLabel(action: string, metadata: Record<string, unknown>): string | null {
   const filename = text(metadata, "filename");
   const file = filename ? ` ${filename}` : " a resume";
@@ -105,6 +111,14 @@ function candidateActivityLabel(action: string, metadata: Record<string, unknown
     }
     case "candidate.embedded":
       return "Refreshed the search profile";
+    case "candidate.bench_added":
+      return `Added to the bench${benchStatus(text(metadata, "status"), " as ")}`;
+    case "candidate.bench_removed":
+      return "Removed from the bench";
+    case "candidate.bench_status_changed":
+      return `Changed the bench status from${benchStatus(text(metadata, "from"), " ")} to${benchStatus(text(metadata, "to"), " ")}`;
+    case "agency.settings_updated":
+      return metadata.bench_sales_enabled === false ? "Turned off Bench Sales" : metadata.bench_sales_enabled === true ? "Turned on Bench Sales" : "Changed the agency settings";
     case "resume.uploaded":
       return `Uploaded${file}`;
     case "resume.parsed":

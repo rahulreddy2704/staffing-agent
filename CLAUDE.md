@@ -45,4 +45,4 @@ pre-screen → submittal → schedule → follow-up → analytics. Full plan: do
 - Without Docker: see "Running without Docker" in README.md
 
 ## Current focus
-Component: BS0 — Consultant Bench Fields.
+Component: BS0 — Consultant Bench Fields is built (bench columns on candidates, `/bench` list and bulk actions, parser reads relocation / remote / preferred locations, Bench Sales section with a Settings switch, 40 bench consultants per seeded agency; backend, UI, tests, docs). Still parked on `ANTHROPIC_API_KEY` credits: the C1–C3 AI evals, including the parser's new `resume_parse@v2` fields. Next: BS1 — Requirement Sources.

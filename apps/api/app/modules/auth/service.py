@@ -36,6 +36,7 @@ from app.events.models import Activity
 from app.modules.auth.emails import invite_token, invite_url
 from app.modules.auth.models import Agency, Invite, InviteStatus, User
 from app.modules.auth.schemas import (
+    AgencySettingsIn,
     InviteAcceptIn,
     InviteCreateIn,
     LoginIn,
@@ -192,6 +193,33 @@ def update_me(tenant: TenantContext, data: UpdateMeIn) -> User:
         )
         tenant.db.commit()
     return user
+
+
+def update_agency_settings(tenant: TenantContext, data: AgencySettingsIn) -> Agency:
+    """Owners and admins switch agency features on and off (the router checks the role)."""
+    db = tenant.db
+    agency = db.scalar(select(Agency).where(Agency.id == tenant.agency_id).with_for_update())
+    if agency is None:
+        raise AuthenticationError("Your session has expired. Please sign in again.")
+    current = dict(agency.settings or {})
+    changes = {
+        name: value
+        for name, value in data.model_dump(exclude_unset=True).items()
+        if value is not None and current.get(name, True) != value
+    }
+    if not changes:
+        return agency
+    agency.settings = current | changes  # a new dict, so the JSON column is marked changed
+    log_activity(
+        db,
+        actor=tenant.actor,
+        action="agency.settings_updated",
+        entity_type="agency",
+        entity_id=agency.id,
+        metadata=changes,
+    )
+    db.commit()
+    return agency
 
 
 def list_users(tenant: TenantContext) -> list[User]:

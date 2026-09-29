@@ -1,0 +1,57 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Query
+
+from app.core.tenancy import Tenant
+from app.modules.bench import service
+from app.modules.bench.schemas import (
+    BenchActionIn,
+    BenchActionOut,
+    BenchConsultantOut,
+    BenchListOut,
+)
+from app.modules.candidates.models import BenchStatus, TaxTerm, WorkAuthorization
+
+router = APIRouter(tags=["bench"])
+
+
+@router.get("/bench")
+def list_bench(
+    tenant: Tenant,
+    q: Annotated[str | None, Query(max_length=200)] = None,
+    status: Annotated[list[BenchStatus], Query()] = [],  # noqa: B006 (FastAPI copies it)
+    visa: Annotated[list[WorkAuthorization], Query()] = [],  # noqa: B006
+    owner: Annotated[str | None, Query(max_length=40)] = None,
+    tax_term: TaxTerm | None = None,
+    remote_only: bool | None = None,
+    min_days: Annotated[int | None, Query(ge=0, le=3650)] = None,
+    sort: service.Sort = "days",
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
+) -> BenchListOut:
+    filters = service.BenchFilters(
+        q=q,
+        status=status,
+        visa=visa,
+        owner=owner,
+        tax_term=tax_term,
+        remote_only=remote_only,
+        min_days=min_days,
+        sort=sort,
+        limit=limit,
+        offset=offset,
+    )
+    result = service.list_bench(tenant, filters)
+    return BenchListOut(
+        items=[BenchConsultantOut.model_validate(c) for c in result.items],
+        total=result.total,
+        counts=result.counts,
+    )
+
+
+@router.post("/bench/actions")
+def bench_action(data: BenchActionIn, tenant: Tenant) -> BenchActionOut:
+    result = service.apply_action(tenant, data)
+    return BenchActionOut(
+        updated=result.updated, unchanged=result.unchanged, not_found=result.not_found
+    )

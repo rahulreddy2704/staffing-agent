@@ -1,6 +1,7 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
+from enum import StrEnum
 from typing import Annotated, Any
 
 from pydantic import (
@@ -16,6 +17,7 @@ from pydantic import (
 from app.modules.auth.schemas import InviterOut
 from app.modules.candidates import normalize
 from app.modules.candidates.models import (
+    BenchStatus,
     CandidateSource,
     CandidateStatus,
     ImportKind,
@@ -23,6 +25,7 @@ from app.modules.candidates.models import (
     MatchReason,
     RateUnit,
     ResumeStatus,
+    TaxTerm,
     WorkAuthorization,
 )
 
@@ -88,6 +91,8 @@ class CandidateListItem(BaseModel):
     status: CandidateStatus
     source: CandidateSource
     last_contacted_at: datetime | None
+    is_bench: bool
+    bench_status: BenchStatus | None
     created_at: datetime
     updated_at: datetime
 
@@ -117,6 +122,18 @@ class CandidateOut(CandidateListItem):
     sms_opt_in: bool
     email_opt_out: bool
     edited_fields: list[str]
+    # Bench Sales (BS0)
+    bench_since: date | None
+    days_on_bench: int | None
+    visa_expiry: date | None
+    target_rate_min: Decimal | None
+    target_rate_max: Decimal | None
+    target_rate_unit: RateUnit | None
+    tax_terms_ok: list[TaxTerm]
+    relocation_ok: bool | None
+    preferred_locations: list[str]
+    remote_only: bool
+    marketing_owner: InviterOut | None
 
 
 class CandidateDetailOut(CandidateOut):
@@ -150,6 +167,19 @@ class CandidateUpdateIn(BaseModel):
     source_detail: ShortText | None = None
     sms_opt_in: bool | None = None
     email_opt_out: bool | None = None
+    # Bench Sales (BS0). Adding to the bench defaults the status to on_bench and the date to today.
+    is_bench: bool | None = None
+    bench_status: BenchStatus | None = None
+    bench_since: date | None = None
+    visa_expiry: date | None = None
+    target_rate_min: Decimal | None = Field(default=None, ge=0, lt=10_000_000, decimal_places=2)
+    target_rate_max: Decimal | None = Field(default=None, ge=0, lt=10_000_000, decimal_places=2)
+    target_rate_unit: RateUnit | None = None
+    tax_terms_ok: list[TaxTerm] | None = Field(default=None, max_length=3)
+    relocation_ok: bool | None = None
+    preferred_locations: list[ShortText] | None = Field(default=None, max_length=10)
+    remote_only: bool | None = None
+    marketing_owner_user_id: uuid.UUID | None = None
 
     @field_validator("emails")
     @classmethod
@@ -192,6 +222,10 @@ class CandidateUpdateIn(BaseModel):
             "status",
             "sms_opt_in",
             "email_opt_out",
+            "is_bench",
+            "tax_terms_ok",
+            "preferred_locations",
+            "remote_only",
         ):
             if name in sent and getattr(self, name) is None:
                 raise ValueError(f"{name} can't be null")
@@ -205,7 +239,9 @@ class CandidateUpdateIn(BaseModel):
         changes: dict[str, Any] = {}
         for name in self.model_fields_set:
             value = getattr(self, name)
-            if name == "skills":
+            if isinstance(value, StrEnum):  # a StrEnum is a str: keep the enum
+                pass
+            elif name == "skills":
                 value = normalize.normalize_skills(list(value))
             elif name == "state":
                 value = normalize.normalize_state(value)
@@ -213,6 +249,10 @@ class CandidateUpdateIn(BaseModel):
                 value = normalize.normalize_country(value)
             elif name == "summary":
                 value = normalize.clean_text(value, 2000)
+            elif name == "tax_terms_ok":
+                value = sorted({TaxTerm(term).value for term in value})
+            elif name == "preferred_locations":
+                value = normalize.unique([v for v in map(normalize.clean_text, value) if v])
             elif isinstance(value, str):
                 value = normalize.clean_text(value) or None
             changes[name] = value

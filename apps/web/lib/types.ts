@@ -20,6 +20,8 @@ export interface Agency {
   id: string;
   name: string;
   plan: string;
+  /** The Bench Sales section (on unless an owner or admin turned it off). */
+  bench_sales_enabled: boolean;
   created_at: string;
 }
 
@@ -137,10 +139,13 @@ export type WorkAuthorization =
   | "h4_ead"
   | "l2_ead"
   | "opt_ead"
+  | "stem_opt_ead"
   | "cpt"
   | "tn"
   | "other";
 export type CandidateStatus = "active" | "placed" | "inactive" | "do_not_use";
+export type BenchStatus = "on_bench" | "marketing" | "submitted" | "interviewing" | "placed" | "paused";
+export type TaxTerm = "c2c" | "w2" | "1099";
 export type CandidateSource = "resume_upload" | "csv_import";
 export type RateUnit = "hour" | "year";
 export type ResumeStatus = "queued" | "parsed" | "failed" | "duplicate";
@@ -164,6 +169,8 @@ export interface CandidateListItem {
   status: CandidateStatus;
   source: CandidateSource;
   last_contacted_at: string | null;
+  is_bench: boolean;
+  bench_status: BenchStatus | null;
   created_at: string;
   updated_at: string;
 }
@@ -186,6 +193,18 @@ export interface Candidate extends CandidateListItem {
   email_opt_out: boolean;
   /** Fields a recruiter edited; later parses and imports leave them alone. */
   edited_fields: string[];
+  // Bench Sales (BS0)
+  bench_since: string | null;
+  days_on_bench: number | null;
+  visa_expiry: string | null;
+  target_rate_min: string | null;
+  target_rate_max: string | null;
+  target_rate_unit: RateUnit | null;
+  tax_terms_ok: TaxTerm[];
+  relocation_ok: boolean | null;
+  preferred_locations: string[];
+  remote_only: boolean;
+  marketing_owner: { id: string; name: string } | null;
 }
 
 export interface WorkHistoryEntry {
@@ -267,8 +286,18 @@ export type CandidateUpdateRequest = Partial<
     | "source_detail"
     | "sms_opt_in"
     | "email_opt_out"
+    | "bench_status"
+    | "bench_since"
+    | "visa_expiry"
+    | "target_rate_min"
+    | "target_rate_max"
+    | "target_rate_unit"
+    | "tax_terms_ok"
+    | "relocation_ok"
+    | "preferred_locations"
+    | "remote_only"
   >
->;
+> & { is_bench?: boolean; marketing_owner_user_id?: string | null };
 
 export interface CandidateImport {
   id: string;

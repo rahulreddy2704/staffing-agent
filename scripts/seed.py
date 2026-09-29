@@ -4,8 +4,8 @@ tenant isolation can be seen in the browser. Safe to run more than once.
     make seed                                              # Docker
     cd apps/api && uv run python ../../scripts/seed.py     # without Docker
 
-Each agency also gets 200 demo candidates (scripts/seed_candidates.py) and 10 job orders with
-their clients (scripts/seed_jobs.py).
+Each agency also gets 200 demo candidates (scripts/seed_candidates.py), 40 of them on the bench
+(scripts/seed_bench.py), and 10 job orders with their clients (scripts/seed_jobs.py).
 """
 
 import os
@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 # Seeding parses and imports inline, not through a worker.
 os.environ["CELERY_TASK_ALWAYS_EAGER"] = "true"
 
+from seed_bench import seed_bench  # noqa: E402
 from seed_candidates import seed_candidates  # noqa: E402
 from seed_jobs import seed_jobs, seed_matching  # noqa: E402
 
@@ -55,9 +56,14 @@ def main() -> None:
         found = service.find_login(owner_email)
         if found is not None:
             count = seed_candidates(found.agency_id, found.user_id)
+            bench = seed_bench(found.agency_id, found.user_id)
             jobs = seed_jobs(found.agency_id, found.user_id)
             seed_matching(found.agency_id, found.user_id)
-            print(f"= {spec['name']} already exists ({count} candidates, {jobs} jobs)")
+            print(
+                f"= {spec['name']} already exists ({count} candidates, {bench} on the bench,",
+                end="",
+            )
+            print(f" {jobs} jobs)")
             continue
         session = service.signup(
             SignupIn(
@@ -87,9 +93,10 @@ def main() -> None:
                 )
             db.commit()
         count = seed_candidates(session.agency.id, session.user.id)
+        bench = seed_bench(session.agency.id, session.user.id)
         jobs = seed_jobs(session.agency.id, session.user.id)
         people = f"{len(spec['team'])} teammates, {count} candidates"
-        print(f"+ {spec['name']}: {owner_email}, {people}, {jobs} jobs")
+        print(f"+ {spec['name']}: {owner_email}, {people}, {bench} on the bench, {jobs} jobs")
     print(f"Every demo account uses the password: {DEMO_PASSWORD}")
 
 

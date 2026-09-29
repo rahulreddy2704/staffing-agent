@@ -44,6 +44,10 @@ In Docker, `make dev` starts it with `API_INTERNAL_URL=http://api:8000`.
     agency's forwarding address); `jobs/[id]` (review, edit, activate, status; the Matches
     tab ranks candidates with reasons, coverage chips and shortlist / reject / contact;
     Outreach, Screenings and Submittals are filled by later components)
+  - `bench` (Bench Sales): consultants on the bench with status tabs and counts, filters
+    (visa, owner, tax terms, minimum days, remote), days on bench, target rate, visa expiry
+    warnings, bulk status / owner / remove, and "Add consultants". The sidebar section is
+    hidden when the agency turns Bench Sales off (`settings/team`)
 - `components/ui`: shadcn/ui
 - `lib/api.ts`: client fetch wrapper
 - `lib/server-api.ts`: server-side API access
@@ -52,4 +56,9 @@ In Docker, `make dev` starts it with `API_INTERNAL_URL=http://api:8000`.
 - `lib/matching.ts`: match and run types, labels and summaries
 - `components/matching`: the Matches tab (run status, views, match cards, reject and
   contact sheets)
+- `lib/bench.ts`: bench types, labels, days on bench, target rates, visa warnings and the
+  filter-to-query mapping
+- `components/bench`: the bench table and bulk actions, filters and status tabs, the "Add
+  consultants" sheet, and the Bench card on a candidate's profile
+- `components/settings`: the Bench Sales switch
 - `tests/e2e`: Playwright specs

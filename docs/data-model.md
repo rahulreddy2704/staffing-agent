@@ -284,3 +284,32 @@ Actions logged in C3:
 - runs: `match_run.requested`, `match_run.completed`, `match_run.failed`
 - matches: `match.shortlisted`, `match.rejected`, `match.reset`, `match.contacted` (no
   candidate names in the metadata)
+
+## BS0: Consultant bench fields
+
+### candidates (new columns)
+| Column | Type | Notes |
+|---|---|---|
+| is_bench | boolean | default false |
+| bench_status | varchar(20) | `on_bench`, `marketing`, `submitted`, `interviewing`, `placed`, `paused`; set exactly when `is_bench` (CHECK) |
+| bench_since | date | set exactly when `is_bench` (CHECK); days on bench is computed from it |
+| visa_expiry | date | |
+| target_rate_min, target_rate_max | numeric(10,2) | not negative, min ≤ max (CHECKs) |
+| target_rate_unit | varchar(10) | `hour`/`year`; required with either rate (CHECK) |
+| tax_terms_ok | text[] | `c2c`, `w2`, `1099` (CHECK); default `{}` |
+| relocation_ok | boolean | null = not known |
+| preferred_locations | text[] | as written, at most 10; default `{}` |
+| remote_only | boolean | default false |
+| marketing_owner_user_id | uuid | same-agency FK → users |
+
+`work_authorization` is also the visa; BS0 adds `stem_opt_ead` to its CHECK here and on
+`job_orders.work_auth_allowed`.
+
+Indexes: `(agency_id, is_bench, bench_status)` and `(agency_id, marketing_owner_user_id)`.
+
+`agencies.settings.bench_sales_enabled` (default true) shows or hides the Bench Sales section.
+
+Actions logged in BS0:
+- candidates: `candidate.bench_added` (`status`), `candidate.bench_removed` (`from`),
+  `candidate.bench_status_changed` (`from`, `to`); other bench fields use `candidate.updated`
+- agencies: `agency.settings_updated` (the changed settings, e.g. `bench_sales_enabled`)

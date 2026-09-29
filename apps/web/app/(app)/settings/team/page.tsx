@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { PageHeader } from "@/components/page-header";
+import { BenchSalesCard } from "@/components/settings/bench-sales-card";
 import { MembersCard } from "@/components/team/members-card";
 import { TeamInvites } from "@/components/team/team-invites";
 import { ServerApiError, getSession, serverApi } from "@/lib/server-api";
@@ -43,6 +44,7 @@ export default async function TeamPage() {
       />
       {invites ? <TeamInvites initialInvites={invites} /> : null}
       <MembersCard members={members.items} currentUserId={user.id} />
+      {canManage ? <BenchSalesCard agency={agency} /> : null}
     </div>
   );
 }

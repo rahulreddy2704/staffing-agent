@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Armchair,
   BriefcaseBusiness,
   Building,
   FileCheck,
@@ -34,6 +35,9 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: "/inbox", label: "Inbox", icon: Inbox },
   { href: "/settings/team", label: "Settings", icon: Settings, match: "/settings" },
 ];
+
+/** The Bench Sales section; later bench components add Requirements and Submissions here. */
+const BENCH_ITEMS: readonly NavItem[] = [{ href: "/bench", label: "Bench", icon: Armchair }];
 
 function isActive(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -76,34 +80,50 @@ export function SidebarContent({ user, agency, onNavigate, variant = "sidebar" }
 
       <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto p-3">
         <ul className="space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const active = isActive(pathname, item.match ?? item.href);
-            const Icon = item.icon;
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={onNavigate}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/50",
-                    active
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                      : "text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
-                  )}
-                >
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  {item.label}
-                </Link>
-              </li>
-            );
-          })}
+          {NAV_ITEMS.map((item) => (
+            <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
+          ))}
         </ul>
+        {agency.bench_sales_enabled ? (
+          <div className="mt-5">
+            <p id="nav-bench-sales" className="px-3 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              Bench Sales
+            </p>
+            <ul className="space-y-1" aria-labelledby="nav-bench-sales">
+              {BENCH_ITEMS.map((item) => (
+                <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </nav>
 
       <div className="shrink-0 border-t border-sidebar-border p-3">
         <UserMenu user={user} />
       </div>
     </div>
+  );
+}
+
+function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: string; onNavigate?: () => void }) {
+  const active = isActive(pathname, item.match ?? item.href);
+  const Icon = item.icon;
+  return (
+    <li>
+      <Link
+        href={item.href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-sidebar-ring/50",
+          active
+            ? "bg-sidebar-accent text-sidebar-accent-foreground"
+            : "text-sidebar-foreground/75 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
+        )}
+      >
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        {item.label}
+      </Link>
+    </li>
   );
 }

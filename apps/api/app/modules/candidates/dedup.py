@@ -57,8 +57,12 @@ SCALAR_FIELDS = (
     "years_experience",
     "availability",
     "source_detail",
+    "relocation_ok",
+    "remote_only",
 )
-LIST_FIELDS = ("emails", "phones", "skills")
+LIST_FIELDS = ("emails", "phones", "skills", "preferred_locations")
+# Unioned ignoring case ("Python" and "python" are one skill).
+CASEFOLD_LISTS = frozenset({"skills", "preferred_locations"})
 
 
 @dataclass
@@ -210,7 +214,7 @@ def merge(candidate: Candidate, fields: dict[str, Any], *, overwrite: bool) -> l
         incoming = fields.get(name) or []
         if name in locked or not incoming:
             continue
-        merged = _union(getattr(candidate, name) or [], incoming, casefold=name == "skills")
+        merged = _union(getattr(candidate, name) or [], incoming, casefold=name in CASEFOLD_LISTS)
         if merged != (getattr(candidate, name) or []):
             setattr(candidate, name, merged)
             changed.append(name)

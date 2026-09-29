@@ -7,6 +7,7 @@ from app.core.tenancy import Tenant, TenantAdmin
 from app.modules.auth import service
 from app.modules.auth.schemas import (
     AgencyOut,
+    AgencySettingsIn,
     InviteAcceptIn,
     InviteCreatedOut,
     InviteCreateIn,
@@ -77,6 +78,11 @@ def me(tenant: Tenant) -> MeOut:
 @router.patch("/auth/me", tags=["auth"])
 def update_me(data: UpdateMeIn, tenant: Tenant) -> UserOut:
     return UserOut.model_validate(service.update_me(tenant, data))
+
+
+@router.patch("/agency/settings", tags=["agency"])
+def update_agency_settings(data: AgencySettingsIn, tenant: TenantAdmin) -> AgencyOut:
+    return AgencyOut.model_validate(service.update_agency_settings(tenant, data))
 
 
 @router.get("/users", tags=["team"])

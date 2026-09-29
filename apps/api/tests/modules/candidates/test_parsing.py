@@ -145,7 +145,7 @@ def test_call_llm_uses_the_versioned_prompt_and_grounds_the_result(llm):
     parsed = parsed_resume()
     llm.handler = lambda text: parsed.model_copy(update={"skills": ["Python", "Invented"]})
     result = parsing.call_llm(resume_text(parsed))
-    assert result.prompt_id == "resume_parse@v1"
+    assert result.prompt_id == "resume_parse@v2"
     assert result.resume.skills == ["Python"]
     assert result.dropped == ["skills"]
     call = llm.calls[0]
