@@ -86,6 +86,7 @@ export function activityLabel(activity: Activity): string {
         jobActivityLabel(activity.action, metadata) ??
         matchActivityLabel(activity.action, metadata) ??
         sourceActivityLabel(activity.action, metadata) ??
+        requirementActivityLabel(activity.action, metadata) ??
         activity.action
       );
   }
@@ -107,6 +108,34 @@ function sourceActivityLabel(action: string, metadata: Record<string, unknown>):
     case "source.failed": {
       const error = text(metadata, "error");
       return error ? `Couldn't check ${name}: ${error}` : `Couldn't check ${name}`;
+    }
+    default:
+      return null;
+  }
+}
+
+function requirementActivityLabel(action: string, metadata: Record<string, unknown>): string | null {
+  switch (action) {
+    case "requirement.created": {
+      const vendor = text(metadata, "vendor");
+      const base = vendor ? `Added a requirement from ${vendor}` : "Added a requirement";
+      return metadata.duplicate === true ? `${base} (a role another vendor posted too)` : base;
+    }
+    case "requirement.updated": {
+      const changed = fields(metadata).map((field) => field.replace(/_/g, " "));
+      return changed.length ? `Corrected the ${listFormatter.format(changed)}` : "Edited the requirement";
+    }
+    case "requirement.grouped":
+      return "Found the same role from another vendor";
+    case "requirement.ungrouped":
+      return "Marked it as a different role from its group";
+    case "vendor.created": {
+      const company = text(metadata, "company");
+      return company ? `Added the vendor ${company}` : "Added a vendor";
+    }
+    case "vendor.updated": {
+      const changed = fields(metadata).map((field) => field.replace(/_/g, " "));
+      return changed.length ? `Edited the vendor's ${listFormatter.format(changed)}` : "Edited a vendor";
     }
     default:
       return null;

@@ -4,6 +4,7 @@ import {
   Armchair,
   BriefcaseBusiness,
   Building,
+  ClipboardList,
   FileCheck,
   Inbox,
   LayoutDashboard,
@@ -36,8 +37,11 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: "/settings/team", label: "Settings", icon: Settings, match: "/settings" },
 ];
 
-/** The Bench Sales section; later bench components add Requirements and Submissions here. */
-const BENCH_ITEMS: readonly NavItem[] = [{ href: "/bench", label: "Bench", icon: Armchair }];
+/** The Bench Sales section; later bench components add Submissions here. */
+const BENCH_ITEMS: readonly NavItem[] = [
+  { href: "/bench", label: "Bench", icon: Armchair },
+  { href: "/requirements", label: "Requirements", icon: ClipboardList },
+];
 
 function isActive(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
