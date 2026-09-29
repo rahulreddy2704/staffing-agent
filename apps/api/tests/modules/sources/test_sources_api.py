@@ -42,7 +42,7 @@ def test_bad_settings_are_refused_with_the_field_named(client):
         (email_source(config={"host": "imap.gmail.com"}), "username"),
         (email_source(config={"username": MAILBOX, "port": 0}), "port"),
         (email_source(config={"username": MAILBOX, "password": "x"}), "password"),
-        (dice_source(config={"keywords": []}), "keywords"),
+        (dice_source(config={"keywords": []}), "at least one search"),
         (dice_source(provider="theirstack"), "can't use"),
         (email_source(secret=None), "app password"),
     ]:

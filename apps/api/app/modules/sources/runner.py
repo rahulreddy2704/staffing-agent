@@ -35,7 +35,7 @@ from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.integrations.errors import IntegrationError
 from app.modules.integrations.file_storage import get_file_storage
-from app.modules.sources import adapters
+from app.modules.sources import adapters, keywords
 from app.modules.sources.adapters.base import FetchResult, SourceConfigError
 from app.modules.sources.models import (
     AdapterKind,
@@ -67,6 +67,9 @@ class _Snapshot:
     adapter: AdapterKind
     provider: Provider
     config: dict[str, Any]
+    # What the adapter runs with: `config` plus the bench's searches (keywords.py).
+    run_config: dict[str, Any] | None
+    problem: str | None
     secret: bytes | None
     cursor: dict[str, Any]
     since: datetime | None
@@ -127,10 +130,16 @@ def run_source(
             )
             if trigger is RunTrigger.SCHEDULE and not due:
                 return RunOutcome.NOT_DUE
+            try:
+                run_config, problem = keywords.effective_config(db, dict(source.config)), None
+            except SourceConfigError as exc:
+                run_config, problem = None, exc.message
             snapshot = _Snapshot(
                 adapter=source.adapter,
                 provider=source.provider,
                 config=dict(source.config),
+                run_config=run_config,
+                problem=problem,
                 secret=source.secret_encrypted,
                 cursor=dict(source.cursor),
                 since=source.last_success_at,
@@ -142,10 +151,12 @@ def run_source(
 
 
 def _fetch(source_id: uuid.UUID, snapshot: _Snapshot) -> tuple[FetchResult | None, str | None]:
+    if snapshot.problem or snapshot.run_config is None:
+        return None, snapshot.problem
     try:
         secret = decrypt_secret(snapshot.secret) if snapshot.secret else None
         adapter = adapters.build(
-            snapshot.adapter, snapshot.provider, snapshot.config, secret, snapshot.cursor
+            snapshot.adapter, snapshot.provider, snapshot.run_config, secret, snapshot.cursor
         )
         return adapter.fetch(snapshot.since), None
     except (IntegrationError, SourceConfigError) as exc:

@@ -35,12 +35,20 @@ function ConfigField({ field, value }: { field: CatalogField; value: ConfigValue
   const id = `source-config-${field.name}`;
   const name = `config.${field.name}`;
   if (field.kind === "boolean") {
+    const hintId = field.help ? `${id}-help` : undefined;
     return (
-      <div className="flex items-center gap-2">
-        <input id={id} name={name} type="checkbox" defaultChecked={Boolean(value)} className="size-4" />
-        <label htmlFor={id} className="text-sm">
-          {field.label}
-        </label>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <input id={id} name={name} type="checkbox" defaultChecked={Boolean(value)} aria-describedby={hintId} className="size-4" />
+          <label htmlFor={id} className="text-sm">
+            {field.label}
+          </label>
+        </div>
+        {field.help ? (
+          <p id={hintId} className="pl-6 text-sm text-muted-foreground">
+            {field.help}
+          </p>
+        ) : null}
       </div>
     );
   }

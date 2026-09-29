@@ -19,7 +19,7 @@ from app.core.secrets import SecretUnreadableError, decrypt_secret, encrypt_secr
 from app.core.tenancy import TenantContext
 from app.events.activity import log_activity
 from app.modules.integrations.errors import IntegrationError
-from app.modules.sources import adapters
+from app.modules.sources import adapters, keywords
 from app.modules.sources.adapters.base import SourceConfigError
 from app.modules.sources.models import RawPosting, RunTrigger, Source, SourceRun
 from app.modules.sources.schemas import (
@@ -195,9 +195,8 @@ def test_source(tenant: TenantContext, source_id: uuid.UUID) -> tuple[bool, str]
     source = _get(tenant, source_id)
     try:
         secret = decrypt_secret(source.secret_encrypted) if source.secret_encrypted else None
-        adapter = adapters.build(
-            source.adapter, source.provider, source.config, secret, source.cursor
-        )
+        config = keywords.effective_config(tenant.db, source.config)
+        adapter = adapters.build(source.adapter, source.provider, config, secret, source.cursor)
         return True, adapter.health_check()
     except (IntegrationError, SourceConfigError) as exc:
         return False, exc.message

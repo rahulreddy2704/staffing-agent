@@ -19,6 +19,10 @@ Pydantic settings model (`CONFIG`), which also drives the settings form (`/sourc
 | `dice` | `apify` | Apify API token | The Dice scraper actor: one search per keyword, "Third Party" (C2C) roles by default |
 | `indeed`, `linkedin` | `theirstack` | TheirStack API key | TheirStack's licensed feed: one search per keyword, filtered by the board's domain and a C2C description pattern |
 
+Board searches come from the source's `keywords`, plus, with `bench_searches` on, the titles
+of consultants who are on the bench or being marketed, most common first (`keywords.py`, at
+most 10 searches a run). A run with nothing to search fails with a reason.
+
 Network calls are in `integrations/imap_mailbox.py` and `integrations/job_data.py`:
 - Rate limits, 5xx and timeouts are retried with backoff.
 - A connection test tries once, with a 15-second timeout.
