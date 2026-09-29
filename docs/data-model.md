@@ -379,3 +379,50 @@ Actions logged in BS1:
 - sources: `source.created`, `source.updated` (`fields`, never values), `source.deleted`
 - runs: one `source.ran` (`fetched`, `created`, `duplicates`) or `source.failed` (`error`)
   per run, never one per posting
+
+## BS2: C2C requirement finder
+
+### job_orders (new columns)
+A vendor requirement is a job order with `kind = external_requirement`. C2's columns keep
+their meaning: on a requirement, `work_auth_allowed` (visas accepted) and `c2c_allowed` are
+set by the classifier, and a recruiter's edit still wins.
+
+| Column | Type | Notes |
+|---|---|---|
+| kind | varchar(30) | `client_job_order` (default), `external_requirement` |
+| work_auth_blocked | text[] | work authorizations the posting refuses ("No H1B"); same values as `work_auth_allowed` (CHECK) |
+| tax_terms | text[] | `c2c`, `w2`, `1099` the posting accepts (CHECK); empty = not stated |
+| c2c_confidence | numeric(3,2) | 0-1 (CHECK); the classifier's certainty in `c2c_allowed`, 1.00 after a recruiter's edit |
+| third_party_ok | boolean | false = "no third party / no layers"; null = not stated |
+| classification | jsonb | `{version, evidence: [{field, text}]}`: the clause each verdict came from |
+| external_id | varchar(500) | the source's id for the posting |
+| posting_url | varchar(2000) | where to apply |
+| posted_at | timestamptz | when the vendor posted it (never in the future) |
+| expires_at | timestamptz | `coalesce(posted_at, received_at)` + `REQUIREMENT_FRESH_DAYS`; past it the requirement leaves the feed |
+| vendor_id | uuid | same-agency FK -> vendors |
+| vendor_contact_email, vendor_contact_name | varchar(320), varchar(200) | who to send resumes to |
+| end_client | varchar(200) | the named end client (placeholders ignored) |
+| apply_method | varchar(20) | `email`, `portal`, `easy_apply`, `unknown`; set exactly on requirements (CHECK) |
+| dedupe_group_id | uuid | shared by the same role from several vendors; a lone posting's is its own id |
+
+Indexes: `(agency_id, kind, received_at)`, `(agency_id, dedupe_group_id)`,
+`(agency_id, vendor_id)`.
+
+### vendors
+| Column | Type | Notes |
+|---|---|---|
+| company | varchar(200) | as the posting names it; a recruiter can rename |
+| company_key | varchar(200) | normalized name; `UNIQUE (agency_id, company_key)` |
+| domain | varchar(253) | the vendor's email domain, never a free-mail one; unique per agency when set |
+| contacts | jsonb | `[{name, email}]`, at most 20 |
+| tier | smallint | 1-3 (CHECK), set by a recruiter |
+| response_rate | numeric(4,3) | 0-1 (CHECK); for BS6 |
+| notes | text | |
+
+`UNIQUE (agency_id, id)` is the target of `job_orders.vendor_id`.
+
+Actions logged in BS2:
+- requirements: `requirement.created` (`via`, `c2c`, `vendor`, `duplicate`),
+  `requirement.updated` (`fields`), `requirement.grouped` (`group_id`),
+  `requirement.ungrouped` (`group_id`, `others_group_id`)
+- vendors: `vendor.created` (`company`, `domain`), `vendor.updated` (`fields`)
