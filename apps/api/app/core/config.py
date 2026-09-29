@@ -94,6 +94,27 @@ class Settings(BaseSettings):
     # Bench requirements (BS2): a requirement leaves the feed this many days after it was
     # posted (or received, when the posting has no date).
     requirement_fresh_days: int = Field(default=14, ge=1, le=90)
+    # Outreach (C4). Texts go through Twilio from each agency's own number (set on the
+    # Outreach settings page); `console` logs them instead. Twilio posts incoming texts and
+    # delivery updates to /api/v1/inbound/sms/<INBOUND_SMS_SECRET> (and .../sms-status/...),
+    # signed with TWILIO_AUTH_TOKEN. Without the secret those webhooks are off.
+    sms_backend: Literal["console", "twilio"] = "console"
+    twilio_account_sid: str | None = None
+    twilio_auth_token: SecretStr | None = None
+    inbound_sms_secret: SecretStr | None = None
+    # The API's public URL as Twilio and mail clients see it (webhook signatures, one-click
+    # unsubscribe). Unset uses WEB_APP_URL, which forwards /api/* to the API.
+    public_api_url: str | None = None
+    # Outreach email is sent from this address under the recruiter's name. Replies go to
+    # reply+<token>@INBOUND_EMAIL_DOMAIN, which the inbound email webhook routes to the thread.
+    outreach_email_from: str = "outreach@staffpilot.local"
+    # Optional faster model for personalizing messages and classifying replies. Unset uses
+    # LLM_MODEL.
+    llm_outreach_model: str | None = None
+
+    @property
+    def api_public_url(self) -> str:
+        return (self.public_api_url or self.web_app_url).rstrip("/")
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -131,6 +152,15 @@ class Settings(BaseSettings):
         encryption_key = self.secrets_encryption_key
         if encryption_key is None or len(encryption_key.get_secret_value()) < 32:
             problems.append("SECRETS_ENCRYPTION_KEY must be a random value of 32+ characters")
+        sms_secret = self.inbound_sms_secret
+        if sms_secret is not None and len(sms_secret.get_secret_value()) < 32:
+            problems.append("INBOUND_SMS_SECRET must be a random value of 32+ characters")
+        if self.sms_backend == "twilio" and not (
+            self.twilio_account_sid and self.twilio_auth_token
+        ):
+            problems.append("SMS_BACKEND=twilio requires TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN")
+        if self.public_api_url and not self.public_api_url.startswith("https://"):
+            problems.append("PUBLIC_API_URL must be https")
         if self.storage_backend == "local":
             problems.append("STORAGE_BACKEND=local keeps resumes on one container's disk; use s3")
         elif not self.s3_bucket:
