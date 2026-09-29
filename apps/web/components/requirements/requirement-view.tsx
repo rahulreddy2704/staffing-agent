@@ -282,6 +282,17 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
                 </Row>
                 <Row label="Vendor">{item.vendor ? `${item.vendor.company}${item.vendor.domain ? ` (${item.vendor.domain})` : ""}` : NONE}</Row>
                 <Row label="End client">{item.end_client ?? NONE}</Row>
+                <Row label="Came in">
+                  {item.origin ? (
+                    <Link href="/settings/sources" className="underline">
+                      {item.origin.name}
+                    </Link>
+                  ) : item.source === "paste" ? (
+                    "Pasted by a recruiter"
+                  ) : (
+                    NONE
+                  )}
+                </Row>
               </dl>
             </CardContent>
           </Card>

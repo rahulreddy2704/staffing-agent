@@ -367,7 +367,7 @@ export interface Client {
 
 export type JobStatus = "draft" | "active" | "on_hold" | "filled" | "closed";
 export type JobPriority = "low" | "normal" | "high" | "urgent";
-export type JobSource = "manual" | "paste" | "email";
+export type JobSource = "manual" | "paste" | "email" | "inbox" | "board";
 export type JobParseStatus = "queued" | "parsed" | "failed";
 export type RemoteType = "onsite" | "hybrid" | "remote";
 export type EmploymentType = "contract" | "contract_to_hire" | "direct_hire";

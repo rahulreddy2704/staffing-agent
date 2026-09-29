@@ -49,6 +49,7 @@ export function RequirementGroupCard({ group }: { group: RequirementGroup }) {
               </Link>
             </span>
             <span className="flex items-center gap-3 text-xs text-muted-foreground">
+              {item.origin ? <span>via {item.origin.name}</span> : null}
               {requirementRate(item) ? <span>{requirementRate(item)}</span> : null}
               <span>{APPLY_METHOD_LABELS[item.apply_method ?? "unknown"]}</span>
               <span className="flex items-center gap-1">

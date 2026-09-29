@@ -17,6 +17,7 @@ import {
   requirementQuery,
   requirementsHref,
   type RequirementFeed,
+  type SourceRef,
   type VendorRef,
 } from "@/lib/requirements";
 import { getSession, serverApi } from "@/lib/server-api";
@@ -31,9 +32,10 @@ export default async function RequirementsPage({ searchParams }: { searchParams:
   if (!session.agency.bench_sales_enabled) redirect("/bench");
 
   const filters = parseRequirementFilters(await searchParams);
-  const [requirements, vendors] = await Promise.all([
+  const [requirements, vendors, sources] = await Promise.all([
     serverApi<RequirementFeed>(`/requirements?${requirementQuery(filters)}`),
     serverApi<{ items: VendorRef[] }>("/vendors?limit=100"),
+    serverApi<{ items: SourceRef[] }>("/sources"),
   ]);
   const pages = Math.max(1, Math.ceil(requirements.total / REQUIREMENT_PAGE_SIZE));
 
@@ -55,7 +57,7 @@ export default async function RequirementsPage({ searchParams }: { searchParams:
         <Card>
           <CardContent className="gap-5">
             <C2CTabs filters={filters} />
-            <RequirementFiltersForm filters={filters} vendors={vendors.items} />
+            <RequirementFiltersForm filters={filters} vendors={vendors.items} sources={sources.items} />
             {requirements.groups.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-10 text-center">
                 <SearchX className="size-6 text-muted-foreground" aria-hidden="true" />

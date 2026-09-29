@@ -24,6 +24,13 @@ export interface VendorRef {
   tier: number | null;
 }
 
+/** The requirement source it was fetched from (Settings → Requirement sources). */
+export interface SourceRef {
+  id: string;
+  name: string;
+  adapter: string;
+}
+
 export interface Requirement {
   id: string;
   title: string | null;
@@ -48,6 +55,7 @@ export interface Requirement {
   third_party_ok: boolean | null;
   end_client: string | null;
   vendor: VendorRef | null;
+  origin: SourceRef | null;
   vendor_contact_email: string | null;
   vendor_contact_name: string | null;
   apply_method: ApplyMethod | null;
@@ -176,6 +184,7 @@ export interface RequirementFilters {
   remote: string;
   postedWithin: string;
   vendorId: string;
+  sourceId: string;
   includeExpired: boolean;
   page: number;
 }
@@ -197,6 +206,7 @@ export function parseRequirementFilters(params: SearchParams): RequirementFilter
   const rate = first(params, "rate_min");
   const within = first(params, "posted_within_days");
   const vendor = first(params, "vendor_id");
+  const source = first(params, "source_id");
   return {
     q: first(params, "q").slice(0, 200),
     c2c: c2c in C2C_MODE_LABELS ? (c2c as C2CMode) : "only",
@@ -207,6 +217,7 @@ export function parseRequirementFilters(params: SearchParams): RequirementFilter
     remote: first(params, "remote") in REMOTE_LABELS ? first(params, "remote") : "",
     postedWithin: POSTED_WITHIN.map(String).includes(within) ? within : "",
     vendorId: UUID.test(vendor) ? vendor : "",
+    sourceId: UUID.test(source) ? source : "",
     includeExpired: first(params, "include_expired") === "true",
     page: Number.isFinite(page) && page > 1 ? page : 1,
   };
@@ -232,6 +243,7 @@ export function requirementQuery(filters: RequirementFilters): string {
   if (filters.remote) query.set("remote", filters.remote);
   if (filters.postedWithin) query.set("posted_within_days", filters.postedWithin);
   if (filters.vendorId) query.set("vendor_id", filters.vendorId);
+  if (filters.sourceId) query.set("source_id", filters.sourceId);
   if (filters.includeExpired) query.set("include_expired", "true");
   query.set("limit", String(REQUIREMENT_PAGE_SIZE));
   query.set("offset", String((filters.page - 1) * REQUIREMENT_PAGE_SIZE));
@@ -250,6 +262,7 @@ export function requirementsHref(filters: RequirementFilters, change: Partial<Re
   if (next.remote) query.set("remote", next.remote);
   if (next.postedWithin) query.set("posted_within_days", next.postedWithin);
   if (next.vendorId) query.set("vendor_id", next.vendorId);
+  if (next.sourceId) query.set("source_id", next.sourceId);
   if (next.includeExpired) query.set("include_expired", "true");
   if (next.page > 1) query.set("page", String(next.page));
   const search = query.toString();
@@ -267,6 +280,7 @@ export function hasRequirementFilters(filters: RequirementFilters): boolean {
       filters.remote ||
       filters.postedWithin ||
       filters.vendorId ||
+      filters.sourceId ||
       filters.includeExpired,
   );
 }

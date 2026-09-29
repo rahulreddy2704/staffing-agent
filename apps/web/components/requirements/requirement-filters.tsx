@@ -14,6 +14,7 @@ import {
   requirementsHref,
   type C2CMode,
   type RequirementFilters,
+  type SourceRef,
   type VendorRef,
 } from "@/lib/requirements";
 import { cn } from "@/lib/utils";
@@ -43,7 +44,7 @@ export function C2CTabs({ filters }: { filters: RequirementFilters }) {
 }
 
 /** A plain GET form: the URL holds the filters, so a view can be shared or bookmarked. */
-export function RequirementFiltersForm({ filters, vendors }: { filters: RequirementFilters; vendors: VendorRef[] }) {
+export function RequirementFiltersForm({ filters, vendors, sources }: { filters: RequirementFilters; vendors: VendorRef[]; sources: SourceRef[] }) {
   return (
     <form method="get" action="/requirements" role="search" aria-label="Filter requirements" className="space-y-3">
       {filters.c2c !== "only" ? <input type="hidden" name="c2c" value={filters.c2c} /> : null}
@@ -113,6 +114,19 @@ export function RequirementFiltersForm({ filters, vendors }: { filters: Requirem
               {vendors.map((vendor) => (
                 <NativeSelectOption key={vendor.id} value={vendor.id}>
                   {vendor.company}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+        ) : null}
+        {sources.length ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="req-source">Source</Label>
+            <NativeSelect id="req-source" name="source_id" defaultValue={filters.sourceId} className="w-56">
+              <NativeSelectOption value="">Any source</NativeSelectOption>
+              {sources.map((source) => (
+                <NativeSelectOption key={source.id} value={source.id}>
+                  {source.name}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
