@@ -11,7 +11,7 @@ Needs Docker Desktop (Compose v2) and GNU make.
 
 ```bash
 cp .env.example .env
-make dev     # builds and starts db, redis, api, worker and web
+make dev     # builds and starts db, redis, api, worker, beat and web
 make seed    # demo accounts (password: staffpilot-demo); per agency 200 candidates (40 on the bench) and 10 jobs
 ```
 
@@ -51,6 +51,7 @@ Set these in `.env` (see `.env.example`):
 | `STORAGE_BACKEND` | `local` (development, files under `STORAGE_LOCAL_DIR`) or `s3` (required in production) |
 | `INBOUND_EMAIL_DOMAIN`, `INBOUND_WEBHOOK_SECRET`, `INBOUND_DAILY_LIMIT` | Job orders by email. Point the domain's MX record at SendGrid, and set the Inbound Parse URL to `https://<api>/api/v1/inbound/email/<secret>`. Without the secret, email intake is off |
 | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT_URL`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | For `s3`. The endpoint URL is for R2 or MinIO; without keys, boto3 uses its usual credential chain |
+| `SECRETS_ENCRYPTION_KEY` | Encrypts the passwords and API keys agencies save with requirement sources (BS1). Development derives one from `SECRET_KEY`; production needs 32+ random characters. Changing it means re-entering those credentials |
 
 To measure parsing with real Claude calls (C1: 50 resumes against a throwaway database; C2: 20 job orders, must-haves and speed, no database writes), and matching (C3: 10 jobs and 220 candidates; AI ranking and embeddings when the keys are set, rules otherwise):
 
@@ -72,9 +73,12 @@ and Node 24.
    set `CELERY_TASK_ALWAYS_EAGER=true` so tasks (resume parsing, imports) run inline during
    the request. Uploaded files go to `apps/api/var/storage` (gitignored).
 3. API: `cd apps/api && uv sync && uv run alembic upgrade head && uv run uvicorn app.main:app --reload --timeout-keep-alive 75`
-4. Web: `cd apps/web && npm install && npm run dev`
-5. Tests: `cd apps/api && uv run pytest` and `cd apps/web && npm run check`
-6. Demo data: `cd apps/api && uv run python ../../scripts/seed.py`
+4. Worker and scheduler (requirement sources run on a schedule; skip with eager tasks):
+   `cd apps/api && uv run celery -A app.workers.celery_app worker --loglevel=INFO` and, in
+   another terminal, `uv run celery -A app.workers.celery_app beat --loglevel=INFO`
+5. Web: `cd apps/web && npm install && npm run dev`
+6. Tests: `cd apps/api && uv run pytest` and `cd apps/web && npm run check`
+7. Demo data: `cd apps/api && uv run python ../../scripts/seed.py`
 
 ## Layout
 

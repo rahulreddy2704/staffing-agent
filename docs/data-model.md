@@ -78,6 +78,7 @@ These are the only cross-agency reads. The app role may execute them; nobody els
 |---|---|
 | `lookup_login(p_email text)` | `user_id, agency_id, password_hash, is_active` |
 | `lookup_invite(p_token_hash text)` | `invite_id, agency_id` |
+| `lookup_due_sources(p_now timestamptz, p_limit integer)` | `agency_id, source_id` of every due source (BS1 scheduler) |
 
 ## C1: Candidates
 
@@ -313,3 +314,68 @@ Actions logged in BS0:
 - candidates: `candidate.bench_added` (`status`), `candidate.bench_removed` (`from`),
   `candidate.bench_status_changed` (`from`, `to`); other bench fields use `candidate.updated`
 - agencies: `agency.settings_updated` (the changed settings, e.g. `bench_sales_enabled`)
+
+## BS1: Requirement sources
+
+### sources
+| Column | Type | Notes |
+|---|---|---|
+| name | varchar(100) | unique per agency |
+| adapter | varchar(20) | `email_inbox`, `dice`, `indeed`, `linkedin` |
+| provider | varchar(20) | `imap`, `apify` (Dice), `theirstack` (Indeed, LinkedIn); the pair must be in the adapter registry |
+| config | jsonb | the adapter's settings, validated by its Pydantic model; never credentials |
+| secret_encrypted | bytea | password or API key, Fernet-encrypted under `SECRETS_ENCRYPTION_KEY`; never returned |
+| schedule_minutes | integer | 15-1440 (CHECK), default 120 |
+| enabled | boolean | default true; can't be on without a secret |
+| cursor | jsonb | adapter state between runs, e.g. `{uidvalidity, last_uid}`; reset when the mailbox changes |
+| next_run_at, last_run_at, last_success_at | timestamptz | |
+| last_status | varchar(20) | `succeeded`, `failed` |
+| last_error | varchar(1000) | shown on the settings page |
+| consecutive_failures | integer | each one doubles the wait before the next run, up to a day |
+| created_by_user_id | uuid | same-agency FK -> users |
+
+Index: `next_run_at WHERE enabled` (the scheduler's scan).
+
+### source_runs
+| Column | Type | Notes |
+|---|---|---|
+| source_id | uuid | same-agency FK -> sources |
+| trigger | varchar(20) | `schedule`, `manual` |
+| status | varchar(20) | `succeeded`, `failed`; a row is written once, when the run ends |
+| requested_by_user_id | uuid | same-agency FK -> users; null for scheduled runs |
+| started_at, finished_at, since | timestamptz | `since` is what the adapter was asked for |
+| fetched_count, created_count, duplicate_count, skipped_count | integer | skipped: auto-replies, bounces, empty messages |
+| error | varchar(1000) | |
+| details | jsonb | adapter notes: emails read and split, searches and their result counts |
+
+Index: `(agency_id, source_id, started_at)`.
+
+### raw_postings
+One row per requirement as a source delivered it; a vendor email listing three requirements
+is three rows. BS2 turns them into `job_orders`.
+
+| Column | Type | Notes |
+|---|---|---|
+| source_id, run_id | uuid | same-agency FKs -> sources, source_runs |
+| external_id | varchar(500) | the board's job id, or `<Message-ID>#<n>`; `UNIQUE (agency_id, source_id, external_id)` |
+| source_message_id | varchar(300) | the email's Message-ID (null for boards) |
+| url | varchar(2000) | http(s) only |
+| title, company, location_text | varchar | |
+| body | text | the requirement text; for emails, the vendor's intro and signature are included |
+| posted_at, fetched_at | timestamptz | |
+| last_seen_at | timestamptz | updated when a later run returns the same item (boards) |
+| sender_email, sender_name | varchar | the vendor who emailed it |
+| raw | jsonb | provider fields for BS2: subject, split rule, employment type, pay text, skills |
+| file_key | varchar(300) | the original `.eml` in file storage |
+| content_hash | varchar(64) | sha256 of title, sender or company, and body; `UNIQUE (agency_id, content_hash)` skips exact repeats |
+
+Indexes: `(agency_id, fetched_at)`, `(agency_id, source_id, fetched_at)`,
+`(agency_id, source_message_id)`.
+
+Lookup function: `lookup_due_sources(p_now timestamptz, p_limit integer)` returns
+`agency_id, source_id` for enabled sources whose `next_run_at` has passed.
+
+Actions logged in BS1:
+- sources: `source.created`, `source.updated` (`fields`, never values), `source.deleted`
+- runs: one `source.ran` (`fetched`, `created`, `duplicates`) or `source.failed` (`error`)
+  per run, never one per posting

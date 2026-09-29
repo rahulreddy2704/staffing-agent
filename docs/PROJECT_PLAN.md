@@ -265,7 +265,7 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | C2 | Job order intake + parsing | MVP | 3 days | ✅ Built |
 | C3 | Matching engine | MVP | 4–5 days | ✅ Built |
 | **BS0** | **Bench:** consultant bench fields | Bench | 1–2 days | **Next** |
-| **BS1** | **Bench:** requirement sources (email inbox + job boards) | Bench | 5–7 days | |
+| **BS1** | **Bench:** requirement sources (email inbox + job boards) | Bench | 5–7 days | ✅ Built (live checks pending) |
 | **BS2** | **Bench:** C2C requirement finder | Bench | 4–5 days | |
 | **BS3** | **Bench:** bench matching + daily hotlist | Bench | 3–4 days | |
 | **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | |
@@ -343,10 +343,10 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Done when**
 
-- [ ] The email adapter imports a test inbox and splits multi-requirement emails
-- [ ] At least one board adapter pulls live postings through a provider
-- [ ] Re-running a source creates no duplicate raw postings
-- [ ] A failing source shows its error and does not stop the others
+- [ ] The email adapter imports a test inbox and splits multi-requirement emails (passes on the 24-email fixture inbox; the live inbox waits on an app password: `scripts/load_test_inbox.py`)
+- [ ] At least one board adapter pulls live postings through a provider (waits on an Apify or TheirStack key)
+- [x] Re-running a source creates no duplicate raw postings
+- [x] A failing source shows its error and does not stop the others
 
 ---
 

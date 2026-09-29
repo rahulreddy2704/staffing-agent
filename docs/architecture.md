@@ -131,6 +131,26 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
 - **The section.** The web app shows a "Bench Sales" sidebar section unless the agency turned
   it off (`agencies.settings.bench_sales_enabled`). See [ADR 007](decisions/007-bench.md).
 
+## Requirement sources (BS1)
+
+- **Adapters.** Each source is a `SourceAdapter` in `modules/sources/adapters/`
+  (`fetch(since)`, `health_check()`), registered by adapter and provider. The email inbox
+  reads IMAP; Dice goes through an Apify scraper actor; Indeed and LinkedIn through
+  TheirStack's licensed feed. Network calls are in `integrations/` (`imap_mailbox.py`,
+  `job_data.py`), with retries and backoff for rate limits, 5xx and timeouts.
+- **Vendor emails.** `sources/splitting.py` splits an email that lists several requirements
+  (HTML tables, repeated title labels, numbered headers, separators) and copies the intro and
+  signature onto each part. Auto-replies, bounces and the agency's own mail are skipped.
+- **Schedule.** Celery beat runs `sources.dispatch_due` every 5 minutes. It finds due sources
+  with `lookup_due_sources` (ids only) and queues one `sources.run_source` task per source,
+  so one failing source never stops the others.
+- **A run.** An advisory lock allows one run per source. The fetch happens outside any
+  transaction; then one transaction stores new postings (exact repeats skipped by content
+  hash or external id), the run row, the source's status and one activity. A failed run
+  doubles the wait before the next one.
+- **Credentials.** Mailbox passwords and API keys are encrypted with `SECRETS_ENCRYPTION_KEY`
+  (`core/secrets.py`) and never returned. See [ADR 008](decisions/008-requirement-sources.md).
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,
