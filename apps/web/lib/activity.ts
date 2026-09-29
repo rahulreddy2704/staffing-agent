@@ -85,8 +85,31 @@ export function activityLabel(activity: Activity): string {
         candidateActivityLabel(activity.action, metadata) ??
         jobActivityLabel(activity.action, metadata) ??
         matchActivityLabel(activity.action, metadata) ??
+        sourceActivityLabel(activity.action, metadata) ??
         activity.action
       );
+  }
+}
+
+function sourceActivityLabel(action: string, metadata: Record<string, unknown>): string | null {
+  const name = text(metadata, "name") ?? "a requirement source";
+  switch (action) {
+    case "source.created":
+      return `Added the source ${name}`;
+    case "source.updated": {
+      const changed = fields(metadata).map((field) => (field === "secret" ? "credentials" : field.replace(/_/g, " ")));
+      return changed.length ? `Changed ${name}'s ${listFormatter.format(changed)}` : `Edited ${name}`;
+    }
+    case "source.deleted":
+      return `Deleted the source ${name}`;
+    case "source.ran":
+      return `Checked ${name}: ${count(metadata, "created")} new, ${count(metadata, "duplicates")} repeats`;
+    case "source.failed": {
+      const error = text(metadata, "error");
+      return error ? `Couldn't check ${name}: ${error}` : `Couldn't check ${name}`;
+    }
+    default:
+      return null;
   }
 }
 
