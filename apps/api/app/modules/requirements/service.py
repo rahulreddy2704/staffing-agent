@@ -69,6 +69,8 @@ class PostingIn:
     sender_name: str | None = None
     external_id: str | None = None
     easy_apply: bool = False
+    # "remote" / "hybrid" when the source flags it (a board's remote checkbox).
+    remote: str | None = None
 
 
 def now() -> datetime:
@@ -83,7 +85,8 @@ def is_open() -> ColumnElement[bool]:
     )
 
 
-def _lock(db: Session, agency_id: uuid.UUID) -> None:
+def lock(db: Session, agency_id: uuid.UUID) -> None:
+    """Hold the agency's requirement-intake lock until the transaction ends (reentrant)."""
     db.execute(select(func.pg_advisory_xact_lock(_LOCK_CLASS, func.hashtext(str(agency_id)))))
 
 
@@ -198,12 +201,15 @@ def create_requirement(
     posting: PostingIn,
     source: JobSource,
     owner_user_id: uuid.UUID | None = None,
+    source_id: uuid.UUID | None = None,
+    raw_posting_id: uuid.UUID | None = None,
 ) -> JobOrder:
     """Add one requirement to `db` and queue its parse. The caller commits.
 
-    BS1's sources call this for each raw posting; the paste endpoint calls it for one.
+    ingest.py calls this for each new BS1 raw posting (with its source and raw posting ids);
+    the paste endpoint calls it for one.
     """
-    _lock(db, agency_id)
+    lock(db, agency_id)
     received = now()
     posted = posting.posted_at if posting.posted_at and posting.posted_at <= received else None
     # What the source or the text says, until the parse reads it properly (it may change
@@ -212,7 +218,11 @@ def create_requirement(
     if city is None and state is None:
         city, state = extract.posting_location(posting.text)
     title = normalize.clean_text(posting.title, 200) or extract.posting_title(posting.text)
-    remote = extract.remote_type(posting.location_text) or extract.posting_remote_type(posting.text)
+    remote = (
+        posting.remote
+        or extract.remote_type(posting.location_text)
+        or extract.posting_remote_type(posting.text)
+    )
     job = JobOrder(
         id=uuid.uuid4(),
         kind=JobKind.EXTERNAL_REQUIREMENT,
@@ -230,6 +240,8 @@ def create_requirement(
         state=state,
         remote_type=RemoteType(remote) if remote else None,
         expires_at=(posted or received) + timedelta(days=get_settings().requirement_fresh_days),
+        source_id=source_id,
+        raw_posting_id=raw_posting_id,
         edited_fields=[],
     )
     _apply_details(db, job, posting, actor)
@@ -247,6 +259,8 @@ def create_requirement(
             "c2c": job.c2c_allowed,
             "vendor": job.vendor.company if job.vendor else None,
             "duplicate": job.dedupe_group_id != job.id,
+            "source_id": source_id,
+            "raw_posting_id": raw_posting_id,
         },
     )
     jobs.enqueue_parse(db, agency_id, job.id)
@@ -272,7 +286,7 @@ def after_parse(db: Session, job: JobOrder) -> None:
     requirement still on its own is compared again now that its title and skills are known."""
     apply_classification(job)
     if job.dedupe_group_id == job.id and not _has_followers(db, job):
-        _lock(db, job.agency_id)
+        lock(db, job.agency_id)
         group = find_group(db, job)
         if group is not None and group != job.id:
             job.dedupe_group_id = group
@@ -303,7 +317,7 @@ def _get(db: Session, job_id: uuid.UUID, *, lock: bool = False) -> JobOrder:
     )
     if lock:
         stmt = stmt.with_for_update().execution_options(populate_existing=True)
-    job = db.scalar(stmt.options(selectinload(JobOrder.vendor)))
+    job = db.scalar(stmt.options(selectinload(JobOrder.vendor), selectinload(JobOrder.origin)))
     if job is None:
         raise NotFoundError("Requirement not found.")
     return job
@@ -319,7 +333,7 @@ def group_members(tenant: TenantContext, job: JobOrder) -> list[JobOrder]:
         tenant.db.scalars(
             select(JobOrder)
             .where(group_key() == (job.dedupe_group_id or job.id), JobOrder.id != job.id)
-            .options(selectinload(JobOrder.vendor))
+            .options(selectinload(JobOrder.vendor), selectinload(JobOrder.origin))
             .order_by(seen_at().desc(), JobOrder.id)
         )
     )
@@ -367,7 +381,7 @@ def update_requirement(
 def ungroup(tenant: TenantContext, job_id: uuid.UUID) -> JobOrder:
     """Take a requirement out of a group it was wrongly put in."""
     db = tenant.db
-    _lock(db, tenant.agency_id)
+    lock(db, tenant.agency_id)
     job = _get(db, job_id, lock=True)
     followers = list(
         db.scalars(

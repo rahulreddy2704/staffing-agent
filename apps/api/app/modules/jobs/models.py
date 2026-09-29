@@ -26,6 +26,7 @@ from app.modules.candidates.models import TAX_TERM_VALUES, RateUnit, WorkAuthori
 if TYPE_CHECKING:
     from app.modules.auth.models import User
     from app.modules.clients.models import Client
+    from app.modules.sources.models import Source
     from app.modules.vendors.models import Vendor
 
 
@@ -48,6 +49,9 @@ class JobSource(StrEnum):
     MANUAL = "manual"
     PASTE = "paste"
     EMAIL = "email"
+    # Vendor requirements a BS1 source fetched: a vendor inbox, or a job board.
+    INBOX = "inbox"
+    BOARD = "board"
 
 
 class ParseStatus(StrEnum):
@@ -136,6 +140,10 @@ class JobOrder(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         Index("ix_job_orders_search_vector", "search_vector", postgresql_using="gin"),
         # --- External requirements (BS2) ---
         same_agency_fk("job_orders", "vendor_id", "vendors"),
+        same_agency_fk("job_orders", "source_id", "sources"),
+        same_agency_fk("job_orders", "raw_posting_id", "raw_postings"),
+        # A raw posting becomes at most one requirement, however often intake runs.
+        UniqueConstraint("agency_id", "raw_posting_id", name="uq_job_orders_raw_posting"),
         CheckConstraint(
             f"work_auth_blocked <@ ARRAY[{WORK_AUTH_VALUES}]::text[]",
             name="work_auth_blocked_values",
@@ -149,6 +157,7 @@ class JobOrder(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         Index("ix_job_orders_agency_kind_received", "agency_id", "kind", "received_at"),
         Index("ix_job_orders_agency_dedupe_group", "agency_id", "dedupe_group_id"),
         Index("ix_job_orders_agency_vendor", "agency_id", "vendor_id"),
+        Index("ix_job_orders_agency_source", "agency_id", "source_id"),
     )
 
     client_id: Mapped[uuid.UUID | None]
@@ -247,6 +256,9 @@ class JobOrder(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     )
     # The same role posted by several vendors shares one id (a lone posting uses its own).
     dedupe_group_id: Mapped[uuid.UUID | None]
+    # The BS1 source and raw posting a fetched requirement came from (null for pastes).
+    source_id: Mapped[uuid.UUID | None]
+    raw_posting_id: Mapped[uuid.UUID | None]
     interview_process: Mapped[str | None] = mapped_column(Text)
     # Fields a recruiter edited. A re-parse never overwrites them.
     edited_fields: Mapped[list[str]] = mapped_column(
@@ -270,6 +282,12 @@ class JobOrder(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     vendor: Mapped["Vendor | None"] = relationship(
         primaryjoin="JobOrder.vendor_id == Vendor.id",
         foreign_keys="JobOrder.vendor_id",
+        lazy="raise",
+    )
+    # `source` is C2's JobSource column; this is the BS1 sources row.
+    origin: Mapped["Source | None"] = relationship(
+        primaryjoin="JobOrder.source_id == Source.id",
+        foreign_keys="JobOrder.source_id",
         lazy="raise",
     )
 

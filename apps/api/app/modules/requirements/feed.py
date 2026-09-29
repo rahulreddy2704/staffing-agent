@@ -35,6 +35,7 @@ class FeedFilters:
     remote: list[RemoteType] = field(default_factory=list)
     posted_within_days: int | None = None
     vendor_id: uuid.UUID | None = None
+    source_id: uuid.UUID | None = None  # the BS1 source it came from
     include_expired: bool = False
     limit: int = 25
     offset: int = 0
@@ -98,6 +99,8 @@ def _filtered(filters: FeedFilters) -> Select[tuple[JobOrder]]:
         stmt = stmt.where(seen_at() >= since)
     if filters.vendor_id:
         stmt = stmt.where(JobOrder.vendor_id == filters.vendor_id)
+    if filters.source_id:
+        stmt = stmt.where(JobOrder.source_id == filters.source_id)
     return stmt
 
 
@@ -122,7 +125,7 @@ def feed(tenant: TenantContext, filters: FeedFilters) -> tuple[list[RequirementG
     rows = tenant.db.scalars(
         select(JobOrder)
         .where(JobOrder.id.in_(select(members.c.id).where(members.c.group_id.in_(group_ids))))
-        .options(selectinload(JobOrder.vendor))
+        .options(selectinload(JobOrder.vendor), selectinload(JobOrder.origin))
         .order_by(seen_at().desc(), JobOrder.id)
     )
     by_group: dict[uuid.UUID, list[JobOrder]] = {group_id: [] for group_id in group_ids}

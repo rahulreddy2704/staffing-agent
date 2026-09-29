@@ -32,7 +32,7 @@ it again with `POST /jobs/{id}/reparse`, and see its timeline at `GET /jobs/{id}
 - `location`: a city (contains) or a state (name or code).
 - `remote`: repeatable `onsite` / `hybrid` / `remote`.
 - `posted_within_days`: counts from `posted_at`, else `received_at`.
-- `vendor_id`, and `include_expired`.
+- `vendor_id`, `source_id` (a requirement source), and `include_expired`.
 - Filters apply per posting, then postings are grouped. A group shows only its matching
   members, so a role that one vendor posts as C2C and another as W2 only shows the C2C one.
 
@@ -95,7 +95,8 @@ nothing needs a nightly job.
 
 ## Activities
 
-- `requirement.created`: `via`, `c2c`, `vendor`, `duplicate`
+- `requirement.created`: `via` (`paste`, `inbox`, `board`), `c2c`, `vendor`, `duplicate`,
+  `source_id`, `raw_posting_id`
 - `requirement.updated`: `fields`
 - `requirement.grouped`: `group_id` (after the parse found a duplicate)
 - `requirement.ungrouped`: `group_id`, `others_group_id`
@@ -120,12 +121,29 @@ nothing needs a nightly job.
 
 Decisions: [ADR 009](../../../../../docs/decisions/009-requirement-finder.md).
 
-## Waiting on BS1
+## From BS1's sources (`ingest.py`, `postings.py`, `tasks.py`)
 
-These are written but not connected yet:
-- `source_id` / `raw_posting_id` on `job_orders`;
-- the task that turns each new `raw_postings` row into a requirement
-  (`create_requirement(db, agency_id=…, actor=…, posting=PostingIn(…), source=…)`);
-- the feed's source filter;
-- expiring board postings that stop appearing (count only successful runs; email postings
-  expire by age).
+1. **The trigger.** A source run that stored new raw postings queues
+   `requirements.ingest_postings` for the agency after its commit (a call in
+   `sources/runner.py`).
+2. **The task.** It turns every raw posting that has no requirement yet into one:
+   - oldest first, up to 100 per batch;
+   - one transaction each, so a posting that fails is logged and skipped;
+   - it queues itself again while more are waiting and the batch made progress.
+3. **Postings from before this hookup** are picked up by the next run. Any past
+   `REQUIREMENT_FRESH_DAYS` are skipped, so the feed isn't filled with expired roles.
+4. **One requirement per raw posting.** The check runs under the agency's intake lock, and
+   `UNIQUE (agency_id, raw_posting_id)` backs it up.
+5. **Vendor emails** (`source = inbox`) keep their subject as a `Subject:` line on top,
+   because vendors put terms there, though the body still outranks it. The sender is the
+   contact unless the text names another address.
+6. **Job boards** (`source = board`) get the board's own fields as labelled lines ahead of
+   the description (`Job Title`, `Company`, `Location`, `Employment Type`).
+   - Dice's `THIRD_PARTY` is its corp-to-corp flag, so it reads "C2C (Dice: Third Party)".
+   - Dice's `easy_apply` means Easy Apply.
+   - A board's remote or hybrid flag sets the work type.
+   - Nothing else is added.
+7. **Expiry is by age only.** Early expiry of board postings that "disappear" isn't done: a
+   board search only returns postings from its posted-within window (1 day by default), so a
+   still-open posting drops out of results after a day. Email postings are read once.
+8. **In the feed,** `source_id` filters by source, and each requirement's `origin` names it.

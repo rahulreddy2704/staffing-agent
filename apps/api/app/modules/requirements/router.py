@@ -47,6 +47,7 @@ def requirement_feed(
     remote: Annotated[list[RemoteType], Query()] = [],  # noqa: B006
     posted_within_days: Annotated[int | None, Query(ge=1, le=90)] = None,
     vendor_id: uuid.UUID | None = None,
+    source_id: uuid.UUID | None = None,
     include_expired: bool = False,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
@@ -63,6 +64,7 @@ def requirement_feed(
         remote=remote,
         posted_within_days=posted_within_days,
         vendor_id=vendor_id,
+        source_id=source_id,
         include_expired=include_expired,
         limit=limit,
         offset=offset,

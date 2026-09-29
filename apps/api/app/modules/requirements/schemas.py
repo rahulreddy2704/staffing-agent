@@ -15,6 +15,7 @@ from app.modules.jobs.models import (
     RemoteType,
 )
 from app.modules.jobs.schemas import MAX_JOB_TEXT
+from app.modules.sources.models import AdapterKind
 from app.modules.vendors.schemas import VendorRef
 
 Url = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
@@ -99,6 +100,14 @@ class RequirementUpdateIn(BaseModel):
         return value.lower() if value else None
 
 
+class SourceRef(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str
+    adapter: AdapterKind
+
+
 class RequirementOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -125,6 +134,8 @@ class RequirementOut(BaseModel):
     third_party_ok: bool | None
     end_client: str | None
     vendor: VendorRef | None
+    # The BS1 source it was fetched from (null for pastes).
+    origin: SourceRef | None
     vendor_contact_email: str | None
     vendor_contact_name: str | None
     apply_method: ApplyMethod | None
