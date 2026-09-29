@@ -23,7 +23,7 @@ from app.events.actor import Actor
 from app.modules.candidates import normalize
 from app.modules.candidates.models import Candidate, CandidateResume, ResumeStatus
 from app.modules.jobs.models import JobOrder
-from app.modules.matching import filters, rerank, retrieval, scoring
+from app.modules.matching import bench, filters, rerank, retrieval, scoring
 from app.modules.matching.filters import JobCriteria
 from app.modules.matching.models import (
     JobEmbedding,
@@ -98,9 +98,17 @@ def _education(parsed: dict[str, Any]) -> list[str]:
 
 
 def load_facts(
-    db: Session, criteria: JobCriteria, ids: list[uuid.UUID], similarity: dict[uuid.UUID, float]
+    db: Session,
+    criteria: JobCriteria | None,
+    ids: list[uuid.UUID],
+    similarity: dict[uuid.UUID, float],
+    *,
+    flags: dict[uuid.UUID, list[str]] | None = None,
 ) -> tuple[list[CandidateFacts], dict[uuid.UUID, tuple[str, ...]]]:
-    """The facts scoring uses, plus each candidate's name words (only to scrub them out)."""
+    """The facts scoring uses, plus each candidate's name words (only to scrub them out).
+
+    `flags` replaces filters.flags() (the bench filters flag a requirement's matches); a
+    hotlist, which has no single job, passes no criteria and gets no flags."""
     candidates = {c.id: c for c in db.scalars(select(Candidate).where(Candidate.id.in_(ids)))}
     resumes: dict[uuid.UUID, tuple[str | None, dict[str, Any]]] = {}
     rows = db.execute(
@@ -134,7 +142,13 @@ def load_facts(
                     if isinstance(c, dict) and c.get("name")
                 ],  # fmt: skip
                 resume_text=text,
-                flags=filters.flags(criteria, candidate),
+                flags=(
+                    flags.get(candidate_id, [])
+                    if flags is not None
+                    else filters.flags(criteria, candidate)
+                    if criteria is not None
+                    else []
+                ),  # fmt: skip
                 similarity=similarity.get(candidate_id),
             )
         )
@@ -190,16 +204,29 @@ def run_matching(agency_id: uuid.UUID, run_id: uuid.UUID) -> None:
     timer.mark("embed")
 
     with tenant_session(agency_id) as db:
-        counts = filters.count_exclusions(db, criteria)
-        timer.mark("filter")
-        similarity = (
-            retrieval.vector_hits(db, criteria, vector, embedder.model)
-            if vector is not None and embedder is not None
-            else {}
-        )
-        keyword = retrieval.keyword_hits(db, criteria)
-        pool = list(dict.fromkeys([*similarity, *keyword]))
-        facts, names = load_facts(db, criteria, pool, similarity)
+        if criteria.requirement is not None:
+            # An external requirement: the marketable bench, after the bench filters (BS3).
+            bench_pool = bench.pool(db, criteria, now=datetime.now(UTC))
+            counts = bench_pool.counts
+            timer.mark("filter")
+            pool = bench_pool.ids
+            similarity = (
+                bench.vector_hits(db, pool, vector, embedder.model)
+                if vector is not None and embedder is not None
+                else {}
+            )
+            facts, names = load_facts(db, criteria, pool, similarity, flags=bench_pool.flags)
+        else:
+            counts = filters.count_exclusions(db, criteria)
+            timer.mark("filter")
+            similarity = (
+                retrieval.vector_hits(db, criteria, vector, embedder.model)
+                if vector is not None and embedder is not None
+                else {}
+            )
+            keyword = retrieval.keyword_hits(db, criteria)
+            pool = list(dict.fromkeys([*similarity, *keyword]))
+            facts, names = load_facts(db, criteria, pool, similarity)
     timer.mark("retrieve")
 
     scaled = _scaled(similarity)
@@ -318,6 +345,10 @@ def save_results(
                 "ms": run.timings["total"],
             },
         )
+        # The bench's hotlists rank the new or changed job too (BS3, debounced per agency).
+        from app.modules.hotlists import service as hotlists
+
+        hotlists.on_job_matched(db, agency_id=agency_id, job_id=run.job_id)
         db.commit()
 
 

@@ -10,6 +10,9 @@
 
 Unknown values pass and are flagged on the match instead (flags()): a resume that doesn't
 state work authorization shouldn't hide an otherwise strong candidate.
+
+An external requirement (BS2, `criteria.requirement`) is matched against the bench instead,
+with the bench filters in hotlists/fit.py (matching/bench.py); these SQL filters aren't used.
 """
 
 import hashlib
@@ -24,6 +27,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.modules.candidates.models import Candidate, CandidateStatus, RateUnit, WorkAuthorization
+from app.modules.hotlists import terms
+from app.modules.hotlists.terms import RequirementTerms
 from app.modules.jobs.models import EmploymentType, JobOrder, RemoteType
 
 HOURS_PER_YEAR = Decimal(2080)
@@ -51,6 +56,8 @@ class JobCriteria:
     rate_unit: RateUnit | None
     work_auth_allowed: tuple[str, ...]
     description: str
+    # Set for an external requirement: only bench consultants are matched, on these terms.
+    requirement: RequirementTerms | None = None
 
     @classmethod
     def from_job(cls, job: JobOrder) -> "JobCriteria":
@@ -70,6 +77,7 @@ class JobCriteria:
             rate_unit=job.rate_unit,
             work_auth_allowed=tuple(sorted(job.work_auth_allowed or [])),
             description=job.description_raw or "",
+            requirement=RequirementTerms.from_job(job) if terms.is_requirement(job) else None,
         )
 
     @property
@@ -87,7 +95,11 @@ class JobCriteria:
 
     def fingerprint(self) -> str:
         """Changes when any field matching reads changes (the results are then out of date)."""
-        values = asdict(self) | {"job_id": str(self.job_id)}
+        values = asdict(self) | {
+            "job_id": str(self.job_id),
+            # Its own digest: sets would serialize in a different order in each process.
+            "requirement": self.requirement.fingerprint() if self.requirement else None,
+        }
         return hashlib.sha256(json.dumps(values, default=str, sort_keys=True).encode()).hexdigest()
 
 

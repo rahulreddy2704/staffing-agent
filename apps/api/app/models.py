@@ -13,8 +13,13 @@ from app.modules.candidates.models import (
 )
 from app.modules.clients.models import Client
 from app.modules.jobs.models import JobIntakeEmail, JobOrder
+from app.modules.extension.models import ExtensionToken
+from app.modules.hotlists.models import HotlistItem, HotlistRun
+from app.modules.mailboxes.models import UserMailbox
 from app.modules.matching.models import JobEmbedding, Match, MatchRun
+from app.modules.preparation.models import RtrConfirmation, TailoredResume, Verification
 from app.modules.sources.models import RawPosting, Source, SourceRun
+from app.modules.submissions.models import Submission, SubmissionEmail
 
 __all__ = [
     "Activity",
@@ -24,6 +29,9 @@ __all__ = [
     "CandidateImport",
     "CandidateResume",
     "Client",
+    "ExtensionToken",
+    "HotlistItem",
+    "HotlistRun",
     "Invite",
     "JobEmbedding",
     "JobIntakeEmail",
@@ -31,7 +39,13 @@ __all__ = [
     "Match",
     "MatchRun",
     "RawPosting",
+    "RtrConfirmation",
     "Source",
     "SourceRun",
+    "Submission",
+    "SubmissionEmail",
+    "TailoredResume",
     "User",
+    "UserMailbox",
+    "Verification",
 ]

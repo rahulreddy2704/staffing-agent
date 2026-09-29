@@ -150,6 +150,7 @@ def llm(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
         "app.modules.candidates.parsing",
         "app.modules.jobs.parsing",
         "app.modules.matching.rerank",
+        "app.modules.hotlists.rerank",
     ):
         monkeypatch.setattr(f"{module}.get_llm", lambda: fake)
     return fake
@@ -159,7 +160,11 @@ def llm(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
 def embedder(monkeypatch: pytest.MonkeyPatch) -> FakeEmbedder:
     """Replaces the embeddings provider; records what would have been embedded."""
     fake = FakeEmbedder()
-    for module in ("app.modules.candidates.embedding", "app.modules.matching.pipeline"):
+    for module in (
+        "app.modules.candidates.embedding",
+        "app.modules.matching.pipeline",
+        "app.modules.hotlists.pipeline",
+    ):
         monkeypatch.setattr(f"{module}.get_embedder", lambda: fake)
     return fake
 

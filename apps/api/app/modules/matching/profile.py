@@ -64,8 +64,28 @@ def _years(value: float | None) -> str:
 def candidate_profile(
     key: str, facts: CandidateFacts, rule: RuleScore, name_tokens: Iterable[str]
 ) -> str:
+    lines = [f'<candidate key="{key}">', *profile_lines(facts, name_tokens)]
+    lines += coverage_lines(rule, "their")
+    lines.append("</candidate>")
+    return "\n".join(lines)
+
+
+def coverage_lines(rule: RuleScore, whose: str) -> list[str]:
+    """What the text search found for the job's requirements, as evidence for the AI."""
+    found = [item.skill for item in rule.coverage if item.found]
+    missing = [item.skill for item in rule.coverage if not item.found]
+    lines = []
+    if found:
+        lines.append(f"Requirements found in {whose} resume or skills: " + ", ".join(found))
+    if missing:
+        lines.append("Requirements not found: " + ", ".join(missing))
+    return lines
+
+
+def profile_lines(facts: CandidateFacts, name_tokens: Iterable[str]) -> list[str]:
+    """The scrubbed profile, without any job's requirements (a hotlist adds them per job)."""
     names = list(name_tokens)
-    lines = [f'<candidate key="{key}">']
+    lines = []
     if facts.title:
         lines.append(f"Current title: {scrub(facts.title, names)}")
     if facts.years is not None:
@@ -87,14 +107,7 @@ def candidate_profile(
         lines.append("Education: " + "; ".join(scrub(e, names) for e in facts.education))
     if facts.certifications:
         lines.append("Certifications: " + "; ".join(scrub(c, names) for c in facts.certifications))
-    found = [item.skill for item in rule.coverage if item.found]
-    missing = [item.skill for item in rule.coverage if not item.found]
-    if found:
-        lines.append("Requirements found in their resume or skills: " + ", ".join(found))
-    if missing:
-        lines.append("Requirements not found: " + ", ".join(missing))
-    lines.append("</candidate>")
-    return "\n".join(lines)
+    return lines
 
 
 def job_section(criteria: JobCriteria) -> str:

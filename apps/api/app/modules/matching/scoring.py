@@ -150,13 +150,23 @@ def _location(criteria: JobCriteria, facts: CandidateFacts) -> float:
     return 0.5
 
 
-def score(
-    criteria: JobCriteria, facts: CandidateFacts, similarity: float | None = None
-) -> RuleScore:
-    """`similarity` is the candidate's vector similarity scaled to 0-1 within this run."""
+def candidate_skills(facts: CandidateFacts) -> CandidateSkills:
+    """The candidate's skill evidence, prepared once (a hotlist scores it against many jobs)."""
     # Titles count as evidence too: "CVICU Nurse" shows ICU experience, "Staff RN" an RN.
     written = [facts.title, *(role.title for role in facts.roles), facts.summary, facts.resume_text]
-    skills = CandidateSkills(facts.skills, "\n".join(t for t in written if t))
+    return CandidateSkills(facts.skills, "\n".join(t for t in written if t))
+
+
+def score(
+    criteria: JobCriteria,
+    facts: CandidateFacts,
+    similarity: float | None = None,
+    *,
+    skills: CandidateSkills | None = None,
+) -> RuleScore:
+    """`similarity` is the candidate's vector similarity scaled to 0-1 within this run.
+    `skills` is candidate_skills(facts), when the caller has it already."""
+    skills = skills or candidate_skills(facts)
     coverage = skills.coverage(list(criteria.must_have), list(criteria.nice_to_have))
     must = [item for item in coverage if item.kind == "must"]
     nice = [item for item in coverage if item.kind == "nice"]

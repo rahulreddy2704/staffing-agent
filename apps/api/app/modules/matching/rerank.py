@@ -103,7 +103,8 @@ def _claims_missing(strength: str, rule: RuleScore) -> bool:
     )
 
 
-def _ground(assessment: CandidateAssessment, rule: RuleScore) -> Assessment:
+def ground(assessment: CandidateAssessment, rule: RuleScore) -> Assessment:
+    """Drop strengths that credit a must-have the candidate doesn't show (hotlists use it too)."""
     kept, dropped = [], []
     for strength in assessment.strengths:
         (dropped if _claims_missing(strength, rule) else kept).append(strength)
@@ -163,5 +164,5 @@ def rerank(criteria: JobCriteria, entries: list[Entry]) -> RerankResult:
     for by_key, _ in results:
         for key, assessment in by_key.items():
             entry = entry_by_key[key]
-            assessments[entry.facts.id] = _ground(assessment, entry.rule)
+            assessments[entry.facts.id] = ground(assessment, entry.rule)
     return RerankResult(assessments, prompt.id, results[0][1])
