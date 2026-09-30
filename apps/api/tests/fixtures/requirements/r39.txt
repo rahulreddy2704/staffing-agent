@@ -1,0 +1,35 @@
+Subject: Guidewire PolicyCenter Developer - Remote - W2
+
+Hi,
+
+Hope you are doing well.
+
+We have an opening for a Guidewire PolicyCenter Developer. Tax terms: W2 only. C2C not allowed for this client - please send only candidates who will be on our W2.
+
+Job Title: Guidewire PolicyCenter Developer
+Location: Remote (CST hours)
+Duration: 12 months
+End Client: Fernhollow Insurance
+Pay Rate: $62/hr W2
+
+Responsibilities:
+- Configure and customize Guidewire PolicyCenter (v10 / Cloud)
+- Develop Gosu rules, PCF screens and product model changes
+- Build integrations with BillingCenter and ClaimCenter
+- Write unit tests with GUnit
+- Support Guidewire Cloud upgrade activities
+
+Requirements:
+- 5+ years of Guidewire PolicyCenter development
+- Gosu, Java, XML, SOAP/REST web services
+- Personal lines or commercial lines P&C experience
+- Guidewire ACE certification preferred
+
+Regards,
+Vivek Anand
+Ashgrove Technologies
+vivek.anand@ashgrovetech.com
+(469) 555-0175
+
+About Ashgrove Technologies: We are an E-Verified company working with implementation partners and prime vendors on C2C, W2 and 1099 basis across the US.
+To be removed from our mailing list, reply with "Remove".

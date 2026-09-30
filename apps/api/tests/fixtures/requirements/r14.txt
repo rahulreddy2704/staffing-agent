@@ -1,0 +1,32 @@
+Java Full Stack Developer
+Vertexia IT LLC
+Phoenix, AZ
+Hybrid
+Posted 1 day ago
+
+Employment Type: Contract - Corp-To-Corp, Contract - W2, 12 Month(s)
+Work Setting: Hybrid
+Pay: Depends on Experience
+Skills: Java, Spring Boot, React, Microservices, AWS, SQL
+
+Job Details
+
+Vertexia IT is hiring a Java Full Stack Developer for our client in Phoenix, AZ. The consultant will work on a customer portal modernization project, moving legacy JSP screens to React.
+
+Responsibilities:
+- Develop REST APIs in Java 17 and Spring Boot
+- Build responsive UI components in React and TypeScript
+- Write unit tests with JUnit and Jest
+- Deploy to AWS using Jenkins and Docker
+- Collaborate with UX and product teams in two-week sprints
+
+Requirements:
+- 8+ years of Java development experience
+- 3+ years with React
+- Experience with PostgreSQL or MySQL
+- Hybrid schedule: 3 days onsite in Phoenix, AZ
+
+Dice Id: 91102233
+Position Id: JFS-4471
+
+Apply at https://vertexia-it.com/careers/apply/JFS-4471

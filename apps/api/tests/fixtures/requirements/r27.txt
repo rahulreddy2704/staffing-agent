@@ -1,0 +1,32 @@
+Subject: Java Developer - C2H - Kansas City, MO - W2 only
+
+Hi,
+
+Hope you are doing well.
+
+We have a Contract to Hire (C2H) position with our client in Kansas City. Since the consultant will convert to a full time employee after 6 months, this is W2 only - no corp-to-corp.
+
+Title: Java Developer
+Location: Kansas City, MO (Hybrid - 3 days onsite)
+Type: C2H (6 months contract, then conversion)
+End Client: Prairiegate Logistics
+Visa: USC/GC only
+Pay: $55/hr on W2 during contract, $115k - $125k on conversion
+
+Responsibilities:
+- Develop and maintain Java 11+ / Spring Boot services for the transportation management system
+- Build integrations with carriers using REST and EDI
+- Work with SQL Server and Azure Service Bus
+- Troubleshoot production issues and improve performance
+
+Requirements:
+- 6+ years of Java development
+- Spring Boot, Spring Data JPA, Hibernate
+- Logistics or supply chain domain is a plus
+
+Thanks,
+Chris Evans
+Senior Recruiter
+Kestrelworks IT
+chris.evans@kestrelworksit.com
+(816) 555-0147

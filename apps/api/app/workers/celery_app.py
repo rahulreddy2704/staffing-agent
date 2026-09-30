@@ -25,6 +25,7 @@ celery_app = Celery(
         "app.modules.jobs.tasks",
         "app.modules.matching.tasks",
         "app.modules.preparation.tasks",
+        "app.modules.requirements.tasks",
         "app.modules.sources.tasks",
     ],
 )

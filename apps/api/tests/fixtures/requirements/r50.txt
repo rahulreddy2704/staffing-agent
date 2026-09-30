@@ -1,0 +1,34 @@
+Subject: DevOps Engineer (Kubernetes/Terraform) - Hybrid - Reston, VA
+
+Hi,
+
+Hope you are doing well.
+
+Please find the below requirement and let me know if you have any suitable consultant.
+
+Role: DevOps Engineer (Kubernetes / Terraform)
+Location: Hybrid - Reston, VA (2 days a week onsite)
+Duration: Contract, 12 months
+End Client: Aldergrove Systems
+Visa: No OPT, No STEM OPT
+Rate: $65/hr
+
+Job Description:
+- 7+ years of DevOps experience
+- Kubernetes (EKS or AKS) administration and troubleshooting
+- Terraform modules and Terragrunt
+- CI/CD with GitLab and Argo CD
+- Scripting in Python and Bash
+- Observability with Prometheus, Grafana and ELK
+- CKA certification preferred
+
+Please share the resume, visa status, current location and availability.
+
+Thanks and Regards,
+Imran Shaikh
+Cedarline Tech Partners
+imran.shaikh@cedarlinetech.com
+(571) 555-0198
+
+Cedarline Tech Partners | Reston, VA
+If you would prefer not to receive these requirements, reply with "Unsubscribe".

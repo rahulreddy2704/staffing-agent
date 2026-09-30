@@ -1,0 +1,30 @@
+Subject: S/4HANA MM Consultant - Houston TX - Onsite - C2C
+
+Hi,
+
+Hope you're doing well. Please see the requirement below.
+
+Position: S/4HANA MM Consultant
+Location: Houston, TX (Onsite)
+Duration: 9 months
+End Client: Tamarind Foods Corporation
+Rate: $78/hr C2C
+
+Description:
+Tamarind Foods is moving from ECC to S/4HANA 2023 greenfield. The MM consultant owns procure-to-pay design and configuration for the Houston and Monterrey plants.
+
+- 10+ years of SAP MM, 2 full cycle S/4HANA implementations
+- P2P workshops and fit-gap
+- Purchasing, inventory management, release strategy and pricing procedure configuration
+- Integration with FI (automatic account determination), EWM, QM
+- Functional specs for RICEFW
+- SIT, UAT, cutover, hypercare
+- Food / CPG manufacturing experience preferred
+
+Please share resume, visa and rate.
+
+Regards,
+Suresh Babu
+Anvaya Systems
+suresh.anvayasystems@gmail.com
+(346) 555-0127

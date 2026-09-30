@@ -1,0 +1,40 @@
+Subject: Salesforce Marketing Cloud Developer - Hybrid Tampa, FL - C2C
+
+Hi Partner,
+
+Hope you are doing well.
+
+Please find the requirement below and share matching consultants.
+
+Job Title: Salesforce Marketing Cloud Developer
+Location: Hybrid - Tampa, FL (2 days onsite)
+Duration: 9 months
+End Client: Coralview Health Partners
+Rate: $62/hr C2C
+
+Project:
+Coralview Health Partners is consolidating member communications onto Salesforce Marketing Cloud. The developer will build journeys and personalized emails for member onboarding and care-gap reminders.
+
+Responsibilities:
+- Build journeys in Journey Builder and set up triggered sends
+- Write AMPscript and SSJS for personalization
+- Write SQL queries in Automation Studio and manage data extensions
+- Integrate Marketing Cloud Connect with Health Cloud / Sales Cloud
+- Build CloudPages for preference management
+- Follow HIPAA guidelines for member data
+
+Required:
+- 5+ years of Salesforce Marketing Cloud development
+- Marketing Cloud Email Specialist or Developer certification
+- AMPscript, SSJS and SQL
+- Healthcare experience
+
+Please reply with resume, visa and rate.
+
+Thanks & Regards,
+Kiran Chowdary
+Solvanta Inc
+kiran.c@solvantainc.com
+(813) 555-0120
+
+Solvanta Inc | This email may contain confidential information.

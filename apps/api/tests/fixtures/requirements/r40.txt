@@ -1,0 +1,28 @@
+Subject: iOS Developer (Swift) :: Onsite Sunnyvale, CA :: C2C
+
+Hi,
+
+Hope you are doing well.
+
+We have an urgent requirement for an iOS Developer. Please share the resume if you have a consultant available immediately.
+
+Position: iOS Developer (Swift / SwiftUI)
+Location: Onsite - Sunnyvale, CA (5 days)
+Duration: 12 months
+End Client: Confidential
+Rate: 70/hr C2C
+Visa: Any visa
+
+Requirements:
+- 7+ years of iOS development
+- Swift, SwiftUI, UIKit, Combine
+- Core Data, Core Location, push notifications
+- REST APIs and JSON, GraphQL a plus
+- Unit and UI testing with XCTest
+- Published apps on the App Store (please include app links)
+
+Thanks,
+Vikram Singh
+Aarna Infotech Inc
+vikram.itreqs@yahoo.com
+(669) 555-0184

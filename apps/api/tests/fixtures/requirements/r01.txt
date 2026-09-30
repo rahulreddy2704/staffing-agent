@@ -1,0 +1,44 @@
+Subject: Java Developer - Remote - C2C
+
+Hi Partner,
+
+Hope you are doing well.
+
+Please find the requirement below and let me know if you have any matching consultants on your bench. Kindly share the updated resume along with the details requested at the bottom.
+
+Job Title: Java Developer
+Location: Remote (EST hours)
+Duration: 12+ Months
+Rate: $65/hr on C2C
+End Client: Harborview Mutual Insurance
+Visa: Any visa
+Interview: 2 rounds, video
+
+Job Description:
+- 8+ years of experience in Java/J2EE application development
+- Strong hands-on experience with Spring Boot, Spring MVC and Hibernate
+- Experience designing and building RESTful microservices
+- Working knowledge of Kafka or RabbitMQ
+- Experience with Oracle or PostgreSQL, writing complex queries
+- Exposure to AWS (EC2, S3, Lambda) is a plus
+- Insurance domain (policy / claims) experience preferred
+- Good communication skills, must be able to work with offshore team
+
+Please share the following along with the resume:
+Full Name:
+Current Location:
+Visa Status:
+Rate:
+Availability to join:
+LinkedIn:
+
+Thanks & Regards,
+Priya Kandasamy
+Technical Recruiter
+Nimbusly Systems Inc
+Phone: (732) 555-0148
+Email: priya.k@nimbuslysystems.com
+www.nimbuslysystems.com
+
+Disclaimer: This message and any attachments are intended only for the named recipient. If you are not the intended recipient, please delete it and notify the sender.
+If you are not interested in receiving our e-mails then please reply with "REMOVE" in the subject line.

@@ -1,0 +1,27 @@
+Subject: Salesforce Marketing Cloud (SFMC) Developer :: Tampa, FL (Hybrid) :: C2C
+
+Hi,
+
+Hope you are doing good. Please check the below JD.
+
+Position: Salesforce Marketing Cloud (SFMC) Developer
+Location: Tampa, FL - Hybrid, 2 days onsite
+End Client: Coralview Health Partners
+Duration: 9 months
+Rate: $60/hr C2C
+
+Job Description:
+- 5+ years of Salesforce Marketing Cloud development
+- Journey Builder journeys and triggered sends for member onboarding and care-gap reminders
+- AMPscript and SSJS personalization
+- SQL in Automation Studio, data extensions
+- Marketing Cloud Connect integration with Health Cloud / Sales Cloud
+- CloudPages
+- HIPAA compliance, healthcare experience required
+- SFMC Email Specialist or Developer certification
+
+Thanks,
+Pranav Kumar
+Pranav IT Services
+pranav.itservices@yahoo.com
+(813) 555-0186

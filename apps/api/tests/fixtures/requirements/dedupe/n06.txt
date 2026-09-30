@@ -1,0 +1,41 @@
+Subject: SAP S/4HANA SD Consultant - Onsite Houston, TX - C2C
+
+Hi Partner,
+
+Hope you are doing well.
+
+We have one more SAP requirement on the same program with our client. Please share consultants who are a strong fit.
+
+Job Title: SAP S/4HANA SD Consultant
+Location: Onsite - Houston, TX
+Duration: 9 months
+End Client: Tamarind Foods Corporation
+Rate: $80/hr C2C
+
+Project Overview:
+As part of Tamarind Foods' move to S/4HANA 2023, the SD consultant will own order-to-cash design and configuration for grocery retail and foodservice customers.
+
+Responsibilities:
+- Lead O2C design workshops with sales operations and customer service
+- Configure sales order processing, pricing, rebates (condition contracts) and credit management
+- Set up billing, output management with BRF+ and intercompany sales
+- Build EDI 850/855/856/810 flows with large grocery retailers
+- Integrate SD with FI and LE (shipping and transportation)
+- Support SIT, UAT, cutover and hypercare
+
+Requirements:
+- 10+ years of SAP SD experience
+- 2 full lifecycle S/4HANA implementations
+- EDI / IDoc experience with retail customers
+- Food / CPG industry experience preferred
+
+Please send the resume with visa status and rate.
+
+Regards,
+Venkat Ramana
+SAP Practice Lead
+Deltaforge Consulting
+venkat.r@deltaforgeconsulting.com
+(281) 555-0134
+
+Confidentiality: This message is for the intended recipient only. Please reply with REMOVE to be taken off our list.

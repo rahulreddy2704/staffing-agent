@@ -1,0 +1,49 @@
+Subject: Sr. Java Developer - Charlotte, NC (Hybrid) - C2C
+
+Hi Partner,
+
+Hope you are doing well.
+
+Please find the requirement below and share matching profiles at the earliest. The client is interviewing this week.
+
+Job Title: Sr. Java Developer
+Location: Charlotte, NC (Hybrid - 3 days onsite)
+Duration: 12+ months
+End Client: Harrowgate Financial Services
+Rate: $68/hr C2C
+Interview: 1 video round + 1 onsite/technical round
+
+About the project:
+We are looking for a Senior Java Developer to join the Payments Modernization team. The developer will design and build event-driven microservices that move card and ACH payment processing off the legacy platform.
+
+Responsibilities:
+- Design, develop and maintain Spring Boot microservices for payment processing
+- Build event-driven integrations using Apache Kafka
+- Write unit and integration tests with JUnit 5 and Mockito
+- Deploy services to OpenShift using Jenkins pipelines
+- Work with product owners to refine user stories
+- Participate in code reviews and the production support rotation
+
+Required Skills:
+- 10+ years of Java development (Java 11/17)
+- Spring Boot, Spring Cloud and REST APIs
+- Apache Kafka
+- Oracle and MongoDB
+- OpenShift / Kubernetes and Docker
+- Payments or banking domain experience
+
+Nice to have:
+- ISO 20022 messaging
+- Kafka Streams
+
+Please share the resume along with visa status, current location and rate.
+
+Thanks & Regards,
+Srikanth Bollu
+Technical Recruiter
+Rivulet Tech Solutions
+Phone: (980) 555-0110
+Email: srikanth.b@rivulettech.com
+
+Disclaimer: This email is intended only for the named recipient. If you received it in error, please delete it.
+To unsubscribe, reply with "REMOVE" in the subject line.

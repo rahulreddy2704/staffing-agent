@@ -1,0 +1,42 @@
+Subject: Sr. Java Developer - Onsite Dallas, TX - C2C
+
+Hi Partner,
+
+Hope you are doing well.
+
+Please find another requirement below and share matching profiles.
+
+Job Title: Sr. Java Developer
+Location: Onsite - Dallas, TX (5 days)
+Duration: 12 months
+End Client: Larkspur Insurance Group
+Rate: $66/hr C2C
+
+About the project:
+Larkspur Insurance Group is rebuilding its policy administration portal for independent agents. The developer will work across the Java back end and the Angular front end, hosted on AWS.
+
+Responsibilities:
+- Build full-stack features for quoting, endorsements and renewals
+- Develop Java 17 services and AWS Lambda functions
+- Build Angular 16 screens and reusable UI components
+- Model data in DynamoDB and Aurora PostgreSQL
+- Write Cypress end-to-end tests
+- Work with business analysts from the underwriting team
+
+Required Skills:
+- 9+ years of Java development
+- 4+ years of Angular
+- AWS Lambda, API Gateway, DynamoDB
+- P&C insurance domain experience
+
+Please share the resume along with visa status, current location and rate.
+
+Thanks & Regards,
+Srikanth Bollu
+Technical Recruiter
+Rivulet Tech Solutions
+Phone: (980) 555-0110
+Email: srikanth.b@rivulettech.com
+
+Disclaimer: This email is intended only for the named recipient. If you received it in error, please delete it.
+To unsubscribe, reply with "REMOVE" in the subject line.

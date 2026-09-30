@@ -151,6 +151,29 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
 - **Credentials.** Mailbox passwords and API keys are encrypted with `SECRETS_ENCRYPTION_KEY`
   (`core/secrets.py`) and never returned. See [ADR 008](decisions/008-requirement-sources.md).
 
+## C2C requirement finder (BS2)
+
+- **Requirements are job orders** with `kind = external_requirement`, open from intake. The
+  Jobs page lists client job orders only. The feed (`GET /requirements`) is C2C only by
+  default and groups the same role from several vendors.
+- **Terms without the LLM.** `requirements/classifier.py` reads tax terms, visas allowed and
+  refused, and third-party rules from stock vendor phrases, and cites the clause behind each
+  verdict. `extract.py` finds the vendor (by email domain, then name; see `modules/vendors`),
+  contact, end client, apply method and link. Both run at intake, so a requirement is usable
+  before, or without, the AI parse.
+- **After the parse.** C2's parse runs as usual. `jobs/pipeline.py` then calls
+  `requirements.after_parse()` in the same transaction, which puts the classifier's terms back
+  and looks for duplicates again now that the title is known. Recruiter edits (`edited_fields`)
+  always win.
+- **Duplicates.** `dedupe.py` compares content-word sets and gates on title, location, end
+  client and seniority. Intake takes a per-agency advisory lock, so vendor creation and
+  grouping never race.
+- **From BS1.** A source run that stored new postings queues `requirements.ingest_postings`,
+  which makes one requirement per raw posting (`ingest.py`, `postings.py`). A vendor email keeps
+  its subject line on top; a board posting's structured fields become labelled lines.
+- **Freshness** is `expires_at`, and `requirements.service.is_open()` is the one definition of
+  a live requirement. See [ADR 009](decisions/009-requirement-finder.md).
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,

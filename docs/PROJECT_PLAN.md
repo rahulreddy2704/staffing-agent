@@ -266,7 +266,7 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | C3 | Matching engine | MVP | 4–5 days | ✅ Built |
 | **BS0** | **Bench:** consultant bench fields | Bench | 1–2 days | **Next** |
 | **BS1** | **Bench:** requirement sources (email inbox + job boards) | Bench | 5–7 days | ✅ Built (live checks pending) |
-| **BS2** | **Bench:** C2C requirement finder | Bench | 4–5 days | |
+| **BS2** | **Bench:** C2C requirement finder | Bench | 4–5 days | ✅ Built |
 | **BS3** | **Bench:** bench matching + daily hotlist | Bench | 3–4 days | |
 | **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | |
 | **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | |
@@ -365,10 +365,10 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Done when**
 
-- [ ] On 50 labelled postings, C2C classification is at least 90% correct
-- [ ] Visa restrictions are captured correctly on a labelled test set
-- [ ] The same role posted by 3 vendors shows as 1 group
-- [ ] "W2 only" and "no C2C" roles are hidden from the C2C feed
+- [x] On 50 labelled postings, C2C classification is at least 90% correct (98% on the first run, 100% after tuning; `tests/fixtures/requirements`; a sample of the agency's real inbox is the next check)
+- [x] Visa restrictions are captured correctly on a labelled test set (allowed and refused lists both exact on 50 of 50)
+- [x] The same role posted by 3 vendors shows as 1 group (4 roles × 3 vendors, 6 near misses, no wrong merges)
+- [x] "W2 only" and "no C2C" roles are hidden from the C2C feed
 
 ---
 

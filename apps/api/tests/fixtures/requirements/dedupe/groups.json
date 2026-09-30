@@ -1,0 +1,9 @@
+{
+  "groups": [
+    ["d01a.txt", "d01b.txt", "d01c.txt"],
+    ["d02a.txt", "d02b.txt", "d02c.txt"],
+    ["d03a.txt", "d03b.txt", "d03c.txt"],
+    ["d04a.txt", "d04b.txt", "d04c.txt"]
+  ],
+  "singletons": ["n01.txt", "n02.txt", "n03.txt", "n04.txt", "n05.txt", "n06.txt"]
+}

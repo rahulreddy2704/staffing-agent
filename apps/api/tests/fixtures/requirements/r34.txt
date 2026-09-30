@@ -1,0 +1,31 @@
+Subject: AWS Cloud Engineer - Seattle, WA - 12 months
+
+Hi Partner,
+
+Hope you are doing well.
+
+Please check the below requirement and share your consultants' profiles.
+
+Role: AWS Cloud Engineer
+Location: Seattle, WA (Hybrid, 3 days onsite)
+Duration: 12 months contract
+Client: Confidential
+Visa: Any
+Rate: $65/hr
+
+Job Description:
+- 7+ years of experience in cloud infrastructure, 4+ years on AWS
+- VPC design, Transit Gateway, Route 53, IAM
+- EC2, ECS/EKS, Lambda, RDS
+- Terraform and CloudFormation
+- CI/CD with GitLab CI
+- Monitoring with CloudWatch and Datadog
+- AWS Solutions Architect Associate or Professional certification
+
+Kindly share: Name, Location, Visa, Rate, Availability and LinkedIn.
+
+Thanks,
+Rahul Verma
+Pinnacore IT Services
+rahulverma.pinnacore@gmail.com
+(425) 555-0129

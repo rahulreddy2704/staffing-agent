@@ -1,0 +1,43 @@
+Subject: Senior Java Developer || Hybrid Charlotte, NC || 12 months
+
+Hello,
+
+Good morning! This is Lakshmi from Aspenwise Technologies. We have a direct requirement for a Senior Java Developer with our banking client. Please review and reply with a suitable resume.
+
+Position: Senior Java Developer
+Client: Harrowgate Financial Services
+Location: Hybrid - Charlotte, NC (3 days a week in office)
+Duration: 12 months, extension likely
+Pay Rate: $70/hr on C2C
+
+Overview:
+Senior Java Developer needed for the Payments Modernization team. You will design and build event-driven microservices that move card and ACH payment processing off the legacy platform.
+
+Must Have:
+* 10+ years of Java (Java 11/17)
+* Spring Boot, Spring Cloud, REST APIs
+* Kafka
+* Oracle and MongoDB
+* Docker and OpenShift / Kubernetes
+* Banking or payments domain
+
+What you will do:
+* Build event-driven integrations using Apache Kafka
+* Design, develop and maintain Spring Boot microservices for payment processing
+* Deploy services to OpenShift using Jenkins pipelines
+* Write unit and integration tests with JUnit 5 and Mockito
+* Participate in code reviews and production support rotation
+* Work with product owners to refine user stories
+
+Good to have: ISO 20022, Kafka Streams
+
+Please send the resume to lakshmi@aspenwisetech.com with the candidate's LinkedIn and visa copy.
+
+Regards,
+Lakshmi Narayanan
+Lead Recruiter
+Aspenwise Technologies
+lakshmi@aspenwisetech.com
+Direct: (704) 555-0189
+
+Aspenwise Technologies is an E-Verify employer. This e-mail and any files transmitted with it are confidential.

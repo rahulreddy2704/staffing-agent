@@ -52,7 +52,7 @@ def job(**overrides: Any) -> RequirementTerms:
 
 
 def test_a_consultant_who_fits_every_term_passes():
-    result = fit.evaluate(consultant(), job(), now=NOW)
+    result = fit.evaluate(consultant(), job(visa_allowed=frozenset({"h1b", "gc_ead"})), now=NOW)
     assert result.eligible and result.blocked_by is None and result.flags == []
     assert [check.name for check in result.checks] == list(fit.CHECKS)
     assert result.check("visa").reason == "H-1B accepted"

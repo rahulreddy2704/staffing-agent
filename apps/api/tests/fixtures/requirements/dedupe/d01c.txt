@@ -1,0 +1,30 @@
+Subject: Java Developer (Senior) - Charlotte NC - Hybrid - C2C
+
+Hi,
+
+Please go through the below requirement and send me profiles if you have any.
+
+Role: Java Developer (Senior)
+Location: Charlotte, NC - Hybrid, 3 days onsite
+End Client: Harrowgate Financial Services
+Duration: 12+ months
+Rate: $65/hr C2C
+
+Job Description:
+- 10+ years of Java development experience, Java 11/17
+- Design, develop and maintain Spring Boot microservices for payment processing
+- Event-driven integrations using Apache Kafka
+- Spring Boot, Spring Cloud, REST APIs
+- Oracle and MongoDB
+- Unit and integration testing with JUnit 5 and Mockito
+- Deployments to OpenShift using Jenkins pipelines, Docker, Kubernetes
+- Payments / banking domain experience required
+- Code reviews and production support rotation
+
+Need: Resume, visa, current location, rate, availability.
+
+Thanks
+Sai Prakash
+Aarav Infotech
+sai.prakash.aarav@gmail.com
+(551) 555-0137

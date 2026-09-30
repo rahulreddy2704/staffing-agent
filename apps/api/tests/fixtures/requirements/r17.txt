@@ -1,0 +1,37 @@
+Subject: Cyber Security Analyst (Public Trust) - Onsite Herndon, VA - W2 only
+
+Hi,
+
+We are hiring a Cyber Security Analyst to support a federal program. Please read the requirements carefully before submitting.
+
+Position: Cyber Security Analyst (SOC Tier 2)
+Location: Onsite - Herndon, VA
+Duration: 12 months, with option years
+Client: Federal agency (name shared at interview)
+Tax terms: W2 only
+US Citizens only (security clearance) - candidate must be able to obtain a Public Trust clearance
+No third party candidates
+
+Responsibilities:
+- Monitor and triage alerts in Splunk ES and Microsoft Sentinel
+- Perform incident investigation, containment and reporting
+- Tune detection rules and build dashboards
+- Conduct threat hunting based on MITRE ATT&CK
+- Support NIST 800-53 control assessments
+
+Qualifications:
+- 5+ years in a Security Operations Center
+- Security+ required, CySA+ or GCIH preferred
+- Experience with EDR tools (CrowdStrike or Defender for Endpoint)
+- Must be able to work onsite in Herndon, VA
+
+Please send your resume to careers@tridentrainc.com.
+
+Regards,
+Laura Mitchell
+Recruiting Manager
+Tridentra Inc
+laura.mitchell@tridentrainc.com
+(703) 555-0115
+
+Tridentra Inc is an equal opportunity employer, including disability and protected veterans.

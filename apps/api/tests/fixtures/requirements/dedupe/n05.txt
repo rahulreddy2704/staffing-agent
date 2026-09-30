@@ -1,0 +1,41 @@
+Subject: Salesforce Marketing Cloud Developer - Onsite Minneapolis, MN - C2C
+
+Hi Partner,
+
+Hope you are doing well.
+
+Please find a new Marketing Cloud requirement below with a retail client.
+
+Job Title: Salesforce Marketing Cloud Developer
+Location: Onsite - Minneapolis, MN (4 days)
+Duration: 12 months
+End Client: Juniper Lane Retail
+Rate: $70/hr C2C
+
+Project:
+Juniper Lane Retail is relaunching its loyalty program. The developer will lead real-time personalization on the website and mobile app and build SMS and push campaigns for 6 million loyalty members.
+
+Responsibilities:
+- Lead implementation of Marketing Cloud Personalization (formerly Interaction Studio) on web and app
+- Build real-time product recommendations and web campaigns
+- Build segments in Salesforce Data Cloud and activate them to Marketing Cloud
+- Set up MobilePush and MobileConnect (SMS) programs, including opt-in flows
+- Integrate point-of-sale purchase events from the loyalty platform
+- Mentor two junior Marketing Cloud developers
+
+Required:
+- 7+ years of Salesforce Marketing Cloud experience, 2+ years in a lead role
+- Marketing Cloud Personalization and Data Cloud
+- MobilePush and MobileConnect
+- JavaScript and REST APIs
+- Retail or e-commerce loyalty experience
+
+Please reply with resume, visa and rate.
+
+Thanks & Regards,
+Kiran Chowdary
+Solvanta Inc
+kiran.c@solvantainc.com
+(813) 555-0120
+
+Solvanta Inc | This email may contain confidential information.

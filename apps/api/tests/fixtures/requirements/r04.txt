@@ -1,0 +1,38 @@
+Subject: Data Engineer (Spark/Databricks) - Remote - USC/GC only
+
+Hi,
+
+Greetings from Kovalent Systems!
+
+Please find the below requirement and share profiles to kiran.m@kovalentsys.com
+
+Title: Data Engineer (Spark / Databricks)
+Location: Remote (CST hours)
+Duration: 10 months, extendable
+Implementation Partner: Tessellate Consulting Group
+Tax term: C2C
+Visa: USC/GC only
+Rate: Open, please quote your best rate
+
+Job Summary:
+We are looking for a hands-on Data Engineer to build batch and streaming pipelines on Databricks for a retail analytics program.
+
+Skills Required:
+1. 7+ years of data engineering experience
+2. Apache Spark (PySpark and Spark SQL) - must have
+3. Databricks, Delta Lake, Unity Catalog
+4. Airflow for orchestration
+5. AWS S3, Glue, Redshift
+6. Strong SQL and data modeling (star schema)
+7. Git and CI/CD
+
+Kindly share: Resume, Visa copy, Photo ID, Current location, Rate.
+
+Regards,
+Kiran Mallela
+Sr. Technical Recruiter
+Kovalent Systems
+Ph: 214-555-0126
+kiran.m@kovalentsys.com
+
+Note: We respect your online privacy. If you would like to be removed from our mailing list, reply with "Unsubscribe".

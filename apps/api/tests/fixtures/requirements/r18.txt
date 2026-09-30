@@ -1,0 +1,32 @@
+Subject: Snowflake Data Engineer :: Remote :: C2C :: Any visa
+
+Hi Partner,
+
+Hope you are doing good.
+
+Please find the requirement below. Third party OK - you can submit your consultants directly or through your partners.
+
+Job Title: Snowflake Data Engineer
+Location: Remote
+Duration: 6+ months
+Client: Confidential
+Tax Terms: C2C
+Visa: Any visa
+Rate: $60/hr
+
+Skills:
+- 7+ years of data engineering
+- Snowflake (Snowpipe, Streams, Tasks, Time Travel, RBAC)
+- dbt for transformations - must have
+- Python for data pipelines
+- Fivetran or Matillion
+- Strong SQL and performance tuning in Snowflake
+- Experience with Azure or AWS
+
+Please share: Resume, Visa, Location, Rate, LinkedIn.
+
+Thanks,
+Sneha Patil
+Globerise Technologies
+sneha.globerise@gmail.com
+Ph: (408) 555-0190

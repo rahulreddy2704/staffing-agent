@@ -1,0 +1,42 @@
+Subject: Java Developer - Onsite Chicago, IL - Low Latency Trading
+
+Hi Partner,
+
+Hope you are doing well.
+
+We have a Java Developer requirement with a trading firm in Chicago. Please share profiles with strong core Java and low latency experience only.
+
+Job Title: Java Developer
+Location: Onsite - Chicago, IL (5 days)
+Duration: 12 months
+End Client: Ostrander Trading Group
+Rate: $85/hr C2C
+
+Project Overview:
+The developer will work on the firm's options market-making platform, improving order routing and market data handling where every microsecond counts.
+
+Responsibilities:
+- Develop low latency order routing components in core Java
+- Optimize garbage collection, memory allocation and lock-free data structures
+- Integrate with exchanges using the FIX protocol
+- Process multicast market data feeds
+- Profile and benchmark code with JMH and async-profiler
+- Work closely with quantitative traders on new strategies
+
+Required Skills:
+- 7+ years of core Java (no framework-heavy profiles please)
+- Multithreading and concurrency (java.util.concurrent, Disruptor)
+- FIX protocol and QuickFIX/J
+- Linux performance tuning
+- Options or futures trading experience
+- C++ is a plus
+
+Please include the candidate's visa status, location and rate with the resume.
+
+Thanks & Regards,
+Prakash Iyengar
+Norwyn Systems
+prakash.i@norwynsystems.com
+(732) 555-0172
+
+If you do not wish to receive our requirements, reply with REMOVE.

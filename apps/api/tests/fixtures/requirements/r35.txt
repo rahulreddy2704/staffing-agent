@@ -1,0 +1,29 @@
+Subject: Power BI Developer - Remote - C2C/W2
+
+Hi,
+
+Hope you are doing well.
+
+We have a Power BI Developer requirement. Please share matching profiles to hemant@helixbridgetech.com.
+
+Title: Power BI Developer
+Location: Remote
+Duration: 6 months+
+Visa: USC, GC, H4 EAD, GC EAD only
+Rate: Open
+
+Skills:
+- 6+ years of BI experience, 4+ years in Power BI
+- DAX, Power Query (M), data modeling (star schema)
+- Power BI Service: workspaces, gateways, row level security, deployment pipelines
+- SQL Server and Azure Synapse
+- Experience migrating reports from SSRS or Tableau to Power BI
+- PL-300 certification is a plus
+
+Regards,
+Hemant Joshi
+Helix Bridge Technologies
+hemant@helixbridgetech.com
+M: (551) 555-0155
+
+This message may contain confidential or privileged information. If you are not the intended recipient, please advise the sender immediately and delete this message.

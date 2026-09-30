@@ -1,0 +1,33 @@
+Subject: Informatica ETL Developer - Remote (EST) - C2C - No layers
+
+Hi,
+
+Hope you are doing well!
+
+Please find the requirement below. Kindly note: No H1B, No OPT. No layers - we will only work with the consultant's direct employer.
+
+Role: Informatica ETL Developer
+Location: Remote (EST time zone)
+Duration: 12 months
+End Client: Wexford Pharmaceuticals
+Tax term: C2C
+Rate: $58/hr
+
+Required:
+- 8+ years of ETL development with Informatica PowerCenter
+- Informatica IICS / IDMC cloud migration experience
+- Oracle and SQL Server, strong SQL and PL/SQL
+- Unix shell scripting and Autosys scheduling
+- Data warehousing concepts, SCD Type 1/2
+- Pharma or life sciences data experience (Veeva, IQVIA feeds) is a plus
+
+Please send resume, visa copy and employer details to meera.s@sparkpathsys.com.
+
+Regards,
+Meera Subramanian
+Sr. Recruiter
+Sparkpath Systems
+(609) 555-0161
+meera.s@sparkpathsys.com
+
+This email is intended only for the recipient. If you want to be removed from our distribution list, please reply with REMOVE.

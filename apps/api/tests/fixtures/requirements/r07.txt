@@ -1,0 +1,37 @@
+DevOps Engineer
+Stratanova Inc
+Remote
+Posted 3 days ago
+
+Employment Type: Contract - W2, 12 Month(s)
+Work Setting: Remote
+Pay: $58 - $64 per hour
+Skills: AWS, Terraform, Kubernetes, Jenkins, Python, Linux, Helm
+
+Job Details
+
+Stratanova Inc is seeking a DevOps Engineer to support a cloud platform team for a large logistics client. You will build and maintain infrastructure as code and CI/CD pipelines for 40+ microservices.
+
+What you will do:
+- Build and maintain AWS infrastructure with Terraform modules
+- Manage EKS clusters and Helm charts
+- Maintain Jenkins and GitHub Actions pipelines
+- Improve monitoring with Prometheus, Grafana and CloudWatch
+- Automate operational tasks with Python and Bash
+- Participate in an on-call rotation (1 week in 6)
+
+What you bring:
+- 6+ years in DevOps / SRE roles
+- AWS Certified SysOps or DevOps Professional preferred
+- Strong Linux administration skills
+- Experience with Kubernetes in production
+
+This is a W2 contract position. We are unable to work Corp-to-Corp (C2C) for this role.
+Applicants must be authorized to work in the US without sponsorship.
+
+Stratanova Inc is an Equal Opportunity Employer. All qualified applicants will receive consideration for employment without regard to race, color, religion, sex, national origin, disability or veteran status.
+
+Dice Id: 10118462
+Position Id: DV-20931
+
+Apply at https://careers.stratanova-inc.com/jobs/DV-20931

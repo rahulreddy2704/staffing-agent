@@ -91,6 +91,10 @@ class Settings(BaseSettings):
     # stored credentials unreadable, so they must be entered again.
     secrets_encryption_key: SecretStr | None = None
 
+    # Bench requirements (BS2): a requirement leaves the feed this many days after it was
+    # posted (or received, when the posting has no date).
+    requirement_fresh_days: int = Field(default=14, ge=1, le=90)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, value: object) -> object:

@@ -1,0 +1,40 @@
+Subject: Azure Data Engineer - Remote - C2C
+
+Hi Partner,
+
+Hope you are doing well.
+
+We have the below requirement with our client. Please share suitable resumes.
+
+Job Title: Azure Data Engineer
+Location: Remote
+Duration: 6 months+
+Client: Confidential
+Rate: $62/hr C2C
+
+Project Overview:
+Our client is migrating its on-prem SQL Server data warehouse to an Azure lakehouse. The Data Engineer will build ingestion and transformation pipelines in Azure Data Factory and Databricks.
+
+Responsibilities:
+- Build ADF pipelines to ingest data from SQL Server, SAP and flat files into ADLS Gen2
+- Develop PySpark notebooks in Azure Databricks using Delta Lake (medallion architecture: bronze/silver/gold)
+- Implement Unity Catalog permissions and data quality checks
+- Tune Spark jobs for cost and performance
+- Set up CI/CD for Databricks with Azure DevOps
+
+Required Skills:
+- 8+ years of data engineering experience
+- Azure Data Factory, Azure Databricks, PySpark, Delta Lake
+- Strong SQL
+- Unity Catalog
+- Azure DevOps
+
+Please include the candidate's visa status, location and rate with the resume.
+
+Thanks & Regards,
+Prakash Iyengar
+Norwyn Systems
+prakash.i@norwynsystems.com
+(732) 555-0172
+
+If you do not wish to receive our requirements, reply with REMOVE.

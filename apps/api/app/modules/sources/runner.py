@@ -11,6 +11,8 @@
   external id from this source. A repeat only updates last_seen_at.
 - A failed run doubles the wait before the next one, up to a day. Network errors were already
   retried with backoff inside the integration clients.
+- A run that stored new postings queues BS2's requirements.ingest_postings, which turns each
+  into a requirement (requirements/ingest.py).
 """
 
 import hashlib
@@ -213,6 +215,11 @@ def _record(
             source.last_error = None
             source.consecutive_failures = 0
             source.next_run_at = finished + timedelta(minutes=source.schedule_minutes)
+            if run.created_count:
+                # BS2 turns the new postings into requirements, in its own task.
+                from app.modules.requirements import ingest
+
+                ingest.queue(db, agency_id)
         else:
             source.last_status = RunStatus.FAILED
             source.last_error = run.error

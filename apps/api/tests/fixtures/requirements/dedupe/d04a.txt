@@ -1,0 +1,41 @@
+Subject: SAP MM Consultant (S/4HANA) - Onsite Houston, TX - C2C
+
+Hi Partner,
+
+Hope you are doing well.
+
+We have a new SAP requirement with our client. Please share your consultants who are a strong fit.
+
+Job Title: SAP MM Consultant (S/4HANA)
+Location: Onsite - Houston, TX
+Duration: 9 months
+End Client: Tamarind Foods Corporation
+Rate: $80/hr C2C
+
+Project Overview:
+Tamarind Foods is moving from ECC to S/4HANA 2023 (greenfield). The MM consultant will own procure-to-pay design and configuration for the Houston and Monterrey plants.
+
+Responsibilities:
+- Lead P2P design workshops and fit-gap sessions
+- Configure purchasing, inventory management, release strategies and pricing procedures
+- Integrate MM with FI (automatic account determination), EWM and QM
+- Write functional specifications for RICEFW objects
+- Support SIT, UAT, cutover and hypercare
+
+Requirements:
+- 10+ years of SAP MM experience
+- 2 full lifecycle S/4HANA implementations
+- Fiori apps for procurement
+- Food / CPG manufacturing experience preferred
+- Ariba integration is nice to have
+
+Please send the resume with visa status and rate.
+
+Regards,
+Venkat Ramana
+SAP Practice Lead
+Deltaforge Consulting
+venkat.r@deltaforgeconsulting.com
+(281) 555-0134
+
+Confidentiality: This message is for the intended recipient only. Please reply with REMOVE to be taken off our list.

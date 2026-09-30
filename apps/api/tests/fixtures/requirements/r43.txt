@@ -1,0 +1,28 @@
+Subject: Angular Developer - Remote (PST) - C2C only
+
+Hi,
+
+Hope you are doing well!
+
+Sharing a remote Angular Developer role. C2C only - no W2 on this one. Please send profiles with your best rate.
+
+Job Title: Angular Developer
+Location: Remote (must work PST hours)
+Duration: 6 months with extension
+End Client: Bayshore Outfitters
+Visa: Open
+Rate: $55/hr C2C
+
+Job Description:
+- 7+ years of front-end development, 5+ years with Angular (v14 or later)
+- TypeScript, RxJS, NgRx state management
+- HTML5, SCSS, responsive design, accessibility (WCAG 2.1)
+- Unit testing with Jasmine/Karma or Jest, e2e with Cypress
+- Consuming REST and GraphQL APIs
+- E-commerce experience preferred
+
+Regards,
+Neha Kapoor
+Pixelnorth Solutions
+neha.kapoor@pixelnorthsolutions.com
+(503) 555-0166

@@ -1,0 +1,35 @@
+Golang Backend Engineer
+Ironleaf Consulting - Austin, TX 78701
+Hybrid work
+$70 - $78 an hour - Contract
+
+Job details
+Pay: $70 - $78 an hour
+Job type: Contract
+
+Full job description
+
+Ironleaf Consulting is looking for a Golang Backend Engineer to join a fintech client building a real-time payments ledger.
+
+Responsibilities:
+- Design and build high-throughput services in Go
+- Develop gRPC and REST APIs
+- Work with PostgreSQL and CockroachDB
+- Build event pipelines using Kafka
+- Write clear design docs and participate in code reviews
+
+Qualifications:
+- 5+ years of backend development, 3+ years in Go
+- Experience with distributed systems and concurrency
+- Kubernetes and Docker
+- Fintech or payments experience preferred
+
+Job Type: Contract
+Contract length: 12 months
+Pay: $70.00 - $78.00 per hour
+Experience:
+Go: 3 years (Required)
+Ability to Commute: Austin, TX 78701 (Required)
+Work Location: Hybrid remote in Austin, TX 78701
+
+Apply at https://jobs.ironleaf-consulting.com/req/GO-1180

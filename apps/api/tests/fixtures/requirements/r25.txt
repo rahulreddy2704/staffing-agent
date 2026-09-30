@@ -1,0 +1,33 @@
+QA Tester (Manual / Functional)
+Tennwise Staffing Group
+Knoxville, TN
+On-Site
+Posted 5 days ago
+
+Employment Type: Contract - W2, 6 Month(s)
+Work Setting: On-Site
+Pay: $38 - $42 per hour
+Skills: Manual Testing, Test Cases, Jira, SQL, Regression Testing
+
+Job Details
+
+Tennwise Staffing Group is seeking a QA Tester for a 6 month onsite contract in Knoxville, TN supporting an ERP upgrade for a utility client.
+
+Responsibilities:
+- Write and execute manual test cases for ERP finance and supply chain modules
+- Perform regression and integration testing
+- Log defects in Jira and retest fixes
+- Run SQL queries to validate data
+
+Requirements:
+- 4+ years of manual QA experience
+- ERP testing experience (Oracle EBS or SAP) preferred
+- Must be able to work onsite in Knoxville, TN
+
+No Corp-to-Corp. W2 candidates only.
+Visa: USC, GC, GC-EAD
+
+Dice Id: 10220871
+Position Id: TSG-QA-3309
+
+Apply at https://tennwisestaffing.com/jobs/TSG-QA-3309

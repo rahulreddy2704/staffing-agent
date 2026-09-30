@@ -1,0 +1,35 @@
+Subject: SAP S/4 HANA MM Functional Consultant | Houston, TX (Onsite) | 9 Months
+
+Hello,
+
+Good afternoon. Sharing an SAP S/4 HANA MM Functional Consultant opening with our food manufacturing client. Please take a look.
+
+Role: SAP S/4 HANA MM Functional Consultant
+End Client: Tamarind Foods Corporation
+Location: Houston, TX - Onsite 5 days
+Duration: 9 months
+Rate: $85/hr on C2C
+
+Key Skills:
+- 10+ years in SAP MM
+- At least 2 end-to-end S/4HANA implementations
+- Procurement Fiori apps
+- Food or CPG manufacturing background preferred
+
+Responsibilities:
+- Configure purchasing, inventory management, release strategies and pricing procedures
+- Run P2P design workshops and fit-gap analysis
+- Write functional specs for RICEFW objects
+- MM integration with FI (automatic account determination), QM and EWM
+- Support SIT, UAT, cutover and hypercare
+
+Please reply with an updated resume and the consultant's availability.
+
+Thank you,
+Jennifer Walsh
+Summitlane IT
+jennifer.walsh@summitlaneit.com
+Mobile: (832) 555-0179
+
+Summitlane IT LLC - 2 Riverway, Houston, TX
+This email and its attachments are confidential.

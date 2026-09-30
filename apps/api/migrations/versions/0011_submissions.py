@@ -1,7 +1,7 @@
 """submissions: applying bench consultants, vendor emails, recruiter mailboxes, extension tokens (BS5)
 
-Revision ID: 0010
-Revises: 0009
+Revision ID: 0011
+Revises: 0010
 Create Date: 2026-09-29
 """
 
@@ -18,9 +18,8 @@ from migrations.rls import (
     enable_tenant_rls,
 )
 
-revision: str = "0010"
-# Re-pointed to the real head before committing (BS2 and BS4 migrations come first).
-down_revision: str | None = "0009"
+revision: str = "0011"
+down_revision: str | None = "0010"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

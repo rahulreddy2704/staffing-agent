@@ -1,0 +1,41 @@
+Subject: Azure Data Engineer :: Onsite Atlanta, GA :: 12 Months
+
+Hello,
+
+Greetings from Kinetiq Staffing!
+
+We have an onsite Azure Data Engineer opening with a logistics client in Atlanta. Please find the JD below.
+
+Title: Azure Data Engineer
+Location: Onsite - Atlanta, GA (4 days a week)
+Duration: 12 months
+End Client: Kettleby Freight Lines
+Rate: $64/hr C2C
+
+About the role:
+Kettleby Freight Lines is building a real-time fleet telemetry platform. This Data Engineer will stream GPS and engine sensor data from 9,000 trucks into Azure and deliver near real-time dashboards for dispatch.
+
+Must have:
+1. 6+ years in data engineering
+2. Azure Event Hubs and Azure Stream Analytics
+3. Azure Synapse Analytics (dedicated SQL pools)
+4. Azure IoT Hub
+5. Power BI (DirectQuery and streaming datasets)
+6. Cosmos DB
+
+Key responsibilities:
+1. Design streaming ingestion from IoT Hub and Event Hubs
+2. Write Stream Analytics jobs for windowed aggregations and anomaly alerts
+3. Model the Synapse warehouse for trip, fuel and maintenance reporting
+4. Build Power BI dashboards with the dispatch operations team
+5. Monitor pipelines with Azure Monitor and Log Analytics
+
+Thanks,
+Melissa Grant
+Senior Recruiter
+Kinetiq Staffing LLC
+melissa.grant@kinetiqstaffing.com
+Office: (469) 555-0105
+
+Kinetiq Staffing LLC | Equal Opportunity Employer
+This message is confidential. If you are not the intended recipient, please delete it.

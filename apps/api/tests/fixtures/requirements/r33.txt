@@ -1,0 +1,33 @@
+Subject: SAP ABAP Developer (S/4HANA) - Remote - C2C
+
+Hi,
+
+Greetings from Zyntra Software Labs!
+
+We have an immediate requirement for an SAP ABAP Developer. Please find the details below.
+
+Job Title: SAP ABAP Developer (S/4HANA)
+Location: Remote
+Duration: 9+ months
+Implementation Partner: Vantage Arc Consulting
+End Client: Meridian Beverages Inc
+Tax Terms: C2C
+Visa: OPT/CPT/H1B fine
+Rate: $60/hr
+
+Job Description:
+- 8+ years of SAP ABAP development
+- RICEFW objects: reports, interfaces, conversions, enhancements, forms, workflows
+- ABAP on HANA, CDS views, AMDP
+- OData services and SAP Fiori / UI5 exposure
+- BAPIs, BADIs, user exits, IDocs
+- Adobe Forms and SmartForms
+- S/4HANA migration experience (ECC to S/4) is a big plus
+
+Please send the resume to mahesh@zyntrasoftlabs.com along with the consultant's rate and availability.
+
+Thanks & Regards,
+Mahesh Gowda
+Zyntra Software Labs
+Desk: (925) 555-0181
+mahesh@zyntrasoftlabs.com

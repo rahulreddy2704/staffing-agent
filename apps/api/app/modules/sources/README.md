@@ -2,7 +2,8 @@
 
 Requirement sources bring C2C requirements in automatically. A source is a vendor inbox or a
 job board searched through a data provider. Each run stores what it found as `raw_postings`
-(one row per requirement), skipping exact repeats. BS2 turns raw postings into requirements.
+(one row per requirement), skipping exact repeats. BS2 turns raw postings into requirements:
+a run that stored new ones queues `requirements.ingest_postings` (see the requirements module).
 
 ## Adapters (`adapters/`)
 

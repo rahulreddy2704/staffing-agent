@@ -1,0 +1,33 @@
+Subject: Full Time Opportunity - Full Stack .NET Developer - Irving, TX
+
+Hi,
+
+Hope you are doing well.
+
+We are hiring for a Full time / FTE position with our client in Irving, TX. This is a direct hire role on the client's payroll - No C2C, and the client is not able to offer sponsorship.
+
+Position: Full Stack .NET Developer
+Location: Irving, TX (Hybrid - 3 days onsite)
+Type: Full time / FTE (permanent)
+Salary: $120k + bonus + benefits
+Client: Confidential
+
+Job Description:
+- 7+ years of experience with C#, .NET 6/8 and ASP.NET Core
+- Frontend experience with React or Angular
+- SQL Server and Entity Framework
+- Experience building REST APIs and microservices
+- Azure (App Services, Functions, Service Bus)
+- Unit testing with xUnit
+- Experience in the mortgage or lending domain is a plus
+
+Benefits include medical, dental, vision, 401k with match and PTO.
+
+Please send resumes to hiring@neostaffresources.com.
+
+Regards,
+Brandon Lee
+Senior Talent Partner
+NeoStaff Resources
+(214) 555-0158
+brandon.lee@neostaffresources.com
