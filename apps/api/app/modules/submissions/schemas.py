@@ -9,15 +9,15 @@ from app.modules.auth.schemas import Email, InviterOut
 from app.modules.candidates.models import BenchStatus, RateUnit, WorkAuthorization
 from app.modules.candidates.schemas import ShortText
 from app.modules.submissions.models import (
-    ApplyMethod,
     AppliedVia,
+    ApplyMethod,
     EmailStatus,
     ResumeKind,
     SubmissionStatus,
 )
 
 
-def _one_line(value: str) -> str:
+def one_line(value: str) -> str:
     """Email headers: no line breaks or other control characters (header injection)."""
     if any(ord(char) < 32 or ord(char) == 127 for char in value):
         raise ValueError("must be a single line of text")
@@ -29,7 +29,7 @@ Rate = Annotated[Decimal, Field(ge=0, le=10_000_000, max_digits=10, decimal_plac
 Subject = Annotated[
     str,
     StringConstraints(strip_whitespace=True, min_length=1, max_length=300),
-    AfterValidator(_one_line),
+    AfterValidator(one_line),
 ]
 
 
@@ -176,4 +176,3 @@ class ApplyOut(BaseModel):
     email_draft: EmailDraftOut | None
     # BS4's verification; null when it hasn't run.
     readiness: ReadinessOut | None
-

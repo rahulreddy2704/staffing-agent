@@ -92,6 +92,7 @@ def upgrade() -> None:
         ),
         _same_agency_fk("submissions", "candidate_id", "candidates"),
         _same_agency_fk("submissions", "job_id", "job_orders"),
+        _same_agency_fk("submissions", "vendor_id", "vendors"),
         _same_agency_fk("submissions", "applied_by_user_id", "users"),
         _same_agency_fk("submissions", "created_by_user_id", "users"),
         _same_agency_fk("submissions", "rtr_confirmed_by_user_id", "users"),
@@ -105,6 +106,7 @@ def upgrade() -> None:
         postgresql_where=sa.text("status <> 'withdrawn'"),
     )
     op.create_index("ix_submissions_agency_job", "submissions", ["agency_id", "job_id"])
+    op.create_index("ix_submissions_agency_vendor", "submissions", ["agency_id", "vendor_id"])
     op.create_index(
         "ix_submissions_agency_candidate_end_client", "submissions", ["agency_id", "candidate_id", "end_client_key"]
     )

@@ -87,8 +87,63 @@ export function activityLabel(activity: Activity): string {
         matchActivityLabel(activity.action, metadata) ??
         sourceActivityLabel(activity.action, metadata) ??
         requirementActivityLabel(activity.action, metadata) ??
+        submissionActivityLabel(activity.action, metadata) ??
         activity.action
       );
+  }
+}
+
+const SUBMISSION_STATUS_TEXT: Record<string, string> = {
+  ready: "ready",
+  applied: "applied",
+  vendor_ack: "vendor acknowledged",
+  interview: "interview",
+  rejected: "rejected",
+  placed: "placed",
+  withdrawn: "withdrawn",
+};
+
+function submissionActivityLabel(action: string, metadata: Record<string, unknown>): string | null {
+  const client = text(metadata, "end_client");
+  const forClient = client ? ` for ${client}` : "";
+  switch (action) {
+    case "submission.created":
+      return `Prepared an application${forClient}`;
+    case "submission.updated":
+      return `Changed an application's details${forClient}`;
+    case "submission.applied": {
+      const via = text(metadata, "via");
+      const how = via === "email" ? " by email" : via === "extension" ? " with the Chrome extension" : "";
+      return `Applied a consultant${forClient}${how}`;
+    }
+    case "submission.status_changed": {
+      const to = text(metadata, "to") ?? "";
+      return `Moved a submission${forClient} to ${SUBMISSION_STATUS_TEXT[to] ?? to}`;
+    }
+    case "submission.email_queued":
+      return `Sent a vendor email to ${text(metadata, "to") ?? "the vendor"}`;
+    case "submission.email_sent":
+      return `The vendor email to ${text(metadata, "to") ?? "the vendor"} went out`;
+    case "submission.email_failed": {
+      const error = text(metadata, "error");
+      return error ? `A vendor email couldn't be sent: ${error}` : "A vendor email couldn't be sent";
+    }
+    case "user_mailbox.connected":
+      return `Connected the mailbox ${text(metadata, "from_email") ?? ""}`.trim();
+    case "user_mailbox.updated":
+      return "Changed their mailbox settings";
+    case "user_mailbox.tested":
+      return "Tested their mailbox";
+    case "user_mailbox.test_failed":
+      return "Their mailbox test failed";
+    case "user_mailbox.disconnected":
+      return "Disconnected their mailbox";
+    case "extension_token.created":
+      return "Connected the Chrome extension";
+    case "extension_token.revoked":
+      return "Disconnected a Chrome extension";
+    default:
+      return null;
   }
 }
 

@@ -17,12 +17,15 @@ from app.modules.auth.router import router as auth_router
 from app.modules.bench.router import router as bench_router
 from app.modules.candidates import router as candidates
 from app.modules.clients.router import router as clients_router
+from app.modules.extension.router import router as extension_router
 from app.modules.hotlists.router import router as hotlists_router
 from app.modules.jobs import router as jobs
+from app.modules.mailboxes.router import router as mailboxes_router
 from app.modules.matching.router import router as matching_router
 from app.modules.preparation.router import router as preparation_router
 from app.modules.requirements.router import router as requirements_router
 from app.modules.sources.router import router as sources_router
+from app.modules.submissions.router import router as submissions_router
 from app.modules.vendors.router import router as vendors_router
 
 API_PREFIX = "/api/v1"
@@ -102,6 +105,9 @@ def create_app() -> FastAPI:
         vendors_router,
         hotlists_router,
         preparation_router,
+        submissions_router,
+        mailboxes_router,
+        extension_router,
     )
     for router in routers:
         app.include_router(router, prefix=API_PREFIX)

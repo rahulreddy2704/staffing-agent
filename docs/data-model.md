@@ -79,6 +79,7 @@ These are the only cross-agency reads. The app role may execute them; nobody els
 | `lookup_login(p_email text)` | `user_id, agency_id, password_hash, is_active` |
 | `lookup_invite(p_token_hash text)` | `invite_id, agency_id` |
 | `lookup_due_sources(p_now timestamptz, p_limit integer)` | `agency_id, source_id` of every due source (BS1 scheduler) |
+| `lookup_extension_token(p_token_hash text)` | `agency_id, user_id, token_id` of a live Chrome extension token (BS5) |
 
 ## C1: Candidates
 
@@ -430,3 +431,90 @@ Actions logged in BS2:
   `requirement.updated` (`fields`), `requirement.grouped` (`group_id`),
   `requirement.ungrouped` (`group_id`, `others_group_id`)
 - vendors: `vendor.created` (`company`, `domain`), `vendor.updated` (`fields`)
+
+## BS5: Apply button
+
+### submissions
+A bench consultant put forward for one requirement. It's created "ready" when the recruiter
+clicks Apply, and goes to "applied" when the profile actually went out. BS6 tracks it from there.
+
+| Column | Type | Notes |
+|---|---|---|
+| candidate_id | uuid | same-agency FK -> candidates |
+| job_id | uuid | same-agency FK -> job_orders (the requirement) |
+| vendor_id | uuid | same-agency FK -> vendors; copied from the requirement |
+| tailored_resume_id | uuid | BS4's approved tailored resume; its FK is added with BS4's table |
+| end_client | varchar(200) | as the recruiter confirmed it (defaults to the requirement's) |
+| end_client_key | varchar(200) | normalized, for rule 18; null for placeholders ("Confidential") |
+| method | varchar(20) | `email`, `portal`, `easy_apply`, `unknown` |
+| posting_url | varchar(2000) | http(s) only |
+| vendor_contact_email | varchar(320) | where the vendor email went |
+| rate_submitted, rate_unit | numeric(10,2), varchar(10) | both or neither (CHECK) |
+| rtr_confirmed_at, rtr_confirmed_by_user_id | timestamptz, uuid | the consultant agreed to be represented |
+| status | varchar(20) | `ready`, `applied`, `vendor_ack`, `interview`, `rejected`, `placed`, `withdrawn` |
+| status_changed_at | timestamptz | every change; BS6 reads it |
+| applied_at, applied_by_user_id, applied_via | timestamptz, uuid, varchar(20) | set once, when it first went out; `applied_via` is `portal`, `email` or `extension` |
+| note | text | |
+| created_by_user_id | uuid | who prepared it (the extension offers a user their own) |
+
+Constraints and indexes:
+- A sent status needs `applied_at`, and `applied_at`, `applied_by_user_id` and `applied_via`
+  are set together (CHECKs).
+- One live submission per consultant and requirement:
+  `UNIQUE (agency_id, candidate_id, job_id) WHERE status <> 'withdrawn'`.
+- Indexes: `(agency_id, job_id)`, `(agency_id, vendor_id)`,
+  `(agency_id, candidate_id, end_client_key)`, `(agency_id, status, status_changed_at)` and
+  `(agency_id, applied_at)`.
+
+Rule 18 isn't a unique index, because BS4's check can look back a limited number of days. It's
+checked by `submissions.duplicates.find_duplicate()` under a row lock on the candidate, on every
+path that sends.
+
+### submission_emails
+One vendor email, sent from the recruiter's own mailbox.
+
+| Column | Type | Notes |
+|---|---|---|
+| submission_id | uuid | same-agency FK -> submissions |
+| sender_user_id | uuid | same-agency FK -> users |
+| to_email, cc_email | varchar(320) | |
+| subject, body | varchar(300), text | as the recruiter sent them |
+| resume_kind, attachment_name | varchar(10), varchar(255) | `tailored` or `base`; set when sent |
+| status | varchar(10) | `queued`, `sent`, `failed`; `sent_at` is set exactly when sent (CHECK) |
+| message_id | varchar(300) | generated before sending and reused on retries; unique |
+| attempts, error | integer, varchar(1000) | |
+
+### user_mailboxes
+A recruiter's outgoing mailbox, used over SMTP. One per user: `UNIQUE (agency_id, user_id)`.
+
+| Column | Type | Notes |
+|---|---|---|
+| user_id | uuid | same-agency FK -> users |
+| from_name, from_email | varchar(200), varchar(320) | |
+| smtp_host, smtp_port, security | varchar(253), integer, varchar(10) | `ssl` or `starttls`; port 1-65535 (CHECK) |
+| username | varchar(320) | |
+| secret_encrypted | bytea | the password, encrypted with `SECRETS_ENCRYPTION_KEY`; never returned |
+| verified_at, last_error, last_used_at | timestamptz, varchar(1000), timestamptz | |
+
+### extension_tokens
+The tokens the Chrome extension signs in with.
+
+| Column | Type | Notes |
+|---|---|---|
+| user_id | uuid | same-agency FK -> users |
+| label | varchar(100) | |
+| token_hash | varchar(64) | SHA-256 of the token; unique. The token itself is shown once |
+| token_prefix | varchar(12) | the token's first characters, to tell tokens apart |
+| expires_at | timestamptz | 90 days after creation |
+| last_used_at | timestamptz | written at most every 10 minutes, and not logged (bookkeeping) |
+| revoked_at | timestamptz | |
+
+Actions logged in BS5:
+- submissions: `submission.created` (`method`), `submission.updated` (`fields`),
+  `submission.applied` (`from`, `to`, `via`, `method`), `submission.status_changed` (`from`,
+  `to`, `note`), `submission.email_queued`, `submission.email_sent` and
+  `submission.email_failed` (`to`, `error`). Each also carries `job_id`, `candidate_id` and
+  `end_client`.
+- mailboxes: `user_mailbox.connected`, `user_mailbox.updated`, `user_mailbox.tested`,
+  `user_mailbox.test_failed`, `user_mailbox.disconnected` (`host`, `from_email`)
+- extension: `extension_token.created`, `extension_token.revoked` (`label`)

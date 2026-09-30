@@ -94,9 +94,10 @@ def vendor_email_draft(
     title = job.title or "your requirement"
     rate = rate_text(submission.rate_submitted, submission.rate_unit)
     visa = work_auth_label(candidate.work_authorization)
-    terms = "C2C" if job.c2c_allowed else None
+    # "$65/hr C2C": the terms only go with a rate.
+    rate_line = " ".join(filter(None, [rate, "C2C" if job.c2c_allowed else None])) if rate else None
 
-    subject_parts = [title, candidate.full_name, visa, " ".join(filter(None, [rate, terms]))]
+    subject_parts = [title, candidate.full_name, visa, rate_line]
     subject = " – ".join(part for part in subject_parts if part)[:300]
 
     facts = [
@@ -111,7 +112,7 @@ def vendor_email_draft(
             else None,
         ),
         ("Skills", ", ".join(matching_skills(candidate, job)) or None),
-        ("Rate", " ".join(filter(None, [rate, terms])) or None),
+        ("Rate", rate_line),
         ("Availability", candidate.availability),
         ("End client", submission.end_client),
     ]

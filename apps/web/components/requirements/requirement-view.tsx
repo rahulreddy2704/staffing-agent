@@ -9,6 +9,7 @@ import { SkillChips } from "@/components/candidates/badges";
 import { RelativeTime } from "@/components/relative-time";
 import { C2CBadge, SkillsReadBadge } from "@/components/requirements/requirement-badges";
 import { RequirementEdit } from "@/components/requirements/requirement-edit";
+import { RequirementSubmissions } from "@/components/submissions/requirement-submissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -252,6 +253,11 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
           </Card>
         </div>
         <div className="space-y-6">
+          <RequirementSubmissions
+            jobId={item.id}
+            canApply={item.is_open}
+            defaults={{ end_client: item.end_client, vendor_contact_email: item.vendor_contact_email }}
+          />
           <Card>
             <CardHeader>
               <CardTitle>How to apply</CardTitle>

@@ -71,7 +71,9 @@ def test_re_running_a_source_creates_no_duplicate_raw_postings(client, providers
     first = postings(client, owner)["total"]
 
     # The cursor is lost (as if the server renumbered the folder): everything is read again.
-    execute_as_owner(admin_engine, "UPDATE sources SET cursor = '{}' WHERE id = :id", id=source["id"])
+    execute_as_owner(
+        admin_engine, "UPDATE sources SET cursor = '{}' WHERE id = :id", id=source["id"]
+    )
     _allow_rerun(admin_engine, source["id"])
     run_now(client, owner, source["id"])
     assert postings(client, owner)["total"] == first

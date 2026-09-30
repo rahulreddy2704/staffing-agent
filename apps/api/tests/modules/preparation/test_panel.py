@@ -87,8 +87,9 @@ def test_opening_again_does_not_tailor_again(client, llm):
     second = open_panel(client, account, job["id"], candidate_id)
     assert first["tailored_resume"]["id"] == second["tailored_resume"]["id"]
     assert len(tailor_calls(llm)) == 1
-    assert get_panel(client, account, job["id"], candidate_id)["tailored_resume"]["id"] == (
-        first["tailored_resume"]["id"]
+    assert (
+        get_panel(client, account, job["id"], candidate_id)["tailored_resume"]["id"]
+        == (first["tailored_resume"]["id"])
     )
 
 
@@ -224,9 +225,9 @@ def test_downloads_render_the_tailored_content_without_contact_details(client, l
     docx = client.get(f"{API}/tailored-resumes/{tailored['id']}/download?format=docx",
                       headers=account.headers)  # fmt: skip
     assert docx.status_code == 200, docx.text
-    assert "Ravi%20Kumar%20-%20Senior%20Java%20Developer.docx" in docx.headers[
-        "content-disposition"
-    ]
+    assert (
+        "Ravi%20Kumar%20-%20Senior%20Java%20Developer.docx" in docx.headers["content-disposition"]
+    )
     document = Document(io.BytesIO(docx.content))
     text = "\n".join(p.text for p in document.paragraphs)
     assert "Java developer with 8 years building services for banking clients." in text

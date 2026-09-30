@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Apply - Java Developer - Dice</title>
+  </head>
+  <body>
+    <!-- A Dice-style apply step rendered by a script, with React-like controlled inputs: the
+         "app" state only changes on input events, and the value shown is re-rendered from it. -->
+    <main id="app"><p>Loading…</p></main>
+    <script>
+      window.__submits = 0;
+      window.__state = { firstName: "", lastName: "", email: "", phone: "", workAuth: "", years: "", rate: "" };
+      function field(label, key, type) {
+        const wrapper = document.createElement("div");
+        const id = "dice-" + key;
+        wrapper.innerHTML = '<label for="' + id + '">' + label + "</label>";
+        const input = document.createElement("input");
+        input.id = id;
+        input.type = type || "text";
+        input.setAttribute("aria-required", "true");
+        // Controlled: the DOM value always comes from state; only an input event updates state.
+        input.addEventListener("input", (event) => {
+          window.__state[key] = event.target.value;
+        });
+        wrapper.append(input);
+        return wrapper;
+      }
+      setTimeout(() => {
+        const form = document.createElement("form");
+        form.id = "apply-form";
+        form.append(
+          field("First Name", "firstName"),
+          field("Last Name", "lastName"),
+          field("Email", "email", "email"),
+          field("Mobile Phone", "phone", "tel"),
+          field("Years of experience", "years", "number"),
+          field("Desired pay rate", "rate"),
+        );
+        const fieldset = document.createElement("fieldset");
+        fieldset.innerHTML =
+          "<legend>Are you legally authorized to work in the United States?</legend>" +
+          '<label><input type="radio" name="authorized" value="yes"> Yes</label>' +
+          '<label><input type="radio" name="authorized" value="no"> No</label>';
+        fieldset.querySelectorAll("input").forEach((radio) =>
+          radio.addEventListener("change", (event) => {
+            window.__state.workAuth = event.target.value;
+          }),
+        );
+        const upload = document.createElement("div");
+        upload.innerHTML = '<label for="resume-upload">Upload resume</label><input id="resume-upload" type="file" accept=".pdf,.doc,.docx">';
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.textContent = "Submit";
+        form.append(fieldset, upload, submit);
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          window.__submits += 1;
+        });
+        document.getElementById("app").replaceChildren(form);
+      }, 300);
+    </script>
+  </body>
+</html>

@@ -50,7 +50,9 @@ class UserMailbox(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     from_email: Mapped[str] = mapped_column(String(320))
     smtp_host: Mapped[str] = mapped_column(String(253))
     smtp_port: Mapped[int]
-    security: Mapped[MailboxSecurity] = mapped_column(_enum(MailboxSecurity, "mailbox_security", 10))
+    security: Mapped[MailboxSecurity] = mapped_column(
+        _enum(MailboxSecurity, "mailbox_security", 10)
+    )
     username: Mapped[str] = mapped_column(String(320))
     secret_encrypted: Mapped[bytes] = mapped_column(LargeBinary)
     # The last successful sign-in (a test or a send). Null until one succeeds.

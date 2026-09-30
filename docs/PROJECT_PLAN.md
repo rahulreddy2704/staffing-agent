@@ -200,6 +200,8 @@ apps/api/app/modules/
 ├── requirements/            # BS2 C2C classifier, dedupe, feed (extends jobs/)
 ├── preparation/             # BS4 tailored resume + verification checklist
 ├── submissions/             # BS5 apply, BS6 tracker
+├── mailboxes/               # BS5 recruiter's own outgoing mailbox (vendor emails)
+├── extension/               # BS5 Chrome extension tokens and API
 └── vendors/                 # vendor records and stats
 
 apps/extension/              # BS5 step 2: Chrome extension (Manifest V3, TypeScript)
@@ -250,7 +252,10 @@ Every table has `id (uuid)`, `agency_id`, `created_at`, `updated_at`.
 | `vendors` (new) | company, domain, contacts (jsonb), tier, response_rate, notes |
 | `tailored_resumes` (new) | candidate_id, job_id, base_resume_id, content (jsonb), diff (jsonb), file_url, status (`draft`, `approved`) |
 | `verifications` (new) | candidate_id, job_id, checks (jsonb: name, passed, detail), passed_all, overridden_by, override_reason |
-| `submissions` (new) | candidate_id, job_id, vendor_id, end_client, method, tailored_resume_id, rate_submitted, rtr_confirmed_at, status (`ready`, `applied`, `vendor_ack`, `interview`, `rejected`, `placed`, `withdrawn`), applied_by, applied_at |
+| `submissions` (new) | candidate_id, job_id, vendor_id, end_client, method, tailored_resume_id, rate_submitted, rtr_confirmed_at, status (`ready`, `applied`, `vendor_ack`, `interview`, `rejected`, `placed`, `withdrawn`), applied_by, applied_at, applied_via, status_changed_at |
+| `submission_emails` (new, BS5) | submission_id, sender_user_id, to, cc, subject, body, attachment, status (`queued`, `sent`, `failed`), message_id, error, sent_at |
+| `user_mailboxes` (new, BS5) | user_id, from_email, smtp_host, smtp_port, security, username, secret (encrypted), verified_at, last_error |
+| `extension_tokens` (new, BS5) | user_id, label, token_hash, expires_at, last_used_at, revoked_at |
 
 ---
 
@@ -267,9 +272,9 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | **BS0** | **Bench:** consultant bench fields | Bench | 1–2 days | **Next** |
 | **BS1** | **Bench:** requirement sources (email inbox + job boards) | Bench | 5–7 days | ✅ Built (live checks pending) |
 | **BS2** | **Bench:** C2C requirement finder | Bench | 4–5 days | ✅ Built |
-| **BS3** | **Bench:** bench matching + daily hotlist | Bench | 3–4 days | |
-| **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | |
-| **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | |
+| **BS3** | **Bench:** bench matching + daily hotlist | Bench | 3–4 days | API built (web pages and Done-when checks pending) |
+| **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | API built (web panel and the 20-resume check pending) |
+| **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | ✅ Built (BS3/BS4 hookups and live checks pending) |
 | **BS6** | **Bench:** submission tracker + bench dashboard | Bench | 3–4 days | |
 | C4 | Candidate outreach (SMS + email) | MVP | 4 days | |
 | C5 | AI pre-screen | MVP | 4–5 days | |
@@ -470,11 +475,11 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Done when**
 
-- [ ] Apply opens the correct source URL and downloads the tailored resume
-- [ ] Email apply sends from the recruiter's mailbox and logs the submission
-- [ ] "Applied?" confirmation moves the card to Applied and logs it
-- [ ] Applying twice to the same end client is blocked
-- [ ] (Extension) fills and attaches on Dice and one careers site in testing; no auto-submit path exists
+- [ ] Apply opens the correct source URL and downloads the tailored resume (the posting opens and the consultant's resume downloads; the tailored one comes through `submissions/prepared.py` once BS4 is merged)
+- [ ] Email apply sends from the recruiter's mailbox and logs the submission (tested end to end against a fake mail server; a live send waits on a mailbox app password)
+- [x] "Applied?" confirmation moves the card to Applied and logs it (on the requirement page's Submissions card; BS3's matches list reuses the same Apply sheet)
+- [x] Applying twice to the same end client is blocked (across vendors, on every path that sends; API and browser tests)
+- [x] (Extension) fills and attaches on Dice and one careers site in testing; no auto-submit path exists (Dice and Greenhouse fixture pages; a static scan and a runtime check for submits; live sites by hand)
 
 ---
 
@@ -488,7 +493,7 @@ Build **one component per Claude Code session**. Each component must pass its "D
 - Follow-up reminder when a vendor hasn't replied in 48 hours
 - Vendor stats: response rate, interviews per vendor
 - Bench dashboard:
-  - Consultants on bench, days on bench, estimated bench cost
+  - Consultants on bench, days on bench (no bench cost: left out on purpose)
   - Submissions per consultant per day and per recruiter per day
   - Requirements found per source per day, C2C share
   - Submission → interview → placement rates

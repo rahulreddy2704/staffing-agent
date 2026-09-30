@@ -174,10 +174,43 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
 - **Freshness** is `expires_at`, and `requirements.service.is_open()` is the one definition of
   a live requirement. See [ADR 009](decisions/009-requirement-finder.md).
 
+## Apply button (BS5)
+
+- **A submission is prepared, then confirmed.** Apply (`POST /jobs/{job}/candidates/{c}/apply`)
+  makes a "ready" submission. It works out where to apply (the requirement's apply method and
+  http(s) link), which resume to send and a vendor email draft built only from what's on file.
+  The submission becomes "applied" only when the profile really went out. That happens on one
+  of three paths: the recruiter confirms "Applied? Yes", the vendor email is sent, or the Chrome
+  extension reports the recruiter submitted.
+- **Rule 18 on every path that sends.** `submissions/duplicates.py` finds an earlier submission
+  that went out to the same end client (normalized, with placeholders ignored) or for the same
+  role (BS2's dedupe group). It runs under a row lock on the candidate, so two recruiters can't
+  both pass. BS4's checklist calls the same function.
+- **BS4 in one seam.** `submissions/prepared.py` is the only place that imports BS4
+  (`preparation.readiness`, `preparation.export`), and it imports lazily. Apply refuses a
+  consultant whose checks failed and weren't overridden, and sends BS4's approved tailored
+  resume. Without BS4, it sends the consultant's own resume.
+- **Email from the recruiter's mailbox.** Each recruiter connects an SMTP mailbox
+  (`mailboxes` module; `integrations/smtp_sender.py`). Saving it signs in first. The password is
+  encrypted like BS1's credentials. Sending is a Celery task: it re-checks everything under the
+  candidate lock, sends with the resume attached and a Message-ID made in advance, then marks
+  the submission applied in the same transaction. An unreachable server is retried with the
+  same Message-ID; anything else fails with a reason the recruiter can act on.
+- **The Chrome extension** (`apps/extension`, Manifest V3) fills Dice and Greenhouse forms with
+  a prepared submission and attaches the resume. It never submits (rule 15); tests scan for and
+  watch for any submit. It signs in with an `spx_` token that the portal's settings page hands
+  to it. The token is stored as a hash, looked up through `lookup_extension_token()`, accepted
+  only on `/extension/*`, and revocable. The extension calls the API through the portal's
+  origin. See [ADR 010](decisions/010-apply.md).
+- **Status moves** after "applied" go through `submissions.service.set_status()`, which BS6's
+  board uses. It logs `from`/`to` and stamps `status_changed_at`. Withdrawing is final. A
+  withdrawn submission still blocks its end client if it went out first.
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,
-`sendgrid` when configured. Invite emails are sent by a Celery task.
+`sendgrid` when configured. Invite emails are sent by a Celery task. Vendor emails (BS5) go
+through the recruiter's own mailbox instead (`integrations/smtp_sender.py`).
 
 ## Tests
 
@@ -189,3 +222,5 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   pipeline with real Claude calls and scores them against ground truth.
 - Frontend: typecheck and lint.
 - End to end: Playwright (`apps/web/tests/e2e`) against a running stack.
+- Chrome extension: Playwright (`apps/extension/tests`) loads the built extension against
+  fixture job sites and a mock API, plus a static scan for any submit code.

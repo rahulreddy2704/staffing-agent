@@ -12,42 +12,45 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.modules.candidates import normalize
 from app.modules.jobs.models import JobOrder
 from app.modules.submissions.models import Submission
 from app.modules.submissions.requirement import same_role_job_ids
 
 # Legal-form words that don't tell companies apart ("Acme Inc." is "Acme").
 _SUFFIXES = frozenset(
-    "inc incorporated llc llp lp ltd limited corp corporation co company plc na gmbh ag sa pvt"
-    " private".split()
-)
+    {
+        "inc", "incorporated", "llc", "llp", "lp", "ltd", "limited", "corp", "corporation",
+        "co", "company", "plc", "na", "gmbh", "ag", "sa", "pvt", "private",
+    }
+)  # fmt: skip
 # What vendors write when they won't name the client: not a name, so no key.
 _UNNAMED = frozenset(
-    (
-        "confidential|undisclosed|not disclosed|na|n a|none|tbd|unknown|client|end client"
-        "|direct client|our client|fortune 500 client"
-    ).split("|")
-)
+    {
+        "confidential", "undisclosed", "not disclosed", "na", "n a", "none", "tbd", "unknown",
+        "client", "end client", "direct client", "our client", "fortune 500 client",
+    }
+)  # fmt: skip
 _NON_WORD = re.compile(r"[^a-z0-9]+")
 
 
 def end_client_key(name: str | None) -> str | None:
-    """A normalized end client name: lowercase words, no punctuation, no "Inc"/"LLC".
+    """The end client's name in the form BS2 groups requirements by (normalize.company_key),
+    after dropping "The" and legal forms such as "N.A." or "LLP" that company_key keeps.
 
     None for a blank or placeholder name ("Confidential"), which can't identify a client.
     """
     if not name:
         return None
     # Dots go first, so "N.A." and "L.L.C." read as the words "na" and "llc".
-    words = _NON_WORD.sub(" ", name.lower().replace(".", "").replace("&", " and ")).split()
+    words = _NON_WORD.sub(" ", name.lower().replace(".", "")).split()
     if not words or " ".join(words) in _UNNAMED:
         return None
     if words[0] == "the" and len(words) > 1:
         words = words[1:]
     while len(words) > 1 and words[-1] in _SUFFIXES:
         words.pop()
-    key = " ".join(words)
-    return key[:200] or None
+    return normalize.company_key(" ".join(words))[:200] or None
 
 
 def find_duplicate(

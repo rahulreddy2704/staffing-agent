@@ -11,7 +11,7 @@ from app.modules.candidates.models import Candidate
 from app.modules.preparation import checks
 from app.modules.preparation.readiness import apply_readiness
 from app.modules.submissions.duplicates import end_client_key
-from app.modules.submissions.models import ApplyMethod, AppliedVia, Submission, SubmissionStatus
+from app.modules.submissions.models import AppliedVia, ApplyMethod, Submission, SubmissionStatus
 from tests.modules.preparation.helpers import (
     add_consultant,
     check,
@@ -124,7 +124,9 @@ def test_confirming_the_rtr_passes_its_check_and_withdrawing_it_fails_it(client,
     response = client.delete(f"{pair(job['id'], candidate_id)}/rtr", headers=owner.headers)
     assert response.status_code == 204
     assert check(verify(client, owner, job["id"], candidate_id), "rtr")["status"] == "failed"
-    logged = [r for r in activity_rows(admin_engine, owner.agency_id) if r["action"].startswith("rtr.")]
+    logged = [
+        r for r in activity_rows(admin_engine, owner.agency_id) if r["action"].startswith("rtr.")
+    ]
     assert [(r["action"], r["actor_user_id"]) for r in logged] == [
         ("rtr.confirmed", recruiter.user_id),
         ("rtr.withdrawn", owner.user_id),
@@ -165,7 +167,8 @@ def test_every_override_is_logged_with_user_and_reason(client, admin_engine):
 def test_an_override_carries_over_only_for_the_same_failure(client):
     account = signup(client)
     candidate_id = add_consultant(account)
-    job = java_requirement(client, account, pay_rate_max=55)
+    # $50 is below the consultant's $60 minimum even with the 10% leeway: the rate fails.
+    job = java_requirement(client, account, pay_rate_max=50)
     verification = open_panel(client, account, job["id"], candidate_id)["verification"]
     assert override(client, account, verification["id"]).status_code == 200
 
@@ -186,7 +189,7 @@ def test_an_override_carries_over_only_for_the_same_failure(client):
         db.commit()
     readiness = get_panel(client, account, job["id"], candidate_id)["readiness"]
     assert readiness["status"] == "failed"
-    assert readiness["blocking"] == ["rate: $80/hr minimum is above the job's $55/hr"]
+    assert readiness["blocking"] == ["rate: $80/hr minimum is above the job's $50/hr"]
 
 
 def test_only_the_latest_checklist_with_failures_can_be_overridden(client):

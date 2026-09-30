@@ -1,13 +1,8 @@
 """What the bench filters read from a consultant and from a job order. No I/O.
 
 ConsultantTerms come from the bench fields (BS0). RequirementTerms come from a job order:
-C2's fields (work_auth_allowed, c2c_allowed, rates, location), plus the fields BS2 adds to
-job_orders (kind, work_auth_blocked, tax_terms, third_party_ok, posted_at, expires_at).
-
-BS2's columns are read with getattr() defaults, so this module works before and after BS2's
-migration: until then every job is a client job order that never expires, with no blocked
-visas and unstated tax terms. Once BS2 is merged, replace the getattr() calls with plain
-attributes and use requirements/service.is_open() in open_condition().
+C2's fields (work_auth_allowed, c2c_allowed, rates, location), plus BS2's (kind,
+work_auth_blocked, tax_terms, third_party_ok, posted_at, expires_at).
 """
 
 import hashlib
@@ -17,14 +12,14 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.modules.candidates.models import Candidate, RateUnit, TaxTerm, WorkAuthorization
-from app.modules.jobs.models import JobOrder, JobStatus, RemoteType
+from app.modules.jobs.models import JobKind, JobOrder, JobStatus, RemoteType
 
-EXTERNAL_REQUIREMENT = "external_requirement"
-CLIENT_JOB_ORDER = "client_job_order"
+EXTERNAL_REQUIREMENT = JobKind.EXTERNAL_REQUIREMENT.value
+CLIENT_JOB_ORDER = JobKind.CLIENT_JOB_ORDER.value
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,13 +88,13 @@ class RequirementTerms:
     @classmethod
     def from_job(cls, job: JobOrder) -> "RequirementTerms":
         return cls(
-            kind=getattr(job, "kind", None) or CLIENT_JOB_ORDER,
+            kind=job.kind or CLIENT_JOB_ORDER,
             status=job.status,
             visa_allowed=frozenset(job.work_auth_allowed or []),
-            visa_blocked=frozenset(getattr(job, "work_auth_blocked", None) or []),
-            tax_terms=frozenset(getattr(job, "tax_terms", None) or []),
+            visa_blocked=frozenset(job.work_auth_blocked or []),
+            tax_terms=frozenset(job.tax_terms or []),
             c2c_allowed=job.c2c_allowed,
-            third_party_ok=getattr(job, "third_party_ok", None),
+            third_party_ok=job.third_party_ok,
             pay_ceiling=job.pay_rate_max,
             bill_rate=job.bill_rate,
             rate_unit=job.rate_unit,
@@ -107,7 +102,7 @@ class RequirementTerms:
             city=job.city,
             state=job.state,
             country=job.country,
-            expires_at=getattr(job, "expires_at", None),
+            expires_at=job.expires_at,
         )
 
     @property
@@ -133,30 +128,28 @@ class RequirementTerms:
 
 
 def is_requirement(job: JobOrder) -> bool:
-    return (getattr(job, "kind", None) or CLIENT_JOB_ORDER) == EXTERNAL_REQUIREMENT
+    return job.kind == EXTERNAL_REQUIREMENT
 
 
 def posted_at(job: JobOrder) -> datetime:
     """When the opening appeared: the posting date for a requirement, else when it arrived."""
-    return getattr(job, "posted_at", None) or job.received_at
+    return job.posted_at or job.received_at
 
 
 def is_open(job: JobOrder, now: datetime) -> bool:
     """open_condition() for one loaded job."""
-    expires = getattr(job, "expires_at", None)
-    return job.status is JobStatus.ACTIVE and (expires is None or expires > now)
+    return job.status is JobStatus.ACTIVE and (job.expires_at is None or job.expires_at > now)
 
 
 def open_condition(now: datetime) -> ColumnElement[bool]:
     """SQL: job orders a bench consultant can be put forward for today.
 
-    Active, and not past expires_at when the column exists (BS2). On-hold jobs are left out:
-    a hotlist is what to act on now."""
-    condition: ColumnElement[bool] = JobOrder.status == JobStatus.ACTIVE
-    expires = getattr(JobOrder, "expires_at", None)
-    if expires is not None:
-        condition = condition & or_(expires.is_(None), expires > now)
-    return condition
+    Active and not past expires_at. Narrower than requirements.service.is_open(), which
+    counts on-hold requirements as open: a hotlist is what to act on now."""
+    return and_(
+        JobOrder.status == JobStatus.ACTIVE,
+        or_(JobOrder.expires_at.is_(None), JobOrder.expires_at > now),
+    )
 
 
 def digest(values: dict[str, Any]) -> str:

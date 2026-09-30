@@ -17,6 +17,7 @@ from app.modules.candidates.models import CandidateResume, ResumeStatus
 from app.modules.integrations.file_storage import StoredFileNotFound, get_file_storage
 from app.modules.submissions.models import ResumeKind
 
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 ReadinessStatus = Literal["passed", "overridden", "failed", "not_verified"]
 # What applying accepts: every check passed, or the recruiter overrode the failures (logged).
 APPLY_OK = frozenset({"passed", "overridden"})
@@ -94,15 +95,24 @@ def resume_file(
     return ResumeFile(ResumeKind.BASE, resume.filename, resume.content_type, data)
 
 
+@dataclass(frozen=True, slots=True)
+class ResumeInfo:
+    kind: ResumeKind
+    # The consultant's own file name; BS4 names a tailored resume when it renders it.
+    filename: str | None
+    content_type: str
+
+
 def resume_summary(
     db: Session, *, candidate_id: uuid.UUID, tailored_resume_id: uuid.UUID | None
-) -> tuple[ResumeKind, str | None] | None:
-    """Which kind of file resume_file() would send, and the base resume's filename, without
-    reading anything from storage. None when there's nothing to send."""
+) -> ResumeInfo | None:
+    """Which file resume_file() would send, without reading it. None when there's none."""
     if tailored_resume_id is not None and _tailored_available():
-        return ResumeKind.TAILORED, None
+        return ResumeInfo(ResumeKind.TAILORED, None, DOCX)
     resume = base_resume(db, candidate_id)
-    return (ResumeKind.BASE, resume.filename) if resume is not None else None
+    if resume is None:
+        return None
+    return ResumeInfo(ResumeKind.BASE, resume.filename, resume.content_type)
 
 
 def _tailored_available() -> bool:

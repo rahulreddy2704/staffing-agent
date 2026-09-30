@@ -150,9 +150,7 @@ def test_testing_the_connection(client, providers):
         "ok": True,
         "message": f"Connected to INBOX: {len(vendor_emails.CASES)} messages.",
     }
-    client.patch(
-        f"{API}/sources/{source['id']}", json={"secret": "wrong"}, headers=owner.headers
-    )
+    client.patch(f"{API}/sources/{source['id']}", json={"secret": "wrong"}, headers=owner.headers)
     failed = client.post(f"{API}/sources/{source['id']}/test", headers=owner.headers).json()
     assert failed["ok"] is False and "rejected" in failed["message"]
 

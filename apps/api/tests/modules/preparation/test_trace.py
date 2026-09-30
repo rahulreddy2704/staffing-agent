@@ -14,8 +14,8 @@ VOCABULARY = ["Java", "Spring Boot", "Kafka", "AWS", "Docker"]
 @pytest.mark.parametrize(
     "rewrite",
     [
-        "Developed Java and Spring Boot payment microservices handling 2 million transactions a day.",
-        "Built payment microservices in Java and Spring Boot that handle 2 million daily transactions.",
+        "Developed Java and Spring Boot payment microservices handling 2 million transactions a day.",  # noqa: E501
+        "Built payment microservices in Java and Spring Boot that handle 2 million daily transactions.",  # noqa: E501
         "Handled 2 million transactions a day in payment microservices developed with Spring Boot.",
     ],
 )
@@ -27,8 +27,8 @@ def test_rewording_passes(rewrite):
     ("rewrite", "reason"),
     [
         # An invented skill the job asks for.
-        ("Developed payment microservices in Java, Spring Boot and Kafka for 2 million transactions.",
-         '"Kafka"'),
+        ("Developed payment microservices in Java, Spring Boot and Kafka for 2 million "
+         "transactions.", '"Kafka"'),
         # An invented tool the vocabulary doesn't know: caught as a name.
         ("Developed payment microservices in Java and Spring Boot on Kubernetes for 2 million "
          "transactions a day.", '"Kubernetes"'),

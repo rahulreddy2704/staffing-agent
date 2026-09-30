@@ -40,7 +40,9 @@ def test_a_bench_resume_splits_into_summary_roles_bullets_and_environment():
     first, second = base.roles
     assert (first.company, first.title) == ("First Harbor Bank", "Java Developer")
     assert [b.id for b in first.bullets] == ["r0b0", "r0b1", "r0b2"]
-    assert first.bullets[2].text == "Streamed account events to Kafka topics for downstream reporting."
+    assert (
+        first.bullets[2].text == "Streamed account events to Kafka topics for downstream reporting."
+    )
     assert first.environment is not None and first.environment.id == "r0env"
     assert "Kafka" in first.environment.text
     # "Responsibilities:" and the header lines (client, role, dates) aren't bullets.

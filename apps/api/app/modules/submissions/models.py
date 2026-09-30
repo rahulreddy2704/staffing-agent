@@ -20,11 +20,13 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.db import Base, Timestamps, UUIDPrimaryKey
 from app.core.tenancy import TenantScoped, same_agency_fk
 from app.modules.candidates.models import RateUnit
+from app.modules.jobs.models import ApplyMethod
 
 if TYPE_CHECKING:
     from app.modules.auth.models import User
     from app.modules.candidates.models import Candidate
     from app.modules.jobs.models import JobOrder
+    from app.modules.vendors.models import Vendor
 
 
 class SubmissionStatus(StrEnum):
@@ -36,15 +38,6 @@ class SubmissionStatus(StrEnum):
     REJECTED = "rejected"
     PLACED = "placed"
     WITHDRAWN = "withdrawn"
-
-
-class ApplyMethod(StrEnum):
-    """How the requirement takes applications (the same values as job_orders.apply_method)."""
-
-    EMAIL = "email"
-    PORTAL = "portal"
-    EASY_APPLY = "easy_apply"
-    UNKNOWN = "unknown"
 
 
 class AppliedVia(StrEnum):
@@ -106,6 +99,7 @@ class Submission(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         UniqueConstraint("agency_id", "id", name="uq_submissions_agency_id_id"),
         same_agency_fk("submissions", "candidate_id", "candidates"),
         same_agency_fk("submissions", "job_id", "job_orders"),
+        same_agency_fk("submissions", "vendor_id", "vendors"),
         same_agency_fk("submissions", "applied_by_user_id", "users"),
         same_agency_fk("submissions", "created_by_user_id", "users"),
         same_agency_fk("submissions", "rtr_confirmed_by_user_id", "users"),
@@ -131,6 +125,7 @@ class Submission(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
             postgresql_where=text("status <> 'withdrawn'"),
         ),
         Index("ix_submissions_agency_job", "agency_id", "job_id"),
+        Index("ix_submissions_agency_vendor", "agency_id", "vendor_id"),
         Index(
             "ix_submissions_agency_candidate_end_client",
             "agency_id",
@@ -143,9 +138,10 @@ class Submission(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
 
     candidate_id: Mapped[uuid.UUID]
     job_id: Mapped[uuid.UUID]
-    # Filled from the requirement (BS2). The foreign keys to vendors and tailored_resumes are
-    # added by the migration that follows BS2's and BS4's tables.
+    # The requirement's vendor (BS2), copied when applying.
     vendor_id: Mapped[uuid.UUID | None]
+    # BS4's approved tailored resume, when there is one. No foreign key yet: BS5's tests
+    # stand in for BS4 with a made-up id (test_apply.py); add it with a real one.
     tailored_resume_id: Mapped[uuid.UUID | None]
     # As shown to the recruiter; end_client_key is its normalized form for duplicate checks.
     end_client: Mapped[str | None] = mapped_column(String(200))
@@ -181,6 +177,11 @@ class Submission(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     job: Mapped["JobOrder"] = relationship(
         primaryjoin="Submission.job_id == JobOrder.id",
         foreign_keys="Submission.job_id",
+        lazy="raise",
+    )
+    vendor: Mapped["Vendor | None"] = relationship(
+        primaryjoin="Submission.vendor_id == Vendor.id",
+        foreign_keys="Submission.vendor_id",
         lazy="raise",
     )
     applied_by: Mapped["User | None"] = relationship(

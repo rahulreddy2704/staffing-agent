@@ -83,7 +83,10 @@ def test_too_many_requirements_are_capped():
 @pytest.mark.parametrize(
     "subject,title",
     [
-        ("Urgent Requirement: Java Developer - Dallas, TX (C2C)", "Java Developer - Dallas, TX (C2C)"),
+        (
+            "Urgent Requirement: Java Developer - Dallas, TX (C2C)",
+            "Java Developer - Dallas, TX (C2C)",
+        ),
         ("RE: FW: Need: Senior Python Developer | Remote", "Senior Python Developer | Remote"),
         ("[External] Req - Data Engineer", "Data Engineer"),
         ("Scrum Master, Austin TX", "Scrum Master, Austin TX"),

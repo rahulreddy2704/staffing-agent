@@ -163,7 +163,11 @@ def request_refresh(tenant: TenantContext) -> Batch:
 
 
 def _consultant(db: Session, candidate_id: uuid.UUID, *, lock: bool = False) -> Candidate:
-    stmt = select(Candidate).where(Candidate.id == candidate_id, Candidate.is_bench.is_(True))
+    stmt = (
+        select(Candidate)
+        .where(Candidate.id == candidate_id, Candidate.is_bench.is_(True))
+        .options(selectinload(Candidate.marketing_owner))
+    )
     candidate = db.scalar(stmt.with_for_update() if lock else stmt)
     if candidate is None:
         raise NotFoundError("Consultant not found on the bench.")

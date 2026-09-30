@@ -28,6 +28,7 @@ from app.modules.hotlists.terms import ConsultantTerms, RequirementTerms
 from app.modules.jobs.models import JobOrder
 from app.modules.matching.skills import CandidateSkills
 from app.modules.preparation.models import RtrConfirmation, RtrMethod
+from app.modules.submissions.duplicates import find_duplicate
 
 RESUME_MAX_AGE_DAYS = 60
 # Rule 18 blocks a repeat to the same end client at any time; set a number of days to limit it.
@@ -104,11 +105,7 @@ def rtr_of(db: Session, candidate_id: uuid.UUID, job_id: uuid.UUID) -> RtrConfir
 
 
 def _duplicate(db: Session, candidate: Candidate, job: JobOrder) -> CheckResult:
-    try:
-        from app.modules.submissions.duplicates import find_duplicate
-    except ImportError:  # BS5 not installed: nothing has been submitted through StaffPilot.
-        return CheckResult("duplicate", "unknown", "Submissions aren't tracked yet")
-    end_client = getattr(job, "end_client", None)
+    end_client = job.end_client
     previous = find_duplicate(
         db,
         candidate_id=candidate.id,

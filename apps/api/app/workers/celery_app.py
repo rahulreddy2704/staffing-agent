@@ -27,6 +27,7 @@ celery_app = Celery(
         "app.modules.preparation.tasks",
         "app.modules.requirements.tasks",
         "app.modules.sources.tasks",
+        "app.modules.submissions.tasks",
     ],
 )
 celery_app.conf.update(

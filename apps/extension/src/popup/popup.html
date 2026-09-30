@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>StaffPilot</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <h1>StaffPilot Apply Assistant</h1>
+      <p id="status" class="muted" role="status">Checking…</p>
+
+      <section id="connected" hidden>
+        <h2>Ready to apply</h2>
+        <ul id="prepared" aria-label="Prepared submissions"></ul>
+        <button id="disconnect" type="button">Disconnect</button>
+      </section>
+
+      <section id="disconnected" hidden>
+        <label for="portal">StaffPilot address</label>
+        <input id="portal" type="url" />
+        <button id="connect" type="button" class="primary">Connect</button>
+        <details>
+          <summary>Paste a token instead</summary>
+          <label for="token">Token from Settings → Chrome extension</label>
+          <input id="token" type="password" autocomplete="off" />
+          <button id="use-token" type="button">Use token</button>
+        </details>
+      </section>
+
+      <p id="error" class="error" role="alert"></p>
+      <p class="muted small">Fills forms on Dice and Greenhouse. You always click the site's Submit button yourself.</p>
+    </main>
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>
