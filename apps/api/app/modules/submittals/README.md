@@ -54,14 +54,18 @@ vendor-email sender and BS6's status tracking are reused. See
   details, pronouns, family status, age). No rate, visa or location.
 - **The agency owns the relationship.** The client-facing resume has no candidate email,
   phone or links; the presenter in its footer is the approver.
-- **Red flags stay inside.** The pre-screen's red flags and the candidate's rate ask are shown
-  to the approver, never put in the client email.
+- **Red flags stay inside.** The client reads an allowlist of positive screen facts
+  (`screening.client_highlights`); red flags, sponsorship needs, the rate ask and thin skills
+  are shown to the approver only.
+- **Approval is the only way out.** `mark_applied()` refuses a pending submittal unless the
+  approval sends it; approving and the send task re-check the candidate and job.
 
 ## Files
 
 - `service.py`: make, list, edit, approve, reject, status, settings.
 - `content.py`: the resume content and contact stripping.
 - `writeup.py`: the write-up; the AI fit lines and their grounding check.
+- `screening.py`: the latest completed pre-screen and its client-safe highlights.
 - `client_email.py`: the client email draft.
 - `export.py`: DOCX/PDF in BS4's template; the approved PDF for BS5's send task.
 - `agency_settings.py`: `agencies.settings["submittal"]`.

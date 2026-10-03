@@ -35,11 +35,9 @@ def facts(case: Case) -> Facts:
     """The case as the write-up sees it, with a completed screen to draw on."""
     screening = Screening(
         score=88,
-        summary=(
+        highlights=(
             "Interested; can start in about 2 weeks.",
-            "Rate: wants $70/hr; the job pays up to $75/hr.",
             f"Skills: solid on {', '.join(case.focus.must_have[:2])}.",
-            "Fit 88/100, 1 red flag; agreed to be represented.",
         ),
         red_flags=("Wants more than the job pays.",),
         completed_at=None,

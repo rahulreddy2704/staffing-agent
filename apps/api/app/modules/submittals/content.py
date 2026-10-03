@@ -4,7 +4,8 @@ BS4's approved tailored resume for this job when there is one (already traced li
 else the base resume reordered for the job with its wording unchanged (BS4's rules mode). It is
 only ever reformatted: nothing is added. The candidate's contact details are stripped from
 every line, because the agency owns the relationship: emails, phone numbers, links (LinkedIn,
-GitHub, portfolios) and the labels they leave behind ("Phone:").
+GitHub, portfolios, bare personal domains, @handles), ZIP codes, personal details (address,
+date of birth, marital status, nationality) and the labels they leave behind ("Phone:").
 """
 
 import copy
@@ -24,14 +25,33 @@ from app.modules.preparation.service import latest_tailored
 from app.modules.preparation.tailoring import JobFocus, tailor
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-_URL = re.compile(
-    r"(?:https?://|www\.)\S+|\b(?:[\w-]+\.)*(?:linkedin|github|gitlab)\.com\S*", re.IGNORECASE
+_SOCIAL = (
+    "linkedin|github|gitlab|twitter|x|medium|behance|dribbble|stackoverflow|facebook|instagram"
 )
+_URL = re.compile(rf"(?:https?://|www\.)\S+|\b(?:[\w-]+\.)*(?:{_SOCIAL})\.com\S*", re.IGNORECASE)
+# A bare personal domain ("ravikumar.dev", "jane-doe.me/work"). Lower case only, so "ASP.NET"
+# and "Node.js" stay.
+_DOMAIN = re.compile(
+    r"(?<![\w.@/-])[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*"
+    r"\.(?:com|net|org|io|dev|me|co|in|ai|app|info|page|site|tech|xyz|blog)\b(?:/\S*)?"
+)
+_HANDLE = re.compile(r"(?<![\w.])@[A-Za-z0-9_.]{2,}")
+# Personal details: the label and its value, up to the next separator.
+_PERSONAL = re.compile(
+    r"\b(?:(?:current |permanent |home |mailing )?address|date of birth|birth ?date"
+    r"|d\.?o\.?b\.?|marital status|nationality|gender|sex|religion|passport(?: no\.?| number)?"
+    r"|father'?s name|mother'?s name|spouse)\s*[:\-–]\s*[^|•·;]*",
+    re.IGNORECASE,
+)
+# A ZIP code after a state ("TX 75201-1234"): the state stays, the ZIP goes.
+_ZIP = re.compile(r"\b([A-Z]{2}),?\s+\d{5}(?:-\d{4})?\b")
 # A run of digits and phone punctuation; it's a phone number when it has 10 to 15 digits
-# (so "2019 - 2021" and "1,000,000" are left alone).
+# (so "2019 - 2021" and "1,000,000" are left alone). A longer run is searched for US numbers.
 _PHONE_RUN = re.compile(r"\+?\(?\d[\d\s().-]{8,}\d")
+_US_PHONE = re.compile(r"(?<!\d)(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}(?!\d)")
 _LABEL = re.compile(
-    r"\b(?:e-?mail|phone|mobile|cell|tel|contact|linkedin|github)\s*:\s*(?=$|[|,;·•])",
+    r"\b(?:e-?mail|phone|mobile|cell|tel|contact|linkedin|github|website|portfolio)\s*:\s*"
+    r"(?=$|[|,;·•])",
     re.IGNORECASE,
 )
 _LEFTOVER = re.compile(r"(?:\s*[|,;·•]\s*){2,}")
@@ -48,16 +68,21 @@ class ResumeContent:
 
 
 def _phone(match: re.Match[str]) -> str:
-    digits = sum(char.isdigit() for char in match.group(0))
-    return "" if 10 <= digits <= 15 else match.group(0)
+    run = match.group(0)
+    digits = sum(char.isdigit() for char in run)
+    return "" if 10 <= digits <= 15 else _US_PHONE.sub("", run)
 
 
 def strip_contact_text(text: str, known: tuple[str, ...] = ()) -> str:
-    """The line without emails, phone numbers, links or the candidate's own handles."""
+    """The line without contact details, links, personal details or the candidate's handles."""
     for value in known:
         text = re.sub(re.escape(value), "", text, flags=re.IGNORECASE)
     text = _EMAIL.sub("", text)
     text = _URL.sub("", text)
+    text = _DOMAIN.sub("", text)
+    text = _HANDLE.sub("", text)
+    text = _PERSONAL.sub("", text)
+    text = _ZIP.sub(r"\1", text)
     text = _PHONE_RUN.sub(_phone, text)
     text = _LABEL.sub("", text)
     text = _LEFTOVER.sub(" | ", text)

@@ -66,10 +66,8 @@ def test_twenty_submittal_packs_invent_nothing(llm: FakeLLM):
         report += [f"{case.key}: {p}" for p in resume_problems(case, resume)]
         kept += len(result.content["fit"])
         blocked += len(result.blocked)
-        # The approver sees the red flag; the client-facing highlights leave out the rate ask.
-        screening = result.content["screening"]
-        assert screening["red_flags"] == ["Wants more than the job pays."]
-        assert not any(line.startswith(("Rate:", "Fit ")) for line in screening["highlights"])
+        # The approver sees the red flag; the client email never does (test_queue.py).
+        assert result.content["screening"]["red_flags"] == ["Wants more than the job pays."]
 
     assert report == [], "\n".join(report)
     # Not a guard that refuses everything: honest lines got through, additions didn't.

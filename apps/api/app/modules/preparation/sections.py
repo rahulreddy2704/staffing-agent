@@ -52,6 +52,8 @@ _HEADINGS: dict[str, tuple[str, ...]] = {
         "contact", "contact information", "languages", "awards", "honors", "publications",
         "volunteer", "volunteering", "interests", "references", "additional information",
         "personal details", "achievements", "accomplishments", "training", "activities",
+        "personal information", "personal info", "personal data",
+        "declaration", "hobbies", "hobbies and interests", "passport details",
     ),
 }  # fmt: skip
 _HEADING_KIND = {name: kind for kind, names in _HEADINGS.items() for name in names}

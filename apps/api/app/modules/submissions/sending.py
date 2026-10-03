@@ -24,6 +24,7 @@ from app.modules.integrations.errors import (
     RequestRejectedError,
     ServiceUnavailableError,
 )
+from app.modules.jobs.models import JobOrder
 from app.modules.mailboxes.service import get_mailbox, smtp_config
 from app.modules.submissions import prepared, service
 from app.modules.submissions.duplicates import find_duplicate
@@ -188,8 +189,14 @@ def send_queued_email(agency_id: uuid.UUID, email_id: uuid.UUID, *, attempt: int
             return _fail(db, email, submission, "Your mailbox was disconnected.", attempt)
         try:
             config = smtp_config(mailbox)
-            if submission.status == SubmissionStatus.PENDING_APPROVAL:
-                # C6: only an approved pack goes out, with its client-ready resume.
+            submittal = submission.status == SubmissionStatus.PENDING_APPROVAL
+            if submittal:
+                # C6: only an approved pack goes out, with its client-ready resume, and only
+                # while the candidate and job can still be submitted.
+                job = db.get(JobOrder, submission.job_id)
+                if job is None:
+                    raise NotFoundError("Job not found.")
+                service.check_can_apply(candidate, job)
                 resume = prepared.submittal_file(db, submission.id)
             else:
                 resume = prepared.resume_file(
@@ -230,6 +237,11 @@ def send_queued_email(agency_id: uuid.UUID, email_id: uuid.UUID, *, attempt: int
         actor = Actor.user(email.sender_user_id)
         service.log(db, actor, submission, "submission.email_sent", to=email.to_email)
         service.mark_applied(
-            db, submission, actor=actor, user_id=email.sender_user_id, via=AppliedVia.EMAIL
+            db,
+            submission,
+            actor=actor,
+            user_id=email.sender_user_id,
+            via=AppliedVia.EMAIL,
+            approved_submittal=submittal,
         )
         db.commit()

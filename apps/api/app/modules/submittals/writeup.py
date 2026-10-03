@@ -4,7 +4,7 @@ availability, work authorization and the pre-screen's highlights.
 Everything but the "why this candidate fits" lines is read straight from the data: the skills
 table from the resume and skills list (matching's CandidateSkills), the rate the recruiter
 submits at, availability and work authorization from the pre-screen answers or the profile,
-and the screen's score and summary. Nothing is guessed: an unknown value is left out.
+and the screen's score and client-safe highlights. Nothing is guessed: an unknown value is left out.
 
 The fit lines are written by Claude (prompt `submittal_writeup`) from the job, the resume as
 numbered pieces and the screen's notes, each line scrubbed of the candidate's name, contact
@@ -46,9 +46,6 @@ MAX_FIT = 4
 MAX_LINE = 300
 MAX_EVIDENCE = 160
 SCREEN_SOURCE = "screen"
-# Pre-screen summary lines that stay inside the agency: the candidate's own rate ask, and the
-# score line (which counts red flags). The score is shown on its own.
-_INTERNAL_PREFIXES = ("Rate:", "Fit ")
 
 
 def _line(value: str) -> str:
@@ -68,18 +65,18 @@ class WriteupOutput(StructuredOutput):
 
 @dataclass(frozen=True)
 class Screening:
-    """A completed pre-screen (C5) for this candidate and job."""
+    """A completed pre-screen (C5) for this candidate and job.
+
+    `highlights` are client-safe lines built from the structured answers (service.py): only
+    positive facts, never the rate ask, sponsorship needs or thin skills. `red_flags` are for
+    the approver only."""
 
     score: int | None
-    summary: tuple[str, ...]
+    highlights: tuple[str, ...]
     red_flags: tuple[str, ...]
     completed_at: str | None
     start_weeks: float | None = None
     authorized: bool | None = None
-
-    @property
-    def highlights(self) -> list[str]:
-        return [line for line in self.summary if not line.startswith(_INTERNAL_PREFIXES)]
 
 
 @dataclass(frozen=True)
@@ -91,6 +88,8 @@ class Facts:
     work_auth: str | None = None
     screening: Screening | None = None
     name_tokens: tuple[str, ...] = ()
+    # The candidate's own emails, phones and profile link, stripped from any quoted line.
+    contacts: tuple[str, ...] = ()
 
 
 @dataclass
@@ -106,25 +105,41 @@ class Writeup:
 # --- Read from the data -----------------------------------------------------------------------
 
 
-def _evidence_line(text: str, skill: str) -> str | None:
-    needle = skill.lower()
-    for line in text.splitlines():
-        if needle in line.lower():
-            cleaned = strip_contact_text(line)
-            return cleaned[:MAX_EVIDENCE] if cleaned else None
+def _pieces(base: BaseResume) -> list[str]:
+    """The resume's summary points, bullets and projects: never its header (name, contact)."""
+    texts = [piece.text for piece in base.summary]
+    for role in base.roles:
+        texts += [bullet.text for bullet in role.bullets]
+        texts += [role.environment.text] if role.environment else []
+    for project in base.projects:
+        texts += [project.name or "", *(bullet.text for bullet in project.bullets)]
+    return [text for text in texts if text]
+
+
+def _evidence_line(pieces: list[str], skill: str, contacts: tuple[str, ...]) -> str | None:
+    """The first resume piece that shows the skill (matched as matching does, so "Java" isn't
+    "JavaScript"), with any contact details stripped."""
+    for text in pieces:
+        if CandidateSkills([], text).evidence(skill):
+            cleaned = strip_contact_text(text, contacts)
+            if cleaned:
+                return cleaned[:MAX_EVIDENCE]
     return None
 
 
-def skills_table(base: BaseResume, focus: JobFocus) -> list[dict[str, Any]]:
+def skills_table(
+    base: BaseResume, focus: JobFocus, contacts: tuple[str, ...] = ()
+) -> list[dict[str, Any]]:
     """Each required skill, and where the resume or skills list shows it (if it does)."""
     found = CandidateSkills(list(base.skills), base.text)
+    pieces = _pieces(base)
     rows = []
     for item in found.coverage(list(focus.must_have), list(focus.nice_to_have)):
         evidence = None
         if item.evidence == "skills":
             evidence = "Listed in skills"
         elif item.evidence == "resume":
-            evidence = _evidence_line(base.text, item.skill) or "On the resume"
+            evidence = _evidence_line(pieces, item.skill, contacts) or "On the resume"
         rows.append(
             {"skill": item.skill, "kind": item.kind, "found": item.found, "evidence": evidence}
         )
@@ -157,7 +172,7 @@ def screening(facts: Facts) -> dict[str, Any] | None:
         return None
     return {
         "score": screen.score,
-        "highlights": screen.highlights,
+        "highlights": list(screen.highlights),
         # Shown to the approver, never sent to the client.
         "red_flags": list(screen.red_flags),
         "completed_at": screen.completed_at,
@@ -265,7 +280,7 @@ def accept(
 
 
 def build(facts: Facts, *, use_ai: bool = True) -> Writeup:
-    table = skills_table(facts.base, facts.focus)
+    table = skills_table(facts.base, facts.focus, facts.contacts)
     content = {
         "fit": rules_fit(facts, table),
         "skills": table,

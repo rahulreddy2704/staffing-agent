@@ -21,6 +21,15 @@ A pack waits in `pending_approval` until an owner, an admin or the job's own rec
 approves it. Approving either queues the client email (from the approver's mailbox, BS5's
 sender, which marks it sent when the email is out) or marks it sent for a portal/VMS upload.
 Any edit clears the approval; rejecting withdraws it, so it never counts as a duplicate.
+- `mark_applied()` refuses a `pending_approval` submission unless the caller is the approval
+  itself (the download approval, or the send task of an approved email), so BS5's "Applied?
+  Yes" and the Chrome extension can't send one.
+- Approving, and the send task right before the email goes, check the candidate and job
+  again (BS5's `check_can_apply`): not do-not-use or placed, job still active and not expired.
+- No right-to-represent gate. BS4's RTR record and readiness checks belong to C2C
+  requirements, where several vendors can submit the same consultant. A client job order is
+  the agency's own: the candidate replied to its outreach, and the C5 screen asks for the
+  right to represent; a refusal shows the approver a red flag, and the approver decides.
 
 ### The duplicate guard is rule 18 with a window
 
@@ -40,7 +49,13 @@ checks the same look-back. BS5's own submissions keep the unlimited look-back.
   pieces and screen highlights (no name, contact details or protected attributes), cites a
   source for each line, and every line goes through BS4's `trace.check()`. A recruiter's new
   wording is traced against the whole resume. Without a key, the lines come from the data.
-- Pre-screen red flags and the candidate's own rate ask stay inside the agency.
+- The client reads only an allowlist of positive screen facts, built from the answers:
+  interest and start date, work authorization, no sponsorship needed, fine with the location,
+  and skills rated "solid" or "some". Red flags, sponsorship needs, the rate ask and thin
+  skills stay with the approver (who can still write them into the editable email).
+- Contact stripping also covers bare personal domains, @handles, ZIP codes and labelled
+  personal details (address, date of birth, nationality, marital status); "Personal
+  Information" and "Declaration" sections are never read as role bullets.
 
 ### Time to submit is stored when it goes out
 

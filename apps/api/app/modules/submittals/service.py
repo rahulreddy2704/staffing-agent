@@ -24,7 +24,6 @@ from app.modules.candidates.models import Candidate, RateUnit
 from app.modules.clients.models import Client
 from app.modules.jobs.models import ApplyMethod, JobKind, JobOrder
 from app.modules.preparation.tailoring import JobFocus
-from app.modules.prescreen.models import Prescreen, PrescreenStatus
 from app.modules.submissions import sending
 from app.modules.submissions import service as submissions
 from app.modules.submissions.duplicates import end_client_key, find_duplicate
@@ -38,8 +37,8 @@ from app.modules.submissions.models import (
     SubmissionStatus,
 )
 from app.modules.submissions.schemas import EmailSendIn
-from app.modules.submittals import agency_settings, writeup
-from app.modules.submittals.content import resume_content
+from app.modules.submittals import agency_settings, screening, writeup
+from app.modules.submittals.content import known_contacts, resume_content
 from app.modules.submittals.export import pack_of
 from app.modules.submittals.models import Delivery, SubmittalPack
 from app.modules.submittals.schemas import (
@@ -160,39 +159,6 @@ def packs_for(db: Session, submission_ids: list[uuid.UUID]) -> dict[uuid.UUID, S
 # --- Making the pack ------------------------------------------------------------------------
 
 
-def latest_screen(db: Session, candidate_id: uuid.UUID, job_id: uuid.UUID) -> Prescreen | None:
-    return db.scalar(
-        select(Prescreen)
-        .where(
-            Prescreen.candidate_id == candidate_id,
-            Prescreen.job_id == job_id,
-            Prescreen.status == PrescreenStatus.COMPLETED,
-        )
-        .order_by(Prescreen.completed_at.desc().nulls_last(), Prescreen.id)
-        .limit(1)
-    )
-
-
-def _answer(screen: Prescreen, key: str) -> object:
-    answer = (screen.answers or {}).get(key)
-    return answer.get("value") if isinstance(answer, dict) else None
-
-
-def screening_of(screen: Prescreen | None) -> writeup.Screening | None:
-    if screen is None:
-        return None
-    weeks = _answer(screen, "availability")
-    authorized = _answer(screen, "work_auth")
-    return writeup.Screening(
-        score=screen.fit_score,
-        summary=tuple(screen.summary or []),
-        red_flags=tuple(screen.red_flags or []),
-        completed_at=screen.completed_at.isoformat() if screen.completed_at else None,
-        start_weeks=float(weeks) if isinstance(weeks, int | float) else None,
-        authorized=authorized if isinstance(authorized, bool) else None,
-    )
-
-
 def build_pack(
     db: Session, candidate: Candidate, job: JobOrder, submission: Submission
 ) -> tuple[SubmittalPack, int]:
@@ -205,8 +171,9 @@ def build_pack(
         rate=rate_text(submission.rate_submitted, submission.rate_unit),
         availability=candidate.availability,
         work_auth=work_auth_label(candidate.work_authorization),
-        screening=screening_of(latest_screen(db, candidate.id, job.id)),
+        screening=screening.of(screening.latest(db, candidate.id, job.id)),
         name_tokens=(candidate.full_name,),
+        contacts=known_contacts(candidate),
     )
     built = writeup.build(facts)
     elapsed = int((time.perf_counter() - started) * 1000)
@@ -360,7 +327,7 @@ def edit(tenant: TenantContext, submission_id: uuid.UUID, data: SubmittalEditIn)
         facts = writeup.Facts(
             base=resume_content(db, candidate, job).base,
             focus=JobFocus.from_job(job),
-            screening=screening_of(latest_screen(db, candidate.id, job.id)),
+            screening=screening.of(screening.latest(db, candidate.id, job.id)),
         )
         content["fit"] = _fit_lines(facts, list(content.get("fit") or []), data.fit)
     for name in ("rate", "availability", "work_auth"):
@@ -393,6 +360,10 @@ def approve(tenant: TenantContext, submission_id: uuid.UUID, data: ApproveIn) ->
     submission, pack = _locked_pack(db, submission_id)
     _approver(tenant, submission)
     _editable(db, submission)
+    # The candidate or job may have changed while the pack waited (do not use, placed, closed).
+    candidate, job = db.get(Candidate, submission.candidate_id), db.get(JobOrder, submission.job_id)
+    assert candidate is not None and job is not None
+    submissions.check_can_apply(candidate, job)
     pack.approved_at, pack.approved_by_user_id, pack.delivery = (
         _now(),
         tenant.user_id,
@@ -406,7 +377,12 @@ def approve(tenant: TenantContext, submission_id: uuid.UUID, data: ApproveIn) ->
         sending.queue_email(tenant, submission.id, email, approved_submittal=True)
     else:
         submissions.mark_applied(
-            db, submission, actor=tenant.actor, user_id=tenant.user_id, via=AppliedVia.PORTAL
+            db,
+            submission,
+            actor=tenant.actor,
+            user_id=tenant.user_id,
+            via=AppliedVia.PORTAL,
+            approved_submittal=True,
         )
         db.commit()
     return submissions.get(db, submission_id)

@@ -253,9 +253,14 @@ def mark_applied(
     user_id: uuid.UUID,
     via: AppliedVia,
     note: str | None = None,
+    approved_submittal: bool = False,
 ) -> bool:
-    """The profile went out: ready (or an approved C6 submittal) -> applied, after checking
-    rule 18 under the candidate lock. Stops the time-to-submit clock.
+    """The profile went out: ready -> applied, after checking rule 18 under the candidate lock.
+    Stops the time-to-submit clock.
+
+    A C6 submittal (pending_approval) goes out only through its approval: submittals.approve
+    and the send task of an approved email pass `approved_submittal`; every other path (the
+    portal's "Applied? Yes", the Chrome extension) is refused.
 
     Returns False if it was already applied (a repeated confirmation). The caller commits.
     """
@@ -265,6 +270,8 @@ def mark_applied(
         return False
     if submission.status not in UNSENT_STATUSES:
         raise DomainError("This submission was withdrawn. Apply again to start a new one.")
+    if submission.status == SubmissionStatus.PENDING_APPROVAL and not approved_submittal:
+        raise DomainError("This submittal needs approval before it's sent.")
     previous = SubmissionStatus(submission.status)
     duplicate = find_duplicate(
         db,
@@ -434,8 +441,6 @@ def confirm_applied(
     """ "Applied? Yes": the recruiter applied on the site (or as the vendor asked)."""
     db = tenant.db
     submission = _locked(db, submission_id)
-    if submission.status == SubmissionStatus.PENDING_APPROVAL:
-        raise DomainError("This submittal needs approval before it's sent.")
     if mark_applied(
         db, submission, actor=tenant.actor, user_id=tenant.user_id, via=AppliedVia.PORTAL, note=note
     ):
