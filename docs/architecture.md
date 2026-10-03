@@ -174,6 +174,43 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
 - **Freshness** is `expires_at`, and `requirements.service.is_open()` is the one definition of
   a live requirement. See [ADR 009](decisions/009-requirement-finder.md).
 
+## Bench matching and hotlists (BS3)
+
+- **Requirement -> consultants.** An external requirement goes through C3's run, but its pool
+  is the marketable bench (`matching/bench.py`: on the bench, status on bench or marketing,
+  candidate active), filtered in Python and scored in full, with no retrieval cut-off. A
+  requirement's run is queued when its posting has been read (or couldn't be:
+  `requirements.service.match_bench()`), and again on demand.
+- **Consultant -> requirements.** A hotlist ranks every open job order for one consultant
+  (`hotlists/`): the same rules score, then the AI reranks the top 20 in parallel and the top
+  15 are listed. Batches are queued every morning at 11:00 UTC, two minutes after any job's
+  match run (debounced per agency), and on a refresh. One task ranks a batch: it loads the open
+  jobs once, ranks each consultant in Python, sends the AI calls in parallel outside any
+  transaction, and saves each list in its own transaction.
+- **One set of filters.** `hotlists/fit.py` holds the bench hard filters (visa and tax terms
+  under rule 17, rate, location, still open). Both directions and BS4's checklist use it, so they
+  never disagree. A consultant already sent to the requirement's end client or role (rule 18,
+  `submissions.duplicates.sent_by_candidate`) is left out too; one applied to this very
+  requirement stays, with the match marked `applied`.
+- **Decisions stick.** A refresh updates scores, never a recruiter's decision; a rejected job
+  doesn't come back. See [ADR 011](decisions/011-hotlists.md).
+
+## Prepare and verify (BS4)
+
+- **The panel opens Apply.** Step 1 of the Apply sheet calls `POST .../preparation`, which
+  records a verification and starts tailoring (a Celery task) when there's none. BS5's Apply
+  refuses until the latest checks pass or a recruiter overrides the failures with a reason.
+- **The checklist** (`preparation/checks.py`) runs nine checks with a reason each: the bench
+  filters, rule 18 (`find_duplicate`), resume freshness, consent (RTR) and must-have skills.
+  An override covers exactly the failures it saw; a new or changed failure blocks again.
+- **Tailoring never invents** (rule 14). The base resume is split into numbered pieces
+  (`sections.py`). The AI may reword a piece or write summary sentences that cite pieces, and
+  every line goes through `trace.py`: a skill, employer, date, number, certification or claim
+  the cited pieces don't have is refused, listed under "Left out", and the original stays.
+  Recruiter edits go through the same check. Without the AI, the resume is only reordered.
+- **What goes out.** The newest approved tailored resume (DOCX) is attached by BS5; without
+  one, the consultant's own resume is. See [ADR 012](decisions/012-prepare-verify.md).
+
 ## Apply button (BS5)
 
 - **A submission is prepared, then confirmed.** Apply (`POST /jobs/{job}/candidates/{c}/apply`)

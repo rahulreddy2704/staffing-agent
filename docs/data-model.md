@@ -432,6 +432,96 @@ Actions logged in BS2:
   `requirement.ungrouped` (`group_id`, `others_group_id`)
 - vendors: `vendor.created` (`company`, `domain`), `vendor.updated` (`fields`)
 
+## BS3: Bench matching and hotlists
+
+### matches (new status)
+`status` gains `applied` (migration 0012): BS5 sets it when the consultant's submission for that
+requirement goes out, and a match run marks it for anyone already sent there. It can't be
+changed from the Matches tab (409); the submission is followed up in Submissions instead.
+
+### hotlist_runs
+One ranking of the open job orders for one bench consultant. Runs requested together (the
+morning run, a refresh, new jobs) share a `batch_id` and are ranked by one task.
+
+| Column | Type | Notes |
+|---|---|---|
+| candidate_id | uuid | same-agency FK -> candidates |
+| batch_id | uuid | the runs ranked together |
+| status | varchar(20) | `queued`, `completed`, `failed` |
+| trigger | varchar(20) | `schedule` (11:00 UTC), `new_job`, `manual` |
+| requested_by_user_id | uuid | null when the system started it |
+| started_at | timestamptz | |
+| inputs_sha256 | varchar(64) | the consultant's profile and bench terms; a later edit makes the list stale |
+| ranker, prompt_id, model | varchar | `ai` or `rules` |
+| used_embeddings | bool | |
+| jobs_total, eligible_count, ranked_count | int | open jobs, those passing the filters, those listed |
+| excluded | jsonb | per filter: `decided`, `submitted`, `visa`, `tax_terms`, `rate`, `location`, `open` |
+| timings | jsonb | ms per stage |
+| warning, error | varchar | |
+| completed_at | timestamptz | |
+
+Indexes: `(agency_id, candidate_id, created_at)`, `(agency_id, batch_id)` and a partial index on
+queued runs. `lookup_bench_agencies()` (SECURITY DEFINER) lists the agencies with a consultant
+being marketed, for the morning run.
+
+### hotlist_items
+A job on a consultant's hotlist and the recruiter's decision about it. A refresh updates the
+score and rank, never the decision.
+
+| Column | Type | Notes |
+|---|---|---|
+| candidate_id, job_id | uuid | same-agency FKs; `UNIQUE (candidate_id, job_id)` |
+| run_id | uuid | the latest run that listed it |
+| score, rules_score | int | 0-100 |
+| rank | int | 1 = best; null once a decided item drops off the list |
+| scored_by | varchar(10) | `ai` or `rules` |
+| similarity | float | cosine similarity, when both have vectors |
+| reasons, skill_coverage | jsonb | as on `matches` |
+| flags | text[] | what to confirm (unknown visa, tax terms, location; relocation) |
+| assessed_sha256 | varchar(64) | what the AI read; unchanged pairs aren't sent again |
+| first_ranked_at | timestamptz | |
+| status | varchar(20) | `new`, `shortlisted`, `rejected` (needs a reason, CHECK) |
+| rejection_reason, rejection_note | varchar | as on `matches` |
+| decided_by_user_id, decided_at | uuid, timestamptz | |
+
+Undecided items that drop off a list are deleted; a rejected job never comes back.
+
+## BS4: Prepare and verify
+
+### tailored_resumes
+A consultant's resume tailored for one requirement. It only rewords, reorders and emphasizes;
+every change traces to `base_resume_id`.
+
+| Column | Type | Notes |
+|---|---|---|
+| candidate_id, job_id | uuid | same-agency FKs |
+| base_resume_id | uuid | same-agency FK -> candidate_resumes: the version it traces to |
+| status | varchar(20) | `generating`, `draft`, `approved`, `failed` (`approved` needs `approved_at`) |
+| mode | varchar(10) | `ai` (reworded, each line traced) or `rules` (reordered only) |
+| content | jsonb | header, summary, skills, experience, projects, education, certifications, hidden |
+| diff | jsonb | the side-by-side changes against the base |
+| blocked | jsonb | lines refused because they didn't trace, with the reason |
+| warning, error, prompt_id, model | varchar | |
+| created_by_user_id, edited_at | uuid, timestamptz | |
+| approved_by_user_id, approved_at | uuid, timestamptz | an approved resume can't change |
+
+### verifications
+One run of the checklist for a consultant and requirement.
+
+| Column | Type | Notes |
+|---|---|---|
+| candidate_id, job_id | uuid | same-agency FKs |
+| checks | jsonb | `[{name, label, status: passed/failed/unknown, detail}]`, in panel order |
+| passed_all | bool | |
+| created_by_user_id | uuid | |
+| overridden_by_user_id, override_reason, overridden_at | uuid, varchar(500), timestamptz | |
+| overridden_checks | text[] | the failures accepted (`"rate: <detail>"`); a re-check keeps only identical ones |
+
+### rtr_confirmations
+The consultant's consent and right to represent for one requirement:
+`UNIQUE (candidate_id, job_id)`; `method` is `email`, `phone`, `text`, `signed_document` or
+`other`; with `note`, `confirmed_by_user_id` and `confirmed_at`.
+
 ## BS5: Apply button
 
 ### submissions
@@ -443,7 +533,7 @@ clicks Apply, and goes to "applied" when the profile actually went out. BS6 trac
 | candidate_id | uuid | same-agency FK -> candidates |
 | job_id | uuid | same-agency FK -> job_orders (the requirement) |
 | vendor_id | uuid | same-agency FK -> vendors; copied from the requirement |
-| tailored_resume_id | uuid | BS4's approved tailored resume; its FK is added with BS4's table |
+| tailored_resume_id | uuid | BS4's approved tailored resume (no FK yet: BS5's tests fake it) |
 | end_client | varchar(200) | as the recruiter confirmed it (defaults to the requirement's) |
 | end_client_key | varchar(200) | normalized, for rule 18; null for placeholders ("Confidential") |
 | method | varchar(20) | `email`, `portal`, `easy_apply`, `unknown` |

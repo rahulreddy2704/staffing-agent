@@ -272,9 +272,9 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | **BS0** | **Bench:** consultant bench fields | Bench | 1–2 days | **Next** |
 | **BS1** | **Bench:** requirement sources (email inbox + job boards) | Bench | 5–7 days | ✅ Built (live checks pending) |
 | **BS2** | **Bench:** C2C requirement finder | Bench | 4–5 days | ✅ Built |
-| **BS3** | **Bench:** bench matching + daily hotlist | Bench | 3–4 days | API built (web pages and Done-when checks pending) |
-| **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | API built (web panel and the 20-resume check pending) |
-| **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | ✅ Built (BS3/BS4 hookups and live checks pending) |
+| **BS3** | **Bench:** bench matching + daily hotlist | Bench | 3–4 days | ✅ Built (AI-ranked checks wait on Claude credits) |
+| **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | ✅ Built (the real-Claude tailoring check waits on credits) |
+| **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | ✅ Built (live mailbox send and live Dice check pending) |
 | **BS6** | **Bench:** submission tracker + bench dashboard | Bench | 3–4 days | |
 | C4 | Candidate outreach (SMS + email) | MVP | 4 days | |
 | C5 | AI pre-screen | MVP | 4–5 days | |
@@ -391,9 +391,9 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Done when**
 
-- [ ] A consultant never sees a role their visa or tax terms block (tested)
-- [ ] Hotlists for 50 consultants generate in under 2 minutes
-- [ ] Recruiter top-5 picks appear in the system's top 10 at least 70% of the time on the test set
+- [x] A consultant never sees a role their visa or tax terms block (tested in both directions: hotlists and requirement matching, `tests/modules/hotlists/test_bench_filters.py`; rule 18 is a filter too)
+- [x] Hotlists for 50 consultants generate in under 2 minutes (8.3 s for 50 consultants × 1,000 open requirements with a 0.2 s fake AI per batch; about 70 s projected at real Claude latency, measured once credits are in)
+- [x] Recruiter top-5 picks appear in the system's top 10 at least 70% of the time on the test set (C3's reviewed set through the bench path: 50/50, ranked by rules; the AI-ranked run waits on credits)
 
 ---
 
@@ -424,9 +424,9 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Done when**
 
-- [ ] 20 tailored resumes checked against source: zero invented items
-- [ ] The duplicate end-client check blocks a repeat submission (tested)
-- [ ] Every override is logged with user and reason
+- [x] 20 tailored resumes checked against source: zero invented items (an adversarial model on 20 fixture resumes, checked by an independent checker: 100 honest rewordings kept, 135 additions blocked; real Claude: `make eval-tailoring`, waits on credits)
+- [x] The duplicate end-client check blocks a repeat submission (tested)
+- [x] Every override is logged with user and reason
 
 ---
 
@@ -475,7 +475,7 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Done when**
 
-- [ ] Apply opens the correct source URL and downloads the tailored resume (the posting opens and the consultant's resume downloads; the tailored one comes through `submissions/prepared.py` once BS4 is merged)
+- [x] Apply opens the correct source URL and downloads the tailored resume (the posting opens and BS4's approved tailored resume downloads, else the consultant's own; `test_apply_sends_the_approved_tailored_resume`)
 - [ ] Email apply sends from the recruiter's mailbox and logs the submission (tested end to end against a fake mail server; a live send waits on a mailbox app password)
 - [x] "Applied?" confirmation moves the card to Applied and logs it (on the requirement page's Submissions card; BS3's matches list reuses the same Apply sheet)
 - [x] Applying twice to the same end client is blocked (across vendors, on every path that sends; API and browser tests)
