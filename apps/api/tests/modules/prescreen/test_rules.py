@@ -170,3 +170,63 @@ def test_a_knocked_out_screen_scores_low_and_says_why():
     assert flags == ["Wants $120/hr, well above the job's max of $70/hr."]
     assert lines[3] == "Skills: not reached."
     assert lines[4] == "Closed early: rate well above the job's max. Fit 30/100, 1 red flag."
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # Audit M2: a trailing k covers the whole range; the amount next to the pay unit wins
+        # over durations and other numbers; a month is converted; ambiguity reads as unclear.
+        ("50-60k", {"amount": 50_000.0, "unit": "year"}),
+        ("65 an hour, 5 years experience", {"amount": 65.0, "unit": "hour"}),
+        ("2 weeks notice, 80/hr", {"amount": 80.0, "unit": "hour"}),
+        ("8000 a month", {"amount": 96_000.0, "unit": "year"}),
+        ("65 hourly", {"amount": 65.0, "unit": "hour"}),
+        ("60 or 70", None),
+        ("around 700", None),
+    ],
+)
+def test_rate_reads_the_amount_next_to_the_pay_unit(text, expected):
+    assert answers.rate(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("kind", "text", "expected"),
+    [
+        # Audit M3: only a clear reading of these answers can knock out.
+        ("sponsorship", "I can work without sponsorship", False),
+        ("sponsorship", "I am authorized to work in the US", None),
+        ("sponsorship", "I won't need any sponsorship", False),
+        ("sponsorship", "I will need sponsorship", True),
+        ("work_auth", "I will need sponsorship", None),
+        ("work_auth", "No, I am a citizen", None),
+        ("work_auth", "I am authorized to work in the US", True),
+        ("work_auth", "I'm not a citizen", None),
+        ("work_auth", "No idea really, I would have to check with my lawyer first", None),
+        ("work_auth", "I can't say", None),
+    ],
+)
+def test_knockout_answers_are_read_strictly(kind, text, expected):
+    reading = answers.read({"key": kind, "kind": kind, "text": "?"}, text, can_follow_up=False)
+    assert reading.value is expected
+    settings = PrescreenSettings(knockout_sponsorship=True)
+    if expected is None:  # unclear never knocks out
+        assert results.knockouts(_settled(**{kind: reading.value}), HOURLY, settings) == []
+
+
+def test_a_declined_candidate_scores_nothing():
+    # Audit L2: no points for location or skills that were never asked.
+    declined = _settled(interest=False)
+    assert results.score(QUESTIONS, declined, HOURLY, 15) == 0
+    no_skills = [q for q in QUESTIONS if q["kind"] != "skill"]
+    assert results.score(no_skills, declined, HOURLY, 15) == 0
+
+
+def test_solid_skill_answers_must_name_the_skill():
+    # Audit L3: filler words can't earn "solid".
+    skill = {"key": "skill_1", "kind": "skill", "text": "?", "skill": "Kubernetes"}
+    filler = "Lots of years, very experienced, built many big systems at scale for 10 years"
+    assert answers.read(skill, filler, can_follow_up=False).rating == 2
+    named = "10 years running Kubernetes clusters for big systems at scale"
+    assert answers.read(skill, named, can_follow_up=False).rating == 3
+    assert answers.capped(3, "Spring Boot", "Built springboot services for 5 years") == 3

@@ -10,6 +10,7 @@
   one finished.
 """
 
+import logging
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -29,6 +30,8 @@ from app.modules.outreach import compliance, rendering, sending
 from app.modules.outreach.models import Channel, MessageKind, OutreachMessage, OutreachThread
 from app.modules.prescreen import agency_settings, chat, script
 from app.modules.prescreen.models import CLOSED_FOR_GOOD, Prescreen, PrescreenStatus
+
+logger = logging.getLogger(__name__)
 
 OPEN_JOB = (JobStatus.ACTIVE, JobStatus.ON_HOLD)
 
@@ -161,7 +164,26 @@ def _queue_link(
 
 
 def send_link(agency_id: uuid.UUID, prescreen_id: uuid.UUID) -> None:
-    """Celery task body."""
+    """Celery task body. If it fails, the screen is cancelled, so the candidate's next
+    "interested" reply starts a new one instead of waiting out the link's days."""
+    try:
+        _send_link(agency_id, prescreen_id)
+    except Exception:
+        logger.exception("pre-screen link %s failed", prescreen_id)
+        with tenant_session(agency_id) as db:
+            screen = db.scalar(
+                select(Prescreen).where(Prescreen.id == prescreen_id).with_for_update()
+            )
+            if screen is None or screen.status is not PrescreenStatus.ACTIVE:
+                return
+            if screen.link_message_id is not None:
+                return  # the link is out; the screen works
+            screen.status, screen.block_reason = PrescreenStatus.CANCELLED, "error"
+            chat.log_event(db, screen, "link_failed")
+            db.commit()
+
+
+def _send_link(agency_id: uuid.UUID, prescreen_id: uuid.UUID) -> None:
     with tenant_session(agency_id) as db:
         screen = db.get(Prescreen, prescreen_id)
         if screen is None or screen.status is not PrescreenStatus.ACTIVE or screen.questions:

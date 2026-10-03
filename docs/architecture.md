@@ -305,7 +305,8 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   limits and quiet hours apply as for any message; a blocked link cancels the screen.
 - **Public chat.** `/s/<token>` (web, outside the auth proxy) calls `/screens/<token>` (API,
   no session). The 128-bit token is found through the `lookup_prescreen_link` SECURITY
-  DEFINER function; answers are capped at 1,000 characters, 20 a minute and 60 a screen.
+  DEFINER function; answers are capped at 1,000 characters, 20 a minute and 60 a screen, and handled one at a
+  time under the screen's row lock (NOWAIT), so parallel posts get a 409 before any AI call.
 - **Rules decide, the AI reviews.** Yes/no answers, the rate and the start date are read by
   rules, and knockouts (rate far above the max, no work authorization) are rules on those
   answers. The AI only rates skill answers and words follow-ups; it reads the scrubbed answer

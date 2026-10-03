@@ -753,7 +753,7 @@ Pre-screen settings live in `agencies.settings["prescreen"]`:
 | current_index | integer | the question being asked |
 | fit_score | integer | 0-100 (check), set when the screen closes |
 | red_flags, summary, knockouts | jsonb | lists of strings; the summary is 5 lines |
-| block_reason | varchar(30) | why the link wasn't sent (an outreach block reason) |
+| block_reason | varchar(30) | why the link wasn't sent: an outreach block reason, or `error` when the link task failed |
 | prompt_id, model | | the AI that wrote the skill questions; null when the template did |
 | started_at, completed_at | timestamptz | |
 
@@ -767,6 +767,6 @@ The transcript: `prescreen_id`, `position` (unique per screen, so the order is e
 `lookup_prescreen_link(token)` returns the agency and screen for the public page.
 
 Actions logged in C5:
-- `prescreen.created`, `.link_queued`, `.link_blocked`, `.answered`, `.completed`,
+- `prescreen.created`, `.link_queued`, `.link_blocked`, `.link_failed`, `.answered`, `.completed`,
   `.knocked_out`, `.declined`, `.expired`;
 - `agency.prescreen_settings_updated`.

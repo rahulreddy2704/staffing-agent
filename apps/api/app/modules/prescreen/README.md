@@ -12,9 +12,11 @@ score, red flags and a 5-line summary for the recruiter.
 2. `links.send_link` builds the script (`script.py`), opens the chat (greeting and first
    question) and queues the link through outreach (`sending.queue`) on the channel the
    candidate replied on. Consent, opt-outs, limits and quiet hours apply, and delivery checks
-   them again. A blocked link cancels the screen.
+   them again. A blocked link, or a task that fails, cancels the screen, so the next
+   `interested` reply starts a new one.
 3. The candidate answers at `/s/<token>` (`chat.py`): one question at a time, quick replies for
-   yes/no, at most one follow-up per question.
+   yes/no, at most one follow-up per question. Each answer is handled under the screen's row
+   lock (NOWAIT): a second answer sent meanwhile gets a 409 before any AI call.
 4. A knockout closes the chat politely as soon as it is settled. Otherwise the last answer
    closes it. Either way the score, red flags and summary are computed then (`results.py`).
 5. The job's Matches tab shows the result on the candidate's card, with the transcript.
@@ -33,8 +35,12 @@ score, red flags and a 5-line summary for the recruiter.
 
 ## Rules and AI
 
-- **Rules** (`answers.py`) read yes/no, rates (per hour or per year) and start dates. An
-  unreadable answer gets one follow-up, then counts as unclear (a red flag).
+- **Rules** (`answers.py`) read yes/no, rates and start dates. An unreadable answer gets one
+  follow-up (whose reply is read on its own first), then counts as unclear (a red flag).
+  - A rate is the amount next to a pay unit ("65 an hour", "50-60k", "8,000 a month"), or
+    the only number that isn't a duration; anything else is unclear.
+  - Work authorization and sponsorship count only when clear: their specific words, or a
+    short plain yes/no that doesn't contradict them. A wrong knockout is worse than none.
 - **Knockouts** (`results.knockouts`) are rules on those answers: a rate more than the
   agency's tolerance above the job's max, no US work authorization, and (if switched on)
   needing sponsorship. Never the model.
@@ -60,7 +66,7 @@ score, red flags and a 5-line summary for the recruiter.
 
 ## Activities
 
-`prescreen.created`, `.link_queued`, `.link_blocked`, `.answered`, `.completed`,
+`prescreen.created`, `.link_queued`, `.link_blocked`, `.link_failed`, `.answered`, `.completed`,
 `.knocked_out`, `.declined`, `.expired`, and `agency.prescreen_settings_updated`.
 
 ## Files

@@ -84,7 +84,9 @@ def score(
 ) -> int:
     keys = {q["key"] for q in questions}
     points = 0.0
-    if _value(answers, "interest") is not False and final(answers, "interest"):
+    # A candidate who declined earns nothing for questions they were never asked.
+    engaged = final(answers, "interest") is not None and _value(answers, "interest") is not False
+    if engaged:
         points += 10
     if final(answers, "availability"):
         weeks = _value(answers, "availability")
@@ -106,7 +108,7 @@ def score(
         elif authorized is None:
             points += 5
     if "location" not in keys:
-        points += 10 if final(answers, "interest") else 0
+        points += 10 if engaged else 0
     elif final(answers, "location"):
         located = _value(answers, "location")
         points += 10 if located is True else 5 if located is None else 0
@@ -114,7 +116,7 @@ def score(
     if skills:
         ratings = [entry.get("rating") or 0 if entry else 0 for _, entry in skills]
         points += SKILL_POINTS * sum(ratings) / (3 * len(ratings))
-    elif final(answers, "interest"):
+    elif engaged:
         points += SKILL_POINTS / 2  # nothing to ask about; neither credit nor penalty
     return max(0, min(100, round(points)))
 

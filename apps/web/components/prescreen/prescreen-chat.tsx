@@ -43,6 +43,7 @@ export function PrescreenChat({ token }: { token: string }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const path = `/screens/${encodeURIComponent(token)}`;
 
   useEffect(() => {
@@ -62,7 +63,8 @@ export function PrescreenChat({ token }: { token: string }) {
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [turns]);
 
-  async function send(text: string) {
+  /** `typed`: keep the phone keyboard open for the next answer. */
+  async function send(text: string, typed = false) {
     const answer = text.trim();
     if (!answer || pending) return;
     setPending(true);
@@ -72,15 +74,22 @@ export function PrescreenChat({ token }: { token: string }) {
       setState({ status: "ready", screen });
       setDraft("");
     } catch (err) {
+      // Closed or expired meanwhile (another tab, the link's days ran out): show that state.
+      if (err instanceof ApiError && err.status === 409) {
+        const screen = await api<PublicScreen>(path).catch(() => null);
+        if (screen) setState({ status: "ready", screen });
+        if (screen && screen.status !== "active") return;
+      }
       setError(message(err));
     } finally {
       setPending(false);
+      if (typed) inputRef.current?.focus();
     }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void send(draft);
+    void send(draft, true);
   }
 
   if (state.status === "loading") {
@@ -174,6 +183,7 @@ export function PrescreenChat({ token }: { token: string }) {
             ) : null}
             <form onSubmit={submit} aria-label="Answer" className="flex items-center gap-2">
               <Input
+                ref={inputRef}
                 aria-label="Your answer"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
@@ -182,7 +192,10 @@ export function PrescreenChat({ token }: { token: string }) {
                 autoComplete="off"
                 enterKeyHint="send"
                 className="h-11 text-base"
-                disabled={pending}
+                // Read-only, not disabled, while sending: disabling drops focus and closes the
+                // phone's keyboard after every answer.
+                readOnly={pending}
+                aria-busy={pending || undefined}
               />
               <Button type="submit" size="icon" className="size-11 shrink-0" disabled={pending || !draft.trim()} aria-label="Send answer">
                 {pending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <SendHorizontal aria-hidden="true" />}

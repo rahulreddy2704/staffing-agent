@@ -5,6 +5,8 @@ import re
 import uuid
 from datetime import timedelta
 
+from sqlalchemy import text as sql
+
 from app.modules.outreach.classify import ReplyClassification
 from tests.modules.jobs.helpers import WEBHOOK_SECRET, email_fields, post_email
 from tests.modules.matching.helpers import add_candidate
@@ -314,3 +316,80 @@ def test_settings_are_for_owners_and_admins_and_shape_the_script(client, sent, a
     for text in STRONG[:9]:
         screen = _say(client, token, text)
     assert screen["turns"][-1]["body"] == "Do you have a car?"
+
+
+def test_a_plain_no_after_a_clarifying_reply_still_knocks_out(client, sent, admin_engine):
+    # Audit M1: the follow-up's reply is read on its own, not behind the first reply.
+    owner, job, _, phone = _interested(client, sent, admin_engine)
+    token = _token(sent, phone)
+    for text in ("Yes", "a month", "70"):
+        _say(client, token, text)
+    assert _say(client, token, "hmm")["status"] == "active"
+    assert _say(client, token, "No")["status"] == "knocked_out"
+    (result,) = _screens(client, owner, job["id"])
+    assert result["knockouts"] == ["no_work_authorization"]
+
+
+def test_a_yes_after_a_question_or_doubt_is_read(client, sent, admin_engine):
+    owner, job, _, phone = _interested(client, sent, admin_engine)
+    token = _token(sent, phone)
+    for text in ("Yes", "a month", "70"):
+        _say(client, token, text)
+    _say(client, token, "What do you mean?")
+    screen = _say(client, token, "Yes")
+    assert screen["turns"][-1]["body"].startswith("Will you now or in the future need visa")
+    _say(client, token, "not sure")
+    screen = _say(client, token, "yes")
+    assert screen["turns"][-1]["body"].startswith("This role is hybrid in Dallas, TX.")
+    detail = client.get(
+        f"{API}/prescreens/{_screens(client, owner, job['id'])[0]['id']}", headers=owner.headers
+    ).json()
+    values = {a["key"]: a["value"] for a in detail["answers"]}
+    assert values["work_auth"] is True and values["sponsorship"] is True
+
+
+def test_a_second_answer_while_one_is_being_read_is_refused_before_any_ai_call(
+    client, sent, admin_engine, llm
+):
+    # Audit M4: the screen's row stays locked while an answer is read, so parallel posts
+    # can't each start an AI call.
+    from app.modules.prescreen.answers import AnswerReview
+
+    _, _, _, phone = _interested(client, sent, admin_engine)
+    token = _token(sent, phone)
+    for text in STRONG[:6]:
+        _say(client, token, text)  # now at the first skill question
+    llm.handler = lambda text: AnswerReview(
+        rating=3, vague=False, follow_up="", evidence="", concern=""
+    )
+    before = len(llm.calls)
+    with admin_engine.connect() as conn, conn.begin():
+        conn.execute(
+            sql("SELECT id FROM prescreens WHERE token = :t FOR UPDATE"), {"t": token}
+        )  # another answer in progress
+        busy = _say(client, token, "8 years of Java on payment systems", expect=409)
+    assert busy["detail"] == "Still reading your last answer. Try again in a moment."
+    assert len(llm.calls) == before
+    screen = _say(client, token, "8 years of Java on payment systems")
+    assert len(llm.calls) == before + 1 and screen["answered"] == 7
+
+
+def test_a_failed_link_task_lets_the_next_interested_reply_start_over(
+    client, sent, admin_engine, monkeypatch
+):
+    # Audit L1: a failure cancels the screen instead of leaving it open without a link.
+    def broken(data):
+        raise RuntimeError("boom")
+
+    from app.modules.prescreen import script
+
+    working = script.build
+    monkeypatch.setattr(script, "build", broken)
+    owner, job, _, phone = _interested(client, sent, admin_engine)
+    assert len(sent.sms_to(phone)) == 1
+    (failed,) = _screens(client, owner, job["id"])
+    assert failed["status"] == "cancelled" and failed["block_reason"] == "error"
+    monkeypatch.setattr(script, "build", working)
+    text_in(client, phone, "Yes, still interested", sid="SM-retry-1")
+    assert [s["status"] for s in _screens(client, owner, job["id"])] == ["active", "cancelled"]
+    assert len(sent.sms_to(phone)) == 2 and _token(sent, phone)

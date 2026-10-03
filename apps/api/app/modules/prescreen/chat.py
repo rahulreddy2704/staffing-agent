@@ -2,8 +2,9 @@
 
 - The token (128 random bits) is the only key: lookup_prescreen_link finds the agency, then
   everything runs in that agency's tenant session.
-- One question at a time; at most one follow-up per question. Answers are read first (the AI
-  only for skill answers, outside any transaction), then applied under a row lock.
+- One question at a time; at most one follow-up per question. Each answer is read and applied
+  under the screen's row lock (NOWAIT), so parallel posts to one token can't each start an AI
+  call; only that one screen's row waits on the AI.
 - Knockouts close the screen politely as soon as the answer that triggers one is settled.
 - Every write is logged (system actor: the candidate isn't a user).
 """
@@ -15,6 +16,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, NotFoundError, TooManyRequestsError
@@ -33,6 +35,7 @@ from app.modules.prescreen.models import Prescreen, PrescreenStatus, PrescreenTu
 _TOKEN = re.compile(r"[0-9a-f]{32}")
 MAX_ANSWERS = 60
 MAX_PER_MINUTE = 20
+LOCK_NOT_AVAILABLE = "55P03"
 KNOCKOUT_KINDS = frozenset({"rate", "work_auth", "sponsorship"})
 
 
@@ -117,7 +120,12 @@ def _ids(token: str) -> tuple[uuid.UUID, uuid.UUID]:
 
 def _screen(db: Session, prescreen_id: uuid.UUID, *, lock: bool = False) -> Prescreen:
     stmt = select(Prescreen).where(Prescreen.id == prescreen_id)
-    screen = db.scalar(stmt.with_for_update() if lock else stmt)
+    try:
+        screen = db.scalar(stmt.with_for_update(nowait=True) if lock else stmt)
+    except OperationalError as exc:
+        if getattr(exc.orig, "sqlstate", None) != LOCK_NOT_AVAILABLE:
+            raise
+        raise ConflictError("Still reading your last answer. Try again in a moment.") from None
     # A cancelled screen's link was never sent.
     if screen is None or not screen.questions or screen.status is PrescreenStatus.CANCELLED:
         raise NotFoundError("This link isn't valid.")
@@ -266,37 +274,41 @@ def _settle(db: Session, screen: Prescreen, snap: _Snapshot, reading: answers.Re
     add_turn(db, screen, TurnRole.ASSISTANT, following["text"], following["key"])
 
 
+def _read(snap: _Snapshot, reply: str) -> answers.Reading:
+    question, follow_up = snap.question, not snap.pending
+    if question["kind"] == "skill":
+        return answers.review_skill(
+            question,
+            snap.text,
+            job_section=snap.job_section,
+            name_tokens=snap.names,
+            can_follow_up=follow_up,
+        )
+    if snap.pending:
+        # The reply to a follow-up ("Yes") is read on its own first: the first, unclear
+        # reply in front of it would hide a leading yes or no.
+        alone = answers.read(question, reply, can_follow_up=False)
+        if alone.value is not None:
+            return alone
+    return answers.read(question, snap.text, can_follow_up=follow_up)
+
+
 def answer(token: str, text: str) -> PublicView:
+    """One answer at a time per screen: the row stays locked while the answer is read (the
+    AI's review of a skill answer included), and a second answer sent meanwhile gets a 409
+    at once, before any AI call."""
     text = text.strip()[: answers.MAX_ANSWER]
     if not text:
         raise ConflictError("Write an answer first.")
     agency_id, prescreen_id = _ids(token)
     with tenant_session(agency_id) as db:
-        screen = _screen(db, prescreen_id)
+        screen = _screen(db, prescreen_id, lock=True)
         if _expired(screen):
             expire(db, screen)
             db.commit()
             raise ConflictError("This link has expired. Reply to your recruiter's message instead.")
         snap = _snapshot(db, screen, text)
-    if snap.question["kind"] == "skill":
-        reading = answers.review_skill(
-            snap.question,
-            snap.text,
-            job_section=snap.job_section,
-            name_tokens=snap.names,
-            can_follow_up=not snap.pending,
-        )
-    else:
-        reading = answers.read(snap.question, snap.text, can_follow_up=not snap.pending)
-    with tenant_session(agency_id) as db:
-        screen = _screen(db, prescreen_id, lock=True)
-        entry = screen.answers.get(snap.question["key"]) or {}
-        if (
-            screen.status is not PrescreenStatus.ACTIVE
-            or screen.current_index != snap.index
-            or bool(entry.get("pending")) != snap.pending
-        ):
-            raise ConflictError("This chat moved on in another window. Reload the page.")
+        reading = _read(snap, text)
         key = snap.question["key"]
         add_turn(db, screen, TurnRole.CANDIDATE, text, key)
         screen.started_at = screen.started_at or _now()

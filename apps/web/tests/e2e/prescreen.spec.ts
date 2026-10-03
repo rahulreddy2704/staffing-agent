@@ -66,6 +66,8 @@ test.describe("pre-screen", () => {
       await chat.getByLabel("Your answer").fill(text);
       await chat.getByRole("button", { name: "Send answer" }).click();
       await expect(log.getByRole("listitem").filter({ hasText: text }).last()).toBeVisible();
+      // The phone keyboard stays up: the field keeps focus between typed answers.
+      await expect(chat.getByLabel("Your answer")).toBeFocused();
     };
     const tap = async (option: string, next: string | RegExp) => {
       await quick.getByRole("button", { name: option, exact: true }).click();
@@ -82,12 +84,21 @@ test.describe("pre-screen", () => {
     await say("7 years of Java building payment services that handle a million transactions a day");
     await say("5 years of Spring Boot microservices for those same payment services, with REST and Kafka");
     await say("4 years designing PostgreSQL schemas and tuning slow queries on our billing database");
+    // A second tab, left open on the last question.
+    const stale = await phone.newPage();
+    await stale.goto(`/s/${token}`);
+    await expect(stale.getByLabel("Your answer")).toBeVisible();
     await tap("Yes", "Thanks, Ana, that's everything.");
     await expect(chat.getByRole("status")).toHaveText("All done. You can close this page.");
     await expect(chat.getByLabel("Your answer")).toHaveCount(0);
     expect(Date.now() - started).toBeLessThan(5 * 60_000);
     // Phone-first: nothing scrolls sideways at 390 px.
     expect(await chat.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width);
+    // Answering in the stale tab shows the finished chat instead of an error.
+    await stale.getByLabel("Your answer").fill("Yes");
+    await stale.getByRole("button", { name: "Send answer" }).click();
+    await expect(stale.getByRole("status")).toHaveText("All done. You can close this page.");
+    await expect(stale.getByLabel("Your answer")).toHaveCount(0);
     await phone.close();
 
     // The recruiter sees the score and summary on the job, and the full transcript.
