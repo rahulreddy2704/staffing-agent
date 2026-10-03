@@ -1,7 +1,7 @@
 """Requirement -> consultants (BS3): an external requirement is matched against the bench only.
 
 The pool is the consultants the agency is marketing (on the bench, bench status on_bench or
-marketing, candidate status active), after the bench hard filters in hotlists/fit.py: visa,
+marketing, candidate status active), after the bench hard filters in matching/fit.py: visa,
 tax terms, rate, remote/relocation and whether the requirement is still open. The same checks
 rank each consultant's hotlist and fill BS4's checklist. A consultant already sent to the
 requirement's end client, or to another vendor's posting of the same role, is left out too
@@ -26,10 +26,10 @@ from app.modules.candidates.models import (
     CandidateEmbedding,
     CandidateStatus,
 )
-from app.modules.hotlists import fit
-from app.modules.hotlists.terms import ConsultantTerms
 from app.modules.jobs.models import JobOrder
+from app.modules.matching import fit
 from app.modules.matching.filters import FilterCounts, JobCriteria
+from app.modules.matching.terms import ConsultantTerms
 from app.modules.submissions.duplicates import end_client_key, sent_by_candidate
 
 MARKETABLE = frozenset({BenchStatus.ON_BENCH, BenchStatus.MARKETING})

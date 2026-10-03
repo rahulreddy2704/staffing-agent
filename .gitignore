@@ -30,6 +30,10 @@ Thumbs.db
 # Local Claude Code / ruflo state (a shared .claude/settings.json may be committed)
 .claude/*
 !.claude/settings.json
+!.claude/agents/
 .claude-flow/
 .swarm/
 ruvector.db
+
+# Packed code context (regenerate with `repomix`)
+repomix-output.xml

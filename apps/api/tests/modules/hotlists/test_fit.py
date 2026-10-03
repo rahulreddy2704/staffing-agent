@@ -7,9 +7,9 @@ from typing import Any
 import pytest
 
 from app.modules.candidates.models import RateUnit, WorkAuthorization
-from app.modules.hotlists import fit
-from app.modules.hotlists.terms import ConsultantTerms, RequirementTerms
 from app.modules.jobs.models import JobStatus, RemoteType
+from app.modules.matching import fit
+from app.modules.matching.terms import ConsultantTerms, RequirementTerms
 
 NOW = datetime(2026, 9, 29, 12, tzinfo=UTC)
 

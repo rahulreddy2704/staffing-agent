@@ -10,12 +10,12 @@ consultants, is C3's match run with the bench pool (`matching/bench.py`).
    status active (`matching.bench.marketable_condition`).
 2. **Which jobs.** Active job orders not past `expires_at` (on-hold ones are left out: a hotlist
    is what to act on now). Both requirements and client job orders.
-3. **Hard filters** (`fit.py`, shared with requirement matching and BS4's checklist): visa and
-   tax terms (rule 17), rate (the consultant's minimum within the pay ceiling + 10%), location
-   (remote only, same state, a preferred location or open to relocating), still open. Unknown
-   values pass with a flag to confirm. Also left out: jobs a recruiter turned down for this
-   consultant (`decided`), and any job whose end client or role the consultant was already sent
-   to through any vendor (`submitted`, rule 18).
+3. **Hard filters** (`matching/fit.py`, shared with requirement matching and BS4's checklist):
+   visa and tax terms (rule 17), rate (the consultant's minimum within the pay ceiling + 10%),
+   location (remote only, same state, a preferred location or open to relocating), still open.
+   Unknown values pass with a flag to confirm. Also left out: jobs a recruiter turned down for
+   this consultant (`decided`), and any job whose end client or role the consultant was already
+   sent to through any vendor (`submitted`, rule 18).
 4. **Score.** C3's rules score, with vector similarity rescaled across the consultant's jobs.
 5. **AI.** The top 20 go to Claude (`hotlist_rerank` prompt) in parallel batches; assessments
    are reused while the prompt, profile and job are unchanged. Without a key, or if a batch
@@ -52,6 +52,7 @@ the first full run is about 70 s; later runs reuse unchanged assessments.
 
 ## Files
 
-`terms.py` (what the filters read), `fit.py` (the filters), `ranking.py` (pure ranking),
-`rerank.py` (the AI), `pipeline.py` (a batch, in the worker), `service.py` (queueing, reading,
-decisions), `tasks.py` (`hotlists.generate`, `hotlists.daily`).
+`ranking.py` (pure ranking), `rerank.py` (the AI), `pipeline.py` (a batch, in the worker),
+`service.py` (queueing, reading, decisions), `tasks.py` (`hotlists.generate`, `hotlists.daily`).
+The bench filters live in the matching module: `matching/terms.py` (what the filters read) and
+`matching/fit.py` (the filters).

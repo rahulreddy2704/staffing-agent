@@ -25,14 +25,14 @@ from app.events.actor import Actor
 from app.modules.candidates import normalize
 from app.modules.candidates import service as candidates
 from app.modules.candidates.models import BenchStatus, Candidate
-from app.modules.hotlists import pipeline, rerank, terms
+from app.modules.hotlists import pipeline, rerank
 from app.modules.hotlists.models import HotlistItem, HotlistRun, HotlistTrigger, ItemStatus
 from app.modules.hotlists.schemas import HotlistItemUpdateIn
-from app.modules.hotlists.terms import ConsultantTerms
 from app.modules.jobs.models import JobOrder
-from app.modules.matching import bench
+from app.modules.matching import bench, terms
 from app.modules.matching.models import RejectionReason, RunStatus
 from app.modules.matching.pipeline import load_facts
+from app.modules.matching.terms import ConsultantTerms
 
 logger = logging.getLogger(__name__)
 

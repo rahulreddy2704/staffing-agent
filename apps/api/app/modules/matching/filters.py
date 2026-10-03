@@ -12,7 +12,7 @@ Unknown values pass and are flagged on the match instead (flags()): a resume tha
 state work authorization shouldn't hide an otherwise strong candidate.
 
 An external requirement (BS2, `criteria.requirement`) is matched against the bench instead,
-with the bench filters in hotlists/fit.py (matching/bench.py); these SQL filters aren't used.
+with the bench filters in matching/fit.py (matching/bench.py); these SQL filters aren't used.
 """
 
 import hashlib
@@ -27,9 +27,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.modules.candidates.models import Candidate, CandidateStatus, RateUnit, WorkAuthorization
-from app.modules.hotlists import terms
-from app.modules.hotlists.terms import RequirementTerms
 from app.modules.jobs.models import EmploymentType, JobOrder, RemoteType
+from app.modules.matching import terms
+from app.modules.matching.terms import RequirementTerms
 
 HOURS_PER_YEAR = Decimal(2080)
 RATE_LEEWAY = Decimal("0.10")

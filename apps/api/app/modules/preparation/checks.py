@@ -1,7 +1,7 @@
 """The verification checklist run before Apply. Each check is passed, failed or unknown, with
 a one-line reason; a failed check blocks Apply unless a recruiter overrides it (service.py).
 
-- visa, tax_terms, rate, location, open: the bench fit rules (hotlists/fit.py, shared with
+- visa, tax_terms, rate, location, open: the bench fit rules (matching/fit.py, shared with
   matching, so the checklist and the hotlist never disagree);
 - duplicate: not already sent to this end client, through any vendor (rule 18; BS5's
   submissions/duplicates.py);
@@ -23,10 +23,10 @@ from sqlalchemy.orm import Session
 
 from app.modules.auth.models import User
 from app.modules.candidates.models import Candidate, CandidateResume, ResumeStatus
-from app.modules.hotlists import fit
-from app.modules.hotlists.terms import ConsultantTerms, RequirementTerms
 from app.modules.jobs.models import JobOrder
+from app.modules.matching import fit
 from app.modules.matching.skills import CandidateSkills
+from app.modules.matching.terms import ConsultantTerms, RequirementTerms
 from app.modules.preparation.models import RtrConfirmation, RtrMethod
 from app.modules.submissions.duplicates import find_duplicate
 

@@ -28,9 +28,9 @@ from typing import Literal
 
 from app.modules.candidates import normalize
 from app.modules.candidates.models import RateUnit, TaxTerm, WorkAuthorization
-from app.modules.hotlists.terms import ConsultantTerms, RequirementTerms
 from app.modules.jobs.models import JobStatus, RemoteType
 from app.modules.matching.filters import RATE_LEEWAY, rate_in_unit
+from app.modules.matching.terms import ConsultantTerms, RequirementTerms
 
 CheckName = Literal["visa", "tax_terms", "rate", "location", "open"]
 CHECKS: tuple[CheckName, ...] = ("visa", "tax_terms", "rate", "location", "open")

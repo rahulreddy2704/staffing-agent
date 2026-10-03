@@ -124,7 +124,7 @@ export const FLAG_LABELS: Record<string, string> = {
   work_authorization_unknown: "Confirm work authorization",
   location_unknown: "Confirm location",
   rate_above_max: "Rate above the max",
-  // The bench filters (apps/api/app/modules/hotlists/fit.py).
+  // The bench filters (apps/api/app/modules/matching/fit.py).
   tax_terms_unknown: "Confirm tax terms",
   remote_unknown: "Confirm remote",
   relocation: "Would relocate",

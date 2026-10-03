@@ -24,17 +24,17 @@ from app.core.tenancy import tenant_session
 from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.candidates.models import Candidate, CandidateEmbedding
-from app.modules.hotlists import ranking, rerank, terms
+from app.modules.hotlists import ranking, rerank
 from app.modules.hotlists.models import HotlistItem, HotlistRun, ItemStatus
 from app.modules.hotlists.ranking import HOTLIST_SIZE, RERANK_LIMIT, OpenJob, Ranked
-from app.modules.hotlists.terms import ConsultantTerms, RequirementTerms
 from app.modules.jobs.models import JobOrder
-from app.modules.matching import bench
+from app.modules.matching import bench, terms
 from app.modules.matching.filters import JobCriteria
 from app.modules.matching.models import JobEmbedding, Match, MatchStatus, Ranker, RunStatus
 from app.modules.matching.pipeline import load_facts
 from app.modules.matching.rerank import Assessment
 from app.modules.matching.scoring import CandidateFacts
+from app.modules.matching.terms import ConsultantTerms, RequirementTerms
 from app.modules.submissions.duplicates import Sent, end_client_key, sent_by_candidate
 
 logger = logging.getLogger(__name__)

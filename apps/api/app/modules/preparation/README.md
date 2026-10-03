@@ -7,7 +7,7 @@ until the latest checks pass or a recruiter overrides the failures.
 ## The checklist (`checks.py`)
 
 Nine checks, in this order, each passed, failed or unknown with a one-line reason:
-visa, tax terms, rate, location (the bench filters, `hotlists/fit.py`), not already submitted to
+visa, tax terms, rate, location (the bench filters, `matching/fit.py`), not already submitted to
 this end client through any vendor (rule 18, `submissions.duplicates.find_duplicate`), resume
 uploaded within 60 days, consent and right to represent recorded, must-have skills shown on the
 resume, requirement still open. Unknown doesn't block; failed does.

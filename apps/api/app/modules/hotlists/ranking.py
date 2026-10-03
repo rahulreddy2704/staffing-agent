@@ -15,12 +15,11 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from app.modules.hotlists import fit
-from app.modules.hotlists.terms import ConsultantTerms, RequirementTerms
-from app.modules.matching import scoring
+from app.modules.matching import fit, scoring
 from app.modules.matching.filters import JobCriteria
 from app.modules.matching.rerank import Assessment
 from app.modules.matching.scoring import CandidateFacts, RuleScore
+from app.modules.matching.terms import ConsultantTerms, RequirementTerms
 from app.modules.submissions.duplicates import Sent
 
 HOTLIST_SIZE = 15

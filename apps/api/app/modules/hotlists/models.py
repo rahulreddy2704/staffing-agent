@@ -148,7 +148,7 @@ class HotlistItem(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     skill_coverage: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB, default=list, server_default=text("'[]'::jsonb")
     )
-    # Things to confirm, from the bench filters (hotlists/fit.py).
+    # Things to confirm, from the bench filters (matching/fit.py).
     flags: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default=text("'{}'"))
     # SHA-256 of what the AI read (prompt, profile, job). An unchanged pair isn't sent again.
     assessed_sha256: Mapped[str | None] = mapped_column(String(64))

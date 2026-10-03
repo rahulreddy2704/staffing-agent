@@ -1,0 +1,21 @@
+{
+  "$schema": "https://repomix.com",
+  "output": {
+    "filePath": "repomix-output.xml",
+    "style": "xml",
+    "removeComments": true,
+    "removeEmptyLines": true,
+    "topFilesLength": 5
+  },
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "apps/api/tests/fixtures/matching/candidates.json",
+      "**/*.log",
+      "dist/**",
+      "build/**",
+      ".next/**"
+    ]
+  }
+}

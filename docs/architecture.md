@@ -187,7 +187,7 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   match run (debounced per agency), and on a refresh. One task ranks a batch: it loads the open
   jobs once, ranks each consultant in Python, sends the AI calls in parallel outside any
   transaction, and saves each list in its own transaction.
-- **One set of filters.** `hotlists/fit.py` holds the bench hard filters (visa and tax terms
+- **One set of filters.** `matching/fit.py` holds the bench hard filters (visa and tax terms
   under rule 17, rate, location, still open). Both directions and BS4's checklist use it, so they
   never disagree. A consultant already sent to the requirement's end client or role (rule 18,
   `submissions.duplicates.sent_by_candidate`) is left out too; one applied to this very
