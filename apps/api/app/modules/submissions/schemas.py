@@ -133,6 +133,11 @@ class SubmissionOut(BaseModel):
     applied_via: AppliedVia | None
     note: str | None
     created_at: datetime
+    # When it first reached each stage, and the latest follow-up (BS6).
+    vendor_responded_at: datetime | None
+    interviewed_at: datetime | None
+    placed_at: datetime | None
+    followed_up_at: datetime | None
     # The latest vendor email, if one was sent or is being sent.
     email: SubmissionEmailOut | None = None
 
@@ -140,6 +145,33 @@ class SubmissionOut(BaseModel):
 class SubmissionListOut(BaseModel):
     items: list[SubmissionOut]
     total: int
+
+
+class BoardVendorOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    company: str
+
+
+class BoardItemOut(SubmissionOut):
+    vendor: BoardVendorOut | None = None
+    # Still applied with no news for 48 hours: the card asks for a follow-up.
+    follow_up_due: bool = False
+
+
+class BoardOut(BaseModel):
+    items: list[BoardItemOut]
+    total: int
+    # Per status, for the other filters (the column headers).
+    counts: dict[str, int]
+    follow_ups_due: int
+
+
+class FollowUpIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    note: Note | None = None
 
 
 class ApplyTargetOut(BaseModel):

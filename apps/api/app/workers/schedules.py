@@ -13,4 +13,9 @@ BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
     "sources.dispatch_due": {"task": "sources.dispatch_due", "schedule": 300.0},
     # BS3: every bench consultant's hotlist, before the US workday (6 am Eastern standard).
     "hotlists.daily": {"task": "hotlists.daily", "schedule": crontab(hour=11, minute=0)},
+    # BS6: last week's bench numbers to each agency's owners (Monday, 9 am US Eastern).
+    "bench.weekly_digest": {
+        "task": "bench.weekly_digest",
+        "schedule": crontab(day_of_week="mon", hour=13, minute=0),
+    },
 }

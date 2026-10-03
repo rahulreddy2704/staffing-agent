@@ -23,7 +23,7 @@ from app.modules.candidates.models import BenchStatus, Candidate, CandidateStatu
 from app.modules.jobs.models import JobOrder, JobStatus
 from app.modules.mailboxes.service import get_mailbox
 from app.modules.matching import service as matching
-from app.modules.submissions import prepared, requirement
+from app.modules.submissions import prepared, requirement, stats
 from app.modules.submissions.duplicates import end_client_key, find_duplicate
 from app.modules.submissions.emails import EmailDraft, Sender, vendor_email_draft
 from app.modules.submissions.models import (
@@ -36,6 +36,22 @@ from app.modules.submissions.requirement import ApplyTarget
 from app.modules.submissions.schemas import ApplyIn
 
 APPLYABLE_JOB_STATUSES = frozenset({JobStatus.ACTIVE})
+# The main path. A move back along it is a correction: the later stages didn't happen.
+_STAGES = {
+    SubmissionStatus.APPLIED: 1,
+    SubmissionStatus.VENDOR_ACK: 2,
+    SubmissionStatus.INTERVIEW: 3,
+    SubmissionStatus.PLACED: 4,
+}
+# The vendor moved it on: acknowledged, interviewed, rejected or placed.
+RESPONDED = frozenset(
+    {
+        SubmissionStatus.VENDOR_ACK,
+        SubmissionStatus.INTERVIEW,
+        SubmissionStatus.REJECTED,
+        SubmissionStatus.PLACED,
+    }
+)
 
 
 def _now() -> datetime:
@@ -194,12 +210,38 @@ def set_status(
         raise DomainError("This submission was withdrawn.")
     if to != SubmissionStatus.WITHDRAWN and submission.applied_at is None:
         raise DomainError("Record that the consultant was applied first.")
+    now = _now()
     submission.status = to
-    submission.status_changed_at = _now()
+    submission.status_changed_at = now
+    _stamp_milestones(submission, to, now)
     log(
         db, actor, submission, "submission.status_changed", **{"from": current, "to": to}, note=note
     )
+    if submission.vendor_id is not None:
+        stats.refresh_response_rate(db, submission.vendor_id)
     return True
+
+
+def _stamp_milestones(submission: Submission, to: SubmissionStatus, now: datetime) -> None:
+    """When it first reached each stage (BS6's funnel and vendor stats). A rejection keeps
+    what was reached; a move back along the main path clears the stages after it."""
+    if to in RESPONDED and submission.vendor_responded_at is None:
+        submission.vendor_responded_at = now
+    if (
+        to in (SubmissionStatus.INTERVIEW, SubmissionStatus.PLACED)
+        and not submission.interviewed_at
+    ):
+        submission.interviewed_at = now
+    if to == SubmissionStatus.PLACED and submission.placed_at is None:
+        submission.placed_at = now
+    stage = _STAGES.get(to)
+    if stage is not None:
+        if stage < _STAGES[SubmissionStatus.VENDOR_ACK]:
+            submission.vendor_responded_at = None
+        if stage < _STAGES[SubmissionStatus.INTERVIEW]:
+            submission.interviewed_at = None
+        if stage < _STAGES[SubmissionStatus.PLACED]:
+            submission.placed_at = None
 
 
 def mark_applied(
@@ -247,6 +289,8 @@ def mark_applied(
     )
     # The requirement's Matches tab moves the consultant from Ranked to Applied.
     matching.mark_applied(db, job_id=submission.job_id, candidate_id=submission.candidate_id)
+    if submission.vendor_id is not None:
+        stats.refresh_response_rate(db, submission.vendor_id)
     return True
 
 

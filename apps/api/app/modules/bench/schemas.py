@@ -72,3 +72,99 @@ class BenchActionOut(BaseModel):
     updated: int
     unchanged: int
     not_found: int
+
+
+# --- The bench dashboard (BS6) ----------------------------------------------------------------
+
+
+class OwnerRowOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    owner_id: uuid.UUID | None
+    owner: str
+    consultants: int
+    average_days: float | None
+
+
+class PersonRowOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str
+    submissions: int
+    per_day: float
+
+
+class ConsultantRowOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str
+    bench_status: BenchStatus
+    owner: str | None
+    days_on_bench: int | None
+    submissions: int
+    interviews: int
+    last_submitted_at: datetime | None
+
+
+class SourceRowOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    source: str
+    requirements: int
+    c2c: int
+    per_day: float
+
+
+class DayRowOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    day: date
+    requirements: int
+    c2c: int
+    submissions: int
+
+
+class VendorRowOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    vendor_id: uuid.UUID
+    company: str
+    sent: int
+    responded: int
+    interviews: int
+    placements: int
+    response_rate: Decimal | None
+
+
+class DashboardOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    days: int
+    since: datetime
+    generated_at: datetime
+    on_bench: int
+    by_status: dict[str, int]
+    average_days: float | None
+    median_days: float | None
+    longest_days: int | None
+    aging: dict[str, int]
+    by_owner: list[OwnerRowOut]
+    submissions: int
+    submissions_per_day: float
+    submissions_per_consultant_per_day: float | None
+    by_recruiter: list[PersonRowOut]
+    consultants: list[ConsultantRowOut]
+    requirements: int
+    c2c_requirements: int
+    c2c_share: float | None
+    by_source: list[SourceRowOut]
+    by_day: list[DayRowOut]
+    interviews: int
+    placements: int
+    interview_rate: float | None
+    placement_rate: float | None
+    quiet: list[ConsultantRowOut]
+    vendors: list[VendorRowOut]
+    follow_ups_due: int

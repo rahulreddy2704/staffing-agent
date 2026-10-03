@@ -168,6 +168,13 @@ class Submission(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     )
     note: Mapped[str | None] = mapped_column(Text)
     created_by_user_id: Mapped[uuid.UUID | None]
+    # When it first reached each stage (BS6): the funnel and vendor stats count these, so an
+    # interview that ended in a rejection still counts as an interview.
+    vendor_responded_at: Mapped[datetime | None]
+    interviewed_at: Mapped[datetime | None]
+    placed_at: Mapped[datetime | None]
+    # The recruiter's latest nudge to the vendor; the 48-hour reminder counts from it.
+    followed_up_at: Mapped[datetime | None]
 
     candidate: Mapped["Candidate"] = relationship(
         primaryjoin="Submission.candidate_id == Candidate.id",

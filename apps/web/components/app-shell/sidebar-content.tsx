@@ -8,7 +8,9 @@ import {
   FileCheck,
   Inbox,
   LayoutDashboard,
+  ChartColumn,
   ListChecks,
+  Send,
   Settings,
   Users,
   type LucideIcon,
@@ -43,6 +45,8 @@ const BENCH_ITEMS: readonly NavItem[] = [
   { href: "/bench", label: "Bench", icon: Armchair },
   { href: "/bench/hotlists", label: "Hotlists", icon: ListChecks },
   { href: "/requirements", label: "Requirements", icon: ClipboardList },
+  { href: "/submissions", label: "Submissions", icon: Send },
+  { href: "/bench/dashboard", label: "Bench dashboard", icon: ChartColumn },
 ];
 
 function matches(pathname: string, prefix: string): boolean {

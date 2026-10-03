@@ -1,14 +1,16 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 
+from app.core.csv_export import csv_response
 from app.core.tenancy import Tenant
-from app.modules.bench import service
+from app.modules.bench import dashboard, service
 from app.modules.bench.schemas import (
     BenchActionIn,
     BenchActionOut,
     BenchConsultantOut,
     BenchListOut,
+    DashboardOut,
 )
 from app.modules.candidates.models import BenchStatus, TaxTerm, WorkAuthorization
 
@@ -55,3 +57,14 @@ def bench_action(data: BenchActionIn, tenant: Tenant) -> BenchActionOut:
     return BenchActionOut(
         updated=result.updated, unchanged=result.unchanged, not_found=result.not_found
     )
+
+
+@router.get("/bench/dashboard")
+def bench_dashboard(tenant: Tenant, days: dashboard.Period = dashboard.Period.WEEK) -> DashboardOut:
+    return DashboardOut.model_validate(dashboard.build(tenant.db, days=days))
+
+
+@router.get("/bench/dashboard.csv", response_class=Response)
+def bench_dashboard_csv(tenant: Tenant, days: dashboard.Period = dashboard.Period.WEEK) -> Response:
+    data = dashboard.to_rows_csv(dashboard.build(tenant.db, days=days))
+    return csv_response(data, f"bench-{int(days)}-days.csv")

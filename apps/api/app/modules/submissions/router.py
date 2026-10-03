@@ -1,20 +1,25 @@
 import uuid
+from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Query, Response
 from sqlalchemy.orm import Session
 
+from app.core.csv_export import csv_response
 from app.core.tenancy import Tenant
-from app.modules.submissions import prepared, sending, service
-from app.modules.submissions.models import Submission
+from app.modules.submissions import board, prepared, sending, service
+from app.modules.submissions.models import Submission, SubmissionStatus
 from app.modules.submissions.schemas import (
     AppliedIn,
     ApplyIn,
     ApplyOut,
     ApplyResumeOut,
     ApplyTargetOut,
+    BoardItemOut,
+    BoardOut,
     EmailDraftOut,
     EmailSendIn,
+    FollowUpIn,
     ReadinessOut,
     StatusIn,
     SubmissionEmailOut,
@@ -102,6 +107,75 @@ def list_candidate_submissions(candidate_id: uuid.UUID, tenant: Tenant) -> Submi
     return SubmissionListOut(items=_out(tenant.db, items), total=len(items))
 
 
+def _filters(
+    status: list[SubmissionStatus],
+    recruiter: str | None,
+    candidate_id: uuid.UUID | None,
+    vendor_id: uuid.UUID | None,
+    q: str | None,
+    follow_up: bool,
+) -> board.BoardFilters:
+    return board.BoardFilters(
+        statuses=status,
+        recruiter=recruiter,
+        candidate_id=candidate_id,
+        vendor_id=vendor_id,
+        q=q,
+        follow_up=follow_up,
+    )
+
+
+Statuses = Annotated[list[SubmissionStatus], Query(max_length=7)]
+Recruiter = Annotated[str | None, Query(max_length=40)]
+Search = Annotated[str | None, Query(max_length=200)]
+
+
+@router.get("/submissions")
+def list_board(
+    tenant: Tenant,
+    status: Statuses = [],  # noqa: B006
+    recruiter: Recruiter = None,
+    candidate_id: uuid.UUID | None = None,
+    vendor_id: uuid.UUID | None = None,
+    q: Search = None,
+    follow_up: bool = False,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
+) -> BoardOut:
+    filters = _filters(status, recruiter, candidate_id, vendor_id, q, follow_up)
+    result = board.board(tenant, filters, limit=limit, offset=offset)
+    items = [
+        BoardItemOut.model_validate(
+            out.model_dump()
+            | {
+                "vendor": submission.vendor,
+                "follow_up_due": board.is_follow_up_due(submission, result.now),
+            }
+        )
+        for out, submission in zip(_out(tenant.db, result.items), result.items, strict=True)
+    ]
+    return BoardOut(
+        items=items,
+        total=result.total,
+        counts=result.counts,
+        follow_ups_due=result.follow_ups_due,
+    )
+
+
+@router.get("/submissions/export.csv", response_class=Response)
+def export_board(
+    tenant: Tenant,
+    status: Statuses = [],  # noqa: B006
+    recruiter: Recruiter = None,
+    candidate_id: uuid.UUID | None = None,
+    vendor_id: uuid.UUID | None = None,
+    q: Search = None,
+    follow_up: bool = False,
+) -> Response:
+    filters = _filters(status, recruiter, candidate_id, vendor_id, q, follow_up)
+    return csv_response(board.export_csv(tenant, filters), "submissions.csv")
+
+
 @router.get("/submissions/{submission_id}")
 def get_submission(submission_id: uuid.UUID, tenant: Tenant) -> SubmissionOut:
     return _one(tenant.db, service.get(tenant.db, submission_id))
@@ -129,6 +203,11 @@ def withdraw(submission_id: uuid.UUID, data: WithdrawIn, tenant: Tenant) -> Subm
 @router.post("/submissions/{submission_id}/status")
 def change_status(submission_id: uuid.UUID, data: StatusIn, tenant: Tenant) -> SubmissionOut:
     return _one(tenant.db, service.change_status(tenant, submission_id, data.status, data.note))
+
+
+@router.post("/submissions/{submission_id}/follow-up")
+def follow_up(submission_id: uuid.UUID, data: FollowUpIn, tenant: Tenant) -> SubmissionOut:
+    return _one(tenant.db, board.follow_up(tenant, submission_id, data.note))
 
 
 @router.post("/submissions/{submission_id}/email", status_code=202)

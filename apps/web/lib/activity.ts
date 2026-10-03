@@ -122,6 +122,8 @@ function submissionActivityLabel(action: string, metadata: Record<string, unknow
       const to = text(metadata, "to") ?? "";
       return `Moved a submission${forClient} to ${SUBMISSION_STATUS_TEXT[to] ?? to}`;
     }
+    case "submission.followed_up":
+      return `Followed up with the vendor${forClient}`;
     case "submission.email_queued":
       return `Sent a vendor email to ${text(metadata, "to") ?? "the vendor"}`;
     case "submission.email_sent":
@@ -317,6 +319,10 @@ function hotlistActivityLabel(action: string, metadata: Record<string, unknown>)
   const job = text(metadata, "job_title");
   const forJob = job ? ` ${job}` : " a job";
   switch (action) {
+    case "bench.weekly_digest_sent": {
+      const people = count(metadata, "recipients");
+      return `Sent the weekly bench email to ${people} ${people === 1 ? "owner" : "owners"}`;
+    }
     case "hotlists.requested":
       return HOTLIST_TRIGGERS[text(metadata, "trigger") ?? ""] ?? "Refreshed hotlists";
     case "hotlist_run.completed": {
