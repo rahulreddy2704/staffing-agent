@@ -33,6 +33,11 @@ class EmailDeliveryError(Exception):
     """Temporary failure (network, rate limit, provider outage). Safe to retry."""
 
 
+class EmailUncertainError(EmailDeliveryError):
+    """The request may have reached SendGrid (timeout after sending, 5xx). Invites retry
+    it; outreach doesn't, so a candidate never gets the same email twice."""
+
+
 class EmailRejectedError(Exception):
     """The provider refused the message (bad address, bad credentials). Don't retry."""
 
@@ -98,10 +103,18 @@ class SendGridEmailSender:
             response = client.post(
                 self.API_URL, json=payload, headers={"Authorization": f"Bearer {self._api_key}"}
             )
+        except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout) as exc:
+            raise EmailDeliveryError(f"Couldn't reach SendGrid: {type(exc).__name__}") from exc
         except httpx.HTTPError as exc:
-            raise EmailDeliveryError(f"SendGrid request failed: {exc}") from exc
-        if response.status_code == 429 or response.status_code >= 500:
-            raise EmailDeliveryError(f"SendGrid returned {response.status_code}")
+            raise EmailUncertainError(
+                f"SendGrid didn't answer ({type(exc).__name__}); the email may have gone out"
+            ) from exc
+        if response.status_code == 429:
+            raise EmailDeliveryError("SendGrid rate limited the email")
+        if response.status_code >= 500:
+            raise EmailUncertainError(
+                f"SendGrid returned {response.status_code}; the email may have gone out"
+            )
         if response.status_code >= 400:
             raise EmailRejectedError(
                 f"SendGrid rejected the email ({response.status_code}): {response.text[:500]}"

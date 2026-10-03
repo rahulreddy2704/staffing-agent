@@ -1,10 +1,11 @@
 import { Check, CircleAlert, Sparkles, Star, X } from "lucide-react";
 import Link from "next/link";
 
+import { ReplyLabelBadge } from "@/components/outreach/badges";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatLocation, formatRate, formatYears, workAuthorizationLabel } from "@/lib/candidates";
-import { formatRelativeTime } from "@/lib/format";
+import { formatDateTime, formatRelativeTime } from "@/lib/format";
 import { FLAG_LABELS, MATCH_STATUS_LABELS, decisionLabel, scoreTone, type Match, type MatchesMode, type SkillCoverage } from "@/lib/matching";
 import { cn } from "@/lib/utils";
 
@@ -88,6 +89,12 @@ export function MatchCard({ match, busy, readOnly, mode = "job", onShortlist, on
               {candidate.full_name}
             </Link>
             {match.status !== "new" ? <Badge variant={match.status === "rejected" ? "destructive" : "secondary"}>{MATCH_STATUS_LABELS[match.status]}</Badge> : null}
+            {match.response ? (
+              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                {match.responded_at ? <span title={formatDateTime(match.responded_at)}>Replied {formatRelativeTime(match.responded_at)}:</span> : "Replied:"}
+                <ReplyLabelBadge label={match.response} />
+              </span>
+            ) : null}
             {match.flags.map((flag) => (
               <Badge key={flag} variant="outline" className="border-amber-600/40 font-normal text-amber-800 dark:text-amber-300">
                 <CircleAlert aria-hidden="true" />

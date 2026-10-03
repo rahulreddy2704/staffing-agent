@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/settings/team", label: "Team" },
   { href: "/settings/sources", label: "Requirement sources" },
+  { href: "/settings/outreach", label: "Outreach" },
   { href: "/settings/mailbox", label: "Mailbox" },
   { href: "/settings/extension", label: "Chrome extension" },
 ];

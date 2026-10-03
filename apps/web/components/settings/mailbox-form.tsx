@@ -72,7 +72,7 @@ export function MailboxForm({ initial, defaultName, defaultEmail }: { initial: M
       });
       setMailbox(saved);
       setPassword("");
-      setNotice("Connected. Vendor emails now go out from this mailbox.");
+      setNotice("Connected. Your emails to vendors and candidates now go out from this mailbox.");
     });
   }
 
@@ -81,7 +81,7 @@ export function MailboxForm({ initial, defaultName, defaultEmail }: { initial: M
       <CardHeader>
         <CardTitle>Your mailbox</CardTitle>
         <CardDescription>
-          Vendor emails go out from your own address, so replies land in your inbox. For Gmail, turn on 2-Step Verification and create an app password; your usual password
+          Vendor emails and candidate outreach go out from your own address. Vendors reply to your inbox; candidates&apos; replies come back to the StaffPilot Inbox. For Gmail, turn on 2-Step Verification and create an app password; your usual password
           won&apos;t work.
         </CardDescription>
       </CardHeader>

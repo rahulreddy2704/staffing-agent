@@ -29,7 +29,7 @@ test.describe("bench", () => {
     await signUp(page, newOwnerAccount());
     await importCandidates(page);
 
-    await sidebar(page).getByRole("link", { name: "Bench" }).click();
+    await sidebar(page).getByRole("link", { name: "Bench", exact: true }).click();
     await expect(page).toHaveURL(/\/bench$/);
     await expect(page.getByRole("heading", { name: "No one on the bench yet" })).toBeVisible();
 
@@ -83,13 +83,13 @@ test.describe("bench", () => {
 
   test("an owner can turn Bench Sales off and on", async ({ page }) => {
     await signUp(page, newOwnerAccount());
-    await expect(sidebar(page).getByRole("link", { name: "Bench" })).toBeVisible();
+    await expect(sidebar(page).getByRole("link", { name: "Bench", exact: true })).toBeVisible();
     await page.goto("/settings/team");
     const card = page.getByRole("region", { name: "Bench Sales" });
     await card.getByRole("button", { name: "Turn off Bench Sales" }).click();
     await expect(card.getByText("Bench Sales is off")).toBeVisible();
-    await expect(sidebar(page).getByRole("link", { name: "Bench" })).toBeHidden();
+    await expect(sidebar(page).getByRole("link", { name: "Bench", exact: true })).toBeHidden();
     await card.getByRole("button", { name: "Turn on Bench Sales" }).click();
-    await expect(sidebar(page).getByRole("link", { name: "Bench" })).toBeVisible();
+    await expect(sidebar(page).getByRole("link", { name: "Bench", exact: true })).toBeVisible();
   });
 });

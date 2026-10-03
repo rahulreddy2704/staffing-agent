@@ -26,6 +26,7 @@ branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 TABLES = (
+    "agency_sms_numbers",
     "message_templates",
     "outreach_batches",
     "outreach_threads",
@@ -97,6 +98,17 @@ def upgrade() -> None:
         "matches",
         "response IN ('interested', 'not_interested', 'question', 'wrong_number', 'opt_out')",
     )
+
+    t = "agency_sms_numbers"
+    op.create_table(
+        t,
+        *_tenant(t),
+        sa.Column("number", sa.String(length=20), nullable=False),
+        sa.Column("released_at", sa.DateTime(timezone=True), nullable=True),
+        *_timestamps(),
+        sa.UniqueConstraint("number", name=f"uq_{t}_number"),
+    )
+    op.create_index(f"ix_{t}_agency_id", t, ["agency_id"])
 
     t = "message_templates"
     op.create_table(
@@ -249,10 +261,23 @@ def upgrade() -> None:
     op.create_index(f"ix_{t}_agency_candidate", t, ["agency_id", "candidate_id", "created_at"])
     op.create_index(f"ix_{t}_provider_id", t, ["agency_id", "provider_message_id"])
     op.create_index(
+        f"uq_{t}_inbound_provider_id",
+        t,
+        ["agency_id", "provider_message_id"],
+        unique=True,
+        postgresql_where=sa.text("direction = 'inbound' AND provider_message_id IS NOT NULL"),
+    )
+    op.create_index(
         f"ix_{t}_pending",
         t,
         ["status", "send_after"],
         postgresql_where=sa.text("status IN ('scheduled', 'queued', 'sending')"),
+    )
+    op.create_index(
+        f"ix_{t}_unlabelled",
+        t,
+        ["updated_at"],
+        postgresql_where=sa.text("status = 'received' AND label IS NULL"),
     )
 
     t = "contact_suppressions"
@@ -263,6 +288,12 @@ def upgrade() -> None:
         sa.Column("address", sa.String(length=320), nullable=False),
         sa.Column("reason", sa.String(length=20), nullable=False),
         sa.Column("message_id", sa.Uuid(), nullable=True),
+        sa.Column(
+            "cleared_candidate_ids",
+            postgresql.ARRAY(sa.Uuid()),
+            server_default=sa.text("'{}'::uuid[]"),
+            nullable=False,
+        ),
         sa.Column("lifted_at", sa.DateTime(timezone=True), nullable=True),
         *_timestamps(),
         _check(t, "suppression_channel", "channel", CHANNELS),
@@ -289,7 +320,8 @@ def upgrade() -> None:
     create_lookup_function(
         *SMS_LOOKUP,
         returns="agency_id uuid",
-        body="SELECT a.id FROM agencies a WHERE a.sms_from_number = p_number",
+        # Every number the agency ever texted from, so replies to an old number still land.
+        body="SELECT n.agency_id FROM agency_sms_numbers n WHERE n.number = p_number",
         app_role=app_role,
     )
     create_lookup_function(
@@ -304,7 +336,8 @@ def upgrade() -> None:
         body="SELECT t.agency_id, t.id FROM outreach_threads t WHERE t.public_token = p_token",
         app_role=app_role,
     )
-    # Texts whose quiet hours are over, and queued or sending messages whose task was lost.
+    # Texts whose quiet hours are over, queued or sending messages whose task was lost, and
+    # replies whose classify task was lost.
     create_lookup_function(
         *DUE_LOOKUP,
         returns="agency_id uuid, message_id uuid",
@@ -313,6 +346,8 @@ def upgrade() -> None:
             " WHERE (m.status = 'scheduled' AND m.send_after <= p_now)"
             " OR (m.status = 'queued' AND m.updated_at < p_now - interval '10 minutes')"
             " OR (m.status = 'sending' AND m.updated_at < p_now - interval '15 minutes')"
+            " OR (m.status = 'received' AND m.label IS NULL"
+            " AND m.updated_at < p_now - interval '5 minutes')"
             " ORDER BY m.send_after NULLS FIRST LIMIT p_limit"
         ),
         app_role=app_role,

@@ -9,7 +9,7 @@ from app.core.config import get_settings
 from app.core.errors import NotFoundError
 from app.core.tenancy import Tenant, TenantAdmin
 from app.modules.integrations.inbound_sms import parse_inbound, parse_status, valid_signature
-from app.modules.outreach import inbound, sending, service
+from app.modules.outreach import batches, inbound, inbox, sending, service
 from app.modules.outreach.models import Channel
 from app.modules.outreach.schemas import (
     ContactIn,
@@ -81,7 +81,7 @@ def update_outreach_settings(data: SettingsIn, tenant: TenantAdmin) -> SettingsO
 
 @router.post("/jobs/{job_id}/outreach")
 def contact_matches(job_id: uuid.UUID, data: ContactIn, tenant: Tenant) -> ContactPlanOut:
-    result = sending.contact_matches(
+    result = batches.contact_matches(
         tenant,
         job_id,
         mode=data.channel,
@@ -115,7 +115,7 @@ def contact_matches(job_id: uuid.UUID, data: ContactIn, tenant: Tenant) -> Conta
 
 @router.get("/jobs/{job_id}/outreach")
 def job_outreach(job_id: uuid.UUID, tenant: Tenant) -> JobOutreachOut:
-    return JobOutreachOut(items=service.job_outreach(tenant, job_id))
+    return JobOutreachOut(items=inbox.job_outreach(tenant, job_id))
 
 
 @router.post("/matches/{match_id}/outreach/draft")
@@ -152,17 +152,17 @@ def list_threads(
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0, le=10_000)] = 0,
 ) -> ThreadListOut:
-    return service.list_threads(tenant, view=view, channel=channel, limit=limit, offset=offset)
+    return inbox.list_threads(tenant, view=view, channel=channel, limit=limit, offset=offset)
 
 
 @router.get("/inbox/threads/{thread_id}")
 def get_thread(thread_id: uuid.UUID, tenant: Tenant) -> ThreadDetailOut:
-    return service.thread_detail(tenant, thread_id)
+    return inbox.thread_detail(tenant, thread_id)
 
 
 @router.post("/inbox/threads/{thread_id}/read", status_code=204)
 def mark_read(thread_id: uuid.UUID, tenant: Tenant) -> None:
-    service.mark_read(tenant, thread_id)
+    inbox.mark_read(tenant, thread_id)
 
 
 @router.post("/inbox/threads/{thread_id}/messages", status_code=201)
@@ -174,12 +174,12 @@ def reply(thread_id: uuid.UUID, data: ReplyIn, tenant: Tenant) -> MessageOut:
 
 @router.patch("/outreach/messages/{message_id}")
 def set_label(message_id: uuid.UUID, data: LabelIn, tenant: Tenant) -> MessageOut:
-    return MessageOut.model_validate(service.set_label(tenant, message_id, data.label))
+    return MessageOut.model_validate(inbox.set_label(tenant, message_id, data.label))
 
 
 @router.get("/candidates/{candidate_id}/threads")
 def candidate_threads(candidate_id: uuid.UUID, tenant: Tenant) -> list[ThreadOut]:
-    return service.candidate_threads(tenant, candidate_id)
+    return inbox.candidate_threads(tenant, candidate_id)
 
 
 @router.post("/outreach/dev/inbound-sms", status_code=204)

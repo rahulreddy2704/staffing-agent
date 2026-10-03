@@ -14,6 +14,8 @@ SAFE_PRODUCTION = {
     "storage_backend": "s3",
     "s3_bucket": "staffpilot-files",
     "secrets_encryption_key": "k" * 40,
+    "inbound_email_domain": "inbound.staffpilot.example",
+    "outreach_email_from": "outreach@staffpilot.example",
 }
 
 
@@ -41,6 +43,12 @@ def test_safe_production_settings_are_accepted():
         ({"inbound_webhook_secret": "short"}, "INBOUND_WEBHOOK_SECRET"),
         ({"secrets_encryption_key": None}, "SECRETS_ENCRYPTION_KEY"),
         ({"secrets_encryption_key": "short"}, "SECRETS_ENCRYPTION_KEY"),
+        (
+            {"sms_backend": "twilio", "twilio_account_sid": "AC1", "twilio_auth_token": "t"},
+            "INBOUND_SMS_SECRET",
+        ),
+        ({"inbound_email_domain": "inbound.staffpilot.local"}, "INBOUND_EMAIL_DOMAIN"),
+        ({"outreach_email_from": "outreach@staffpilot.local"}, "OUTREACH_EMAIL_FROM"),
     ],
 )
 def test_production_refuses_unsafe_settings(override, message):

@@ -14,9 +14,10 @@ class OutreachSettings(BaseModel):
     # Printed in every outreach email (CAN-SPAM). Email outreach is off until it's set.
     postal_address: str | None = Field(default=None, max_length=300)
     # Texts go out from start to end hour in the candidate's time zone. 8 am to 8 pm is the
-    # strictest state rule (Florida, Oklahoma and others); federal TCPA allows 8 am to 9 pm.
-    quiet_start_hour: int = Field(default=8, ge=6, le=12)
-    quiet_end_hour: int = Field(default=20, ge=17, le=21)
+    # strictest state rule (Florida, Oklahoma and others) and the federal TCPA window is 8 am
+    # to 9 pm, so an agency can narrow the window but never widen it past 8 am to 8 pm.
+    quiet_start_hour: int = Field(default=8, ge=8, le=12)
+    quiet_end_hour: int = Field(default=20, ge=17, le=20)
     # Messages we start per candidate (replies don't count).
     daily_limit: int = Field(default=2, ge=1, le=10)
     weekly_limit: int = Field(default=4, ge=1, le=30)

@@ -18,3 +18,8 @@ class RequestRejectedError(IntegrationError):
 
 class ServiceUnavailableError(IntegrationError):
     """Unreachable, timed out, rate limited or overloaded, even after retries. Try later."""
+
+
+class DeliveryUncertainError(ServiceUnavailableError):
+    """The connection dropped after the message was handed over, so it may have been
+    delivered. BS5 retries with the same Message-ID; outreach doesn't retry at all."""

@@ -1,4 +1,4 @@
-"""Sending email from a recruiter's own mailbox over SMTP (BS5 vendor emails).
+"""Sending email from a recruiter's own mailbox over SMTP (BS5 vendor emails, C4 outreach).
 
 Works with Gmail and Google Workspace (an app password, which needs 2-Step Verification), Zoho
 and most hosted mail. Microsoft 365 is retiring password sign-in for SMTP; it needs OAuth.
@@ -18,6 +18,7 @@ from typing import Protocol
 from app.core.config import get_settings
 from app.modules.integrations.errors import (
     CredentialsRejectedError,
+    DeliveryUncertainError,
     RequestRejectedError,
     ServiceUnavailableError,
 )
@@ -53,6 +54,9 @@ class OutgoingEmail:
     text: str
     message_id: str
     attachments: tuple[Attachment, ...] = ()
+    # Outreach (C4): replies go to the thread's reply+<token>@ address, and List-Unsubscribe.
+    reply_to: str | None = None
+    headers: tuple[tuple[str, str], ...] = ()
 
 
 def build_message(email: OutgoingEmail) -> EmailMessage:
@@ -61,9 +65,13 @@ def build_message(email: OutgoingEmail) -> EmailMessage:
     message["To"] = email.to
     if email.cc:
         message["Cc"] = email.cc
+    if email.reply_to:
+        message["Reply-To"] = email.reply_to
     message["Subject"] = email.subject
     message["Date"] = formatdate(localtime=False)
     message["Message-ID"] = email.message_id
+    for name, value in email.headers:
+        message[name] = value
     message.set_content(email.text)
     for attachment in email.attachments:
         maintype, _, subtype = attachment.content_type.partition("/")
@@ -144,7 +152,7 @@ class SmtplibTransport:
                 f"The mail server refused the email ({exc.smtp_code})."
             ) from None
         except (smtplib.SMTPException, OSError) as exc:
-            raise ServiceUnavailableError(
+            raise DeliveryUncertainError(
                 f"The connection dropped while sending ({type(exc).__name__})."
             ) from None
         finally:

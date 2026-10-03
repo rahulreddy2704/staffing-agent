@@ -50,6 +50,8 @@ STOP_WORDS = frozenset(
      "optout", "opt-out", "revoke", "remove me", "stop texting", "stop texting me"}
 )  # fmt: skip
 START_WORDS = frozenset({"start", "unstop"})
+# Opt-outs read from a reply's words (the AI or phrase rules), which a recruiter may correct.
+CORRECTABLE = frozenset({SuppressionReason.OPT_OUT_REPLY, SuppressionReason.WRONG_NUMBER})
 HELP_WORDS = frozenset({"help", "info"})
 
 _EASTERN, _CENTRAL = "America/New_York", "America/Chicago"
@@ -88,8 +90,28 @@ def keyword(body: str) -> str | None:
     return None
 
 
-def zones_for(state: str | None) -> tuple[str, ...]:
-    return STATE_ZONES.get((state or "").strip().upper(), CONTINENTAL)
+# Area codes outside the continental zones, for candidates with no state on file.
+_PUERTO_RICO = ("America/Puerto_Rico",)  # Atlantic time all year, no daylight saving
+AREA_ZONES = {
+    "808": ("Pacific/Honolulu",),
+    "907": ("America/Anchorage",),
+    "787": _PUERTO_RICO,
+    "939": _PUERTO_RICO,
+    "340": _PUERTO_RICO,  # US Virgin Islands
+    "671": ("Pacific/Guam",),
+    "670": ("Pacific/Saipan",),
+    "684": ("Pacific/Pago_Pago",),
+}
+
+
+def zones_for(state: str | None, number: str | None = None) -> tuple[str, ...]:
+    """The time zones the candidate could be in: from their state, else from a Hawaii or
+    Alaska area code, else any continental zone."""
+    zones = STATE_ZONES.get((state or "").strip().upper())
+    if zones is not None:
+        return zones
+    area = number[2:5] if number and number.startswith("+1") else ""
+    return AREA_ZONES.get(area, CONTINENTAL)
 
 
 def _allowed(moment: datetime, zones: tuple[str, ...], start: int, end: int) -> bool:
@@ -200,7 +222,7 @@ def check(
         if day >= settings.daily_limit or week >= settings.weekly_limit:
             return Verdict(BlockReason.LIMIT_REACHED)
     if channel is Channel.SMS:
-        zones = zones_for(candidate.state if candidate else None)
+        zones = zones_for(candidate.state if candidate else None, address)
         start, end = settings.quiet_start_hour, settings.quiet_end_hour
         return Verdict(send_after=next_allowed(now, zones, start, end))
     return Verdict()
@@ -209,6 +231,12 @@ def check(
 def _candidates_with(channel: Channel, address: str):  # noqa: ANN202
     column = Candidate.phones if channel is Channel.SMS else Candidate.emails
     return column.contains([address])
+
+
+def _consenting(channel: Channel):  # noqa: ANN202
+    if channel is Channel.SMS:
+        return Candidate.sms_opt_in.is_(True)
+    return Candidate.email_opt_out.is_(False)
 
 
 def suppress(
@@ -221,11 +249,42 @@ def suppress(
     message_id: uuid.UUID | None = None,
 ) -> ContactSuppression | None:
     """Block `address` on `channel`: clear consent on every candidate with it and cancel texts
-    or emails still waiting to go out. None if it was already blocked."""
-    if active_suppression(db, channel, address) is not None:
+    or emails still waiting to go out. None if it was already blocked.
+
+    When the existing block came from a reading that can be wrong (the AI or phrase rules) and
+    this one can't (STOP, unsubscribe, the carrier), this one takes the row over, so a
+    recruiter correcting the earlier reading can't lift it."""
+    row = active_suppression(db, channel, address)
+    if row is not None:
+        if row.reason in CORRECTABLE and reason not in CORRECTABLE:
+            replaced = row.reason
+            row.reason, row.message_id = reason, message_id
+            log_activity(
+                db,
+                actor=actor,
+                action="contact.opted_out",
+                entity_type="contact_suppression",
+                entity_id=row.id,
+                metadata={
+                    "channel": channel,
+                    "reason": reason,
+                    "message_id": message_id,
+                    "replaces": replaced,
+                },
+            )
         return None
+    cleared = list(
+        db.scalars(
+            select(Candidate.id).where(_candidates_with(channel, address), _consenting(channel))
+        )
+    )
     row = ContactSuppression(
-        id=uuid.uuid4(), channel=channel, address=address, reason=reason, message_id=message_id
+        id=uuid.uuid4(),
+        channel=channel,
+        address=address,
+        reason=reason,
+        message_id=message_id,
+        cleared_candidate_ids=cleared,
     )
     db.add(row)
     consent = {"sms_opt_in": False} if channel is Channel.SMS else {"email_opt_out": True}
@@ -250,22 +309,29 @@ def suppress(
     return row
 
 
-def lift(db: Session, *, channel: Channel, address: str, actor: Actor, opt_in: bool) -> bool:
-    """Lift the block on `address`. `opt_in` (a START text, or a recruiter correcting the AI's
-    reading of a reply) also restores the consent the block took away."""
+def lift(db: Session, *, channel: Channel, address: str, actor: Actor, by_candidate: bool) -> bool:
+    """Lift the block on `address`.
+
+    - `by_candidate` (they texted START): they opted in, so every record with the address
+      gets consent.
+    - Otherwise (a recruiter correcting the AI's reading of a reply): only the consent this
+      block took away comes back, never consent the candidate didn't give."""
     row = active_suppression(db, channel, address)
     if row is None:
         return False
     row.lifted_at = _now()
-    if opt_in:
-        consent = {"sms_opt_in": True} if channel is Channel.SMS else {"email_opt_out": False}
-        db.execute(update(Candidate).where(_candidates_with(channel, address)).values(**consent))
+    consent = {"sms_opt_in": True} if channel is Channel.SMS else {"email_opt_out": False}
+    if by_candidate:
+        who = _candidates_with(channel, address)
+    else:
+        who = Candidate.id.in_(row.cleared_candidate_ids or [])
+    db.execute(update(Candidate).where(who).values(**consent))
     log_activity(
         db,
         actor=actor,
         action="contact.opted_in",
         entity_type="contact_suppression",
         entity_id=row.id,
-        metadata={"channel": channel, "opt_in": opt_in},
+        metadata={"channel": channel, "by_candidate": by_candidate},
     )
     return True

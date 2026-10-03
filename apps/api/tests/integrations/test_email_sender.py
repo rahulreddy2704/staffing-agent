@@ -9,6 +9,7 @@ from app.modules.integrations.email_sender import (
     EmailDeliveryError,
     EmailMessage,
     EmailRejectedError,
+    EmailUncertainError,
     SendGridEmailSender,
     get_email_sender,
 )
@@ -45,6 +46,20 @@ def test_sendgrid_sends_the_expected_request():
     assert [c["type"] for c in payload["content"]] == ["text/plain", "text/html"]
     # One-time links must not be rewritten through SendGrid's click-tracking redirect.
     assert payload["tracking_settings"]["click_tracking"] == {"enable": False, "enable_text": False}
+
+
+def test_sendgrid_maybe_sent_failures_are_uncertain():
+    with pytest.raises(EmailUncertainError):
+        _sendgrid(lambda request: httpx.Response(502, text="bad gateway")).send(MESSAGE)
+
+    def timeout(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("slow", request=request)
+
+    with pytest.raises(EmailUncertainError):
+        _sendgrid(timeout).send(MESSAGE)
+    with pytest.raises(EmailDeliveryError) as limited:
+        _sendgrid(lambda request: httpx.Response(429, text="slow down")).send(MESSAGE)
+    assert not isinstance(limited.value, EmailUncertainError)
 
 
 @pytest.mark.parametrize(

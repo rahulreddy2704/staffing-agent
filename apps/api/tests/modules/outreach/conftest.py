@@ -12,7 +12,7 @@ from tests.modules.outreach.helpers import SMS_SECRET, Clock, Outbox
 def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
     """Outreach time, fixed at 17:00 UTC today: inside quiet hours' window in every US zone."""
     fixed = Clock(datetime.now(UTC).replace(hour=17, minute=0, second=0, microsecond=0))
-    for module in ("compliance", "sending", "delivery", "inbound", "service"):
+    for module in ("compliance", "sending", "batches", "delivery", "inbound", "inbox", "service"):
         monkeypatch.setattr(f"app.modules.outreach.{module}._now", lambda: fixed.now)
     return fixed
 

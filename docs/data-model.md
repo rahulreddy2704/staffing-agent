@@ -617,3 +617,111 @@ No new tables. Migration 0013 adds the submission milestones and `followed_up_at
 filled for existing rows from their current status, and `lookup_bench_sales_agencies()`
 (SECURITY DEFINER, returns `agency_ids uuid[]`): every agency that hasn't switched Bench
 Sales off, for the weekly email.
+
+## C4: Candidate outreach
+
+Migration 0014. Every new table has `agency_id`, row-level security and composite
+same-agency foreign keys.
+
+### agencies (new column)
+
+| Column | Type | Notes |
+|---|---|---|
+| sms_from_number | varchar(20) | The agency's Twilio number, E.164. Unique: an incoming text is routed to the agency by it |
+
+Outreach settings live in `agencies.settings["outreach"]`:
+- `postal_address`, required before any email;
+- `quiet_start_hour` / `quiet_end_hour`, default 8 and 20;
+- `daily_limit` / `weekly_limit`, default 2 and 4.
+
+### matches (new columns)
+
+| Column | Type | Notes |
+|---|---|---|
+| response | varchar(20) | The candidate's latest classified reply about this job: interested, not_interested, question, wrong_number, opt_out |
+| responded_at | timestamptz | |
+
+### agency_sms_numbers
+
+Every number an agency has texted from: `number` (varchar(20), globally unique) and
+`released_at` (when it switched to another; it still routes replies to this agency).
+
+### message_templates
+
+| Column | Type | Notes |
+|---|---|---|
+| name | varchar(100) | |
+| channel | varchar(10) | sms, email |
+| subject | varchar(200) | email only (check) |
+| body | text | `{{first_name}}`, `{{job_title}}`, `{{rate}}`, `{{location}}`, `{{recruiter_name}}`, `{{agency_name}}`, `{{personal_note}}` |
+| is_default | boolean | one per channel, kept by the service |
+| archived_at | timestamptz | |
+| created_by_user_id | uuid | |
+
+### outreach_batches
+
+One "contact top N": `job_id`, `requested_by_user_id`, `channel_mode` (auto, sms, email),
+`personalize`, `requested_count`, `queued_count`, and `skipped`, a JSONB list of
+`{candidate_id, reason}`.
+
+### outreach_threads
+
+| Column | Type | Notes |
+|---|---|---|
+| channel | varchar(10) | |
+| address | varchar(320) | E.164 number or lowercase email; unique per agency and channel |
+| candidate_id | uuid | null for an unknown sender |
+| owner_user_id | uuid | the recruiter who last wrote |
+| public_token | varchar(32) | unsubscribe links; globally unique |
+| last_message_at, last_inbound_at | timestamptz | |
+| unread_count | integer | |
+| needs_reply | boolean | set by interested, question and other replies |
+| last_label | varchar(20) | |
+
+### outreach_messages
+
+| Column | Type | Notes |
+|---|---|---|
+| thread_id | uuid | |
+| candidate_id, job_id, batch_id, template_id, sent_by_user_id | uuid | |
+| channel, direction, kind | varchar | kind: outreach (counts toward limits), reply (within 24 h of theirs), inbound |
+| status | varchar(20) | scheduled, queued, sending, sent, delivered, failed, blocked, received |
+| block_reason | varchar(30) | set exactly when blocked |
+| subject, body | | the body as sent, with the AI line and compliance text |
+| personalize, personalized, prompt_id, model | | the AI line |
+| to_address, from_address, provider_message_id | | |
+| reply_token | varchar(32) | email only; replies go to `reply+<token>@`; globally unique |
+| (index) | | `(agency_id, provider_message_id)` is unique for inbound messages, so a retried webhook is stored once |
+| send_after | timestamptz | required when scheduled |
+| sent_at, delivered_at, error | | |
+| label, label_confidence, label_source, label_reason | | inbound only; source: keyword, ai, rules, recruiter |
+
+### contact_suppressions
+
+`channel`, `address`, `cleared_candidate_ids` (uuid[]: whose consent this block cleared;
+a recruiter's correction restores only theirs), and `reason`:
+- stop;
+- opt_out_reply;
+- unsubscribe;
+- wrong_number;
+- carrier.
+
+`message_id` is the message that asked for it. A suppression is active until `lifted_at`;
+one active row per agency, channel and address.
+
+### Lookup functions (SECURITY DEFINER)
+
+- `lookup_sms_number(number)` returns the agency for an incoming text, from
+  `agency_sms_numbers`, so old numbers keep routing.
+- `lookup_reply_address(token)` and `lookup_outreach_link(token)` return the agency and the
+  message or thread.
+- `lookup_outreach_due(now, limit)` returns held texts that are due, and messages whose send
+  task was lost, across agencies.
+
+Actions logged in C4:
+- `outreach_batch.created`.
+- `outreach_message.queued`, `.sending`, `.sent`, `.failed`, `.blocked`, `.scheduled`,
+  `.released`, `.requeued`, `.received`, `.classified` and delivery updates.
+- `outreach_thread.read`, `contact.opted_out`, `contact.opted_in`.
+- `message_template.created`, `.updated`, `.archived` and
+  `agency.outreach_settings_updated`.

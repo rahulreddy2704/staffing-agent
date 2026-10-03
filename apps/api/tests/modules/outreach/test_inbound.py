@@ -261,3 +261,21 @@ def test_email_replies_and_unsubscribes(client, sent, admin_engine, configure, l
     opted = rows(admin_engine, "SELECT email_opt_out FROM candidates WHERE full_name='Mail Only'")
     assert opted[0]["email_opt_out"] is True
     assert client.get(f"{API}/unsubscribe/{'0' * 32}").status_code == 404
+
+
+def test_a_reply_whose_classify_task_was_lost_is_labelled_by_the_dispatcher(
+    client, sent, admin_engine, clock
+):
+    owner, job, (candidate_id,) = _contacted(client, sent)
+    phone = phone_of(admin_engine, candidate_id)
+    text_in(client, phone, "Not interested, thanks", sid="SM-lost-1")
+    # The broker was down at commit: the reply is stored without a label.
+    execute_as_owner(
+        admin_engine,
+        "UPDATE outreach_messages SET label = NULL, label_source = NULL, label_confidence = NULL,"
+        " updated_at = :t WHERE direction = 'inbound'",
+        t=clock.now.replace(hour=1),
+    )
+    assert delivery.dispatch_due(clock.now) >= 1
+    reply = [m for m in messages(admin_engine, owner.agency_id) if m["direction"] == "inbound"][0]
+    assert reply["label"] == "not_interested"

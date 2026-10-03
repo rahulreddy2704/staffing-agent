@@ -31,9 +31,20 @@ logger = logging.getLogger(__name__)
 PROMPT_NAME = "outreach_personalize"
 MAX_NOTE = {Channel.SMS: 140, Channel.EMAIL: 280}
 _FORBIDDEN = re.compile(
-    r"\$|\bsalary\b|\bpay\b|\bguarantee|\boffer\b|\bpromise|\b(?:he|she|his|her)\b", re.I
+    r"\$|\bsalary\b|\bpay\b|\bguarantee|\boffer\b|\bpromise|\b(?:he|she|his|her)\b"
+    r"|\bcompensation\b|\bbonus\b|\bbenefits?\b|\bvisa\b|\bclearance\b|\bsponsor",
+    re.I,
 )
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# A word that names something: capitalized (Google, Kubernetes), an acronym (AWS), or
+# written with symbols or digits (C++, .NET, Node.js, S3).
+_TERM = re.compile(r"[A-Za-z.][A-Za-z0-9+#./-]*")
+_SENTENCE_END = re.compile(r"[.!?]\s+")
+# Ordinary sentence openers; any other capitalized first word must be in the profile too.
+_OPENERS = frozenset(
+    {"your", "you", "you've", "youve", "with", "the", "a", "an", "we", "i", "it", "this",
+     "that", "my", "our", "and", "as", "after", "from", "having", "in", "over"}
+)  # fmt: skip
 
 
 class PersonalNoteOutput(StructuredOutput):
@@ -75,6 +86,29 @@ def _claims_missing(note: str, rule: RuleScore) -> bool:
     )
 
 
+def _named_terms(note: str) -> list[str]:
+    """Words that name something. A sentence's first word counts unless it's an opener."""
+    terms = []
+    for sentence in _SENTENCE_END.split(note):
+        words = _TERM.findall(sentence)
+        if words and words[0].lower().strip(".") in _OPENERS:
+            words = words[1:]
+        for word in words:
+            word = word.rstrip(".-/")
+            if word and (word[0].isupper() or any(c.isdigit() or c in "+#./" for c in word)):
+                terms.append(word)
+    return terms
+
+
+def _invents(note: str, profile_text: str) -> bool:
+    """True when the note names a term or a known skill the profile doesn't (rule 6)."""
+    source = skills.normalize_text(profile_text)
+    for term in _named_terms(note):
+        if f" {skills.normalize(term)} " not in source:
+            return True
+    return not skills.mentioned(note) <= skills.mentioned(profile_text)
+
+
 def grounded(output: PersonalNoteOutput, data: NoteInput, channel: Channel) -> str | None:
     note = " ".join(output.note.split())
     if not note or len(note) > MAX_NOTE[channel] or _FORBIDDEN.search(note):
@@ -83,7 +117,10 @@ def grounded(output: PersonalNoteOutput, data: NoteInput, channel: Channel) -> s
     evidence = [e for e in output.evidence if e.strip()]
     if not evidence or any(skills.normalize_text(e) not in source for e in evidence):
         return None
-    if any(number not in data.profile for number in _NUMBER.findall(note)):
+    numbers = set(_NUMBER.findall(data.profile))
+    if any(number not in numbers for number in _NUMBER.findall(note)):
+        return None
+    if _invents(note, data.profile):
         return None
     if _claims_missing(note, data.rule):
         return None

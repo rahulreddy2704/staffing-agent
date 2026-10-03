@@ -8,6 +8,7 @@ import pytest
 from app.modules.integrations import smtp_sender
 from app.modules.integrations.errors import (
     CredentialsRejectedError,
+    DeliveryUncertainError,
     RequestRejectedError,
     ServiceUnavailableError,
 )
@@ -131,7 +132,8 @@ def test_an_unknown_host_and_an_unreachable_one(monkeypatch):
         (smtplib.SMTPSenderRefused(553, b"not yours", "riley@acme.example"), RequestRejectedError),
         (smtplib.SMTPDataError(451, b"try later"), ServiceUnavailableError),
         (smtplib.SMTPDataError(554, b"spam"), RequestRejectedError),
-        (smtplib.SMTPServerDisconnected("gone"), ServiceUnavailableError),
+        # Dropped after the message was handed over: it may have been delivered.
+        (smtplib.SMTPServerDisconnected("gone"), DeliveryUncertainError),
     ],
 )
 def test_send_errors_map_to_what_the_recruiter_can_do(error, expected):

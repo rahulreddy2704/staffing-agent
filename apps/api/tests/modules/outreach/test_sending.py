@@ -1,6 +1,7 @@
 """Done-when: a recruiter can contact 20 candidates in one click. Plus channel choice, skip
 reasons, quiet hours, limits, personalization and the email compliance footer."""
 
+import uuid
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
@@ -189,3 +190,32 @@ def test_a_template_needs_the_job_values_it_uses(client, sent):
     )
     assert response.status_code == 400
     assert response.json()["detail"] == "The template uses {{rate}}, but the job has no pay rate."
+
+
+def test_two_texts_queued_for_the_same_candidate_and_job_go_out_once(
+    client, sent, admin_engine, monkeypatch
+):
+    """A double click: both messages are queued before either is sent."""
+    owner = signup(client)
+    ready(client, owner)
+    candidates(owner, 1)
+    job = matched_job(client, owner)
+    match = client.get(f"{API}/jobs/{job['id']}/matches", headers=owner.headers).json()["items"][0]
+    monkeypatch.setattr("app.modules.outreach.sending.enqueue_send", lambda *args: None)
+    for _ in range(2):
+        response = client.post(
+            f"{API}/matches/{match['id']}/outreach", json={"channel": "sms"}, headers=owner.headers
+        )
+        assert response.status_code == 201, response.text
+    first, second = messages(admin_engine, owner.agency_id)
+    assert first["status"] == second["status"] == "queued"
+
+    # Even when the later one is picked up first, only the earlier one goes out.
+    agency_id = uuid.UUID(str(owner.agency_id))
+    delivery.send_message(agency_id, second["id"])
+    delivery.send_message(agency_id, first["id"])
+    assert len(sent.sms) == 1
+    after = {m["id"]: m for m in messages(admin_engine, owner.agency_id)}
+    assert after[second["id"]]["status"] == "blocked"
+    assert after[second["id"]]["block_reason"] == "already_contacted"
+    assert after[first["id"]]["status"] == "sent"

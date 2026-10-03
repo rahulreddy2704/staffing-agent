@@ -15,7 +15,7 @@ export default async function MailboxPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Settings" title="Mailbox" description="Where your vendor emails come from when you apply a consultant by email." />
+      <PageHeader eyebrow="Settings" title="Mailbox" description="Where your emails to vendors and candidates come from." />
       <MailboxForm initial={mailbox} defaultName={session.user.name} defaultEmail={session.user.email} />
     </div>
   );

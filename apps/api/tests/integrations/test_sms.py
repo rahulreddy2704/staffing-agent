@@ -18,6 +18,7 @@ from app.modules.integrations.sms_sender import (
     SmsDeliveryError,
     SmsMessage,
     SmsRejectedError,
+    SmsUncertainError,
     TwilioSmsSender,
 )
 
@@ -103,3 +104,42 @@ def test_sendgrid_sends_reply_to_and_headers():
     assert payload["from"] == {"email": "outreach@x.io", "name": "Olivia at Acme"}
     assert payload["reply_to"] == {"email": "reply+abc@in.x.io"}
     assert payload["headers"] == {"List-Unsubscribe": "<mailto:u@x.io>"}
+
+
+def _raising(error: type[httpx.HTTPError]) -> TwilioSmsSender:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise error("boom", request=request)
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return TwilioSmsSender("AC1", "tok", client=client)
+
+
+def test_only_texts_twilio_never_got_count_as_retryable():
+    text = SmsMessage("+15125550101", "+15125550100", "Hi")
+    # Never reached Twilio: safe to retry.
+    with pytest.raises(SmsDeliveryError) as refused:
+        _raising(httpx.ConnectError).send(text)
+    assert not isinstance(refused.value, SmsUncertainError)
+    with pytest.raises(SmsDeliveryError) as limited:
+        _twilio(429, {})[0].send(text)
+    assert not isinstance(limited.value, SmsUncertainError)
+    # May have gone out: never retried by outreach.
+    with pytest.raises(SmsUncertainError):
+        _raising(httpx.ReadTimeout).send(text)
+    with pytest.raises(SmsUncertainError):
+        _twilio(503, {})[0].send(text)
+    # Accepted without an id: sent, not an error.
+    assert _twilio(201, {})[0].send(text) is None
+
+
+def test_twilio_number_ownership():
+    sender, seen = _twilio(200, {"incoming_phone_numbers": [{"phone_number": "+15125550100"}]})
+    assert sender.owns_number("+15125550100") is True
+    assert seen[0].url.path == "/2010-04-01/Accounts/AC1/IncomingPhoneNumbers.json"
+    assert seen[0].url.params["PhoneNumber"] == "+15125550100"
+    assert _twilio(200, {"incoming_phone_numbers": []})[0].owns_number("+15125550100") is False
+
+
+def test_only_an_exact_number_counts_as_owned():
+    partial = {"incoming_phone_numbers": [{"phone_number": "+15125550100"}]}
+    assert _twilio(200, partial)[0].owns_number("+1512555010") is False

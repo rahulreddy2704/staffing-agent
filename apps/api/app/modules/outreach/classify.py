@@ -60,10 +60,20 @@ _OPT_OUT = (
     r"\bdo ?n[o']?t (text|contact|email|message|call) me\b",
     r"\bunsubscribe\b",
     r"\blose my number\b",
+    r"\bstop (sending|bothering|harassing)\b",
+    r"\bno more (texts?|messages?|emails?|calls?)\b",
+    r"\bleave me alone\b",
+    r"\bopt(ing)? ?out\b",
 )
+# Short replies that carry a revocation word ("please stop", "stop it", "quit") are opt-outs
+# too: under the FCC's rule any reasonable words revoke consent, and a wrongly blocked lead is
+# one click for a recruiter to undo, whereas a text after a revocation can't be undone.
+_OPT_OUT_SHORT = r"\b(stop|quit|cancel|revoke)\b"
+_SHORT_REPLY_WORDS = 6
 _WRONG = (
     r"\bwrong (number|person)\b",
-    r"\bthis is ?n[o']?t \w+\b",
+    r"\bthis is ?n[o']?t (him|her|them)\b",
+    r"\b(you|u) (have|got) the wrong\b",
     r"\bno one (here )?(by|named)\b",
 )
 _NOT_INTERESTED = (
@@ -91,6 +101,10 @@ _QUESTION = (
 
 def by_rules(text: str) -> Classified:
     lowered = " ".join(text.lower().split())
+    if len(lowered.split()) <= _SHORT_REPLY_WORDS and re.search(_OPT_OUT_SHORT, lowered):
+        return Classified(
+            ReplyLabel.OPT_OUT, 0.6, LabelSource.RULES, "Short reply with a stop word."
+        )
     for label, patterns in (
         (ReplyLabel.OPT_OUT, _OPT_OUT),
         (ReplyLabel.WRONG_NUMBER, _WRONG),

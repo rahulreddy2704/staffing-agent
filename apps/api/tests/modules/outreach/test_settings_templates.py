@@ -118,3 +118,24 @@ def test_the_dev_simulator_and_tenant_isolation(client, sent, admin_engine):
     )
     assert reply.status_code == 404
     assert client.get(f"{API}/outreach/templates", headers=other.headers).status_code == 200
+
+
+def test_texting_hours_can_not_be_widened_past_8_am_to_8_pm(client):
+    owner = signup(client)
+    for body in ({"quiet_start_hour": 6}, {"quiet_start_hour": 7}, {"quiet_end_hour": 21}):
+        response = client.patch(f"{API}/outreach/settings", json=body, headers=owner.headers)
+        assert response.status_code in (400, 422), body
+    narrowed = client.patch(
+        f"{API}/outreach/settings",
+        json={"quiet_start_hour": 9, "quiet_end_hour": 18},
+        headers=owner.headers,
+    )
+    assert narrowed.status_code == 200 and narrowed.json()["quiet_end_hour"] == 18
+
+
+def test_a_subject_can_not_carry_a_line_break(client):
+    owner = signup(client)
+    ready(client, owner)
+    body = {"channel": "email", "subject": "Hi\r\nBcc: x@example.com", "body": "Hello"}
+    response = client.post(f"{API}/outreach/templates/preview", json=body, headers=owner.headers)
+    assert response.status_code in (400, 422)

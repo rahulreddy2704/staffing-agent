@@ -20,14 +20,14 @@ ChannelMode = Literal["auto", "sms", "email"]
 class TemplateIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     channel: Channel
-    subject: str | None = Field(default=None, max_length=200)
+    subject: str | None = Field(default=None, max_length=200, pattern=r"^[^\r\n]*$")
     body: str = Field(min_length=1, max_length=5_000)
     is_default: bool = False
 
 
 class TemplateUpdateIn(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
-    subject: str | None = Field(default=None, max_length=200)
+    subject: str | None = Field(default=None, max_length=200, pattern=r"^[^\r\n]*$")
     body: str | None = Field(default=None, min_length=1, max_length=5_000)
     is_default: bool | None = None
 
@@ -46,7 +46,7 @@ class TemplateOut(BaseModel):
 
 class PreviewIn(BaseModel):
     channel: Channel
-    subject: str | None = Field(default=None, max_length=200)
+    subject: str | None = Field(default=None, max_length=200, pattern=r"^[^\r\n]*$")
     body: str = Field(max_length=5_000)
     job_id: uuid.UUID | None = None
 
@@ -60,8 +60,8 @@ class PreviewOut(BaseModel):
 class SettingsIn(BaseModel):
     sms_number: str | None = Field(default=None, max_length=30)
     postal_address: str | None = Field(default=None, max_length=300)
-    quiet_start_hour: int | None = Field(default=None, ge=6, le=12)
-    quiet_end_hour: int | None = Field(default=None, ge=17, le=21)
+    quiet_start_hour: int | None = Field(default=None, ge=8, le=12)
+    quiet_end_hour: int | None = Field(default=None, ge=17, le=20)
     daily_limit: int | None = Field(default=None, ge=1, le=10)
     weekly_limit: int | None = Field(default=None, ge=1, le=30)
 
@@ -77,6 +77,10 @@ class SettingsOut(BaseModel):
     email_backend: str
     sms_ready: bool
     email_ready: bool
+    # How the signed-in recruiter's outreach email goes out: their own mailbox (BS5) or the
+    # agency's outreach address under their name.
+    email_sender: Literal["mailbox", "platform"]
+    email_from: str
 
 
 class ContactIn(BaseModel):
@@ -137,7 +141,7 @@ class SendIn(BaseModel):
     channel: Channel
     template_id: uuid.UUID | None = None
     # An edited draft; without it the template is used.
-    subject: str | None = Field(default=None, max_length=200)
+    subject: str | None = Field(default=None, max_length=200, pattern=r"^[^\r\n]*$")
     body: str | None = Field(default=None, max_length=5_000)
     personalize: bool = True
 
@@ -207,7 +211,7 @@ class ThreadDetailOut(BaseModel):
 
 class ReplyIn(BaseModel):
     body: str = Field(min_length=1, max_length=5_000)
-    subject: str | None = Field(default=None, max_length=200)
+    subject: str | None = Field(default=None, max_length=200, pattern=r"^[^\r\n]*$")
 
 
 class LabelIn(BaseModel):

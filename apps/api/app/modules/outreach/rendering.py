@@ -27,7 +27,8 @@ MAX_SMS_TEMPLATE = 480
 MAX_EMAIL_TEMPLATE = 5_000
 OPT_OUT_LINE = "Reply STOP to opt out."
 _VAR = re.compile(r"\{\{\s*([a-zA-Z_]+)\s*\}\}")
-_STOP = re.compile(r"\bstop\b", re.I)
+# The template already says how to opt out ("Reply STOP to ...", "text STOP").
+_STOP = re.compile(r"\b(reply|text|send|respond)( with)? stop\b", re.I)
 
 DEFAULT_SMS = (
     "Hi {{first_name}}, this is {{recruiter_name}} with {{agency_name}}. I'm hiring for a"

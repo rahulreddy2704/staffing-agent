@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -63,6 +64,16 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+INBOUND_ID = "uq_outreach_messages_inbound_provider_id"
+
+
+def _duplicate(exc: IntegrityError) -> bool:
+    """The provider's retry raced the first delivery. Any other clash (two different texts
+    creating the same thread or opt-out at once) re-raises, so the provider retries it."""
+    diag = getattr(exc.orig, "diag", None)
+    return getattr(diag, "constraint_name", None) == INBOUND_ID
+
+
 def _candidate_for(db: Session, channel: Channel, address: str) -> Candidate | None:
     column = Candidate.phones if channel is Channel.SMS else Candidate.emails
     return db.scalar(
@@ -104,30 +115,22 @@ def apply_label(
         )
         if match is not None:
             match.response, match.responded_at = MatchResponse(result.label.value), _now()
-    address = message.from_address or thread.address
+    reason = None
     if result.label is ReplyLabel.OPT_OUT:
-        reason = (
-            SuppressionReason.STOP
-            if result.source is LabelSource.KEYWORD
-            else (SuppressionReason.OPT_OUT_REPLY)
-        )
-        compliance.suppress(
-            db,
-            channel=message.channel,
-            address=address,
-            reason=reason,
-            actor=actor,
-            message_id=message.id,
-        )
+        keyword = result.source is LabelSource.KEYWORD
+        reason = SuppressionReason.STOP if keyword else SuppressionReason.OPT_OUT_REPLY
     elif result.label is ReplyLabel.WRONG_NUMBER:
-        compliance.suppress(
-            db,
-            channel=message.channel,
-            address=address,
-            reason=SuppressionReason.WRONG_NUMBER,
-            actor=actor,
-            message_id=message.id,
-        )
+        reason = SuppressionReason.WRONG_NUMBER
+    if reason is not None:
+        for address in _addresses(thread, message):
+            compliance.suppress(
+                db,
+                channel=message.channel,
+                address=address,
+                reason=reason,
+                actor=actor,
+                message_id=message.id,
+            )
     # C5 (pre-screen) sends its link from here when the label is `interested`.
     log_activity(
         db,
@@ -144,11 +147,25 @@ def apply_label(
     )
 
 
+def _addresses(thread: OutreachThread, message: OutreachMessage) -> list[str]:
+    """Where an opt-out applies: the address we write to (the thread's), plus the address an
+    email reply came from when that's another one (an alias or a forward)."""
+    addresses = [thread.address]
+    sender = (message.from_address or "").strip().lower()
+    if message.channel is Channel.EMAIL and sender and sender != thread.address:
+        addresses.append(sender)
+    return addresses
+
+
 def _keyword_label(db: Session, channel: Channel, address: str, body: str) -> Classified | None:
     word = compliance.keyword(body)
     blocked = compliance.active_suppression(db, channel, address) is not None
-    if word == "start" or (blocked and body.strip().lower().strip(".!") == "yes"):
-        compliance.lift(db, channel=channel, address=address, actor=Actor.system(), opt_in=True)
+    # A bare YES re-subscribes only a blocked phone number (CTIA), never an email address.
+    yes = channel is Channel.SMS and blocked and body.strip().lower().strip(".!") == "yes"
+    if word == "start" or yes:
+        compliance.lift(
+            db, channel=channel, address=address, actor=Actor.system(), by_candidate=True
+        )
         return Classified(ReplyLabel.OPT_IN, 1.0, LabelSource.KEYWORD, "Texted START.")
     if word == "stop":
         return Classified(ReplyLabel.OPT_OUT, 1.0, LabelSource.KEYWORD, "Asked to stop.")
@@ -199,7 +216,7 @@ def store_reply(
         metadata={"channel": channel, "job_id": job_id, "candidate_id": thread.candidate_id},
     )
     db.flush()
-    label = _keyword_label(db, channel, from_address, body)
+    label = _keyword_label(db, channel, thread.address, body)
     if label is not None:
         apply_label(db, message, label, actor=Actor.system())
     else:
@@ -233,20 +250,26 @@ def receive_sms(sms: InboundSms, *, agency_id: uuid.UUID | None = None) -> Outco
             thread = thread_for(
                 db, Channel.SMS, sms.from_number, candidate.id if candidate else None
             )
-        db.flush()
         body = sms.body.strip() or ("[picture]" if sms.media_count else "")
-        store_reply(
-            db,
-            agency_id,
-            channel=Channel.SMS,
-            thread=thread,
-            body=body,
-            from_address=sms.from_number,
-            to_address=sms.to_number or (agency.sms_from_number if agency else "") or "",
-            provider_id=sms.message_sid,
-            job_id=last_job(db, thread.id, _now()),
-        )
-        db.commit()
+        try:
+            db.flush()
+            store_reply(
+                db,
+                agency_id,
+                channel=Channel.SMS,
+                thread=thread,
+                body=body,
+                from_address=sms.from_number,
+                to_address=sms.to_number or (agency.sms_from_number if agency else "") or "",
+                provider_id=sms.message_sid,
+                job_id=last_job(db, thread.id, _now()),
+            )
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            if _duplicate(exc):
+                return Outcome.DUPLICATE
+            raise
     return Outcome.STORED
 
 
@@ -346,19 +369,25 @@ def receive_email(email: InboundEmail) -> Outcome:
             return Outcome.IGNORED
         thread = db.get(OutreachThread, original.thread_id)
         assert thread is not None
-        store_reply(
-            db,
-            found.agency_id,
-            channel=Channel.EMAIL,
-            thread=thread,
-            body=strip_quoted(email.text)[:10_000],
-            from_address=email.from_email or thread.address,
-            to_address=email.recipients[0] if email.recipients else "",
-            provider_id=email.message_id,
-            job_id=original.job_id,
-            subject=email.subject,
-        )
-        db.commit()
+        try:
+            store_reply(
+                db,
+                found.agency_id,
+                channel=Channel.EMAIL,
+                thread=thread,
+                body=strip_quoted(email.text)[:10_000],
+                from_address=email.from_email or thread.address,
+                to_address=email.recipients[0] if email.recipients else "",
+                provider_id=email.message_id,
+                job_id=original.job_id,
+                subject=email.subject,
+            )
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            if _duplicate(exc):
+                return Outcome.DUPLICATE
+            raise
     return Outcome.STORED
 
 
@@ -447,15 +476,24 @@ def relabel(db: Session, message: OutreachMessage, label: ReplyLabel, user_id: u
         raise DomainError("The candidate texted STOP; only they can opt back in, by texting START.")
     if label is ReplyLabel.OPT_IN:
         raise DomainError("Only the candidate can opt back in, by texting START.")
-    row = db.scalar(
+    # Only blocks this message's reading caused, and only readings that can be wrong. A STOP
+    # or unsubscribe that came later took the row over (compliance.suppress).
+    rows = db.scalars(
         select(ContactSuppression).where(
-            ContactSuppression.message_id == message.id, ContactSuppression.lifted_at.is_(None)
+            ContactSuppression.message_id == message.id,
+            ContactSuppression.lifted_at.is_(None),
+            ContactSuppression.reason.in_(compliance.CORRECTABLE),
         )
     )
-    if row is not None and label not in (ReplyLabel.OPT_OUT, ReplyLabel.WRONG_NUMBER):
-        compliance.lift(
-            db, channel=row.channel, address=row.address, actor=Actor.user(user_id), opt_in=True
-        )
+    if label not in (ReplyLabel.OPT_OUT, ReplyLabel.WRONG_NUMBER):
+        for row in list(rows):
+            compliance.lift(
+                db,
+                channel=row.channel,
+                address=row.address,
+                actor=Actor.user(user_id),
+                by_candidate=False,
+            )
     apply_label(
         db,
         message,

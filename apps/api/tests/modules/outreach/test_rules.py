@@ -97,7 +97,8 @@ def _note_input(found: bool = True) -> NoteInput:
     coverage = [SkillEvidence(skill="Kafka", kind="must", found=found, evidence=None)]
     rule = RuleScore(50, coverage, "", [], [], 1, 0.0)
     profile = (
-        '<candidate key="c01">\nTotal experience: 6 years\nSkills: Java, Spring Boot\n</candidate>'
+        '<candidate key="c01">\nTotal experience: 6 years\nSkills: Java, Spring Boot\n'
+        "Roles: Backend developer, 16 months\n</candidate>"
     )
     return NoteInput("<job>Title: Java</job>", profile, rule)
 
@@ -115,8 +116,62 @@ def _note_input(found: bool = True) -> NoteInput:
         ("Your Java work stood out.", [], False),  # no evidence
         ("We can pay $80/hr for your Java work.", ["Java"], False),  # pay talk
         ("Your Kafka work stood out.", ["Java"], False),  # a must-have the resume doesn't show
+        # Named things the profile doesn't have, with honest-looking evidence.
+        (
+            "Your Kubernetes leadership at Google and your AWS architecture work stood out.",
+            ["Java"],
+            False,
+        ),
+        ("Your kubernetes work stood out.", ["Java"], False),  # a known skill, lowercase
+        ("Your 1 year of Java stood out.", ["Java"], False),  # "1" is only part of other numbers
+        ("Google noticed your Java work.", ["Java"], False),  # an invented first word
+        ("With 6 years of Java, you stood out.", ["Java"], True),  # an ordinary opener
+        ("Your Java and Spring Boot work stood out.", ["Java", "Spring Boot"], True),
     ],
 )
 def test_personal_notes_must_be_grounded(note, evidence, ok):
     output = PersonalNoteOutput(note=note, evidence=evidence)
     assert (grounded(output, _note_input(found=False), Channel.SMS) is not None) is ok
+
+
+def test_the_opt_out_line_is_kept_unless_the_text_already_has_one():
+    office = rendering.sms_body(
+        "Acme: Feel free to stop by our office.", "Acme", first_in_thread=True
+    )
+    assert office.endswith(rendering.OPT_OUT_LINE)
+    own = rendering.sms_body("Acme: Hi! Text STOP to opt out.", "Acme", first_in_thread=True)
+    assert rendering.OPT_OUT_LINE not in own
+
+
+def test_the_rules_dont_read_ordinary_negatives_as_a_wrong_number():
+    assert by_rules("this is not urgent but call me").label.value != "wrong_number"
+    assert by_rules("Sorry, this isn't him").label.value == "wrong_number"
+    assert by_rules("you have the wrong guy").label.value == "wrong_number"
+
+
+def test_hawaii_and_alaska_numbers_without_a_state_use_their_own_zone():
+    assert compliance.zones_for(None, "+18085550100") == ("Pacific/Honolulu",)
+    assert compliance.zones_for("", "+19075550100") == ("America/Anchorage",)
+    assert compliance.zones_for(None, "+15125550100") == compliance.CONTINENTAL
+    assert compliance.zones_for(None, "+16715550100") == ("Pacific/Guam",)
+    assert compliance.zones_for(None, "+17875550100") == ("America/Puerto_Rico",)
+    assert compliance.zones_for("TX", "+18085550100") == compliance.STATE_ZONES["TX"]  # state wins
+    # 17:00 UTC is 7 am in Honolulu: too early for a text there.
+    noon_utc = datetime(2026, 10, 5, 17, 0, tzinfo=UTC)
+    assert compliance.next_allowed(noon_utc, ("Pacific/Honolulu",), 8, 20) is not None
+
+
+def test_the_rules_read_an_opt_out_in_other_words():
+    for reply in (
+        "please stop",
+        "Stop it",
+        "no more texts",
+        "Leave me alone.",
+        "stop sending me these messages every day",
+        "I want to opt out",
+    ):
+        assert by_rules(reply).label.value == "opt_out", reply
+    # A stop word inside a longer, ordinary sentence is not an opt-out.
+    assert by_rules("Can I stop by your office on Tuesday to talk about the role?").label.value != (
+        "opt_out"
+    )

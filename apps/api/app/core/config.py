@@ -160,8 +160,16 @@ class Settings(BaseSettings):
             self.twilio_account_sid and self.twilio_auth_token
         ):
             problems.append("SMS_BACKEND=twilio requires TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN")
+        if self.sms_backend == "twilio" and sms_secret is None:
+            # Without it the Twilio webhooks are off, so STOP replies would never arrive.
+            problems.append("SMS_BACKEND=twilio requires INBOUND_SMS_SECRET")
         if self.public_api_url and not self.public_api_url.startswith("https://"):
             problems.append("PUBLIC_API_URL must be https")
+        if self.inbound_email_domain.endswith(".local"):
+            # Reply-To and the mailto unsubscribe use it, so replies would go nowhere.
+            problems.append("INBOUND_EMAIL_DOMAIN must be the real domain that receives replies")
+        if self.outreach_email_from.endswith(".local"):
+            problems.append("OUTREACH_EMAIL_FROM must be an address on a real domain")
         if self.storage_backend == "local":
             problems.append("STORAGE_BACKEND=local keeps resumes on one container's disk; use s3")
         elif not self.s3_bucket:

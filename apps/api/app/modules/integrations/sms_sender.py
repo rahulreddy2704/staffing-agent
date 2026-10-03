@@ -31,7 +31,12 @@ class SmsMessage:
 
 
 class SmsDeliveryError(Exception):
-    """Temporary failure (network, rate limit, provider outage). Safe to retry."""
+    """Twilio didn't take the text (no connection, rate limited). Safe to retry."""
+
+
+class SmsUncertainError(SmsDeliveryError):
+    """The request may have reached Twilio (timeout after sending, 5xx). Retrying could
+    text the candidate twice, so outreach doesn't."""
 
 
 class SmsRejectedError(Exception):
@@ -43,8 +48,12 @@ class SmsRejectedError(Exception):
 
 
 class SmsSender(Protocol):
-    def send(self, message: SmsMessage) -> str:
-        """Send and return the provider's message id."""
+    def send(self, message: SmsMessage) -> str | None:
+        """Send and return the provider's message id (None if it didn't give one)."""
+        ...
+
+    def owns_number(self, number: str) -> bool:
+        """Whether `number` is one of the account's own numbers (agencies text from them)."""
         ...
 
 
@@ -60,9 +69,13 @@ class ConsoleSmsSender:
         )
         return f"console-{uuid.uuid4().hex}"
 
+    def owns_number(self, number: str) -> bool:
+        return True
+
 
 class TwilioSmsSender:
     API_URL = "https://api.twilio.com/2010-04-01/Accounts/{sid}/Messages.json"
+    NUMBERS_URL = "https://api.twilio.com/2010-04-01/Accounts/{sid}/IncomingPhoneNumbers.json"
 
     def __init__(
         self, account_sid: str, auth_token: str, *, client: httpx.Client | None = None
@@ -71,13 +84,36 @@ class TwilioSmsSender:
         self._token = auth_token
         self._client = client
 
-    def send(self, message: SmsMessage) -> str:
+    def send(self, message: SmsMessage) -> str | None:
         if self._client is not None:
             return self._send(self._client, message)
         with httpx.Client(timeout=10.0) as client:
             return self._send(client, message)
 
-    def _send(self, client: httpx.Client, message: SmsMessage) -> str:
+    def owns_number(self, number: str) -> bool:
+        if self._client is not None:
+            return self._owns(self._client, number)
+        with httpx.Client(timeout=10.0) as client:
+            return self._owns(client, number)
+
+    def _owns(self, client: httpx.Client, number: str) -> bool:
+        try:
+            response = client.get(
+                self.NUMBERS_URL.format(sid=self._sid),
+                params={"PhoneNumber": number},
+                auth=(self._sid, self._token),
+            )
+        except httpx.HTTPError as exc:
+            raise SmsDeliveryError(f"Twilio request failed: {type(exc).__name__}") from exc
+        if response.status_code >= 400:
+            raise SmsDeliveryError(f"Twilio returned {response.status_code}")
+        numbers = _json(response).get("incoming_phone_numbers")
+        # Twilio's PhoneNumber filter also matches partial numbers; only an exact one counts.
+        return isinstance(numbers, list) and any(
+            isinstance(item, dict) and item.get("phone_number") == number for item in numbers
+        )
+
+    def _send(self, client: httpx.Client, message: SmsMessage) -> str | None:
         form = {"To": message.to, "From": message.sender, "Body": message.body}
         if message.status_callback:
             form["StatusCallback"] = message.status_callback
@@ -85,10 +121,18 @@ class TwilioSmsSender:
             response = client.post(
                 self.API_URL.format(sid=self._sid), data=form, auth=(self._sid, self._token)
             )
+        except (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout) as exc:
+            raise SmsDeliveryError(f"Couldn't reach Twilio: {type(exc).__name__}") from exc
         except httpx.HTTPError as exc:
-            raise SmsDeliveryError(f"Twilio request failed: {exc}") from exc
-        if response.status_code == 429 or response.status_code >= 500:
-            raise SmsDeliveryError(f"Twilio returned {response.status_code}")
+            raise SmsUncertainError(
+                f"Twilio didn't answer ({type(exc).__name__}); the text may have gone out"
+            ) from exc
+        if response.status_code == 429:
+            raise SmsDeliveryError("Twilio rate limited the text")
+        if response.status_code >= 500:
+            raise SmsUncertainError(
+                f"Twilio returned {response.status_code}; the text may have gone out"
+            )
         body = _json(response)
         if response.status_code >= 400:
             code = body.get("code") if isinstance(body.get("code"), int) else None
@@ -98,9 +142,8 @@ class TwilioSmsSender:
                 code,
             )
         sid = body.get("sid")
-        if not isinstance(sid, str) or not sid:
-            raise SmsDeliveryError("Twilio accepted the text without returning a message id")
-        return sid
+        # Accepted (2xx): it's on its way even without an id, so never send it again.
+        return sid if isinstance(sid, str) and sid else None
 
 
 def _json(response: httpx.Response) -> dict[str, object]:

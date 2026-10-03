@@ -1,10 +1,12 @@
 "use client";
 
-import { CircleAlert, LoaderCircle, RotateCw, Sparkles } from "lucide-react";
+import { CircleAlert, CircleCheck, LoaderCircle, RotateCw, Send, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { MatchCard } from "@/components/matching/match-card";
 import { ContactSheet, RejectSheet } from "@/components/matching/match-sheets";
+import { ContactTopSheet } from "@/components/outreach/contact-top-sheet";
+import { MessageSheet } from "@/components/outreach/message-sheet";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +25,7 @@ import {
   type MatchesMode,
   type RejectionReason,
 } from "@/lib/matching";
+import { queuedSummary } from "@/lib/outreach";
 import type { JobStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -141,6 +144,9 @@ export function MatchesPanel({
   const [error, setError] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<Match | null>(null);
   const [contacting, setContacting] = useState<Match | null>(null);
+  const [messaging, setMessaging] = useState<Match | null>(null);
+  const [contactingTop, setContactingTop] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [sheetError, setSheetError] = useState<string | null>(null);
 
   const load = useCallback(async () => setList(await fetchMatches(jobId, mode, view)), [jobId, mode, view]);
@@ -168,6 +174,7 @@ export function MatchesPanel({
   async function act(run: () => Promise<unknown>, onError: (text: string) => void = setError): Promise<boolean> {
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
       await run();
       await load();
@@ -202,26 +209,52 @@ export function MatchesPanel({
           </AlertDescription>
         </Alert>
       ) : null}
+      {notice ? (
+        <Alert role="status">
+          <CircleCheck className="text-green-600" aria-hidden="true" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-foreground">{notice}</p>
+            <Button size="sm" variant="ghost" onClick={() => setNotice(null)}>
+              Dismiss
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
-      <div role="group" aria-label="Show matches" className="flex flex-wrap gap-1">
-        {views.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={view === item.id}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="group" aria-label="Show matches" className="flex flex-wrap gap-1">
+          {views.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={view === item.id}
+              onClick={() => {
+                setView(item.id);
+                setShowAll(false);
+              }}
+              className={cn(
+                "rounded-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                view === item.id ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {item.label}
+              {list ? <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{viewCount(item, list.counts)}</span> : null}
+            </button>
+          ))}
+        </div>
+        {mode === "job" && canRun && list && list.counts.new + list.counts.shortlisted > 0 ? (
+          <Button
+            size="sm"
             onClick={() => {
-              setView(item.id);
-              setShowAll(false);
+              setNotice(null);
+              setContactingTop(true);
             }}
-            className={cn(
-              "rounded-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              view === item.id ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
-            )}
+            disabled={busy}
           >
-            {item.label}
-            {list ? <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">{viewCount(item, list.counts)}</span> : null}
-          </button>
-        ))}
+            <Send aria-hidden="true" />
+            Contact top matches
+          </Button>
+        ) : null}
       </div>
 
       {list === null ? (
@@ -292,7 +325,26 @@ export function MatchesPanel({
         onContacted={async (channel: ContactChannel) => {
           if (contacting && (await act(() => api(`/matches/${encodeURIComponent(contacting.id)}/contacted`, { method: "POST", body: { channel } }), setSheetError))) setContacting(null);
         }}
+        onMessage={() => {
+          setMessaging(contacting);
+          setContacting(null);
+        }}
       />
+      {mode === "job" ? (
+        <>
+          <MessageSheet match={messaging} onClose={() => setMessaging(null)} onSent={() => load().catch(() => undefined)} />
+          <ContactTopSheet
+            jobId={jobId}
+            open={contactingTop}
+            onClose={() => setContactingTop(false)}
+            onQueued={(plan) => {
+              setContactingTop(false);
+              setNotice(`${queuedSummary(plan.counts)} Replies come back to the Inbox.`);
+              load().catch(() => undefined);
+            }}
+          />
+        </>
+      ) : null}
     </div>
   );
 }

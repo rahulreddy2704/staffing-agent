@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail, MessageSquare, Phone } from "lucide-react";
+import { Mail, MessageSquare, Phone, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -97,7 +97,18 @@ export function RejectSheet({
   );
 }
 
-export function ContactSheet({ match, busy, error, onClose, onContacted }: SheetProps & { onContacted: (channel: ContactChannel) => void }) {
+/**
+ * Contact now: send a text or email from StaffPilot (`onMessage` opens the message sheet), or
+ * reach them another way and record it.
+ */
+export function ContactSheet({
+  match,
+  busy,
+  error,
+  onClose,
+  onContacted,
+  onMessage,
+}: SheetProps & { onContacted: (channel: ContactChannel) => void; onMessage: () => void }) {
   const candidate = match?.candidate;
   const canEmail = Boolean(candidate?.email) && !candidate?.email_opt_out;
   const canText = Boolean(candidate?.phone) && Boolean(candidate?.sms_opt_in);
@@ -106,10 +117,14 @@ export function ContactSheet({ match, busy, error, onClose, onContacted }: Sheet
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Contact {candidate?.full_name}</SheetTitle>
-          <SheetDescription>Reach them your usual way, then record it here. Sending from StaffPilot arrives with outreach.</SheetDescription>
+          <SheetDescription>Send a text or email from StaffPilot, or reach them your usual way and record it here.</SheetDescription>
         </SheetHeader>
         {candidate ? (
           <div className="space-y-4 px-4">
+            <Button className="w-full" disabled={busy} onClick={onMessage}>
+              <Send aria-hidden="true" />
+              Send a message
+            </Button>
             <dl className="space-y-3 text-sm">
               <div>
                 <dt className="text-muted-foreground">Phone</dt>
@@ -144,7 +159,8 @@ export function ContactSheet({ match, busy, error, onClose, onContacted }: Sheet
                 {error}
               </p>
             ) : null}
-            <div className="grid gap-2">
+            <div className="grid gap-2" role="group" aria-label="Record a contact made outside StaffPilot">
+              <p className="text-sm font-medium">Contacted them another way?</p>
               <Button variant="outline" disabled={busy || !candidate.phone} onClick={() => onContacted("phone")}>
                 <Phone aria-hidden="true" />
                 I called them

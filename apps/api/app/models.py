@@ -18,6 +18,7 @@ from app.modules.jobs.models import JobIntakeEmail, JobOrder
 from app.modules.mailboxes.models import UserMailbox
 from app.modules.matching.models import JobEmbedding, Match, MatchRun
 from app.modules.outreach.models import (
+    AgencySmsNumber,
     ContactSuppression,
     MessageTemplate,
     OutreachBatch,
@@ -32,6 +33,7 @@ from app.modules.vendors.models import Vendor
 __all__ = [
     "Activity",
     "Agency",
+    "AgencySmsNumber",
     "Candidate",
     "CandidateEmbedding",
     "CandidateImport",

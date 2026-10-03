@@ -2,7 +2,7 @@
 
 > Working name. Replace "StaffPilot" everywhere once you choose a brand.
 >
-> **Status (2026-10-03):** C0–C3 and the Bench Sales Module BS0–BS6 are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5) and the real-Claude evals (C1–C3, BS3, BS4). **Next: C4** (Section 5).
+> **Status (2026-10-03):** C0–C3, the Bench Sales Module BS0–BS6 and C4 are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4). **Next: C5** (Section 5).
 
 ## 1. What We Are Building
 
@@ -269,14 +269,14 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | C1 | Candidate database + resume parsing | MVP | 4–5 days | ✅ Built |
 | C2 | Job order intake + parsing | MVP | 3 days | ✅ Built |
 | C3 | Matching engine | MVP | 4–5 days | ✅ Built |
-| **BS0** | **Bench:** consultant bench fields | Bench | 1–2 days | **Next** |
+| **BS0** | **Bench:** consultant bench fields | Bench | 1–2 days | ✅ Built |
 | **BS1** | **Bench:** requirement sources (email inbox + job boards) | Bench | 5–7 days | ✅ Built (live checks pending) |
 | **BS2** | **Bench:** C2C requirement finder | Bench | 4–5 days | ✅ Built |
 | **BS3** | **Bench:** bench matching + daily hotlist | Bench | 3–4 days | ✅ Built (AI-ranked checks wait on Claude credits) |
 | **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | ✅ Built (the real-Claude tailoring check waits on credits) |
 | **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | ✅ Built (live mailbox send and live Dice check pending) |
 | **BS6** | **Bench:** submission tracker + bench dashboard | Bench | 3–4 days | ✅ Built (no bench cost, by the user's decision) |
-| C4 | Candidate outreach (SMS + email) | MVP | 4 days | |
+| C4 | Candidate outreach (SMS + email) | MVP | 4 days | ✅ Built (live Twilio check and the AI reply eval pending) |
 | C5 | AI pre-screen | MVP | 4–5 days | |
 | C6 | Submittal pack + approval queue | MVP | 4 days | |
 | C7 | KPI dashboard + analytics | MVP | 3 days | |
@@ -622,9 +622,9 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Done when**
 
-- [ ] A recruiter can contact 20 candidates in one click
-- [ ] Replies appear in under 1 minute and are classified correctly on a test set
-- [ ] STOP immediately blocks all future SMS to that number (tested)
+- [x] A recruiter can contact 20 candidates in one click (`test_twenty_candidates_are_contacted_in_one_click`; in the browser, `tests/e2e/outreach.spec.ts` reviews the plan and sends it with one click)
+- [ ] Replies appear in under 1 minute and are classified correctly on a test set (a reply is stored and threaded when the webhook arrives, labelled seconds later, and the Inbox refreshes every 10 s; the fallback phrase rules label at least 70% of the 64 labelled replies; the AI's 90% target is `make eval-replies`, which waits on credits)
+- [x] STOP immediately blocks all future SMS to that number (tested: `test_stop_blocks_every_later_text_to_that_number`, plus a STOP during a send, after an AI opt-out a recruiter corrects, and to the agency's old number)
 
 ---
 

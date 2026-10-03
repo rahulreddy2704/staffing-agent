@@ -174,6 +174,12 @@ def _in_text(key: str, text: str) -> bool:
     return False
 
 
+def mentioned(text: str) -> set[str]:
+    """Canonical keys of the known skills (the alias table) that `text` names."""
+    normalized = normalize_text(text)
+    return {key for key in set(_variant_index().values()) if _in_text(key, normalized)}
+
+
 @dataclass(frozen=True, slots=True)
 class SkillEvidence:
     skill: str

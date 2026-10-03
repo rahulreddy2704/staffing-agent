@@ -11,8 +11,18 @@ from datetime import datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING
 
-from sqlalchemy import CheckConstraint, Enum, Float, Index, String, Text, UniqueConstraint, text
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import (
+    CheckConstraint,
+    Enum,
+    Float,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base, Timestamps, UUIDPrimaryKey
@@ -199,12 +209,26 @@ class OutreachMessage(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         Index("ix_outreach_messages_agency_job", "agency_id", "job_id", "candidate_id"),
         Index("ix_outreach_messages_agency_candidate", "agency_id", "candidate_id", "created_at"),
         Index("ix_outreach_messages_provider_id", "agency_id", "provider_message_id"),
+        # Providers retry webhooks; a reply is stored once even when two retries race.
+        Index(
+            "uq_outreach_messages_inbound_provider_id",
+            "agency_id",
+            "provider_message_id",
+            unique=True,
+            postgresql_where=text("direction = 'inbound' AND provider_message_id IS NOT NULL"),
+        ),
         # The dispatcher's scan (lookup_outreach_due).
         Index(
             "ix_outreach_messages_pending",
             "status",
             "send_after",
             postgresql_where=text("status IN ('scheduled', 'queued', 'sending')"),
+        ),
+        # Replies still waiting for a label (the dispatcher re-queues a lost classify task).
+        Index(
+            "ix_outreach_messages_unlabelled",
+            "updated_at",
+            postgresql_where=text("status = 'received' AND label IS NULL"),
         ),
     )
 
@@ -252,6 +276,19 @@ class OutreachMessage(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     )
 
 
+class AgencySmsNumber(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
+    """Every number an agency has texted from. Incoming texts to any of them, including an
+    old one, reach that agency (so a STOP still works after a number change), and a number
+    never moves to another agency."""
+
+    __tablename__ = "agency_sms_numbers"
+    __table_args__ = (UniqueConstraint("number", name="uq_agency_sms_numbers_number"),)
+
+    number: Mapped[str] = mapped_column(String(20))
+    # When the agency switched to another number. It still routes here.
+    released_at: Mapped[datetime | None]
+
+
 class ContactSuppression(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     """An address the agency must not contact on a channel. Checked on every send, so a later
     import or a duplicate candidate with the same number can't bring it back. Only the
@@ -277,4 +314,8 @@ class ContactSuppression(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     )
     # The message that asked for it, when there is one.
     message_id: Mapped[uuid.UUID | None]
+    # Candidates whose consent this block cleared; a recruiter's correction restores only these.
+    cleared_candidate_ids: Mapped[list[uuid.UUID]] = mapped_column(
+        ARRAY(Uuid), default=list, server_default=text("'{}'::uuid[]")
+    )
     lifted_at: Mapped[datetime | None]

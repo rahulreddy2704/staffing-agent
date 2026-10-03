@@ -6,6 +6,8 @@ export type MatchStatus = "new" | "shortlisted" | "rejected" | "contacted" | "ap
 export type RunStatus = "queued" | "completed" | "failed";
 export type Ranker = "ai" | "rules";
 export type ContactChannel = "phone" | "email" | "sms" | "other";
+/** How the candidate answered outreach about this job (C4). */
+export type MatchResponse = "interested" | "not_interested" | "question" | "wrong_number" | "opt_out";
 export type RejectionReason =
   | "missing_skills"
   | "not_enough_experience"
@@ -81,6 +83,8 @@ export interface Match {
   decided_at: string | null;
   contacted_at: string | null;
   contact_channel: ContactChannel | null;
+  response: MatchResponse | null;
+  responded_at: string | null;
   updated_at: string;
 }
 

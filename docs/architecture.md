@@ -259,11 +259,49 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   lookup, then reads each one in its own tenant session. See
   [ADR 013](decisions/013-tracker.md).
 
+## Candidate outreach (C4)
+
+- **Threads are addresses.** A conversation is one phone number or email address on one
+  channel (`outreach` module). Messages record the job they were about. Email replies find
+  their message through a `reply+<token>@` address, and text replies belong to the latest job
+  we wrote about.
+- **Checked when queued and again when sent.** `outreach/compliance.py` decides who may be
+  contacted, on which channel and when:
+  - consent (`sms_opt_in`) for texts;
+  - suppressions (STOP, unsubscribe, carrier opt-out) on the address for the whole agency;
+  - quiet hours in the candidate's zone from their state;
+  - daily and weekly limits.
+  The send task runs it again inside the transaction that claims the message, so a STOP
+  that arrives in between wins. Held texts are released by the `outreach.dispatch_due` beat
+  task.
+- **Sending** is a Celery task:
+  - claim (`sending`) in one transaction;
+  - write the AI's line and call the provider outside any transaction;
+  - record the result in a third.
+  A message left in `sending` by a dead worker is failed, never resent.
+  - Texts go through Twilio from the agency's own number (`integrations/sms_sender.py`).
+  - Email goes from the recruiter's BS5 mailbox when connected, otherwise through
+    `email_sender` from `OUTREACH_EMAIL_FROM`.
+- **Inbound.**
+  - Twilio posts texts and delivery updates to `/inbound/sms/<secret>` (path secret plus
+    Twilio's signature).
+  - Email replies and `unsubscribe+` mail come through the existing SendGrid Inbound Parse
+    webhook.
+  - The agency is found through SECURITY DEFINER lookups: the number texted, the reply token,
+    or the unsubscribe token.
+  - STOP/START/HELP are handled in the webhook's transaction. Other replies are classified by
+    a Celery task seconds later.
+- **Compliance text is code, not template.** The first text names the agency and says how to
+  stop. Every email carries the postal address, an unsubscribe page (`/u/<token>`, public) and
+  `List-Unsubscribe` one-click. See [ADR 014](decisions/014-outreach.md).
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,
 `sendgrid` when configured. Invite emails are sent by a Celery task. Vendor emails (BS5) go
-through the recruiter's own mailbox instead (`integrations/smtp_sender.py`).
+through the recruiter's own mailbox instead (`integrations/smtp_sender.py`), and so does
+outreach email (C4) when the recruiter connected one. Texts go through
+`integrations/sms_sender.py` (`console` or `twilio`).
 
 ## Tests
 
