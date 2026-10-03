@@ -295,6 +295,26 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   stop. Every email carries the postal address, an unsubscribe page (`/u/<token>`, public) and
   `List-Unsubscribe` one-click. See [ADR 014](decisions/014-outreach.md).
 
+## AI pre-screen (C5)
+
+- **Started by a reply.** When outreach labels a reply `interested` (by the AI, the phrase
+  rules or a recruiter's correction), `prescreen/links.offer` records a screen in the same
+  transaction and queues `prescreen.send_link`. The task writes the script (the AI writes
+  the skill questions, outside any transaction), opens the chat and queues the link through
+  outreach's normal send path, on the channel the candidate replied on. Consent, opt-outs,
+  limits and quiet hours apply as for any message; a blocked link cancels the screen.
+- **Public chat.** `/s/<token>` (web, outside the auth proxy) calls `/screens/<token>` (API,
+  no session). The 128-bit token is found through the `lookup_prescreen_link` SECURITY
+  DEFINER function; answers are capped at 1,000 characters, 20 a minute and 60 a screen.
+- **Rules decide, the AI reviews.** Yes/no answers, the rate and the start date are read by
+  rules, and knockouts (rate far above the max, no work authorization) are rules on those
+  answers. The AI only rates skill answers and words follow-ups; it reads the scrubbed answer
+  (no name or contact details), must quote the answer for its rating, and may never mention
+  pay or offers. Without the AI, templates and rules run the whole screen.
+- **Results on the job.** The score, red flags and 5-line summary are computed by rules when
+  the screen closes and shown on the match card, with the full transcript. See
+  [ADR 015](decisions/015-prescreen.md).
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,

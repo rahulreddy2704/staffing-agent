@@ -98,6 +98,7 @@ interested first.
   - Without the AI, simple phrase rules answer.
   - Keywords (STOP / START / HELP) are handled before either.
   - The label also sets the match's `response`.
+  - `interested` sends the pre-screen link (C5, `prescreen` module), through `sending.queue`.
 
 ## Endpoints (under `/api/v1`)
 

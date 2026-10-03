@@ -725,3 +725,48 @@ Actions logged in C4:
 - `outreach_thread.read`, `contact.opted_out`, `contact.opted_in`.
 - `message_template.created`, `.updated`, `.archived` and
   `agency.outreach_settings_updated`.
+
+## C5: AI pre-screen
+
+Migration 0015. Both tables have `agency_id`, row-level security and composite same-agency
+foreign keys.
+
+Pre-screen settings live in `agencies.settings["prescreen"]`:
+- `auto_send` (default true): send the link when a reply is labelled interested;
+- `questions`: up to 5 of the agency's own questions, asked before the right to represent;
+- `rate_tolerance_pct` (default 15): a rate this far above the job's max knocks out;
+- `knockout_no_work_auth` (default true), `knockout_sponsorship` (default false);
+- `link_days` (default 7).
+
+### prescreens
+
+| Column | Type | Notes |
+|---|---|---|
+| job_id, candidate_id | uuid | one `active` row per agency, candidate and job (partial unique index) |
+| thread_id | uuid | the conversation the link goes out in |
+| source_message_id, link_message_id | uuid | the interested reply, and the outreach message carrying the link |
+| token | varchar(32) | 128 random bits; the public page's only key; globally unique |
+| status | varchar(20) | active, completed, knocked_out, declined, expired, cancelled (link blocked) |
+| expires_at | timestamptz | |
+| questions | jsonb | the script: `[{key, kind, text, skill, options}]` |
+| answers | jsonb | `{key: {text, value, follow_ups, rating?, evidence?, concern?}}`; `pending` while a follow-up is out |
+| current_index | integer | the question being asked |
+| fit_score | integer | 0-100 (check), set when the screen closes |
+| red_flags, summary, knockouts | jsonb | lists of strings; the summary is 5 lines |
+| block_reason | varchar(30) | why the link wasn't sent (an outreach block reason) |
+| prompt_id, model | | the AI that wrote the skill questions; null when the template did |
+| started_at, completed_at | timestamptz | |
+
+### prescreen_turns
+
+The transcript: `prescreen_id`, `position` (unique per screen, so the order is exact), `role`
+(assistant, candidate), `question_key` and `body`.
+
+### Lookup function (SECURITY DEFINER)
+
+`lookup_prescreen_link(token)` returns the agency and screen for the public page.
+
+Actions logged in C5:
+- `prescreen.created`, `.link_queued`, `.link_blocked`, `.answered`, `.completed`,
+  `.knocked_out`, `.declined`, `.expired`;
+- `agency.prescreen_settings_updated`.

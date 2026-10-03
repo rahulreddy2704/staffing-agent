@@ -5,7 +5,8 @@ import { PROTECTED_PREFIXES, SESSION_COOKIE } from "@/lib/constants";
 /**
  * Cheap edge check: app routes without a session cookie go to /login?next=<path>.
  * The cookie is validated for real by the (app) layout via GET /auth/me.
- * Public pages (/invite/[token], and /u/[token] for unsubscribing from outreach email) are
+ * Public pages (/invite/[token], /u/[token] for unsubscribing from outreach email, and
+ * /s/[token] for a candidate's pre-screen chat) are
  * left out of the matcher, so they never need a session.
  * /login and /signup are deliberately not handled here: with a stale cookie,
  * redirecting them to /dashboard would loop.

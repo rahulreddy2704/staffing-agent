@@ -2,11 +2,13 @@ import { Check, CircleAlert, Sparkles, Star, X } from "lucide-react";
 import Link from "next/link";
 
 import { ReplyLabelBadge } from "@/components/outreach/badges";
+import { PrescreenResult } from "@/components/prescreen/prescreen-result";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatLocation, formatRate, formatYears, workAuthorizationLabel } from "@/lib/candidates";
 import { formatDateTime, formatRelativeTime } from "@/lib/format";
 import { FLAG_LABELS, MATCH_STATUS_LABELS, decisionLabel, scoreTone, type Match, type MatchesMode, type SkillCoverage } from "@/lib/matching";
+import type { Prescreen } from "@/lib/prescreen";
 import { cn } from "@/lib/utils";
 
 const TONE_CLASSES = {
@@ -42,6 +44,8 @@ export function Coverage({ items }: { items: SkillCoverage[] }) {
 
 interface Props {
   match: Match;
+  /** The candidate's latest pre-screen for this job (C5). */
+  prescreen?: Prescreen;
   busy: boolean;
   readOnly: boolean;
   /** "requirement": a bench consultant for a C2C requirement, applied instead of contacted. */
@@ -53,7 +57,7 @@ interface Props {
   onContact: () => void;
 }
 
-export function MatchCard({ match, busy, readOnly, mode = "job", onShortlist, onReset, onReject, onContact }: Props) {
+export function MatchCard({ match, prescreen, busy, readOnly, mode = "job", onShortlist, onReset, onReject, onContact }: Props) {
   const { candidate } = match;
   const tone = scoreTone(match.score);
   const visa = mode === "requirement" && candidate.work_authorization ? workAuthorizationLabel(candidate.work_authorization) : null;
@@ -129,6 +133,7 @@ export function MatchCard({ match, busy, readOnly, mode = "job", onShortlist, on
               ) : null}
             </div>
           ) : null}
+          {prescreen ? <PrescreenResult screen={prescreen} /> : null}
           {decision || match.decided_by ? (
             <p className="text-xs text-muted-foreground">
               {decision}

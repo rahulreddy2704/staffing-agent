@@ -78,7 +78,9 @@ def test_an_interested_reply_gets_the_link_and_the_finished_screen_reaches_the_j
     assert screen["status"] == "active" and screen["total"] == 10 and screen["answered"] == 0
     assert screen["turns"][0]["body"].startswith("Hi Casey0! Thanks for your interest")
     assert "automated assistant" in screen["turns"][0]["body"]
-    assert screen["turns"][1]["body"] == "Are you still interested in the Senior Java Developer role?"
+    assert (
+        screen["turns"][1]["body"] == "Are you still interested in the Senior Java Developer role?"
+    )
     assert screen["options"] == ["Yes", "No"]
     assert "fit_score" not in screen and "summary" not in screen
 
@@ -148,7 +150,9 @@ def test_a_candidate_who_is_no_longer_interested_is_closed_without_a_knockout(
     screen = _say(client, _token(sent, phone), "No, I took another job")
     assert screen["status"] == "declined"
     (result,) = _screens(client, owner, job["id"])
-    assert result["knockouts"] == [] and result["summary"][0] == "No longer interested in this role."
+    assert (
+        result["knockouts"] == [] and result["summary"][0] == "No longer interested in this role."
+    )
 
 
 def test_one_screen_per_candidate_and_job(client, sent, admin_engine):

@@ -26,6 +26,7 @@ import {
   type RejectionReason,
 } from "@/lib/matching";
 import { queuedSummary } from "@/lib/outreach";
+import { latestByCandidate, type Prescreen } from "@/lib/prescreen";
 import type { JobStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -149,7 +150,20 @@ export function MatchesPanel({
   const [notice, setNotice] = useState<string | null>(null);
   const [sheetError, setSheetError] = useState<string | null>(null);
 
+  const [screens, setScreens] = useState<Map<string, Prescreen>>(new Map());
   const load = useCallback(async () => setList(await fetchMatches(jobId, mode, view)), [jobId, mode, view]);
+
+  // Pre-screen results (C5), refreshed with the list; the matches show without them.
+  useEffect(() => {
+    if (mode !== "job") return;
+    let current = true;
+    api<Prescreen[]>(`/jobs/${encodeURIComponent(jobId)}/prescreens`)
+      .then((found) => current && setScreens(latestByCandidate(found)))
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [jobId, mode, list]);
 
   useEffect(() => {
     // Ignore a response for a view the user has already left.
@@ -283,6 +297,7 @@ export function MatchesPanel({
               <MatchCard
                 key={match.id}
                 match={match}
+                prescreen={screens.get(match.candidate.id)}
                 busy={busy}
                 readOnly={!canRun}
                 mode={mode}

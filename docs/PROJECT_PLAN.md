@@ -2,7 +2,7 @@
 
 > Working name. Replace "StaffPilot" everywhere once you choose a brand.
 >
-> **Status (2026-10-03):** C0–C3, the Bench Sales Module BS0–BS6 and C4 are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4). **Next: C5** (Section 5).
+> **Status (2026-10-03):** C0–C3, the Bench Sales Module BS0–BS6, C4 and C5 are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4, C5). **Next: C6** (Section 5).
 
 ## 1. What We Are Building
 
@@ -277,7 +277,7 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | ✅ Built (live mailbox send and live Dice check pending) |
 | **BS6** | **Bench:** submission tracker + bench dashboard | Bench | 3–4 days | ✅ Built (no bench cost, by the user's decision) |
 | C4 | Candidate outreach (SMS + email) | MVP | 4 days | ✅ Built (live Twilio check and the AI reply eval pending) |
-| C5 | AI pre-screen | MVP | 4–5 days | |
+| C5 | AI pre-screen | MVP | 4–5 days | ✅ Built (the real-Claude check of skill questions and follow-ups pending) |
 | C6 | Submittal pack + approval queue | MVP | 4 days | |
 | C7 | KPI dashboard + analytics | MVP | 3 days | |
 | C8 | Interview scheduling | v2 | 3–4 days | |
@@ -649,9 +649,9 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Done when**
 
-- [ ] A candidate can finish a screen on mobile in under 5 minutes
-- [ ] Summary and score appear on the job page when the screen completes
-- [ ] Knockout rules work on test cases
+- [x] A candidate can finish a screen on mobile in under 5 minutes (`tests/e2e/prescreen.spec.ts`: a 390 px phone, quick replies, done in well under 5 minutes, no sideways scroll)
+- [x] Summary and score appear on the job page when the screen completes (the match card in the Matches tab, with the transcript; `test_an_interested_reply_gets_the_link_and_the_finished_screen_reaches_the_job`)
+- [x] Knockout rules work on test cases (`tests/modules/prescreen/test_rules.py`, and by chat in `test_flow.py`)
 
 ---
 
