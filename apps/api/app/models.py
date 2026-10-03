@@ -29,6 +29,7 @@ from app.modules.preparation.models import RtrConfirmation, TailoredResume, Veri
 from app.modules.prescreen.models import Prescreen, PrescreenTurn
 from app.modules.sources.models import RawPosting, Source, SourceRun
 from app.modules.submissions.models import Submission, SubmissionEmail
+from app.modules.submittals.models import SubmittalPack
 from app.modules.vendors.models import Vendor
 
 __all__ = [
@@ -62,6 +63,7 @@ __all__ = [
     "SourceRun",
     "Submission",
     "SubmissionEmail",
+    "SubmittalPack",
     "TailoredResume",
     "User",
     "UserMailbox",

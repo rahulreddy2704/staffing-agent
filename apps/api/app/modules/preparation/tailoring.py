@@ -254,7 +254,7 @@ def build_content(
 # --- AI: reword, traced ---------------------------------------------------------------------
 
 
-def _resume_message(base: BaseResume, focus: JobFocus) -> str:
+def resume_message(base: BaseResume, focus: JobFocus) -> str:
     lines = ["<job>", f"Title: {focus.title}"]
     lines.append(f"Must-have skills: {', '.join(focus.must_have) or 'none listed'}")
     lines.append(f"Nice-to-have skills: {', '.join(focus.nice_to_have) or 'none listed'}")
@@ -330,7 +330,7 @@ def tailor(base: BaseResume, focus: JobFocus, *, use_ai: bool = True) -> Tailori
     try:
         result = get_llm().structured(
             TailorOutput,
-            _resume_message(base, focus),
+            resume_message(base, focus),
             system=prompt,
             effort=TAILOR_EFFORT,
             max_tokens=TAILOR_MAX_TOKENS,

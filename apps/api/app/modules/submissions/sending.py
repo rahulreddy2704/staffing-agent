@@ -28,6 +28,7 @@ from app.modules.mailboxes.service import get_mailbox, smtp_config
 from app.modules.submissions import prepared, service
 from app.modules.submissions.duplicates import find_duplicate
 from app.modules.submissions.models import (
+    UNSENT_STATUSES,
     AppliedVia,
     EmailStatus,
     Submission,
@@ -54,8 +55,17 @@ def _enqueue(db: Session, agency_id: uuid.UUID, email_id: uuid.UUID) -> None:
     run_after_commit(db, lambda: send_vendor_email.delay(*args))
 
 
-def queue_email(tenant: TenantContext, submission_id: uuid.UUID, data: EmailSendIn) -> Submission:
-    """Queue the vendor email the recruiter reviewed. It's sent from their mailbox."""
+def queue_email(
+    tenant: TenantContext,
+    submission_id: uuid.UUID,
+    data: EmailSendIn,
+    *,
+    approved_submittal: bool = False,
+) -> Submission:
+    """Queue the vendor email the recruiter reviewed. It's sent from their mailbox.
+
+    C6 queues an approved client submittal the same way (`approved_submittal`); its
+    attachment is the pack's resume."""
     db = tenant.db
     submission = service.get(db, submission_id)
     candidate = service.lock_candidate(db, submission.candidate_id)
@@ -66,7 +76,10 @@ def queue_email(tenant: TenantContext, submission_id: uuid.UUID, data: EmailSend
         .execution_options(populate_existing=True)
     )
     assert submission is not None
-    if submission.status != SubmissionStatus.READY:
+    sendable = SubmissionStatus.PENDING_APPROVAL if approved_submittal else SubmissionStatus.READY
+    if submission.status != sendable:
+        if submission.status == SubmissionStatus.PENDING_APPROVAL:
+            raise DomainError("This submittal needs approval before it's sent.")
         raise DomainError("This submission has already gone out or was withdrawn.")
     mailbox = get_mailbox(db, tenant.user_id)
     if mailbox is None:
@@ -84,11 +97,12 @@ def queue_email(tenant: TenantContext, submission_id: uuid.UUID, data: EmailSend
         candidate_id=submission.candidate_id,
         end_client=submission.end_client,
         job_id=submission.job_id,
+        within_days=submission.duplicate_window_days,
         exclude_id=submission.id,
     )
     if duplicate is not None:
         raise ConflictError(service.duplicate_message(candidate, duplicate))
-    if (
+    if not approved_submittal and (
         prepared.resume_summary(
             db, candidate_id=candidate.id, tailored_resume_id=submission.tailored_resume_id
         )
@@ -156,13 +170,14 @@ def send_queued_email(agency_id: uuid.UUID, email_id: uuid.UUID, *, attempt: int
         )
         if submission is None or email is None or email.status != EmailStatus.QUEUED:
             return
-        if submission.status != SubmissionStatus.READY:
+        if submission.status not in UNSENT_STATUSES:
             return _fail(db, email, submission, "The submission already went out.", attempt)
         duplicate = find_duplicate(
             db,
             candidate_id=submission.candidate_id,
             end_client=submission.end_client,
             job_id=submission.job_id,
+            within_days=submission.duplicate_window_days,
             exclude_id=submission.id,
         )
         if duplicate is not None:
@@ -173,9 +188,13 @@ def send_queued_email(agency_id: uuid.UUID, email_id: uuid.UUID, *, attempt: int
             return _fail(db, email, submission, "Your mailbox was disconnected.", attempt)
         try:
             config = smtp_config(mailbox)
-            resume = prepared.resume_file(
-                db, candidate_id=candidate.id, tailored_resume_id=submission.tailored_resume_id
-            )
+            if submission.status == SubmissionStatus.PENDING_APPROVAL:
+                # C6: only an approved pack goes out, with its client-ready resume.
+                resume = prepared.submittal_file(db, submission.id)
+            else:
+                resume = prepared.resume_file(
+                    db, candidate_id=candidate.id, tailored_resume_id=submission.tailored_resume_id
+                )
         except (DomainError, NotFoundError, ConflictError) as exc:
             return _fail(db, email, submission, exc.message, attempt)
 

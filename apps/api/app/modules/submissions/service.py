@@ -27,6 +27,7 @@ from app.modules.submissions import prepared, requirement, stats
 from app.modules.submissions.duplicates import end_client_key, find_duplicate
 from app.modules.submissions.emails import EmailDraft, Sender, vendor_email_draft
 from app.modules.submissions.models import (
+    UNSENT_STATUSES,
     AppliedVia,
     Submission,
     SubmissionEmail,
@@ -253,7 +254,8 @@ def mark_applied(
     via: AppliedVia,
     note: str | None = None,
 ) -> bool:
-    """The profile went out: ready -> applied, after checking rule 18 under the candidate lock.
+    """The profile went out: ready (or an approved C6 submittal) -> applied, after checking
+    rule 18 under the candidate lock. Stops the time-to-submit clock.
 
     Returns False if it was already applied (a repeated confirmation). The caller commits.
     """
@@ -261,13 +263,15 @@ def mark_applied(
     submission = _locked(db, submission.id)
     if submission.applied_at is not None:
         return False
-    if submission.status != SubmissionStatus.READY:
+    if submission.status not in UNSENT_STATUSES:
         raise DomainError("This submission was withdrawn. Apply again to start a new one.")
+    previous = SubmissionStatus(submission.status)
     duplicate = find_duplicate(
         db,
         candidate_id=submission.candidate_id,
         end_client=submission.end_client,
         job_id=submission.job_id,
+        within_days=submission.duplicate_window_days,
         exclude_id=submission.id,
     )
     if duplicate is not None:
@@ -276,6 +280,9 @@ def mark_applied(
     submission.status = SubmissionStatus.APPLIED
     submission.status_changed_at = now
     submission.applied_at, submission.applied_by_user_id, submission.applied_via = now, user_id, via
+    job = db.get(JobOrder, submission.job_id)
+    if job is not None:
+        submission.time_to_submit_seconds = max(0, int((now - job.received_at).total_seconds()))
     if note:
         submission.note = note
     log(
@@ -283,7 +290,7 @@ def mark_applied(
         actor,
         submission,
         "submission.applied",
-        **{"from": SubmissionStatus.READY, "to": SubmissionStatus.APPLIED},
+        **{"from": previous, "to": SubmissionStatus.APPLIED},
         via=via,
         method=submission.method,
     )
@@ -309,7 +316,7 @@ def _live_submission(db: Session, candidate_id: uuid.UUID, job_id: uuid.UUID) ->
     )
 
 
-def _sender(db: Session, tenant: TenantContext) -> Sender:
+def email_sender(db: Session, tenant: TenantContext) -> Sender:
     user = db.get(User, tenant.user_id)
     agency = db.get(Agency, tenant.agency_id)
     assert user is not None and agency is not None
@@ -354,6 +361,8 @@ def apply(
         raise DomainError(f"Fix or override the failed checks first: {reasons}.")
 
     submission = _live_submission(db, candidate.id, job.id)
+    if submission is not None and submission.status == SubmissionStatus.PENDING_APPROVAL:
+        raise ConflictError(f"{candidate.full_name}'s submittal is waiting for approval.")
     if submission is not None and submission.status != SubmissionStatus.READY:
         raise ConflictError(f"{candidate.full_name} was already applied to this requirement.")
     created = submission is None
@@ -398,7 +407,7 @@ def apply(
         db.commit()
 
     submission = get(db, submission.id)
-    sender = _sender(db, tenant)
+    sender = email_sender(db, tenant)
     draft = vendor_email_draft(
         candidate=submission.candidate,
         job=submission.job,
@@ -444,7 +453,7 @@ def change_status(
     tenant: TenantContext, submission_id: uuid.UUID, to: SubmissionStatus, note: str | None
 ) -> Submission:
     """A tracker move after the profile went out. Applying and withdrawing have their own."""
-    if to in (SubmissionStatus.READY, SubmissionStatus.WITHDRAWN):
+    if to in (*UNSENT_STATUSES, SubmissionStatus.WITHDRAWN):
         raise DomainError("Use Apply or Withdraw for that.")
     db = tenant.db
     submission = _locked(db, submission_id)

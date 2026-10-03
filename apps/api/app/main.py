@@ -28,6 +28,7 @@ from app.modules.prescreen.router import router as prescreen_router
 from app.modules.requirements.router import router as requirements_router
 from app.modules.sources.router import router as sources_router
 from app.modules.submissions.router import router as submissions_router
+from app.modules.submittals.router import router as submittals_router
 from app.modules.vendors.router import router as vendors_router
 
 API_PREFIX = "/api/v1"
@@ -110,6 +111,7 @@ def create_app() -> FastAPI:
         hotlists_router,
         preparation_router,
         submissions_router,
+        submittals_router,
         mailboxes_router,
         extension_router,
     )
