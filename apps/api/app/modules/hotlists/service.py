@@ -323,8 +323,14 @@ def list_hotlists(
     top: dict[uuid.UUID, list[HotlistItem]] = {cid: [] for cid in ids}
     for item in db.scalars(_with_job(ranked)):
         top[item.candidate_id].append(item)
-    refreshing = _pending_refresh(
-        list(db.scalars(select(HotlistRun).where(HotlistRun.status == RunStatus.QUEUED))), now
+    # Any run still queued (and not stuck), including a new-jobs batch waiting out its delay:
+    # the page keeps reloading until it has run.
+    refreshing = bool(
+        db.scalar(
+            select(func.count()).where(
+                HotlistRun.status == RunStatus.QUEUED, HotlistRun.created_at > now - STUCK_AFTER
+            )
+        )
     )
     return Overview(
         [ConsultantSummary(c, runs.get(c.id), counts[c.id], top[c.id]) for c in people],

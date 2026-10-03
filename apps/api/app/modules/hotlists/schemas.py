@@ -164,7 +164,7 @@ class HotlistSummaryOut(BaseModel):
 class HotlistOverviewOut(BaseModel):
     items: list[HotlistSummaryOut]
     total: int
-    # A refresh of the whole bench is queued and hasn't started yet.
+    # Some hotlist is queued to refresh (a new-jobs batch may still be waiting out its delay).
     refreshing: bool
 
 
