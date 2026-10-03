@@ -111,6 +111,7 @@ class MatchCounts(BaseModel):
     shortlisted: int = 0
     rejected: int = 0
     contacted: int = 0
+    applied: int = 0
 
 
 class MatchListOut(BaseModel):
@@ -129,7 +130,7 @@ Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
 class MatchUpdateIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    # "contacted" is set by POST /matches/{id}/contacted.
+    # "contacted" is set by POST /matches/{id}/contacted, "applied" by a submission (BS5).
     status: Literal[MatchStatus.NEW, MatchStatus.SHORTLISTED, MatchStatus.REJECTED]
     rejection_reason: RejectionReason | None = None
     rejection_note: Note | None = None

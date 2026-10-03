@@ -34,6 +34,7 @@ from app.modules.matching.models import (
     RunStatus,
 )
 from app.modules.matching.scoring import CandidateFacts, Role, RuleScore
+from app.modules.submissions.models import Submission
 
 logger = logging.getLogger(__name__)
 
@@ -308,12 +309,28 @@ def save_results(
         existing = {
             m.candidate_id: m for m in db.scalars(select(Match).where(Match.job_id == run.job_id))
         }
+        # Consultants whose submission for this requirement already went out (BS5), perhaps
+        # before this job was ever matched: their match is "applied", never back to new.
+        applied = set(
+            db.scalars(
+                select(Submission.candidate_id).where(
+                    Submission.job_id == run.job_id, Submission.applied_at.is_not(None)
+                )
+            )
+        )
         for rank, item in enumerate(ranked, start=1):
             match = existing.pop(item.facts.id, None)
             if match is None:
-                match = Match(id=uuid.uuid4(), job_id=run.job_id, candidate_id=item.facts.id)
+                match = Match(
+                    id=uuid.uuid4(),
+                    job_id=run.job_id,
+                    candidate_id=item.facts.id,
+                    status=MatchStatus.NEW,
+                )
                 db.add(match)
             _apply(match, item, run.id, rank)
+            if item.facts.id in applied and match.status is MatchStatus.NEW:
+                match.status = MatchStatus.APPLIED
         for match in existing.values():
             if match.status is MatchStatus.NEW:
                 db.delete(match)  # undecided and no longer in the results

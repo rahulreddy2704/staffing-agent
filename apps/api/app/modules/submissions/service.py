@@ -22,6 +22,7 @@ from app.modules.auth.models import Agency, User
 from app.modules.candidates.models import BenchStatus, Candidate, CandidateStatus, RateUnit
 from app.modules.jobs.models import JobOrder, JobStatus
 from app.modules.mailboxes.service import get_mailbox
+from app.modules.matching import service as matching
 from app.modules.submissions import prepared, requirement
 from app.modules.submissions.duplicates import end_client_key, find_duplicate
 from app.modules.submissions.emails import EmailDraft, Sender, vendor_email_draft
@@ -244,6 +245,8 @@ def mark_applied(
         via=via,
         method=submission.method,
     )
+    # The requirement's Matches tab moves the consultant from Ranked to Applied.
+    matching.mark_applied(db, job_id=submission.job_id, candidate_id=submission.candidate_id)
     return True
 
 

@@ -20,13 +20,23 @@ interface SheetProps {
   onClose: () => void;
 }
 
+/** "Not a fit" with a reason. `question` names who or what is rejected; null closes it. */
 export function RejectSheet({
-  match,
+  question,
+  label = "Reject candidate",
   busy,
   error,
   onClose,
   onReject,
-}: SheetProps & { onReject: (reason: RejectionReason, note: string) => void }) {
+}: {
+  question: string | null;
+  /** The form's accessible name. */
+  label?: string;
+  busy: boolean;
+  error: string | null;
+  onClose: () => void;
+  onReject: (reason: RejectionReason, note: string) => void;
+}) {
   const [reason, setReason] = useState<RejectionReason | "">("");
   const [note, setNote] = useState("");
 
@@ -37,7 +47,7 @@ export function RejectSheet({
 
   return (
     <Sheet
-      open={match !== null}
+      open={question !== null}
       onOpenChange={(open) => {
         if (!open) {
           setReason("");
@@ -47,11 +57,11 @@ export function RejectSheet({
       }}
     >
       <SheetContent>
-        <form onSubmit={submit} className="flex h-full flex-col" aria-label="Reject candidate">
+        <form onSubmit={submit} className="flex h-full flex-col" aria-label={label}>
           <SheetHeader>
             <SheetTitle>Not a fit</SheetTitle>
             <SheetDescription>
-              {match ? `Why isn't ${match.candidate.full_name} a fit for this job?` : null} Reasons are kept to improve ranking later.
+              {question} Reasons are kept to improve ranking later.
             </SheetDescription>
           </SheetHeader>
           <div className="space-y-4 px-4">

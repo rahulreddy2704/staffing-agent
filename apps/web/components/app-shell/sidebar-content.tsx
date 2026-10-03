@@ -8,6 +8,7 @@ import {
   FileCheck,
   Inbox,
   LayoutDashboard,
+  ListChecks,
   Settings,
   Users,
   type LucideIcon,
@@ -37,14 +38,22 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: "/settings/team", label: "Settings", icon: Settings, match: "/settings" },
 ];
 
-/** The Bench Sales section; later bench components add Submissions here. */
+/** The Bench Sales section. */
 const BENCH_ITEMS: readonly NavItem[] = [
   { href: "/bench", label: "Bench", icon: Armchair },
+  { href: "/bench/hotlists", label: "Hotlists", icon: ListChecks },
   { href: "/requirements", label: "Requirements", icon: ClipboardList },
 ];
 
-function isActive(pathname: string, prefix: string): boolean {
+function matches(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+const ALL_PREFIXES = [...NAV_ITEMS, ...BENCH_ITEMS].map((item) => item.match ?? item.href);
+
+/** Active when its prefix matches and no longer prefix does (/bench/hotlists isn't /bench). */
+function isActive(pathname: string, prefix: string): boolean {
+  return matches(pathname, prefix) && !ALL_PREFIXES.some((other) => other.length > prefix.length && matches(pathname, other));
 }
 
 interface SidebarContentProps {

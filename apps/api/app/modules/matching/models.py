@@ -41,6 +41,8 @@ class MatchStatus(StrEnum):
     SHORTLISTED = "shortlisted"
     REJECTED = "rejected"
     CONTACTED = "contacted"
+    # The consultant's submission for this requirement went out (BS5 sets it; not editable).
+    APPLIED = "applied"
 
 
 class RejectionReason(StrEnum):

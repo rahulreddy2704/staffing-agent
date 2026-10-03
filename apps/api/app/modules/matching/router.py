@@ -22,7 +22,7 @@ router = APIRouter(tags=["matching"])
 def list_matches(
     job_id: uuid.UUID,
     tenant: Tenant,
-    status: Annotated[list[MatchStatus], Query(max_length=4)] = [],  # noqa: B006
+    status: Annotated[list[MatchStatus], Query(max_length=5)] = [],  # noqa: B006
     limit: Annotated[int, Query(ge=1, le=100)] = 30,
     offset: Annotated[int, Query(ge=0, le=10_000)] = 0,
 ) -> MatchListOut:

@@ -2,7 +2,7 @@ import type { CandidateStatus, RateUnit, User, WorkAuthorization } from "@/lib/t
 
 // --- API types (the matching module; see apps/api/app/modules/matching/schemas.py) ---------
 
-export type MatchStatus = "new" | "shortlisted" | "rejected" | "contacted";
+export type MatchStatus = "new" | "shortlisted" | "rejected" | "contacted" | "applied";
 export type RunStatus = "queued" | "completed" | "failed";
 export type Ranker = "ai" | "rules";
 export type ContactChannel = "phone" | "email" | "sms" | "other";
@@ -99,6 +99,7 @@ export const MATCH_STATUS_LABELS: Record<MatchStatus, string> = {
   shortlisted: "Shortlisted",
   contacted: "Contacted",
   rejected: "Rejected",
+  applied: "Applied",
 };
 
 export const REJECTION_LABELS: Record<RejectionReason, string> = {
@@ -123,14 +124,25 @@ export const FLAG_LABELS: Record<string, string> = {
   work_authorization_unknown: "Confirm work authorization",
   location_unknown: "Confirm location",
   rate_above_max: "Rate above the max",
+  // The bench filters (apps/api/app/modules/hotlists/fit.py).
+  tax_terms_unknown: "Confirm tax terms",
+  remote_unknown: "Confirm remote",
+  relocation: "Would relocate",
 };
 
-const EXCLUSION_LABELS: Record<string, string> = {
+export const EXCLUSION_LABELS: Record<string, string> = {
   status: "not active",
   opted_out: "opted out of contact",
   work_authorization: "work authorization not allowed",
   location: "outside the job's area",
   rate: "rate above the ceiling",
+  // The bench filters (requirement matching and hotlists).
+  bench_status: "not being marketed",
+  visa: "visa not allowed",
+  tax_terms: "tax terms don't fit",
+  open: "no longer open",
+  submitted: "already sent to this end client",
+  decided: "turned down before",
 };
 
 /** Views of the Matches tab. "open" is everyone not rejected. */
@@ -142,7 +154,23 @@ export const MATCH_VIEWS = [
 ] as const satisfies readonly { id: string; label: string; statuses: readonly MatchStatus[] }[];
 export type MatchView = (typeof MATCH_VIEWS)[number]["id"];
 
-export function viewCount(view: (typeof MATCH_VIEWS)[number], counts: Record<MatchStatus, number>): number {
+/** A requirement's views (BS3/BS5): Apply replaces Contact now, and applied consultants move
+ * out of Ranked into Applied. */
+export const REQUIREMENT_VIEWS = [
+  { id: "open", label: "Ranked", statuses: ["new", "shortlisted"] },
+  { id: "shortlisted", label: "Shortlisted", statuses: ["shortlisted"] },
+  { id: "applied", label: "Applied", statuses: ["applied"] },
+  { id: "rejected", label: "Rejected", statuses: ["rejected"] },
+] as const satisfies readonly { id: string; label: string; statuses: readonly MatchStatus[] }[];
+export type RequirementView = (typeof REQUIREMENT_VIEWS)[number]["id"];
+
+export type MatchesMode = "job" | "requirement";
+
+export function matchViews(mode: MatchesMode): readonly { id: string; label: string; statuses: readonly MatchStatus[] }[] {
+  return mode === "requirement" ? REQUIREMENT_VIEWS : MATCH_VIEWS;
+}
+
+export function viewCount(view: { statuses: readonly MatchStatus[] }, counts: Record<MatchStatus, number>): number {
   return view.statuses.reduce((sum, status) => sum + (counts[status] ?? 0), 0);
 }
 
@@ -157,9 +185,9 @@ function seconds(ms: number | undefined): string | null {
 }
 
 /** "Ranked 20 of 184 eligible candidates in 6.2 s" */
-export function runSummary(run: MatchRun): string {
+export function runSummary(run: MatchRun, mode: MatchesMode = "job"): string {
   const time = seconds(run.timings.total);
-  const people = run.eligible_count === 1 ? "candidate" : "candidates";
+  const people = mode === "requirement" ? (run.eligible_count === 1 ? "consultant" : "consultants") : run.eligible_count === 1 ? "candidate" : "candidates";
   return `Ranked ${run.ranked_count} of ${run.eligible_count} eligible ${people}${time ? ` in ${time}` : ""}`;
 }
 
@@ -177,5 +205,6 @@ export function decisionLabel(match: Match): string | null {
     return match.rejection_note ? `${reason}: ${match.rejection_note}` : reason;
   }
   if (match.status === "contacted" && match.contact_channel) return `Contacted ${CHANNEL_LABELS[match.contact_channel]}`;
+  if (match.status === "applied") return "Applied: follow it up in Submissions";
   return null;
 }

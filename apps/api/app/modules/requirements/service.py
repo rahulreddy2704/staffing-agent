@@ -33,6 +33,8 @@ from app.modules.jobs.models import (
     ParseStatus,
     RemoteType,
 )
+from app.modules.matching import service as matching
+from app.modules.matching.models import RunTrigger
 from app.modules.requirements import classifier, dedupe, extract
 from app.modules.requirements.schemas import RequirementPasteIn, RequirementUpdateIn
 from app.modules.vendors import service as vendors
@@ -88,6 +90,19 @@ def is_open() -> ColumnElement[bool]:
 def lock(db: Session, agency_id: uuid.UUID) -> None:
     """Hold the agency's requirement-intake lock until the transaction ends (reentrant)."""
     db.execute(select(func.pg_advisory_xact_lock(_LOCK_CLASS, func.hashtext(str(agency_id)))))
+
+
+def match_bench(db: Session, job: JobOrder) -> None:
+    """The requirement's skills are read, or couldn't be (the rules' fields still match): rank
+    the bench for it (BS3). The run's results then refresh the hotlists. Called when its parse
+    ends, in that transaction, with the job locked."""
+    if job.status is not JobStatus.ACTIVE or (
+        job.expires_at is not None and job.expires_at <= now()
+    ):
+        return
+    matching.queue_run(
+        db, agency_id=job.agency_id, job=job, trigger=RunTrigger.ACTIVATION, actor=Actor.system()
+    )
 
 
 # --- Classification and extraction ----------------------------------------------------------
@@ -298,6 +313,7 @@ def after_parse(db: Session, job: JobOrder) -> None:
                 entity_id=job.id,
                 metadata={"group_id": group},
             )
+    match_bench(db, job)
 
 
 # --- Shared with the feed ------------------------------------------------------------------

@@ -88,6 +88,8 @@ export function activityLabel(activity: Activity): string {
         sourceActivityLabel(activity.action, metadata) ??
         requirementActivityLabel(activity.action, metadata) ??
         submissionActivityLabel(activity.action, metadata) ??
+        hotlistActivityLabel(activity.action, metadata) ??
+        preparationActivityLabel(activity.action, metadata) ??
         activity.action
       );
   }
@@ -304,6 +306,75 @@ const RUN_TRIGGERS: Record<string, string> = {
   reactivation: "Started matching when the job was made active again",
   manual: "Re-ran matching",
 };
+
+const HOTLIST_TRIGGERS: Record<string, string> = {
+  schedule: "Started the morning hotlists",
+  new_job: "Refreshed the hotlists for new jobs",
+  manual: "Refreshed hotlists",
+};
+
+function hotlistActivityLabel(action: string, metadata: Record<string, unknown>): string | null {
+  const job = text(metadata, "job_title");
+  const forJob = job ? ` ${job}` : " a job";
+  switch (action) {
+    case "hotlists.requested":
+      return HOTLIST_TRIGGERS[text(metadata, "trigger") ?? ""] ?? "Refreshed hotlists";
+    case "hotlist_run.completed": {
+      const ranked = count(metadata, "ranked");
+      const by = text(metadata, "ranker") === "ai" ? "by AI" : "by rules";
+      return `Listed ${ranked} ${ranked === 1 ? "job" : "jobs"} on a hotlist ${by}`;
+    }
+    case "hotlist_run.failed":
+      return "A hotlist couldn't be made";
+    case "hotlist_item.shortlisted":
+      return `Shortlisted${forJob} on a hotlist`;
+    case "hotlist_item.rejected": {
+      const reason = text(metadata, "reason");
+      const label = reason && reason in REJECTION_LABELS ? REJECTION_LABELS[reason as RejectionReason].toLowerCase() : null;
+      return `Marked${forJob} not a fit on a hotlist${label ? ` (${label})` : ""}`;
+    }
+    case "hotlist_item.reset":
+      return `Moved${forJob} back to new on a hotlist`;
+    default:
+      return null;
+  }
+}
+
+const RTR_METHODS: Record<string, string> = {
+  email: "by email",
+  phone: "by phone",
+  text: "by text",
+  signed_document: "with a signed RTR",
+};
+
+function preparationActivityLabel(action: string, metadata: Record<string, unknown>): string | null {
+  switch (action) {
+    case "verification.recorded":
+      return metadata.passed_all === true ? "Checked a consultant: every check passed" : "Checked a consultant: some checks failed";
+    case "verification.overridden": {
+      const reason = text(metadata, "reason");
+      return `Overrode failed checks${reason ? `: ${reason}` : ""}`;
+    }
+    case "rtr.confirmed": {
+      const method = text(metadata, "method");
+      return `Recorded the right to represent${method && RTR_METHODS[method] ? ` ${RTR_METHODS[method]}` : ""}`;
+    }
+    case "rtr.withdrawn":
+      return "Withdrew the right to represent";
+    case "tailored_resume.requested":
+      return "Started tailoring a resume";
+    case "tailored_resume.generated":
+      return text(metadata, "mode") === "ai" ? "Tailored a resume with AI" : "Tailored a resume (reordered, no rewording)";
+    case "tailored_resume.failed":
+      return "Tailoring a resume failed";
+    case "tailored_resume.edited":
+      return "Edited a tailored resume";
+    case "tailored_resume.approved":
+      return "Approved a tailored resume";
+    default:
+      return null;
+  }
+}
 
 function matchActivityLabel(action: string, metadata: Record<string, unknown>): string | null {
   const job = text(metadata, "job_title");

@@ -172,7 +172,22 @@ def _locked_match(db: Session, match_id: uuid.UUID) -> Match:
     )
     if match is None:
         raise NotFoundError("Match not found.")
+    if match.status is MatchStatus.APPLIED:
+        raise ConflictError("This consultant was applied; follow it up in Submissions.")
     return match
+
+
+def mark_applied(db: Session, *, job_id: uuid.UUID, candidate_id: uuid.UUID) -> None:
+    """The consultant's submission for this job went out (BS5): their match leaves the ranked
+    list. The caller logs the submission and commits; there may be no match at all."""
+    match = db.scalar(
+        select(Match)
+        .where(Match.job_id == job_id, Match.candidate_id == candidate_id)
+        .with_for_update()
+    )
+    if match is not None and match.status is not MatchStatus.APPLIED:
+        match.status = MatchStatus.APPLIED
+        match.rejection_reason, match.rejection_note = None, None
 
 
 def _get(db: Session, match_id: uuid.UUID) -> Match:
@@ -233,12 +248,14 @@ def mark_contacted(tenant: TenantContext, match_id: uuid.UUID, data: MatchContac
     Opt-outs apply here too: an email contact isn't recorded for someone who opted out of
     email, nor an SMS without consent (rule 8)."""
     db = tenant.db
-    match = _locked_match(db, match_id)
-    candidate = db.scalar(
-        select(Candidate).where(Candidate.id == match.candidate_id).with_for_update()
-    )
+    candidate_id = db.scalar(select(Match.candidate_id).where(Match.id == match_id))
+    if candidate_id is None:
+        raise NotFoundError("Match not found.")
+    # The candidate first, then the match: the order submissions.mark_applied() locks them in.
+    candidate = db.scalar(select(Candidate).where(Candidate.id == candidate_id).with_for_update())
     if candidate is None:
         raise NotFoundError("Candidate not found.")
+    match = _locked_match(db, match_id)
     channel = data.channel
     if channel is ContactChannel.EMAIL:
         if candidate.email_opt_out:

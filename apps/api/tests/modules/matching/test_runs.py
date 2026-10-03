@@ -54,7 +54,9 @@ def test_activating_a_job_runs_matching_ranked_by_rules_without_ai(client, owner
     assert [(c["skill"], c["found"]) for c in second["skill_coverage"]] == [
         ("Java", True), ("Spring Boot", False), ("PostgreSQL", False), ("Kafka", False),
     ]  # fmt: skip
-    assert listing["counts"] == {"new": 2, "shortlisted": 0, "rejected": 0, "contacted": 0}
+    assert listing["counts"] == {
+        "new": 2, "shortlisted": 0, "rejected": 0, "contacted": 0, "applied": 0,
+    }  # fmt: skip
     assert {"match_run.requested", "match_run.completed"} <= set(
         actions(admin_engine, owner.agency_id)
     )

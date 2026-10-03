@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from app.modules.auth.schemas import InviterOut
 from app.modules.candidates.models import BenchStatus, RateUnit, WorkAuthorization
 from app.modules.hotlists.models import HotlistTrigger, ItemStatus
-from app.modules.jobs.models import EmploymentType, JobStatus, RemoteType
+from app.modules.jobs.models import EmploymentType, JobKind, JobStatus, RemoteType
 from app.modules.matching.models import Ranker, RejectionReason, RunStatus
 from app.modules.matching.schemas import MatchReasonsOut, SkillCoverageOut
 
@@ -48,9 +48,15 @@ class HotlistClientOut(BaseModel):
     name: str
 
 
+class HotlistVendorOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    company: str
+
+
 class HotlistJobOut(BaseModel):
-    """The job as a recruiter sees it on a hotlist. The requirement fields come with BS2 and
-    default to a client job order's values until then."""
+    """The job as a recruiter sees it on a hotlist, with BS2's requirement fields."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -69,12 +75,14 @@ class HotlistJobOut(BaseModel):
     c2c_allowed: bool | None
     received_at: datetime
     client: HotlistClientOut | None
-    kind: str = "client_job_order"
-    tax_terms: list[str] = []
-    posted_at: datetime | None = None
-    expires_at: datetime | None = None
-    posting_url: str | None = None
-    end_client: str | None = None
+    kind: JobKind
+    work_auth_blocked: list[WorkAuthorization]
+    tax_terms: list[str]
+    posted_at: datetime | None
+    expires_at: datetime | None
+    posting_url: str | None
+    end_client: str | None
+    vendor: HotlistVendorOut | None
 
 
 class HotlistItemOut(BaseModel):

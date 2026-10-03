@@ -1,10 +1,12 @@
 """Pure helpers: end client keys, where to apply, and matching a page to its posting."""
 
+import uuid
+
 import pytest
 
 from app.modules.extension.service import posting_key
 from app.modules.jobs.models import ApplyMethod
-from app.modules.submissions.duplicates import end_client_key
+from app.modules.submissions.duplicates import Sent, end_client_key
 from app.modules.submissions.emails import rate_text
 from app.modules.submissions.requirement import apply_target, safe_url, site_name
 
@@ -106,3 +108,15 @@ def test_rates_read_naturally():
     assert rate_text(Decimal("65.50"), "hour") == "$65.50/hr"
     assert rate_text(Decimal("120000"), "year") == "$120,000/yr"
     assert rate_text(None, "hour") is None
+
+
+def test_sent_blocks_the_same_job_group_or_end_client_and_nothing_else():
+    job, group, other = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    sent = Sent(frozenset({job}), frozenset({group}), frozenset({"acmebank"}))
+
+    assert sent.blocks(job, None, None)
+    assert sent.blocks(other, group, None)
+    assert sent.blocks(other, None, "acmebank")
+    assert not sent.blocks(other, None, None)
+    assert not sent.blocks(other, uuid.uuid4(), "northwind")
+    assert not Sent().blocks(job, group, "acmebank")

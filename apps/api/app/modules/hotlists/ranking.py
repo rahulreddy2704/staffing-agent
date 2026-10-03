@@ -2,7 +2,8 @@
 
 1. Hard filters: the bench filters (fit.py) against every open job order. Jobs a recruiter
    already turned down for this consultant (on the hotlist, or on the job's matches) are left
-   out too.
+   out too, and so is any job whose end client or role the consultant was already sent to
+   (rule 18: submissions/duplicates.py).
 2. No retrieval cut-off: the open job orders are loaded once per batch (pipeline.py) and every
    one that passes the filters is scored, with the consultant's skill evidence prepared once.
 3. The rules score is C3's (scoring.py), with the vector similarity rescaled across this
@@ -20,11 +21,13 @@ from app.modules.matching import scoring
 from app.modules.matching.filters import JobCriteria
 from app.modules.matching.rerank import Assessment
 from app.modules.matching.scoring import CandidateFacts, RuleScore
+from app.modules.submissions.duplicates import Sent
 
 HOTLIST_SIZE = 15
 RERANK_LIMIT = 20
-# "decided": a recruiter rejected the job for this consultant already.
-EXCLUSION_REASONS = ("decided", *fit.CHECKS)
+# "decided": a recruiter rejected the job for this consultant already. "submitted": the
+# consultant was already sent to this end client or role, through any vendor (rule 18).
+EXCLUSION_REASONS = ("decided", "submitted", *fit.CHECKS)
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +35,9 @@ class OpenJob:
     criteria: JobCriteria
     terms: RequirementTerms
     posted_at: datetime
+    # What rule 18 compares: BS2's dedupe group and the end client's key.
+    group_id: uuid.UUID | None = None
+    client_key: str | None = None
 
     @property
     def id(self) -> uuid.UUID:
@@ -88,6 +94,7 @@ def rank_by_rules(
     similarity: dict[uuid.UUID, float],
     decided: set[uuid.UUID],
     now: datetime,
+    sent: Sent | None = None,
 ) -> Ranking:
     """Every open job the consultant fits, in rules order (the AI reranks the top later)."""
     excluded = {name: 0 for name in EXCLUSION_REASONS}
@@ -95,6 +102,9 @@ def rank_by_rules(
     for job in jobs:
         if job.id in decided:
             excluded["decided"] += 1
+            continue
+        if sent is not None and sent.blocks(job.id, job.group_id, job.client_key):
+            excluded["submitted"] += 1
             continue
         result = fit.evaluate(terms, job.terms, now=now)
         if result.blocked_by is not None:

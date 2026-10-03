@@ -35,6 +35,7 @@ from app.modules.matching.models import JobEmbedding, Match, MatchStatus, Ranker
 from app.modules.matching.pipeline import load_facts
 from app.modules.matching.rerank import Assessment
 from app.modules.matching.scoring import CandidateFacts
+from app.modules.submissions.duplicates import Sent, end_client_key, sent_by_candidate
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +71,8 @@ class Consultant:
     section: str
     # Jobs a recruiter rejected for this consultant.
     decided: set[uuid.UUID]
+    # Where their profile already went (rule 18).
+    sent: Sent
     previous: dict[uuid.UUID, Previous]
     similarity: dict[uuid.UUID, float]
 
@@ -99,7 +102,13 @@ def consultant_fingerprint(section: str, consultant_terms: ConsultantTerms) -> s
 def open_jobs(db: Session, now: datetime) -> list[OpenJob]:
     jobs = db.scalars(select(JobOrder).where(terms.open_condition(now)).order_by(JobOrder.id))
     return [
-        OpenJob(JobCriteria.from_job(job), RequirementTerms.from_job(job), terms.posted_at(job))
+        OpenJob(
+            JobCriteria.from_job(job),
+            RequirementTerms.from_job(job),
+            terms.posted_at(job),
+            group_id=job.dedupe_group_id,
+            client_key=end_client_key(job.end_client),
+        )
         for job in jobs
         if job.title  # a job still being parsed has nothing to match on
     ]
@@ -167,6 +176,7 @@ def load_batch(agency_id: uuid.UUID, batch_id: uuid.UUID, now: datetime) -> Batc
         jobs = open_jobs(db, now)
         similarity = _similarities(db, ids, [job.id for job in jobs])
         decided = _decided(db, ids)
+        sent = sent_by_candidate(db, ids)
         previous: dict[uuid.UUID, dict[uuid.UUID, Previous]] = {cid: {} for cid in ids}
         for item in db.scalars(select(HotlistItem).where(HotlistItem.candidate_id.in_(ids))):
             previous[item.candidate_id][item.job_id] = Previous(
@@ -179,6 +189,7 @@ def load_batch(agency_id: uuid.UUID, batch_id: uuid.UUID, now: datetime) -> Batc
             terms=ConsultantTerms.from_candidate(people[fact.id]),
             section=rerank.consultant_section(fact, names.get(fact.id, ())),
             decided=decided[fact.id],
+            sent=sent.get(fact.id, Sent()),
             previous=previous[fact.id],
             similarity=similarity[fact.id],
         )
@@ -241,6 +252,7 @@ def run_batch(agency_id: uuid.UUID, batch_id: uuid.UUID) -> None:
             similarity=consultant.similarity,
             decided=consultant.decided,
             now=now,
+            sent=consultant.sent,
         )
         results[consultant.id] = result
         todo = _split(consultant, result.ranked[:RERANK_LIMIT])

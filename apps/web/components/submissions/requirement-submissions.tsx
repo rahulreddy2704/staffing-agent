@@ -34,8 +34,21 @@ function loadError(err: unknown): string {
   return err instanceof ApiError ? err.message : "Couldn't load the submissions.";
 }
 
-/** The consultants applied (or being applied) to one requirement, and the way to apply more. */
-export function RequirementSubmissions({ jobId, canApply, defaults }: { jobId: string; canApply: boolean; defaults: ApplyDefaults }) {
+/** The consultants applied (or being applied) to one requirement, and the way to apply more.
+ * `refreshKey` reloads the list; `onChanged` tells the page an application changed. */
+export function RequirementSubmissions({
+  jobId,
+  canApply,
+  defaults,
+  refreshKey = 0,
+  onChanged,
+}: {
+  jobId: string;
+  canApply: boolean;
+  defaults: ApplyDefaults;
+  refreshKey?: number;
+  onChanged?: () => void;
+}) {
   const [items, setItems] = useState<Submission[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
@@ -61,7 +74,7 @@ export function RequirementSubmissions({ jobId, canApply, defaults }: { jobId: s
     return () => {
       current = false;
     };
-  }, [fetchList]);
+  }, [fetchList, refreshKey]);
 
   const live = (items ?? []).filter((item) => item.status !== "withdrawn");
   return (
@@ -144,7 +157,16 @@ export function RequirementSubmissions({ jobId, canApply, defaults }: { jobId: s
           setApplying({ candidate, defaults });
         }}
       />
-      <ApplySheet jobId={jobId} candidate={applying?.candidate ?? null} defaults={applying?.defaults ?? defaults} onClose={() => setApplying(null)} onChanged={load} />
+      <ApplySheet
+        jobId={jobId}
+        candidate={applying?.candidate ?? null}
+        defaults={applying?.defaults ?? defaults}
+        onClose={() => setApplying(null)}
+        onChanged={() => {
+          void load();
+          onChanged?.();
+        }}
+      />
       <WithdrawSheet
         submission={withdrawing}
         onClose={() => setWithdrawing(null)}

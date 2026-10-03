@@ -3,7 +3,9 @@
 The pool is the consultants the agency is marketing (on the bench, bench status on_bench or
 marketing, candidate status active), after the bench hard filters in hotlists/fit.py: visa,
 tax terms, rate, remote/relocation and whether the requirement is still open. The same checks
-rank each consultant's hotlist and fill BS4's checklist.
+rank each consultant's hotlist and fill BS4's checklist. A consultant already sent to the
+requirement's end client, or to another vendor's posting of the same role, is left out too
+(rule 18); one applied to this very requirement stays, so their match shows as applied.
 
 A bench is tens to a few hundred people, so the whole marketable bench is filtered in Python
 and every consultant who passes is scored: there's no retrieval cut-off to miss anyone.
@@ -26,12 +28,14 @@ from app.modules.candidates.models import (
 )
 from app.modules.hotlists import fit
 from app.modules.hotlists.terms import ConsultantTerms
+from app.modules.jobs.models import JobOrder
 from app.modules.matching.filters import FilterCounts, JobCriteria
+from app.modules.submissions.duplicates import end_client_key, sent_by_candidate
 
 MARKETABLE = frozenset({BenchStatus.ON_BENCH, BenchStatus.MARKETING})
 # "bench_status": on the bench but not being marketed (submitted, interviewing, paused, placed)
-# or not an active candidate.
-EXCLUSION_REASONS = ("bench_status", *fit.CHECKS)
+# or not an active candidate. "submitted": already sent to this end client or role (rule 18).
+EXCLUSION_REASONS = ("bench_status", "submitted", *fit.CHECKS)
 
 
 def is_marketable(candidate: Candidate) -> bool:
@@ -66,10 +70,24 @@ def pool(db: Session, criteria: JobCriteria, *, now: datetime) -> BenchPool:
     excluded = {name: 0 for name in EXCLUSION_REASONS}
     ids: list[uuid.UUID] = []
     flags: dict[uuid.UUID, list[str]] = {}
-    bench = db.scalars(select(Candidate).where(Candidate.is_bench.is_(True)).order_by(Candidate.id))
+    job = db.get(JobOrder, criteria.job_id)
+    group_id = job.dedupe_group_id if job else None
+    client_key = end_client_key(job.end_client) if job else None
+    bench = list(
+        db.scalars(select(Candidate).where(Candidate.is_bench.is_(True)).order_by(Candidate.id))
+    )
+    sent = sent_by_candidate(db, [candidate.id for candidate in bench])
     for candidate in bench:
         if not is_marketable(candidate):
             excluded["bench_status"] += 1
+            continue
+        before = sent.get(candidate.id)
+        if (
+            before is not None
+            and criteria.job_id not in before.job_ids
+            and before.blocks(criteria.job_id, group_id, client_key)
+        ):
+            excluded["submitted"] += 1
             continue
         result = fit.evaluate(ConsultantTerms.from_candidate(candidate), requirement, now=now)
         if result.blocked_by is not None:

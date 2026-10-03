@@ -45,6 +45,9 @@ def mark_failed(agency_id: uuid.UUID, job_id: uuid.UUID, message: str) -> None:
             entity_id=job.id,
             metadata={"error": job.parse_error},
         )
+        if job.kind is JobKind.EXTERNAL_REQUIREMENT:
+            # The classifier's terms and the posting's title still match the bench.
+            requirements.match_bench(db, job)
         db.commit()
 
 

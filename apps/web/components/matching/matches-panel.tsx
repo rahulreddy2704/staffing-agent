@@ -11,15 +11,16 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError, api } from "@/lib/api";
 import {
-  MATCH_VIEWS,
   exclusionSummary,
+  matchViews,
   runSummary,
   viewCount,
   type ContactChannel,
   type Match,
   type MatchList,
   type MatchRun,
-  type MatchView,
+  type MatchStatus,
+  type MatchesMode,
   type RejectionReason,
 } from "@/lib/matching";
 import type { JobStatus } from "@/lib/types";
@@ -29,8 +30,9 @@ const POLL_MS = 2000;
 const FIRST_PAGE = 20;
 const FETCH_LIMIT = 100;
 
-function fetchMatches(jobId: string, view: MatchView): Promise<MatchList> {
-  const statuses = MATCH_VIEWS.find((item) => item.id === view)?.statuses ?? [];
+function fetchMatches(jobId: string, mode: MatchesMode, view: string): Promise<MatchList> {
+  const views = matchViews(mode);
+  const statuses: readonly MatchStatus[] = (views.find((item) => item.id === view) ?? views[0]).statuses;
   const query = new URLSearchParams({ limit: String(FETCH_LIMIT) });
   for (const status of statuses) query.append("status", status);
   return api<MatchList>(`/jobs/${encodeURIComponent(jobId)}/matches?${query}`);
@@ -40,7 +42,21 @@ function message(error: unknown): string {
   return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
 }
 
-function RunHeader({ run, stale, canRun, busy, onRun }: { run: MatchRun | null; stale: boolean; canRun: boolean; busy: boolean; onRun: () => void }) {
+function RunHeader({
+  run,
+  stale,
+  canRun,
+  busy,
+  mode,
+  onRun,
+}: {
+  run: MatchRun | null;
+  stale: boolean;
+  canRun: boolean;
+  busy: boolean;
+  mode: MatchesMode;
+  onRun: () => void;
+}) {
   const running = run?.status === "queued";
   const excluded = run && run.status === "completed" ? exclusionSummary(run) : null;
   return (
@@ -50,12 +66,12 @@ function RunHeader({ run, stale, canRun, busy, onRun }: { run: MatchRun | null; 
           {running ? (
             <p role="status" className="flex items-center gap-2">
               <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-              Matching candidates… This usually takes a few seconds.
+              {mode === "requirement" ? "Matching the bench…" : "Matching candidates…"} This usually takes a few seconds.
             </p>
           ) : run?.status === "completed" ? (
             <>
               <p className="flex flex-wrap items-center gap-2">
-                <span className="font-medium">{runSummary(run)}</span>
+                <span className="font-medium">{runSummary(run, mode)}</span>
                 <Badge variant="secondary">
                   {run.ranker === "ai" ? <Sparkles aria-hidden="true" /> : null}
                   {run.ranker === "ai" ? "Ranked by AI" : "Ranked by rules"}
@@ -70,7 +86,7 @@ function RunHeader({ run, stale, canRun, busy, onRun }: { run: MatchRun | null; 
         {canRun ? (
           <Button variant="outline" size="sm" onClick={onRun} disabled={busy || running}>
             <RotateCw aria-hidden="true" />
-            Re-run matching
+            {run === null && mode === "requirement" ? "Match the bench" : "Re-run matching"}
           </Button>
         ) : null}
       </div>
@@ -99,8 +115,26 @@ function RunHeader({ run, stale, canRun, busy, onRun }: { run: MatchRun | null; 
   );
 }
 
-export function MatchesPanel({ jobId, jobStatus }: { jobId: string; jobStatus: JobStatus }) {
-  const [view, setView] = useState<MatchView>("open");
+/**
+ * A job's ranked candidates, or (mode "requirement") a C2C requirement's bench consultants:
+ * there Apply replaces Contact now (`onApply`), and applied consultants move to Applied.
+ * Changing `refreshKey` reloads the list (after an application, say).
+ */
+export function MatchesPanel({
+  jobId,
+  jobStatus,
+  mode = "job",
+  onApply,
+  refreshKey = 0,
+}: {
+  jobId: string;
+  jobStatus: JobStatus;
+  mode?: MatchesMode;
+  onApply?: (match: Match) => void;
+  refreshKey?: number;
+}) {
+  const views = matchViews(mode);
+  const [view, setView] = useState<string>("open");
   const [list, setList] = useState<MatchList | null>(null);
   const [showAll, setShowAll] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -109,18 +143,18 @@ export function MatchesPanel({ jobId, jobStatus }: { jobId: string; jobStatus: J
   const [contacting, setContacting] = useState<Match | null>(null);
   const [sheetError, setSheetError] = useState<string | null>(null);
 
-  const load = useCallback(async () => setList(await fetchMatches(jobId, view)), [jobId, view]);
+  const load = useCallback(async () => setList(await fetchMatches(jobId, mode, view)), [jobId, mode, view]);
 
   useEffect(() => {
     // Ignore a response for a view the user has already left.
     let current = true;
-    fetchMatches(jobId, view)
+    fetchMatches(jobId, mode, view)
       .then((next) => current && setList(next))
       .catch((err) => current && setError(message(err)));
     return () => {
       current = false;
     };
-  }, [jobId, view]);
+  }, [jobId, mode, view, refreshKey]);
 
   const running = list?.run?.status === "queued";
   useEffect(() => {
@@ -158,7 +192,7 @@ export function MatchesPanel({ jobId, jobStatus }: { jobId: string; jobStatus: J
   return (
     <div className="space-y-4">
       {list ? (
-        <RunHeader run={list.run} stale={list.stale} canRun={canRun} busy={busy} onRun={() => act(() => api(`/jobs/${encodeURIComponent(jobId)}/matches/run`, { method: "POST" }))} />
+        <RunHeader run={list.run} stale={list.stale} canRun={canRun} busy={busy} mode={mode} onRun={() => act(() => api(`/jobs/${encodeURIComponent(jobId)}/matches/run`, { method: "POST" }))} />
       ) : null}
       {error ? (
         <Alert variant="destructive">
@@ -170,7 +204,7 @@ export function MatchesPanel({ jobId, jobStatus }: { jobId: string; jobStatus: J
       ) : null}
 
       <div role="group" aria-label="Show matches" className="flex flex-wrap gap-1">
-        {MATCH_VIEWS.map((item) => (
+        {views.map((item) => (
           <button
             key={item.id}
             type="button"
@@ -197,7 +231,17 @@ export function MatchesPanel({ jobId, jobStatus }: { jobId: string; jobStatus: J
         </div>
       ) : items.length === 0 ? (
         <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">
-          {running ? "Matching candidates…" : view === "open" ? "No candidates match this job yet. Add candidates or loosen the requirements, then re-run matching." : "None here yet."}
+          {running
+            ? mode === "requirement"
+              ? "Matching the bench…"
+              : "Matching candidates…"
+            : view !== "open"
+              ? "None here yet."
+              : mode === "requirement"
+                ? list.run === null
+                  ? "The bench is matched once the posting is read. Match the bench to rank your consultants now."
+                  : "No one on the bench fits this requirement yet. Consultants blocked by visa, tax terms, rate or location aren't ranked."
+                : "No candidates match this job yet. Add candidates or loosen the requirements, then re-run matching."}
         </p>
       ) : (
         <>
@@ -208,6 +252,7 @@ export function MatchesPanel({ jobId, jobStatus }: { jobId: string; jobStatus: J
                 match={match}
                 busy={busy}
                 readOnly={!canRun}
+                mode={mode}
                 onShortlist={() => act(() => patch(match, { status: "shortlisted" }))}
                 onReset={() => act(() => patch(match, { status: "new" }))}
                 onReject={() => {
@@ -216,7 +261,8 @@ export function MatchesPanel({ jobId, jobStatus }: { jobId: string; jobStatus: J
                 }}
                 onContact={() => {
                   setSheetError(null);
-                  setContacting(match);
+                  if (mode === "requirement") onApply?.(match);
+                  else setContacting(match);
                 }}
               />
             ))}
@@ -230,7 +276,7 @@ export function MatchesPanel({ jobId, jobStatus }: { jobId: string; jobStatus: J
       )}
 
       <RejectSheet
-        match={rejecting}
+        question={rejecting ? `Why isn't ${rejecting.candidate.full_name} a fit for this ${mode === "requirement" ? "requirement" : "job"}?` : null}
         busy={busy}
         error={sheetError}
         onClose={() => setRejecting(null)}

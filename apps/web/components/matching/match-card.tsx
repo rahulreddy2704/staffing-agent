@@ -3,9 +3,9 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatLocation, formatRate, formatYears } from "@/lib/candidates";
+import { formatLocation, formatRate, formatYears, workAuthorizationLabel } from "@/lib/candidates";
 import { formatRelativeTime } from "@/lib/format";
-import { FLAG_LABELS, MATCH_STATUS_LABELS, decisionLabel, scoreTone, type Match, type SkillCoverage } from "@/lib/matching";
+import { FLAG_LABELS, MATCH_STATUS_LABELS, decisionLabel, scoreTone, type Match, type MatchesMode, type SkillCoverage } from "@/lib/matching";
 import { cn } from "@/lib/utils";
 
 const TONE_CLASSES = {
@@ -14,7 +14,7 @@ const TONE_CLASSES = {
   weak: "border-border bg-muted text-muted-foreground",
 };
 
-function Coverage({ items }: { items: SkillCoverage[] }) {
+export function Coverage({ items }: { items: SkillCoverage[] }) {
   if (items.length === 0) return null;
   return (
     <ul className="flex flex-wrap gap-1" aria-label="Skill coverage">
@@ -43,16 +43,22 @@ interface Props {
   match: Match;
   busy: boolean;
   readOnly: boolean;
+  /** "requirement": a bench consultant for a C2C requirement, applied instead of contacted. */
+  mode?: MatchesMode;
   onShortlist: () => void;
   onReset: () => void;
   onReject: () => void;
+  /** Contact now (a job) or Apply (a requirement). */
   onContact: () => void;
 }
 
-export function MatchCard({ match, busy, readOnly, onShortlist, onReset, onReject, onContact }: Props) {
+export function MatchCard({ match, busy, readOnly, mode = "job", onShortlist, onReset, onReject, onContact }: Props) {
   const { candidate } = match;
   const tone = scoreTone(match.score);
-  const details = [candidate.title, formatLocation({ ...candidate, country: null }), formatYears(candidate.years_experience), formatRate(candidate.rate_expectation, candidate.rate_unit)].filter(Boolean);
+  const visa = mode === "requirement" && candidate.work_authorization ? workAuthorizationLabel(candidate.work_authorization) : null;
+  const details = [candidate.title, formatLocation({ ...candidate, country: null }), visa, formatYears(candidate.years_experience), formatRate(candidate.rate_expectation, candidate.rate_unit)].filter(Boolean);
+  // An applied consultant is followed up in Submissions; the match itself can't change.
+  const actionable = !readOnly && match.status !== "applied";
   const decision = decisionLabel(match);
   const must = match.skill_coverage.filter((item) => item.kind === "must");
   const nice = match.skill_coverage.filter((item) => item.kind === "nice");
@@ -124,7 +130,7 @@ export function MatchCard({ match, busy, readOnly, onShortlist, onReset, onRejec
           ) : null}
         </div>
 
-        {readOnly ? null : (
+        {actionable ? (
           <div className="flex flex-wrap gap-2 sm:w-36 sm:flex-col">
             {match.status === "new" ? (
               <Button size="sm" variant="outline" onClick={onShortlist} disabled={busy}>
@@ -136,8 +142,8 @@ export function MatchCard({ match, busy, readOnly, onShortlist, onReset, onRejec
                 Move back to new
               </Button>
             )}
-            <Button size="sm" onClick={onContact} disabled={busy}>
-              Contact now
+            <Button size="sm" onClick={onContact} disabled={busy} aria-label={mode === "requirement" ? `Apply ${candidate.full_name}` : undefined}>
+              {mode === "requirement" ? "Apply" : "Contact now"}
             </Button>
             {match.status !== "rejected" ? (
               <Button size="sm" variant="ghost" onClick={onReject} disabled={busy}>
@@ -145,7 +151,7 @@ export function MatchCard({ match, busy, readOnly, onShortlist, onReset, onRejec
               </Button>
             ) : null}
           </div>
-        )}
+        ) : null}
       </div>
     </li>
   );

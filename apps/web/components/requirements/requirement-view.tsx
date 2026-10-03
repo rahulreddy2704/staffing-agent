@@ -2,13 +2,15 @@
 
 import { CircleAlert, ExternalLink, LoaderCircle, Mail, Pencil, RotateCw, Unlink } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { SkillChips } from "@/components/candidates/badges";
+import { MatchesPanel } from "@/components/matching/matches-panel";
 import { RelativeTime } from "@/components/relative-time";
 import { C2CBadge, SkillsReadBadge } from "@/components/requirements/requirement-badges";
 import { RequirementEdit } from "@/components/requirements/requirement-edit";
+import { ApplySheet, type ApplyCandidate } from "@/components/submissions/apply-sheet";
 import { RequirementSubmissions } from "@/components/submissions/requirement-submissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -88,7 +90,13 @@ function Evidence({ item }: { item: RequirementDetail }) {
 
 export function RequirementView({ initial, timeline }: { initial: RequirementDetail; timeline: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [item, setItem] = useState(initial);
+  // The consultant being applied (from Bench matches, or ?apply=<id> from a hotlist).
+  const [applying, setApplying] = useState<ApplyCandidate | null>(null);
+  // Bumped after an application, so the matches and submissions reload.
+  const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -101,13 +109,34 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
       try {
         const next = await api<RequirementDetail>(path);
         setItem(next);
-        if (next.parse_status !== "queued") router.refresh();
+        if (next.parse_status !== "queued") {
+          // The parse queued the bench's matching run: show it.
+          setVersion((value) => value + 1);
+          router.refresh();
+        }
       } catch {
         // Try again on the next tick.
       }
     }, POLL_MS);
     return () => window.clearInterval(timer);
   }, [parsing, path, router]);
+
+  const applyId = searchParams.get("apply");
+  useEffect(() => {
+    if (!applyId || !item.is_open) return;
+    let current = true;
+    api<ApplyCandidate>(`/candidates/${encodeURIComponent(applyId)}`)
+      .then((candidate) => current && setApplying({ id: candidate.id, full_name: candidate.full_name }))
+      .catch(() => current && setError("That consultant couldn't be found."));
+    return () => {
+      current = false;
+    };
+  }, [applyId, item.is_open]);
+
+  function closeApply() {
+    setApplying(null);
+    if (applyId) router.replace(pathname, { scroll: false });
+  }
 
   async function act(label: string, run: () => Promise<unknown>) {
     setBusy(label);
@@ -228,6 +257,20 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
           </Card>
           <Card>
             <CardHeader>
+              <CardTitle>Bench matches</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <MatchesPanel
+                jobId={item.id}
+                jobStatus={item.status}
+                mode="requirement"
+                refreshKey={version}
+                onApply={(match) => setApplying({ id: match.candidate.id, full_name: match.candidate.full_name })}
+              />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
               <CardTitle>Role</CardTitle>
             </CardHeader>
             <CardContent>
@@ -257,6 +300,8 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
             jobId={item.id}
             canApply={item.is_open}
             defaults={{ end_client: item.end_client, vendor_contact_email: item.vendor_contact_email }}
+            refreshKey={version}
+            onChanged={() => setVersion((value) => value + 1)}
           />
           <Card>
             <CardHeader>
@@ -333,6 +378,13 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
           </Card>
         </div>
       </div>
+      <ApplySheet
+        jobId={item.id}
+        candidate={applying}
+        defaults={{ end_client: item.end_client, vendor_contact_email: item.vendor_contact_email }}
+        onClose={closeApply}
+        onChanged={() => setVersion((value) => value + 1)}
+      />
     </div>
   );
 }

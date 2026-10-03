@@ -1,12 +1,14 @@
 """Rule 18: a consultant goes to an end client once, whichever vendor posted the role.
 
-BS4's verification checklist calls find_duplicate() too, so this module imports nothing from
-submissions.service (or preparation). Callers that go on to send hold a lock on the candidate
-row, so two recruiters can't both pass the check for the same consultant at once.
+BS4's verification checklist calls find_duplicate() too, and BS3's hotlists and requirement
+matching call sent_by_candidate(), so this module imports nothing from submissions.service
+(or preparation). Callers that go on to send hold a lock on the candidate row, so two
+recruiters can't both pass the check for the same consultant at once.
 """
 
 import re
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import or_, select
@@ -85,3 +87,50 @@ def find_duplicate(
     if within_days is not None:
         stmt = stmt.where(Submission.applied_at >= datetime.now(UTC) - timedelta(days=within_days))
     return db.scalar(stmt.order_by(Submission.applied_at.desc(), Submission.id).limit(1))
+
+
+@dataclass(frozen=True, slots=True)
+class Sent:
+    """Where a consultant's profile already went: find_duplicate() for many jobs at once."""
+
+    job_ids: frozenset[uuid.UUID] = frozenset()
+    # BS2 dedupe groups of those jobs: another vendor's posting of the same role.
+    group_ids: frozenset[uuid.UUID] = frozenset()
+    client_keys: frozenset[str] = frozenset()
+
+    def blocks(self, job_id: uuid.UUID, group_id: uuid.UUID | None, client_key: str | None) -> bool:
+        """Rule 18 would refuse sending the consultant to this job. That includes a job they
+        were already sent to: a caller that keeps those (to show them as applied) checks first."""
+        return (
+            job_id in self.job_ids
+            or (group_id is not None and group_id in self.group_ids)
+            or (client_key is not None and client_key in self.client_keys)
+        )
+
+
+def sent_by_candidate(db: Session, candidate_ids: list[uuid.UUID]) -> dict[uuid.UUID, Sent]:
+    """Each consultant's submissions that went out (the ones find_duplicate() counts)."""
+    if not candidate_ids:
+        return {}
+    rows = db.execute(
+        select(
+            Submission.candidate_id,
+            Submission.job_id,
+            Submission.end_client_key,
+            JobOrder.dedupe_group_id,
+        )
+        .join(JobOrder, JobOrder.id == Submission.job_id)
+        .where(Submission.candidate_id.in_(candidate_ids), Submission.applied_at.is_not(None))
+    )
+    found: dict[uuid.UUID, tuple[set[uuid.UUID], set[uuid.UUID], set[str]]] = {}
+    for candidate_id, job_id, client_key, group_id in rows:
+        jobs, groups, clients = found.setdefault(candidate_id, (set(), set(), set()))
+        jobs.add(job_id)
+        if group_id is not None:
+            groups.add(group_id)
+        if client_key is not None:
+            clients.add(client_key)
+    return {
+        candidate_id: Sent(frozenset(jobs), frozenset(groups), frozenset(clients))
+        for candidate_id, (jobs, groups, clients) in found.items()
+    }

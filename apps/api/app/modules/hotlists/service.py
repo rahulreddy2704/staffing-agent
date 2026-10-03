@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import Select, func, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.db import run_after_commit
@@ -247,7 +248,7 @@ def _latest_runs(
     stmt = (
         select(HotlistRun)
         .where(HotlistRun.candidate_id.in_(candidate_ids))
-        .distinct(HotlistRun.candidate_id)
+        .ext(distinct_on(HotlistRun.candidate_id))
         .order_by(HotlistRun.candidate_id, HotlistRun.created_at.desc(), HotlistRun.id.desc())
     )
     if completed:
@@ -256,8 +257,10 @@ def _latest_runs(
 
 
 def _with_job(stmt: Select[tuple[HotlistItem]]) -> Select[tuple[HotlistItem]]:
+    job = selectinload(HotlistItem.job)
     return stmt.options(
-        selectinload(HotlistItem.job).selectinload(JobOrder.client),
+        job.selectinload(JobOrder.client),
+        job.selectinload(JobOrder.vendor),
         selectinload(HotlistItem.decided_by),
     )
 

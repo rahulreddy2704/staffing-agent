@@ -4,6 +4,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from app.modules.submissions import prepared
+from tests.modules.matching.helpers import matches, ranked_ids, rerun
 from tests.modules.submissions.helpers import (
     RESUME_BYTES,
     applied,
@@ -417,3 +418,39 @@ def test_another_agency_sees_none_of_it(client, owner):
         headers=other.headers,
     )
     assert withdraw.status_code == 404
+
+
+def test_applying_moves_the_consultant_out_of_ranked_and_locks_the_match(client, owner):
+    job = requirement(client, owner, location="Remote")
+    candidate_id = bench_consultant(owner)
+    rerun(client, owner, job["id"])
+    assert ranked_ids(matches(client, owner, job["id"], status="new")) == [candidate_id]
+
+    applied(client, owner, job["id"], candidate_id)
+
+    listing = matches(client, owner, job["id"])
+    assert listing["counts"]["applied"] == 1 and listing["counts"]["new"] == 0
+    match = matches(client, owner, job["id"], status="applied")["items"][0]
+    assert match["candidate"]["id"] == candidate_id
+    response = client.patch(
+        f"{API}/matches/{match['id']}", json={"status": "rejected"}, headers=owner.headers
+    )
+    assert response.status_code == 409
+    assert "Submissions" in response.json()["detail"]
+    contacted = client.post(
+        f"{API}/matches/{match['id']}/contacted", json={"channel": "phone"}, headers=owner.headers
+    )
+    assert contacted.status_code == 409
+
+
+def test_a_match_run_after_applying_lists_the_consultant_as_applied(client, owner):
+    # Applied before the requirement's bench was ever matched (e.g. from a hotlist).
+    job = requirement(client, owner, location="Remote")
+    candidate_id = bench_consultant(owner)
+    applied(client, owner, job["id"], candidate_id)
+
+    rerun(client, owner, job["id"])
+
+    listing = matches(client, owner, job["id"])
+    assert [item["status"] for item in listing["items"]] == ["applied"]
+    assert listing["counts"]["new"] == 0
