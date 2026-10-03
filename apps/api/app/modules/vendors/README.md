@@ -10,7 +10,8 @@ The staffing companies that post requirements. A requirement's `vendor_id` point
   the per-agency requirements lock, so two postings from a new vendor can't create it twice.
 - **Contacts** are the recruiters seen posting for the vendor (at most 20).
 - **Tier** (1 = direct with the end client … 3 = several layers away) and **notes** are a
-  recruiter's. **`response_rate`** is left for BS6 to fill from submissions.
+  recruiter's. **`response_rate`** is the share of the vendor's sent submissions it replied
+  to, refreshed by BS6 on every send and status move (`submissions/stats.py`).
 
 ## Endpoints (under `/api/v1`)
 

@@ -2,7 +2,7 @@
 
 > Working name. Replace "StaffPilot" everywhere once you choose a brand.
 >
-> **Status (2026-09-28):** C0–C3 built (`rahulreddy2704/staffing-agent`, head `a2bbc19`). **Next: Bench Sales Module BS0–BS6** (Section 5.1), then C4 onward.
+> **Status (2026-10-03):** C0–C3 and the Bench Sales Module BS0–BS6 are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5) and the real-Claude evals (C1–C3, BS3, BS4). **Next: C4** (Section 5).
 
 ## 1. What We Are Building
 
@@ -275,7 +275,7 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | **BS3** | **Bench:** bench matching + daily hotlist | Bench | 3–4 days | ✅ Built (AI-ranked checks wait on Claude credits) |
 | **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | ✅ Built (the real-Claude tailoring check waits on credits) |
 | **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | ✅ Built (live mailbox send and live Dice check pending) |
-| **BS6** | **Bench:** submission tracker + bench dashboard | Bench | 3–4 days | |
+| **BS6** | **Bench:** submission tracker + bench dashboard | Bench | 3–4 days | ✅ Built (no bench cost, by the user's decision) |
 | C4 | Candidate outreach (SMS + email) | MVP | 4 days | |
 | C5 | AI pre-screen | MVP | 4–5 days | |
 | C6 | Submittal pack + approval queue | MVP | 4 days | |
@@ -502,8 +502,8 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Done when**
 
-- [ ] Numbers match a manual count on seeded data
-- [ ] Dashboard loads in under 2 seconds
+- [x] Numbers match a manual count on seeded data (`tests/modules/submissions/test_dashboard.py`, counted by hand; a second agency and a placed consultant are kept out)
+- [x] Dashboard loads in under 2 seconds (0.11 s for 200 consultants, 2,000 requirements and 3,000 submissions)
 
 ---
 

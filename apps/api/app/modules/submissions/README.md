@@ -35,6 +35,9 @@ tracker and dashboard build on this table.
 | POST | `/submissions/{id}/email` | `{to, cc?, subject, body}`. Returns 202; the email is queued and sent from the recruiter's mailbox |
 | POST | `/submissions/{id}/withdraw` | `{reason}` |
 | POST | `/submissions/{id}/status` | `{status, note?}`, a tracker move after it went out |
+| GET | `/submissions` | The board (BS6): `status`, `recruiter` (`me` or a user id), `candidate_id`, `vendor_id`, `q`, `follow_up`, `limit`, `offset` → `{items, total, counts, follow_ups_due}`; each item has its vendor and `follow_up_due` |
+| GET | `/submissions/export.csv` | The same filters, as CSV (formula cells neutralized) |
+| POST | `/submissions/{id}/follow-up` | `{note?}`: the recruiter nudged the vendor; the 48-hour clock restarts. Only while `applied` |
 
 ## Rules it keeps
 
@@ -57,7 +60,12 @@ tracker and dashboard build on this table.
 - **BS4:** `prepared.py` lazily imports `preparation.readiness.apply_readiness` and
   `preparation.export.render_tailored_resume`. Without BS4, readiness is `None` and the
   consultant's own resume is sent. Tests patch this seam, so they don't depend on BS4.
-- **BS6:** it calls `set_status()`, and reads `status_changed_at` and the
+- **BS6 (built):** `set_status()` stamps the milestones `vendor_responded_at`, `interviewed_at`
+  and `placed_at` the first time each stage is reached; a move back along applied → vendor
+  replied → interview → placed is a correction and clears the later ones. Each send or move
+  refreshes the vendor's `response_rate` (`stats.py`, under a lock on the vendor). "No vendor
+  reply in 48 hours" (`board.py`) is a submission still `applied` whose latest status change
+  or follow-up is over 48 hours old. Before BS6 it read `status_changed_at` and the
   `submission.applied` / `submission.status_changed` activities (with `from` and `to`). "No
   vendor reply in 48 hours" is `status = 'applied' AND applied_at < now() - 48h`.
 

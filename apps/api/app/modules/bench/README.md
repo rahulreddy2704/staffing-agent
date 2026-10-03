@@ -73,6 +73,20 @@ app. The mix is mostly H-1B and OPT, with $45–95/hr rates, every status, bench
 ago and an owner from the team. It uses a fixed seed and skips an agency that already has a
 bench.
 
+## Dashboard and weekly email (BS6)
+
+- `dashboard.py` builds `GET /bench/dashboard?days=7|14|30` (and `/bench/dashboard.csv`, a
+  row per consultant). On the bench means bench status on bench, marketing, submitted or
+  interviewing. Submissions count when they went out (`applied_at`); the funnel uses the
+  submission milestones, so an interview that ended in a rejection still counts. "Per
+  consultant per day" divides only the bench consultants' own submissions. The alert lists
+  consultants being marketed for 3+ days with no submission in the last 3. Days are UTC dates.
+  No bench cost: the user left it out (there's no cost data).
+- `digest.py` (task `bench.weekly_digest`, Mondays 13:00 UTC) emails each agency's owners the
+  last 7 days. Agencies come from `lookup_bench_sales_agencies()`; one with nobody on the
+  bench and nothing sent gets no email. Logs `bench.weekly_digest_sent`.
+- Measured: 0.11 s for 200 consultants, 2,000 requirements and 3,000 submissions.
+
 ## Tests
 
 `tests/modules/bench/`:

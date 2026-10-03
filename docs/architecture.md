@@ -243,6 +243,22 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   board uses. It logs `from`/`to` and stamps `status_changed_at`. Withdrawing is final. A
   withdrawn submission still blocks its end client if it went out first.
 
+## Submission tracker and bench dashboard (BS6)
+
+- **The board** (`submissions/board.py`) shows every submission by stage. Moves go through
+  BS5's `set_status()`, which now stamps when each stage was first reached, so the funnel
+  and the vendor stats don't depend on where a submission is today. A move back along the
+  main path is a correction and clears the later stages.
+- **Follow-ups.** A submission still "applied" whose latest status change or follow-up is
+  over 48 hours old asks for a follow-up; recording one restarts the clock.
+- **The dashboard** (`bench/dashboard.py`) is a dozen aggregate queries over one agency
+  (row-level security scopes them), for the last 7, 14 or 30 UTC days: 0.11 s on 200
+  consultants and 3,000 submissions. Bench cost is left out on purpose.
+- **CSV** downloads go through `core/csv_export.py`, which neutralizes formula cells.
+- **The weekly email** is a Celery beat task. It lists agencies through a SECURITY DEFINER
+  lookup, then reads each one in its own tenant session. See
+  [ADR 013](decisions/013-tracker.md).
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,

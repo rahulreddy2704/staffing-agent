@@ -421,7 +421,7 @@ Indexes: `(agency_id, kind, received_at)`, `(agency_id, dedupe_group_id)`,
 | domain | varchar(253) | the vendor's email domain, never a free-mail one; unique per agency when set |
 | contacts | jsonb | `[{name, email}]`, at most 20 |
 | tier | smallint | 1-3 (CHECK), set by a recruiter |
-| response_rate | numeric(4,3) | 0-1 (CHECK); for BS6 |
+| response_rate | numeric(4,3) | 0-1 (CHECK); replied / sent, refreshed by BS6 |
 | notes | text | |
 
 `UNIQUE (agency_id, id)` is the target of `job_orders.vendor_id`.
@@ -543,6 +543,8 @@ clicks Apply, and goes to "applied" when the profile actually went out. BS6 trac
 | rtr_confirmed_at, rtr_confirmed_by_user_id | timestamptz, uuid | the consultant agreed to be represented |
 | status | varchar(20) | `ready`, `applied`, `vendor_ack`, `interview`, `rejected`, `placed`, `withdrawn` |
 | status_changed_at | timestamptz | every change; BS6 reads it |
+| vendor_responded_at, interviewed_at, placed_at | timestamptz | BS6 (migration 0013): when it first reached each stage; a correction back along the path clears the later ones |
+| followed_up_at | timestamptz | BS6: the recruiter's latest nudge to the vendor |
 | applied_at, applied_by_user_id, applied_via | timestamptz, uuid, varchar(20) | set once, when it first went out; `applied_via` is `portal`, `email` or `extension` |
 | note | text | |
 | created_by_user_id | uuid | who prepared it (the extension offers a user their own) |
@@ -608,3 +610,10 @@ Actions logged in BS5:
 - mailboxes: `user_mailbox.connected`, `user_mailbox.updated`, `user_mailbox.tested`,
   `user_mailbox.test_failed`, `user_mailbox.disconnected` (`host`, `from_email`)
 - extension: `extension_token.created`, `extension_token.revoked` (`label`)
+
+## BS6: Submission tracker and bench dashboard
+
+No new tables. Migration 0013 adds the submission milestones and `followed_up_at` (above),
+filled for existing rows from their current status, and `lookup_bench_sales_agencies()`
+(SECURITY DEFINER, returns `agency_ids uuid[]`): every agency that hasn't switched Bench
+Sales off, for the weekly email.
