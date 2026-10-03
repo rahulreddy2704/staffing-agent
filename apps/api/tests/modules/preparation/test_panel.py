@@ -11,6 +11,7 @@ from app.modules.preparation.tailoring import BulletRewrite, SummarySentence, Ta
 from tests.modules.preparation.helpers import (
     add_consultant,
     answer,
+    confirm_rtr,
     get_panel,
     java_requirement,
     open_panel,
@@ -262,3 +263,33 @@ def test_approved_only_rendering_refuses_a_draft(client):
             assert "isn't approved" in exc.message
         else:
             raise AssertionError("a draft was rendered as approved")
+
+
+def test_apply_sends_the_approved_tailored_resume(client):
+    """BS4 and BS5 together: the panel's approved resume is the file the submission carries."""
+    account = signup(client)
+    candidate_id = add_consultant(account)
+    job = java_requirement(client, account)
+    tailored_id = open_panel(client, account, job["id"], candidate_id)["tailored_resume"]["id"]
+    approve = client.post(f"{API}/tailored-resumes/{tailored_id}/approve", headers=account.headers)
+    assert approve.status_code == 200, approve.text
+    confirm_rtr(client, account, job["id"], candidate_id)
+    client.post(f"{pair(job['id'], candidate_id)}/verifications", headers=account.headers)
+
+    applied = client.post(
+        f"{pair(job['id'], candidate_id)}/apply",
+        json={"rtr_confirmed": True},
+        headers=account.headers,
+    )
+
+    assert applied.status_code == 200, applied.text
+    body = applied.json()
+    assert body["readiness"]["status"] == "passed"
+    assert body["resume"]["kind"] == "tailored"
+    assert body["submission"]["tailored_resume_id"] == tailored_id
+    file = client.get(body["resume"]["download_url"], headers=account.headers)
+    assert file.status_code == 200, file.text
+    assert file.headers["content-type"].startswith(
+        "application/vnd.openxmlformats-officedocument.wordprocessingml"
+    )
+    assert Document(io.BytesIO(file.content)).paragraphs

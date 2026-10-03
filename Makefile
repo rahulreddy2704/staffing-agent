@@ -3,7 +3,7 @@ COMPOSE ?= docker compose
 API_RUN = $(COMPOSE) run --rm api
 
 .DEFAULT_GOAL := help
-.PHONY: help dev down logs test test-api test-web e2e migrate migration seed eval-parsing eval-jobs eval-matching lint shell
+.PHONY: help dev down logs test test-api test-web e2e migrate migration seed eval-parsing eval-jobs eval-matching eval-tailoring lint shell
 
 help:
 	@echo make dev        - build and start db, redis, api, worker, beat and web
@@ -17,6 +17,7 @@ help:
 	@echo make eval-parsing - resume parsing accuracy on 50 fixtures (real Claude calls)
 	@echo make eval-jobs  - job order parsing accuracy and speed on 20 fixtures (real Claude calls)
 	@echo make eval-matching - matching quality on 10 fixture jobs (AI ranking when a key is set)
+	@echo make eval-tailoring - tailored resumes invent nothing, on 20 fixtures (real Claude calls)
 	@echo make lint       - lint the backend
 	@echo make shell      - open a shell in the api container
 
@@ -64,6 +65,10 @@ eval-jobs:
 # otherwise. Uses a throwaway <db>_eval database.
 eval-matching:
 	$(API_RUN) python /scripts/eval_matching.py
+
+# Needs ANTHROPIC_API_KEY. Writes nothing to the database.
+eval-tailoring:
+	$(API_RUN) python /scripts/eval_tailoring.py
 
 lint:
 	$(COMPOSE) run --rm --no-deps api ruff check .

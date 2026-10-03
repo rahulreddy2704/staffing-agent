@@ -3,6 +3,7 @@
 import { CircleCheck, Download, ExternalLink, LoaderCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { PreparePanel } from "@/components/preparation/prepare-panel";
 import { EmailVendorForm } from "@/components/submissions/email-vendor-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,14 +30,15 @@ export interface ApplyDefaults {
   rtr_confirmed?: boolean;
 }
 
-type Step = "details" | "apply" | "done";
+type Step = "prepare" | "details" | "apply" | "done";
 
 function message(error: unknown): string {
   return error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
 }
 
 /**
- * Apply one consultant to a requirement (BS5). Prepares the submission, then opens the posting
+ * Apply one consultant to a requirement. Step 1 is BS4's prepare panel: the checklist, consent
+ * (RTR) and the tailored resume. Step 2 (BS5) prepares the submission, then opens the posting
  * and downloads the resume, or emails the vendor from the recruiter's mailbox. Nothing is sent
  * to a site from here: the recruiter applies there and confirms with "Applied? Yes".
  */
@@ -55,7 +57,7 @@ export function ApplySheet({
 }) {
   return (
     <Sheet open={candidate !== null} onOpenChange={(open) => (open ? null : onClose())}>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+      <SheetContent className="w-full overflow-y-auto sm:max-w-3xl">
         {candidate ? <ApplyFlow key={candidate.id} jobId={jobId} candidate={candidate} defaults={defaults} onChanged={onChanged} onClose={onClose} /> : null}
       </SheetContent>
     </Sheet>
@@ -75,7 +77,7 @@ function ApplyFlow({
   onChanged: () => void;
   onClose: () => void;
 }) {
-  const [step, setStep] = useState<Step>("details");
+  const [step, setStep] = useState<Step>("prepare");
   const [result, setResult] = useState<ApplyResult | null>(null);
   const [applied, setApplied] = useState<Submission | null>(null);
   const [opened, setOpened] = useState(false);
@@ -151,12 +153,32 @@ function ApplyFlow({
     );
   }
 
+  if (step === "prepare") {
+    return (
+      <div className="flex flex-col gap-4">
+        <SheetHeader>
+          <SheetTitle>Apply {candidate.full_name}</SheetTitle>
+          <SheetDescription>Step 1 of 2: check {name} against this requirement and prepare the resume.</SheetDescription>
+        </SheetHeader>
+        <PreparePanel
+          jobId={jobId}
+          candidateId={candidate.id}
+          onContinue={(prep) => {
+            // The consent recorded in the checklist is the one the submission carries.
+            if (prep.rtr) setRtr(true);
+            setStep("details");
+          }}
+        />
+      </div>
+    );
+  }
+
   if (step === "details" || !result) {
     return (
       <form onSubmit={prepare} className="flex flex-col gap-4" aria-label="Apply details">
         <SheetHeader>
           <SheetTitle>Apply {candidate.full_name}</SheetTitle>
-          <SheetDescription>Confirm the details. Applying twice to the same end client is blocked, whichever vendor posted the role.</SheetDescription>
+          <SheetDescription>Step 2 of 2: confirm the details. Applying twice to the same end client is blocked, whichever vendor posted the role.</SheetDescription>
         </SheetHeader>
         <div className="space-y-4 px-4">
           <div className="space-y-1.5">
@@ -191,6 +213,9 @@ function ApplyFlow({
           <Button type="submit" disabled={busy}>
             {busy ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : null}
             Prepare application
+          </Button>
+          <Button type="button" variant="ghost" onClick={() => setStep("prepare")}>
+            Back to the checks
           </Button>
         </SheetFooter>
       </form>

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { newOwnerAccount, signUp } from "./helpers";
 
@@ -51,11 +51,27 @@ async function pasteRequirement(page: Page, text: string) {
   await expect(page).toHaveURL(/\/requirements\/[0-9a-f-]{36}$/);
 }
 
+/** Step 1 (BS4): record consent, override what still fails (with a reason), continue. */
+async function prepare(sheet: Locator) {
+  const checklist = sheet.getByRole("list", { name: "Verification checklist" });
+  await expect(checklist).toBeVisible();
+  await sheet.getByRole("form", { name: "Record consent" }).getByRole("button", { name: "Record consent" }).click();
+  await expect(checklist.getByRole("listitem").filter({ hasText: "Consent and right to represent confirmed" }).getByLabel("Passed")).toBeVisible();
+  const override = sheet.getByRole("form", { name: "Override failed checks" });
+  if (await override.isVisible()) {
+    await override.getByLabel(/Apply anyway/).fill("Consultant confirmed relocation and sent a fresh resume by email.");
+    await override.getByRole("button", { name: "Override failed checks" }).click();
+    await expect(sheet.getByText(/^Overridden by Olivia Owner/)).toBeVisible();
+  }
+  await sheet.getByRole("button", { name: "Continue to apply" }).click();
+}
+
 async function startApply(page: Page) {
   await page.getByRole("button", { name: "Apply a consultant" }).click();
   const picker = page.getByRole("dialog", { name: "Apply a consultant" });
   await picker.getByRole("button", { name: "Apply Ravi Kumar" }).click();
   const sheet = page.getByRole("dialog", { name: "Apply Ravi Kumar" });
+  await prepare(sheet);
   await expect(sheet.getByLabel("End client")).toHaveValue("Harrowgate Financial Services");
   return sheet;
 }
@@ -71,7 +87,8 @@ test.describe("applying consultants", () => {
     const sheet = await startApply(page);
     await expect(sheet.getByLabel("Vendor contact email")).toHaveValue("srikanth@rivulettech.example");
     await sheet.getByLabel("Rate submitted").fill("65");
-    await sheet.getByLabel(/right to represent/).check();
+    // The consent recorded in the checklist carries over.
+    await expect(sheet.getByLabel(/right to represent/)).toBeChecked();
     await sheet.getByRole("button", { name: "Prepare application" }).click();
 
     // An email requirement: without a connected mailbox, the recruiter emails as usual and confirms.
