@@ -3,10 +3,10 @@ import type { BenchStatus, RateUnit, WorkAuthorization } from "@/lib/types";
 
 // --- API types (apps/api/app/modules/submissions, mailboxes and extension schemas) -----------
 
-export type SubmissionStatus = "ready" | "applied" | "vendor_ack" | "interview" | "rejected" | "placed" | "withdrawn";
+export type SubmissionStatus = "ready" | "pending_approval" | "applied" | "vendor_ack" | "interview" | "rejected" | "placed" | "withdrawn";
 export type AppliedVia = "portal" | "email" | "extension";
 export type EmailStatus = "queued" | "sent" | "failed";
-export type ResumeKind = "tailored" | "base";
+export type ResumeKind = "tailored" | "base" | "submittal";
 
 export interface SubmissionEmail {
   id: string;
@@ -108,6 +108,7 @@ export interface ExtensionTokenCreated extends ExtensionToken {
 
 export const SUBMISSION_STATUS_LABELS: Record<SubmissionStatus, string> = {
   ready: "Ready to apply",
+  pending_approval: "Waiting for approval",
   applied: "Applied",
   vendor_ack: "Vendor acknowledged",
   interview: "Interview",

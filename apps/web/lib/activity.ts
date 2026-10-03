@@ -97,6 +97,7 @@ export function activityLabel(activity: Activity): string {
 
 const SUBMISSION_STATUS_TEXT: Record<string, string> = {
   ready: "ready",
+  pending_approval: "waiting for approval",
   applied: "applied",
   vendor_ack: "vendor acknowledged",
   interview: "interview",
@@ -122,6 +123,16 @@ function submissionActivityLabel(action: string, metadata: Record<string, unknow
       const to = text(metadata, "to") ?? "";
       return `Moved a submission${forClient} to ${SUBMISSION_STATUS_TEXT[to] ?? to}`;
     }
+    case "submittal.created":
+      return `Made a submittal${forClient}`;
+    case "submittal.regenerated":
+      return `Rebuilt a submittal${forClient}`;
+    case "submittal.edited":
+      return `Edited a submittal${forClient}`;
+    case "submittal.approved":
+      return `Approved a submittal${forClient}`;
+    case "submittal.rejected":
+      return `Turned down a submittal${forClient}`;
     case "submission.followed_up":
       return `Followed up with the vendor${forClient}`;
     case "submission.email_queued":

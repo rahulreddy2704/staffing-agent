@@ -770,3 +770,44 @@ Actions logged in C5:
 - `prescreen.created`, `.link_queued`, `.link_blocked`, `.link_failed`, `.answered`, `.completed`,
   `.knocked_out`, `.declined`, `.expired`;
 - `agency.prescreen_settings_updated`.
+
+## C6: Submittal pack and approval queue
+
+Migration 0016. A submittal is a BS5 `submissions` row with a pack; no parallel table.
+
+On `submissions`:
+- `status` adds `pending_approval` (a client submittal waiting for approval; nothing sent yet).
+- `duplicate_window_days` (integer, null): rule 18's look-back for this submission, copied from
+  the agency's setting when the pack is made; null (BS5) looks at every submission.
+- `time_to_submit_seconds` (integer, null): `job.received_at` to `applied_at`, stored by
+  `mark_applied()` when any submission goes out.
+
+On `submission_emails`, `resume_kind` adds `submittal` (the pack's PDF was attached).
+
+Submittal settings live in `agencies.settings["submittal"]`: `duplicate_window_days`
+(default 30, 1-365).
+
+### submittal_packs
+
+`agency_id`, row-level security and composite same-agency foreign keys.
+
+| Column | Type | Notes |
+|---|---|---|
+| submission_id | uuid | unique: one pack per submission |
+| resume_content | jsonb | BS4's tailored-content shape, contact details stripped |
+| resume_source | varchar(20) | `tailored` (BS4's approved resume) or `base` (reordered only) |
+| writeup | jsonb | `{fit: [{text, sources, origin}], skills: [{skill, kind, found, evidence}], rate, availability, work_auth: {text, source} or null, screening: {score, highlights, red_flags, completed_at} or null}` |
+| blocked | jsonb | AI fit lines the grounding check refused: `[{text, reason}]` |
+| mode | varchar(10) | `ai`, `rules` |
+| warning, prompt_id, model | | why it fell back to rules; the AI that wrote the fit lines |
+| generation_ms | integer | how long building the pack took (CHECK >= 0) |
+| generated_at | timestamptz | |
+| created_by_user_id, edited_by_user_id, approved_by_user_id | uuid | |
+| edited_at, approved_at | timestamptz | an edit clears the approval |
+| delivery | varchar(10) | `email`, `download`; set exactly when approved (CHECK) |
+| decision_note | text | why it was rejected in the queue |
+
+Actions logged in C6:
+- `submittal.created`, `.regenerated`, `.edited`, `.approved`, `.rejected`;
+- then BS5's `submission.email_queued`, `.email_sent`, `.applied`, `.status_changed`;
+- `agency.submittal_settings_updated`.

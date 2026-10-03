@@ -316,6 +316,24 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   the screen closes and shown on the match card, with the full transcript. See
   [ADR 015](decisions/015-prescreen.md).
 
+## Submittal pack and approval queue (C6)
+
+- **A submission with a pack.** `submittals/service.create` moves the candidate's submission
+  for a client job order to `pending_approval` and builds a `submittal_packs` row in the
+  request (timed; under 30 seconds): the client-ready resume (BS4's approved tailored resume
+  or the base one reordered, contact details stripped) and the write-up. Rule 18 is checked
+  with the agency's look-back window, stored on the submission.
+- **Grounded write-up.** Skills table, rate, availability, work authorization and the
+  pre-screen's score and highlights come from the data. Claude writes only the fit lines from
+  the scrubbed job, resume pieces and screen notes; each cites its sources and goes through
+  BS4's `trace.check()`. Without a key, the fit lines come from the data.
+- **Approval queue.** `/submittals` (web) lists packs; owners, admins and the job's recruiter
+  approve or reject. Approving queues the client email through BS5's vendor-email task (the
+  approver's mailbox, the pack's PDF attached), or marks it sent for a portal/VMS download.
+  BS5's `mark_applied()` stamps `applied_at` and `time_to_submit_seconds`; BS6's
+  `set_status()` tracks it afterwards under client names. See
+  [ADR 016](decisions/016-submittal.md).
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,

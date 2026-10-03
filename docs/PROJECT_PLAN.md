@@ -2,7 +2,7 @@
 
 > Working name. Replace "StaffPilot" everywhere once you choose a brand.
 >
-> **Status (2026-10-03):** C0–C3, the Bench Sales Module BS0–BS6, C4 and C5 are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4, C5). **Next: C6** (Section 5).
+> **Status (2026-10-03):** C0–C3, the Bench Sales Module BS0–BS6, C4, C5 and C6 are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4, C5, C6). **Next: C7** (Section 5).
 
 ## 1. What We Are Building
 
@@ -278,7 +278,7 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | **BS6** | **Bench:** submission tracker + bench dashboard | Bench | 3–4 days | ✅ Built (no bench cost, by the user's decision) |
 | C4 | Candidate outreach (SMS + email) | MVP | 4 days | ✅ Built (live Twilio check and the AI reply eval pending) |
 | C5 | AI pre-screen | MVP | 4–5 days | ✅ Built (the real-Claude check of skill questions and follow-ups pending) |
-| C6 | Submittal pack + approval queue | MVP | 4 days | |
+| C6 | Submittal pack + approval queue | MVP | 4 days | ✅ Built (the real-Claude write-up check pending) |
 | C7 | KPI dashboard + analytics | MVP | 3 days | |
 | C8 | Interview scheduling | v2 | 3–4 days | |
 | C9 | Follow-up nudges (submit → start) | v2 | 3 days | |
@@ -675,9 +675,9 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 **Done when**
 
-- [ ] Submittal pack generates in under 30 seconds
-- [ ] No hallucinated experience (checked against source resume on 20 tests)
-- [ ] Approve → email sent → activity logged → status updated
+- [x] Submittal pack generates in under 30 seconds (`test_one_click_builds_a_client_ready_pack_in_under_30_seconds` times the request; `make eval-submittal` times each real-Claude pack)
+- [x] No hallucinated experience (checked against source resume on 20 tests): `tests/modules/submittals/test_truthfulness.py`, an adversarial fake model on BS4's 20 fixture resumes, checked by an independent checker; `make eval-submittal` runs the same 20 with real Claude
+- [x] Approve → email sent → activity logged → status updated (`test_approve_emails_the_client_logs_it_and_marks_it_sent`)
 
 ---
 
