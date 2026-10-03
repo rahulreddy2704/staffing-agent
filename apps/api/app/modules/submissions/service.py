@@ -434,6 +434,8 @@ def confirm_applied(
     """ "Applied? Yes": the recruiter applied on the site (or as the vendor asked)."""
     db = tenant.db
     submission = _locked(db, submission_id)
+    if submission.status == SubmissionStatus.PENDING_APPROVAL:
+        raise DomainError("This submittal needs approval before it's sent.")
     if mark_applied(
         db, submission, actor=tenant.actor, user_id=tenant.user_id, via=AppliedVia.PORTAL, note=note
     ):

@@ -151,3 +151,22 @@ def test_rejecting_withdraws_it_before_anything_reaches_the_client(client, owner
     # Not sent, so the duplicate guard doesn't count it: the candidate can be put forward again.
     again = make(client, owner, pack["job"]["id"], pack["candidate"]["id"])
     assert again["id"] != pack["id"] and again["status"] == "pending_approval"
+
+
+def test_bs5_paths_cant_send_a_submittal_before_approval(client, owner, smtp):
+    connect_mailbox(client, owner)
+    pack = _pending(client, owner)
+    base = f"/api/v1/submissions/{pack['id']}"
+
+    applied = client.post(f"{base}/applied", json={}, headers=owner.headers)
+    emailed = client.post(
+        f"{base}/email",
+        json={"to": "priya@contoso.example", "subject": "Ravi", "body": "Hi"},
+        headers=owner.headers,
+    )
+    moved = client.post(f"{base}/status", json={"status": "interview"}, headers=owner.headers)
+
+    for response in (applied, emailed):
+        assert response.status_code == 400 and "needs approval" in response.json()["detail"]
+    assert moved.status_code == 400 and smtp.sent == []
+    assert call(client, owner, "GET", f"/{pack['id']}")["status"] == "pending_approval"

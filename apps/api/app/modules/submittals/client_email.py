@@ -35,7 +35,7 @@ def draft(
     contacts: list[dict[str, Any]],
 ) -> EmailDraft:
     to, first_name = contact_email(contacts)
-    title = job.title or "the open"
+    title = job.title or "open"
     lines = [f"Hi {first_name}," if first_name else "Hello,", ""]
     lines.append(f"I'd like to submit {candidate.full_name} for the {title} role.")
     fit = [item["text"] for item in writeup.get("fit") or []]
