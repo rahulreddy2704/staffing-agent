@@ -26,6 +26,7 @@ from app.modules.outreach.models import (
     OutreachThread,
 )
 from app.modules.preparation.models import RtrConfirmation, TailoredResume, Verification
+from app.modules.prescreen.models import Prescreen, PrescreenTurn
 from app.modules.sources.models import RawPosting, Source, SourceRun
 from app.modules.submissions.models import Submission, SubmissionEmail
 from app.modules.vendors.models import Vendor
@@ -53,6 +54,8 @@ __all__ = [
     "OutreachBatch",
     "OutreachMessage",
     "OutreachThread",
+    "Prescreen",
+    "PrescreenTurn",
     "RawPosting",
     "RtrConfirmation",
     "Source",

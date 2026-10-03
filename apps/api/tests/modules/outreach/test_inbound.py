@@ -89,9 +89,11 @@ def test_a_reply_is_threaded_and_classified(client, sent, admin_engine, llm):
     assert listing["counts"]["interested"] == 1 and listing["counts"]["unread"] == 1
     item = listing["items"][0]
     assert item["candidate"]["id"] == candidate_id and item["job"]["id"] == job["id"]
-    assert item["preview"] == "Yes! Call me after 5" and item["last_label"] == "interested"
+    assert item["last_label"] == "interested"
     detail = client.get(f"{API}/inbox/threads/{item['id']}", headers=owner.headers).json()
-    assert [m["direction"] for m in detail["messages"]] == ["outbound", "inbound"]
+    # The pre-screen link (C5) follows an interested reply.
+    assert [m["direction"] for m in detail["messages"]] == ["outbound", "inbound", "outbound"]
+    assert detail["messages"][1]["body"] == "Yes! Call me after 5"
     assert detail["messages"][1]["label_source"] == "ai"
     match = client.get(f"{API}/jobs/{job['id']}/matches", headers=owner.headers).json()["items"][0]
     assert match["response"] == "interested"

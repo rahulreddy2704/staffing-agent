@@ -24,6 +24,7 @@ from app.modules.mailboxes.router import router as mailboxes_router
 from app.modules.matching.router import router as matching_router
 from app.modules.outreach.router import router as outreach_router
 from app.modules.preparation.router import router as preparation_router
+from app.modules.prescreen.router import router as prescreen_router
 from app.modules.requirements.router import router as requirements_router
 from app.modules.sources.router import router as sources_router
 from app.modules.submissions.router import router as submissions_router
@@ -101,6 +102,7 @@ def create_app() -> FastAPI:
         jobs.router,
         matching_router,
         outreach_router,
+        prescreen_router,
         bench_router,
         sources_router,
         requirements_router,

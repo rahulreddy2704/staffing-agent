@@ -20,6 +20,9 @@ PUBLIC_ENDPOINTS = {
     # Email unsubscribe links: the random thread token is the key (CAN-SPAM one-click).
     ("GET", f"{API}/unsubscribe/{{token}}"),
     ("POST", f"{API}/unsubscribe/{{token}}"),
+    # Pre-screen chats: the random screen token is the key.
+    ("GET", f"{API}/screens/{{token}}"),
+    ("POST", f"{API}/screens/{{token}}/answers"),
 }
 
 

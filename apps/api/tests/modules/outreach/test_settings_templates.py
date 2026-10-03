@@ -105,7 +105,9 @@ def test_the_dev_simulator_and_tenant_isolation(client, sent, admin_engine):
     )
     assert simulated.status_code == 204
     threads = client.get(f"{API}/candidates/{candidate_id}/threads", headers=owner.headers).json()
-    assert threads[0]["preview"] == "Sounds good" and threads[0]["last_label"] == "interested"
+    assert threads[0]["last_label"] == "interested"
+    # The pre-screen link (C5) answered it.
+    assert threads[0]["preview"].startswith("Thanks, Casey0! Next step")
 
     # Agency B sees none of it, and a text to A's number never lands in B.
     text_in(client, phone, "Another one", sid="SM-iso")

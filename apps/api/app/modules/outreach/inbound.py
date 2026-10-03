@@ -131,7 +131,10 @@ def apply_label(
                 actor=actor,
                 message_id=message.id,
             )
-    # C5 (pre-screen) sends its link from here when the label is `interested`.
+    if result.label is ReplyLabel.INTERESTED:
+        from app.modules.prescreen.links import offer  # prescreen sends through outreach
+
+        offer(db, message, actor=actor)
     log_activity(
         db,
         actor=actor,
