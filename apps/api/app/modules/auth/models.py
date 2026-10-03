@@ -36,6 +36,10 @@ class Agency(TenantRoot, Timestamps, Base):
         String(32), unique=True, server_default=text("replace(gen_random_uuid()::text, '-', '')")
     )
 
+    # The agency's own Twilio number (E.164), which texts go out from and replies come back
+    # to (C4). Unique, because an incoming text is routed to the agency by the number it hit.
+    sms_from_number: Mapped[str | None] = mapped_column(String(20), unique=True)
+
     @property
     def bench_sales_enabled(self) -> bool:
         """The Bench Sales section (BS0 onward). On unless an owner or admin turned it off."""

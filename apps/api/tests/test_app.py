@@ -14,6 +14,12 @@ PUBLIC_ENDPOINTS = {
     ("POST", f"{API}/invites/accept"),
     # SendGrid Inbound Parse can't sign in; the secret in the path guards it (jobs/router.py).
     ("POST", f"{API}/inbound/email/{{secret}}"),
+    # Twilio webhooks: the path secret and Twilio's signature guard them (outreach/router.py).
+    ("POST", f"{API}/inbound/sms/{{secret}}"),
+    ("POST", f"{API}/inbound/sms-status/{{secret}}"),
+    # Email unsubscribe links: the random thread token is the key (CAN-SPAM one-click).
+    ("GET", f"{API}/unsubscribe/{{token}}"),
+    ("POST", f"{API}/unsubscribe/{{token}}"),
 }
 
 

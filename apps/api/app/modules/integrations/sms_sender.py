@@ -115,7 +115,9 @@ def get_sms_sender() -> SmsSender:
     settings = get_settings()
     if settings.sms_backend == "twilio":
         if not settings.twilio_account_sid or settings.twilio_auth_token is None:
-            raise RuntimeError("SMS_BACKEND=twilio requires TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN")
+            raise RuntimeError(
+                "SMS_BACKEND=twilio requires TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN"
+            )
         return TwilioSmsSender(
             settings.twilio_account_sid, settings.twilio_auth_token.get_secret_value()
         )

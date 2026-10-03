@@ -56,6 +56,16 @@ class RejectionReason(StrEnum):
     OTHER = "other"
 
 
+class MatchResponse(StrEnum):
+    """How the candidate answered outreach about this job (C4)."""
+
+    INTERESTED = "interested"
+    NOT_INTERESTED = "not_interested"
+    QUESTION = "question"
+    WRONG_NUMBER = "wrong_number"
+    OPT_OUT = "opt_out"
+
+
 class ContactChannel(StrEnum):
     PHONE = "phone"
     EMAIL = "email"
@@ -200,6 +210,11 @@ class Match(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     contact_channel: Mapped[ContactChannel | None] = mapped_column(
         _enum(ContactChannel, "match_contact_channel", 10)
     )
+    # The candidate's latest reply about this job, as classified (C4).
+    response: Mapped[MatchResponse | None] = mapped_column(
+        _enum(MatchResponse, "match_response", 20)
+    )
+    responded_at: Mapped[datetime | None]
 
     candidate: Mapped["Candidate"] = relationship(
         primaryjoin="Match.candidate_id == Candidate.id",

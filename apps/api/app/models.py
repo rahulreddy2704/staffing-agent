@@ -17,6 +17,13 @@ from app.modules.hotlists.models import HotlistItem, HotlistRun
 from app.modules.jobs.models import JobIntakeEmail, JobOrder
 from app.modules.mailboxes.models import UserMailbox
 from app.modules.matching.models import JobEmbedding, Match, MatchRun
+from app.modules.outreach.models import (
+    ContactSuppression,
+    MessageTemplate,
+    OutreachBatch,
+    OutreachMessage,
+    OutreachThread,
+)
 from app.modules.preparation.models import RtrConfirmation, TailoredResume, Verification
 from app.modules.sources.models import RawPosting, Source, SourceRun
 from app.modules.submissions.models import Submission, SubmissionEmail
@@ -30,6 +37,7 @@ __all__ = [
     "CandidateImport",
     "CandidateResume",
     "Client",
+    "ContactSuppression",
     "ExtensionToken",
     "HotlistItem",
     "HotlistRun",
@@ -39,6 +47,10 @@ __all__ = [
     "JobOrder",
     "Match",
     "MatchRun",
+    "MessageTemplate",
+    "OutreachBatch",
+    "OutreachMessage",
+    "OutreachThread",
     "RawPosting",
     "RtrConfirmation",
     "Source",

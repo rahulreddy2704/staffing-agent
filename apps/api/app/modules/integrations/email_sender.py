@@ -1,11 +1,12 @@
 """Outbound email adapter. The rest of the app sends email only through get_email_sender().
 
-`console` (the default) writes emails to the log; `sendgrid` sends them. Outreach (C4) will
-add templates, tracking and opt-out handling on top of this.
+`console` (the default) writes emails to the log; `sendgrid` sends them. Outreach (C4) adds a
+sender name, a reply-to address and List-Unsubscribe headers per message.
 """
 
 import logging
-from dataclasses import dataclass
+import uuid
+from dataclasses import dataclass, field
 from email.utils import parseaddr
 from typing import Protocol
 
@@ -22,6 +23,10 @@ class EmailMessage:
     subject: str
     text: str
     html: str | None = None
+    # Overrides EMAIL_FROM (outreach sends from OUTREACH_EMAIL_FROM under the recruiter's name).
+    from_address: str | None = None
+    reply_to: str | None = None
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 class EmailDeliveryError(Exception):
@@ -33,19 +38,22 @@ class EmailRejectedError(Exception):
 
 
 class EmailSender(Protocol):
-    def send(self, message: EmailMessage) -> None: ...
+    def send(self, message: EmailMessage) -> str | None:
+        """Send and return the provider's message id, when it gives one."""
+        ...
 
 
 class ConsoleEmailSender:
     """Development sender: logs the email instead of sending it."""
 
-    def send(self, message: EmailMessage) -> None:
+    def send(self, message: EmailMessage) -> str | None:
         logger.info(
             "email (console backend)\nTo: %s\nSubject: %s\n\n%s",
             message.to,
             message.subject,
             message.text,
         )
+        return f"console-{uuid.uuid4().hex}"
 
 
 class SendGridEmailSender:
@@ -58,17 +66,19 @@ class SendGridEmailSender:
         self._from_name, self._from_email = parseaddr(from_address)
         self._client = client
 
-    def send(self, message: EmailMessage) -> None:
+    def send(self, message: EmailMessage) -> str | None:
         if self._client is not None:
-            self._send(self._client, message)
-            return
+            return self._send(self._client, message)
         with httpx.Client(timeout=10.0) as client:
-            self._send(client, message)
+            return self._send(client, message)
 
-    def _send(self, client: httpx.Client, message: EmailMessage) -> None:
-        sender: dict[str, str] = {"email": self._from_email}
-        if self._from_name:
-            sender["name"] = self._from_name
+    def _send(self, client: httpx.Client, message: EmailMessage) -> str | None:
+        from_name, from_email = self._from_name, self._from_email
+        if message.from_address:
+            from_name, from_email = parseaddr(message.from_address)
+        sender: dict[str, str] = {"email": from_email}
+        if from_name:
+            sender["name"] = from_name
         content = [{"type": "text/plain", "value": message.text}]
         if message.html:
             content.append({"type": "text/html", "value": message.html})
@@ -80,6 +90,10 @@ class SendGridEmailSender:
             # Links carry one-time tokens; don't route them through SendGrid's click redirector.
             "tracking_settings": {"click_tracking": {"enable": False, "enable_text": False}},
         }
+        if message.reply_to:
+            payload["reply_to"] = {"email": message.reply_to}
+        if message.headers:
+            payload["headers"] = dict(message.headers)
         try:
             response = client.post(
                 self.API_URL, json=payload, headers={"Authorization": f"Bearer {self._api_key}"}
@@ -92,6 +106,7 @@ class SendGridEmailSender:
             raise EmailRejectedError(
                 f"SendGrid rejected the email ({response.status_code}): {response.text[:500]}"
             )
+        return response.headers.get("X-Message-Id")
 
 
 def get_email_sender() -> EmailSender:

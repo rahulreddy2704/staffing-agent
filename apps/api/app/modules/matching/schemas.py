@@ -9,6 +9,7 @@ from app.modules.auth.schemas import InviterOut
 from app.modules.candidates.models import CandidateStatus, RateUnit, WorkAuthorization
 from app.modules.matching.models import (
     ContactChannel,
+    MatchResponse,
     MatchStatus,
     Ranker,
     RejectionReason,
@@ -96,6 +97,8 @@ class MatchOut(BaseModel):
     decided_at: datetime | None
     contacted_at: datetime | None
     contact_channel: ContactChannel | None
+    response: MatchResponse | None
+    responded_at: datetime | None
     updated_at: datetime
 
     @classmethod

@@ -1,0 +1,64 @@
+{"reply": "Yes I'm interested", "label": "interested"}
+{"reply": "Sure, call me after 5pm", "label": "interested"}
+{"reply": "Yes please send details", "label": "interested"}
+{"reply": "Sounds good! What's the best time to talk?", "label": "interested"}
+{"reply": "Interested. My number is the same one you texted.", "label": "interested"}
+{"reply": "yeah definitely, I've been looking for a contract role", "label": "interested"}
+{"reply": "Ok send me the JD", "label": "interested"}
+{"reply": "I'd love to hear more about it", "label": "interested"}
+{"reply": "Absolutely, when can we chat?", "label": "interested"}
+{"reply": "Yes. I'm available to start in two weeks.", "label": "interested"}
+{"reply": "Happy to talk tomorrow morning", "label": "interested"}
+{"reply": "yep, you can reach me at this number anytime", "label": "interested"}
+{"reply": "Hi, yes I am open to new opportunities. Please call.", "label": "interested"}
+{"reply": "Sure thing", "label": "interested"}
+{"reply": "That sounds great, count me in", "label": "interested"}
+{"reply": "Let's connect. Send me a calendar invite.", "label": "interested"}
+{"reply": "Not interested", "label": "not_interested"}
+{"reply": "No thanks, I'm happy where I am", "label": "not_interested"}
+{"reply": "I just accepted an offer last week, thank you though", "label": "not_interested"}
+{"reply": "Not looking right now", "label": "not_interested"}
+{"reply": "No thank you", "label": "not_interested"}
+{"reply": "I'll pass on this one", "label": "not_interested"}
+{"reply": "no", "label": "not_interested"}
+{"reply": "Not available for the next 6 months", "label": "not_interested"}
+{"reply": "I'm only looking for fully remote roles, so this won't work", "label": "not_interested"}
+{"reply": "Thanks but I took a job with another company", "label": "not_interested"}
+{"reply": "Appreciate it, but I'm not interested in contract work", "label": "not_interested"}
+{"reply": "Not interested at this time.", "label": "not_interested"}
+{"reply": "What's the pay rate?", "label": "question"}
+{"reply": "Who is this?", "label": "question"}
+{"reply": "Is it remote?", "label": "question"}
+{"reply": "How long is the contract?", "label": "question"}
+{"reply": "Which company is the client?", "label": "question"}
+{"reply": "Can you tell me more about the role before I decide?", "label": "question"}
+{"reply": "Where is the office located?", "label": "question"}
+{"reply": "Is this W2 or C2C?", "label": "question"}
+{"reply": "what agency is this", "label": "question"}
+{"reply": "How did you get my number?", "label": "question"}
+{"reply": "Do they sponsor visas?", "label": "question"}
+{"reply": "Is the rate negotiable?", "label": "question"}
+{"reply": "When does it start?", "label": "question"}
+{"reply": "Could you send the salary range first?", "label": "question"}
+{"reply": "Wrong number", "label": "wrong_number"}
+{"reply": "You have the wrong person", "label": "wrong_number"}
+{"reply": "This isn't Mike. Wrong number buddy", "label": "wrong_number"}
+{"reply": "No one by that name here", "label": "wrong_number"}
+{"reply": "I think you have the wrong number, I'm not a developer", "label": "wrong_number"}
+{"reply": "wrong person sorry", "label": "wrong_number"}
+{"reply": "Please stop texting me", "label": "opt_out"}
+{"reply": "Remove me from your list", "label": "opt_out"}
+{"reply": "Don't contact me again", "label": "opt_out"}
+{"reply": "Take me off your list please", "label": "opt_out"}
+{"reply": "Stop messaging me", "label": "opt_out"}
+{"reply": "Unsubscribe me from these", "label": "opt_out"}
+{"reply": "Lose my number", "label": "opt_out"}
+{"reply": "do not text me", "label": "opt_out"}
+{"reply": "Please don't email me anymore", "label": "opt_out"}
+{"reply": "Stop contacting me or I will report this", "label": "opt_out"}
+{"reply": "I am out of the office until Monday with limited access to email.", "label": "other"}
+{"reply": "Thanks", "label": "other"}
+{"reply": "👍", "label": "other"}
+{"reply": "Auto-reply: I'm driving right now", "label": "other"}
+{"reply": "Got it", "label": "other"}
+{"reply": "I'm on vacation, back on the 12th", "label": "other"}

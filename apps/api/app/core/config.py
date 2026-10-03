@@ -94,6 +94,7 @@ class Settings(BaseSettings):
     # Bench requirements (BS2): a requirement leaves the feed this many days after it was
     # posted (or received, when the posting has no date).
     requirement_fresh_days: int = Field(default=14, ge=1, le=90)
+
     # Outreach (C4). Texts go through Twilio from each agency's own number (set on the
     # Outreach settings page); `console` logs them instead. Twilio posts incoming texts and
     # delivery updates to /api/v1/inbound/sms/<INBOUND_SMS_SECRET> (and .../sms-status/...),
