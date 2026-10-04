@@ -1,0 +1,108 @@
+# Production on one VM: `docker compose -f docker-compose.prod.yml up -d --build`.
+# Settings come from .env (start from config/production.env.template). Postgres and Redis are
+# managed services, reached through DATABASE_URL, DATABASE_ADMIN_URL and REDIS_URL. Only Caddy
+# is published: it gets HTTPS certificates for DOMAIN and forwards everything to the web app,
+# which forwards /api/* to the API.
+name: staffpilot-prod
+
+x-api: &api
+  image: staffpilot-api
+  build:
+    context: ./apps/api
+    target: prod
+  env_file: .env
+  restart: unless-stopped
+
+services:
+  # One-shot: applies migrations as the table owner, then exits. The API waits for it.
+  migrate:
+    <<: *api
+    restart: "no"
+    command: alembic upgrade head
+
+  api:
+    <<: *api
+    environment:
+      # The server runs as the restricted app role only; the owner URL is for migrate.
+      DATABASE_ADMIN_URL: ""
+      # Only the web container can reach the API, so trust its X-Forwarded-For (set by Caddy):
+      # the sign-in rate limit then counts per real client.
+      FORWARDED_ALLOW_IPS: "*"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  worker:
+    <<: *api
+    environment:
+      DATABASE_ADMIN_URL: ""
+    command: celery -A app.workers.celery_app worker --loglevel=INFO
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping --destination celery@$$HOSTNAME --timeout 10"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+
+  # Queues periodic tasks. Exactly one beat may run, or every schedule fires twice.
+  beat:
+    <<: *api
+    environment:
+      DATABASE_ADMIN_URL: ""
+    command: celery -A app.workers.celery_app beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ./apps/web
+      target: runner
+      args:
+        API_INTERNAL_URL: http://api:8000
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      # Read at request time: change them in .env and restart, no rebuild. (The web app gets
+      # only these, not the API's secrets.)
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+      BUSINESS_NAME: ${BUSINESS_NAME:-}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/login"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./config/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:

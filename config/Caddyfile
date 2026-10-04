@@ -1,0 +1,7 @@
+# HTTPS for DOMAIN (from .env), with certificates Caddy gets and renews itself. Everything goes
+# to the Next.js server, which forwards /api/* to the API. Caddy sets X-Forwarded-For to the
+# real client address (it ignores one sent by the client).
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
