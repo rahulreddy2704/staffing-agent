@@ -64,8 +64,9 @@ def find_duplicate(
     within_days: int | None = None,
     exclude_id: uuid.UUID | None = None,
 ) -> Submission | None:
-    """The consultant's latest submission that already went out to the same end client, or
-    for the same role (this job, or another vendor's posting of it). None if there isn't one.
+    """The consultant's latest submission that already went out to the same end client (by
+    name, or another job order of the same agency client), or for the same role (this job, or
+    another vendor's posting of it). None if there isn't one.
 
     Only submissions that were sent count: "ready" ones haven't left the agency, and a
     withdrawn one counts only if it went out before it was withdrawn. `within_days` limits
@@ -77,6 +78,12 @@ def find_duplicate(
     key = end_client_key(end_client)
     if key is not None:
         same.append(Submission.end_client_key == key)
+    if job is not None and job.client_id is not None:
+        # The agency's own client (C2/C6): any of its job orders is the same client, however
+        # the end client was written on each.
+        same.append(
+            Submission.job_id.in_(select(JobOrder.id).where(JobOrder.client_id == job.client_id))
+        )
     stmt = select(Submission).where(
         Submission.candidate_id == candidate_id,
         Submission.applied_at.is_not(None),

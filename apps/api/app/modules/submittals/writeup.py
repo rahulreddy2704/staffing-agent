@@ -146,7 +146,9 @@ def skills_table(
     return rows
 
 
-def _fact(text: str | None, source: str) -> dict[str, str] | None:
+def _fact(text: str | None, source: str, contacts: tuple[str, ...] = ()) -> dict[str, str] | None:
+    """A client-facing fact; free text from the profile is stripped of contact details too."""
+    text = strip_contact_text(text, contacts) if text else None
     return {"text": text, "source": source} if text else None
 
 
@@ -155,12 +157,12 @@ def availability(facts: Facts) -> dict[str, str] | None:
     if weeks is not None:
         when = "right away" if weeks <= 0 else f"in about {weeks:g} week{'s' * (weeks != 1)}"
         return _fact(f"Can start {when}", "screening")
-    return _fact(facts.availability, "profile")
+    return _fact(facts.availability, "profile", facts.contacts)
 
 
 def work_auth(facts: Facts) -> dict[str, str] | None:
     if facts.work_auth and facts.work_auth != "Other":
-        return _fact(facts.work_auth, "profile")
+        return _fact(facts.work_auth, "profile", facts.contacts)
     if facts.screening and facts.screening.authorized:
         return _fact("Authorized to work in the US", "screening")
     return None

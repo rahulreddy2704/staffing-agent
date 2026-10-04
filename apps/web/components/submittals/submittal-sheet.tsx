@@ -1,6 +1,6 @@
 "use client";
 
-import { Download, FileText, LoaderCircle, Pencil, Send } from "lucide-react";
+import { Download, FileText, LoaderCircle, Pencil, RotateCw, Send } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -125,6 +125,17 @@ export function SubmittalSheet({ id, onClose, onChanged }: { id: string | null; 
     onChanged();
   }
 
+  // An approval whose email failed stays open, with the edited email, so it can be sent again.
+  function finishApproval(next: SubmittalDetail) {
+    if (next.status === "pending_approval" && next.email?.status === "failed") {
+      setDetail(next);
+      setError(next.email.error ?? "The email couldn't be sent.");
+      onChanged();
+      return;
+    }
+    settle(next);
+  }
+
   // An email approval is queued; wait for the worker to send it (the status then reads Sent).
   function wait(submittalId: string) {
     timer.current = window.setTimeout(async () => {
@@ -133,8 +144,7 @@ export function SubmittalSheet({ id, onClose, onChanged }: { id: string | null; 
         const next = await api<SubmittalDetail>(`/submittals/${encodeURIComponent(submittalId)}`);
         if (next.email?.status !== "queued") {
           setBusy(false);
-          if (next.email?.status === "failed") setError(next.email.error ?? "The email couldn't be sent.");
-          settle(next);
+          finishApproval(next);
           return;
         }
       } catch {
@@ -160,7 +170,22 @@ export function SubmittalSheet({ id, onClose, onChanged }: { id: string | null; 
         wait(next.id);
         return;
       }
-      settle(next);
+      if (path === "/approve") finishApproval(next);
+      else settle(next);
+    } catch (err) {
+      setError(message(err));
+    }
+    setBusy(false);
+  }
+
+  // Rebuild from the current resume, job and screen; the approver's edits are kept.
+  async function rebuild() {
+    if (!detail || !window.confirm("Rebuild this submittal from the current resume and screen? Your edits are kept; it needs approving again.")) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const path = `/jobs/${encodeURIComponent(detail.job.id)}/candidates/${encodeURIComponent(detail.candidate.id)}/submittal`;
+      settle(await api<SubmittalDetail>(path, { method: "POST", body: { remake: true } }));
     } catch (err) {
       setError(message(err));
     }
@@ -243,6 +268,12 @@ export function SubmittalSheet({ id, onClose, onChanged }: { id: string | null; 
                     Edit
                   </Button>
                 ) : null}
+                {pending && mode === "view" ? (
+                  <Button variant="ghost" size="sm" onClick={rebuild} disabled={busy}>
+                    <RotateCw aria-hidden="true" />
+                    Rebuild
+                  </Button>
+                ) : null}
               </div>
               <p className="text-xs text-muted-foreground">The resume is in your agency&apos;s template, without the candidate&apos;s phone, email or links.</p>
 
@@ -254,14 +285,21 @@ export function SubmittalSheet({ id, onClose, onChanged }: { id: string | null; 
                       <Send aria-hidden="true" />
                       Email the client
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => act("/approve", "POST", { delivery: "download" })} disabled={busy}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => act("/approve", "POST", { delivery: "download", version: detail.version })}
+                      disabled={busy}
+                    >
                       Approve for portal upload
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => setMode("reject")} disabled={busy}>
                       Reject
                     </Button>
                   </div>
-                  {mode === "email" ? <EmailForm detail={detail} busy={busy} onSend={(body) => act("/approve", "POST", body)} /> : null}
+                  {mode === "email" ? (
+                    <EmailForm detail={detail} busy={busy} onSend={(body) => act("/approve", "POST", { ...body, version: detail.version })} />
+                  ) : null}
                   {mode === "reject" ? (
                     <form
                       className="space-y-2"

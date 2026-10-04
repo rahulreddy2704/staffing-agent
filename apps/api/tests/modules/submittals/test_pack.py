@@ -54,8 +54,11 @@ def test_one_click_builds_a_client_ready_pack_in_under_30_seconds(
     table = {row["skill"]: row for row in writeup["skills"]}
     assert table["Java"]["found"] and table["Java"]["evidence"] == "Listed in skills"
     assert table["Terraform"] == {
-        "skill": "Terraform", "kind": "nice", "found": False, "evidence": None,
-    }  # fmt: skip
+        "skill": "Terraform",
+        "kind": "nice",
+        "found": False,
+        "evidence": None,
+    }
     assert writeup["rate"] == {"text": "$95/hr", "source": "submission"}
     assert writeup["work_auth"] == {"text": "H1B", "source": "profile"}
     assert writeup["availability"] is None and writeup["screening"] is None
@@ -96,13 +99,16 @@ def test_without_an_api_key_the_fit_lines_come_from_the_data(client, owner):
     assert "Rate:" not in pack["email_draft"]["body"]
 
 
-def test_making_it_again_rebuilds_the_same_submittal(client, owner, admin_engine):
+def test_making_it_again_opens_the_waiting_one_and_remake_rebuilds_it(client, owner, admin_engine):
     _, job, candidate_id = _setup(client, owner)
-    first = make(client, owner, job["id"], candidate_id)
+    first = make(client, owner, job["id"], candidate_id, rate_submitted="95")
 
-    again = make(client, owner, job["id"], candidate_id, rate_submitted="90")
+    again = make(client, owner, job["id"], candidate_id, expect=200)
+    remade = make(client, owner, job["id"], candidate_id, remake=True, rate_submitted="90")
 
-    assert again["id"] == first["id"] and again["writeup"]["rate"]["text"] == "$90/hr"
+    assert again["id"] == first["id"] and again["version"] == first["version"]
+    assert again["writeup"]["rate"]["text"] == "$95/hr"
+    assert remade["id"] == first["id"] and remade["writeup"]["rate"]["text"] == "$90/hr"
     assert "submittal.regenerated" in actions(admin_engine, owner.agency_id)
 
 
@@ -112,9 +118,10 @@ def test_the_same_candidate_cant_go_to_the_same_client_within_the_window(
     company, job, candidate_id = _setup(client, owner)
     pack = make(client, owner, job["id"], candidate_id)
     sent = client.post(
-        f"{API}/submittals/{pack['id']}/approve", json={"delivery": "download"},
+        f"{API}/submittals/{pack['id']}/approve",
+        json={"delivery": "download", "version": pack["version"]},
         headers=owner.headers,
-    )  # fmt: skip
+    )
     assert sent.status_code == 200, sent.text
     other = client_job(client, owner, company["id"], title="Java Engineer")
 

@@ -9,7 +9,6 @@ or marks it sent for a portal/VMS download; either way BS5's mark_applied() move
 are BS6's set_status() under client-facing names.
 """
 
-import time
 import uuid
 from datetime import UTC, datetime
 
@@ -23,11 +22,9 @@ from app.modules.auth.models import Agency
 from app.modules.candidates.models import Candidate, RateUnit
 from app.modules.clients.models import Client
 from app.modules.jobs.models import ApplyMethod, JobKind, JobOrder
-from app.modules.preparation.tailoring import JobFocus
 from app.modules.submissions import sending
 from app.modules.submissions import service as submissions
 from app.modules.submissions.duplicates import end_client_key, find_duplicate
-from app.modules.submissions.emails import rate_text, work_auth_label
 from app.modules.submissions.models import (
     UNSENT_STATUSES,
     AppliedVia,
@@ -37,9 +34,10 @@ from app.modules.submissions.models import (
     SubmissionStatus,
 )
 from app.modules.submissions.schemas import EmailSendIn
-from app.modules.submittals import agency_settings, screening, writeup
-from app.modules.submittals.content import known_contacts, resume_content
-from app.modules.submittals.export import pack_of
+from app.modules.submittals import agency_settings, writeup
+from app.modules.submittals import pack as pack_builder
+from app.modules.submittals.content import strip_contact_text
+from app.modules.submittals.export import approved_resume, pack_of
 from app.modules.submittals.models import Delivery, SubmittalPack
 from app.modules.submittals.schemas import (
     ApproveIn,
@@ -159,39 +157,6 @@ def packs_for(db: Session, submission_ids: list[uuid.UUID]) -> dict[uuid.UUID, S
 # --- Making the pack ------------------------------------------------------------------------
 
 
-def build_pack(
-    db: Session, candidate: Candidate, job: JobOrder, submission: Submission
-) -> tuple[SubmittalPack, int]:
-    """The pack's content, timed (C6 Done-when: under 30 seconds). Not added to the session."""
-    started = time.perf_counter()
-    resume = resume_content(db, candidate, job)
-    facts = writeup.Facts(
-        base=resume.base,
-        focus=JobFocus.from_job(job),
-        rate=rate_text(submission.rate_submitted, submission.rate_unit),
-        availability=candidate.availability,
-        work_auth=work_auth_label(candidate.work_authorization),
-        screening=screening.of(screening.latest(db, candidate.id, job.id)),
-        name_tokens=(candidate.full_name,),
-        contacts=known_contacts(candidate),
-    )
-    built = writeup.build(facts)
-    elapsed = int((time.perf_counter() - started) * 1000)
-    pack = SubmittalPack(
-        resume_content=resume.content,
-        resume_source=resume.source,
-        writeup=built.content,
-        blocked=built.blocked,
-        mode=built.mode,
-        warning=built.warning,
-        prompt_id=built.prompt_id,
-        model=built.model,
-        generation_ms=elapsed,
-        generated_at=_now(),
-    )
-    return pack, elapsed
-
-
 def duplicate_message(candidate: Candidate, duplicate: Submission, days: int) -> str:
     where = duplicate.end_client or "this role"
     when = duplicate.applied_at.date().isoformat() if duplicate.applied_at else "earlier"
@@ -203,8 +168,10 @@ def duplicate_message(candidate: Candidate, duplicate: Submission, days: int) ->
 
 def create(
     tenant: TenantContext, job_id: uuid.UUID, candidate_id: uuid.UUID, data: SubmittalIn
-) -> Submission:
-    """Make (or remake) the candidate's submittal for a client job: pending approval."""
+) -> tuple[Submission, bool]:
+    """Make the candidate's submittal for a client job: pending approval. Returns it and
+    whether a pack was built: one already waiting is returned as it is, unless `remake` asks
+    to rebuild it (which keeps the approver's edits and the submitted rate)."""
     db = tenant.db
     candidate = submissions.lock_candidate(db, candidate_id)
     job = db.get(JobOrder, job_id)
@@ -214,7 +181,9 @@ def create(
         raise DomainError("Submittals are for client job orders. Use Apply for a requirement.")
     submissions.check_can_apply(candidate, job)
     client = db.get(Client, job.client_id) if job.client_id else None
-    end_client = job.end_client or (client.name if client else None)
+    # A placeholder end client ("Confidential") names nobody: the agency's client does.
+    named = end_client_key(job.end_client) is not None
+    end_client = job.end_client if named or client is None else client.name
     window = _settings(db, tenant.agency_id).duplicate_window_days
     duplicate = find_duplicate(
         db, candidate_id=candidate.id, end_client=end_client, job_id=job.id, within_days=window
@@ -235,6 +204,9 @@ def create(
         raise ConflictError(f"{candidate.full_name} was already submitted to this job.")
     if submission is not None and queued_email(db, submission.id) is not None:
         raise ConflictError("This submittal is being sent.")
+    old = pack_of(db, submission.id) if submission is not None else None
+    if old is not None and not data.remake:
+        return submissions.get(db, submission.id), False
     if submission is None:
         submission = Submission(
             candidate_id=candidate.id, job_id=job.id, created_by_user_id=tenant.user_id
@@ -248,16 +220,19 @@ def create(
     submission.vendor_id = job.vendor_id
     submission.method = ApplyMethod.EMAIL if contact else ApplyMethod.UNKNOWN
     submission.vendor_contact_email = contact["email"] if contact else None
-    submission.rate_submitted = data.rate_submitted
-    submission.rate_unit = (
-        (data.rate_unit or RateUnit.HOUR) if data.rate_submitted is not None else None
-    )
+    if old is None or "rate_submitted" in data.model_fields_set:
+        submission.rate_submitted = data.rate_submitted
+        submission.rate_unit = (
+            (data.rate_unit or RateUnit.HOUR) if data.rate_submitted is not None else None
+        )
     submission.duplicate_window_days = window
     db.flush()
 
-    built, elapsed = build_pack(db, candidate, job, submission)
-    pack = pack_of(db, submission.id)
+    built, elapsed, facts = pack_builder.build(db, candidate, job, submission)
+    pack = old
     remade = pack is not None
+    if pack is not None:
+        pack_builder.keep_edits(pack, built, facts)
     if pack is None:
         built.submission_id, built.created_by_user_id = submission.id, tenant.user_id
         db.add(built)
@@ -282,7 +257,7 @@ def create(
         blocked=len(pack.blocked),
     )
     db.commit()
-    return submissions.get(db, submission.id)
+    return submissions.get(db, submission.id), True
 
 
 # --- The queue ------------------------------------------------------------------------------
@@ -324,15 +299,13 @@ def edit(tenant: TenantContext, submission_id: uuid.UUID, data: SubmittalEditIn)
         candidate = db.get(Candidate, submission.candidate_id)
         job = db.get(JobOrder, submission.job_id)
         assert candidate is not None and job is not None
-        facts = writeup.Facts(
-            base=resume_content(db, candidate, job).base,
-            focus=JobFocus.from_job(job),
-            screening=screening.of(screening.latest(db, candidate.id, job.id)),
-        )
-        content["fit"] = _fit_lines(facts, list(content.get("fit") or []), data.fit)
-    for name in ("rate", "availability", "work_auth"):
+        facts, _ = pack_builder.facts_for(db, candidate, job, submission)
+        lines = [strip_contact_text(line, facts.contacts) for line in data.fit]
+        content["fit"] = _fit_lines(facts, list(content.get("fit") or []), [x for x in lines if x])
+    for name in pack_builder.FACT_FIELDS:
         if name in data.model_fields_set:
-            value = getattr(data, name)
+            # Contact details never reach the client, even typed in by the approver.
+            value = strip_contact_text(getattr(data, name) or "")
             content[name] = {"text": value, "source": "recruiter"} if value else None
     if not changed:
         return submissions.get(db, submission.id)
@@ -360,6 +333,8 @@ def approve(tenant: TenantContext, submission_id: uuid.UUID, data: ApproveIn) ->
     submission, pack = _locked_pack(db, submission_id)
     _approver(tenant, submission)
     _editable(db, submission)
+    if data.version != pack.version:
+        raise ConflictError("This submittal changed since you opened it. Review it again.")
     # The candidate or job may have changed while the pack waited (do not use, placed, closed).
     candidate, job = db.get(Candidate, submission.candidate_id), db.get(JobOrder, submission.job_id)
     assert candidate is not None and job is not None
@@ -372,6 +347,8 @@ def approve(tenant: TenantContext, submission_id: uuid.UUID, data: ApproveIn) ->
     pack.decision_note = None
     submissions.log(db, tenant.actor, submission, "submittal.approved", delivery=data.delivery)
     if data.delivery == Delivery.EMAIL:
+        # Made here, so a resume that can't be rendered fails now, not in the send task.
+        approved_resume(db, submission.id)
         assert data.to and data.subject and data.body
         email = EmailSendIn(to=data.to, cc=data.cc, subject=data.subject, body=data.body)
         sending.queue_email(tenant, submission.id, email, approved_submittal=True)

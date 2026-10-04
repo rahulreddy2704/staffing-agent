@@ -30,6 +30,9 @@ class SubmittalIn(BaseModel):
     # The rate the agency submits the candidate at (shown to the client).
     rate_submitted: Rate | None = None
     rate_unit: RateUnit | None = None
+    # Rebuild a submittal that's already waiting (the approver's edits are kept). Without it,
+    # the waiting one is returned unchanged.
+    remake: bool = False
 
 
 class SubmittalEditIn(BaseModel):
@@ -48,6 +51,8 @@ class ApproveIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     delivery: Delivery
+    # The pack's `version` the approver reviewed; approving a changed pack is refused (409).
+    version: Annotated[str, StringConstraints(min_length=1, max_length=64)]
     to: Email | None = None
     cc: Email | None = None
     subject: Subject | None = None
@@ -123,6 +128,8 @@ class SubmittalOut(BaseModel):
     warning: str | None
     generation_ms: int
     generated_at: datetime
+    # A fingerprint of the resume and write-up; approving needs the one that was reviewed.
+    version: str
     resume_source: str
     writeup: dict[str, Any]
     blocked: list[dict[str, str]]

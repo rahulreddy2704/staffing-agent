@@ -7,6 +7,7 @@ same Message-ID; anything else fails the email with a reason the recruiter can a
 submission stays ready so they can fix it and send again.
 """
 
+import logging
 import uuid
 from datetime import UTC, datetime
 from email.utils import make_msgid
@@ -39,6 +40,9 @@ from app.modules.submissions.models import (
 from app.modules.submissions.schemas import EmailSendIn
 
 MAX_ATTEMPTS = 4
+ATTACHMENT_FAILED = "The resume couldn't be attached. Try sending again."
+
+logger = logging.getLogger(__name__)
 
 
 class TransientSendError(Exception):
@@ -145,6 +149,17 @@ def _fail(
     db.commit()
 
 
+def _fail_again(agency_id: uuid.UUID, email_id: uuid.UUID, attempt: int) -> None:
+    """Fail the email in a fresh session, after an unexpected error spoiled the first one."""
+    with tenant_session(agency_id) as db:
+        email = db.scalar(
+            select(SubmissionEmail).where(SubmissionEmail.id == email_id).with_for_update()
+        )
+        submission = db.get(Submission, email.submission_id) if email is not None else None
+        if email is not None and submission is not None and email.status == EmailStatus.QUEUED:
+            _fail(db, email, submission, ATTACHMENT_FAILED, attempt)
+
+
 def send_queued_email(agency_id: uuid.UUID, email_id: uuid.UUID, *, attempt: int = 0) -> None:
     """Send one queued vendor email (the Celery task's body). Raises TransientSendError when
     the mail server can't be reached and attempts remain."""
@@ -204,6 +219,13 @@ def send_queued_email(agency_id: uuid.UUID, email_id: uuid.UUID, *, attempt: int
                 )
         except (DomainError, NotFoundError, ConflictError) as exc:
             return _fail(db, email, submission, exc.message, attempt)
+        except Exception:
+            # Anything else (rendering the resume, reading storage) must not leave the email
+            # queued forever: queued blocks every change to the submission. Fail it so the
+            # recruiter can fix it and send again.
+            logger.exception("vendor email %s: preparing the attachment failed", email_id)
+            db.rollback()
+            return _fail_again(agency_id, email_id, attempt)
 
         outgoing = smtp_sender.OutgoingEmail(
             from_email=mailbox.from_email,

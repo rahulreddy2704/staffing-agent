@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.errors import ConflictError, DomainError, NotFoundError
+from app.core.errors import ConflictError, DomainError, NotFoundError, PermissionDeniedError
 from app.core.tenancy import TenantContext
 from app.events.activity import log_activity
 from app.events.actor import Actor
@@ -451,6 +451,13 @@ def confirm_applied(
 def withdraw(tenant: TenantContext, submission_id: uuid.UUID, reason: str) -> Submission:
     db = tenant.db
     submission = _locked(db, submission_id)
+    if submission.status == SubmissionStatus.PENDING_APPROVAL:
+        # Withdrawing a waiting C6 submittal is rejecting it: the approvers' call.
+        job = db.get(JobOrder, submission.job_id)
+        if not (tenant.is_admin or (job is not None and job.owner_user_id == tenant.user_id)):
+            raise PermissionDeniedError(
+                "Only an owner, an admin or the job's recruiter can reject a submittal."
+            )
     if set_status(db, submission, SubmissionStatus.WITHDRAWN, actor=tenant.actor, note=reason):
         db.commit()
     return get(db, submission_id)

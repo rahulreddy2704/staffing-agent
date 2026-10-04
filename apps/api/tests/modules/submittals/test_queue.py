@@ -31,9 +31,16 @@ def test_approve_emails_the_client_logs_it_and_marks_it_sent(client, owner, smtp
     assert draft["from_email"] == "riley@acme-staffing.example"
 
     sent = call(
-        client, owner, "POST", f"/{pack['id']}/approve",
-        delivery="email", to=draft["to"], subject=draft["subject"], body=draft["body"],
-    )  # fmt: skip
+        client,
+        owner,
+        "POST",
+        f"/{pack['id']}/approve",
+        delivery="email",
+        version=pack["version"],
+        to=draft["to"],
+        subject=draft["subject"],
+        body=draft["body"],
+    )
 
     (config, email) = smtp.sent[0]
     assert len(smtp.sent) == 1 and email.to == "priya@contoso.example"
@@ -69,7 +76,14 @@ def test_approve_emails_the_client_logs_it_and_marks_it_sent(client, owner, smtp
 def test_approving_for_a_portal_download_marks_it_sent(client, owner, smtp, admin_engine):
     pack = _pending(client, owner)
 
-    sent = call(client, owner, "POST", f"/{pack['id']}/approve", delivery="download")
+    sent = call(
+        client,
+        owner,
+        "POST",
+        f"/{pack['id']}/approve",
+        delivery="download",
+        version=pack["version"],
+    )
 
     assert sent["client_status"] == "sent" and sent["delivery"] == "download"
     assert smtp.sent == [] and sent["email"] is None
@@ -80,14 +94,30 @@ def test_emailing_needs_a_mailbox_and_leaves_it_waiting(client, owner, smtp):
     pack = _pending(client, owner)
 
     refused = call(
-        client, owner, "POST", f"/{pack['id']}/approve", expect=400,
-        delivery="email", to="priya@contoso.example", subject="Submittal", body="Hi",
-    )  # fmt: skip
+        client,
+        owner,
+        "POST",
+        f"/{pack['id']}/approve",
+        expect=400,
+        delivery="email",
+        version=pack["version"],
+        to="priya@contoso.example",
+        subject="Submittal",
+        body="Hi",
+    )
 
     assert "Connect your mailbox" in refused["detail"]
     after = call(client, owner, "GET", f"/{pack['id']}")
     assert after["status"] == "pending_approval" and after["approved_at"] is None
-    call(client, owner, "POST", f"/{pack['id']}/approve", expect=422, delivery="email")
+    call(
+        client,
+        owner,
+        "POST",
+        f"/{pack['id']}/approve",
+        expect=422,
+        delivery="email",
+        version=pack["version"],
+    )
 
 
 def test_edits_must_trace_to_the_resume_and_reset_approval(client, owner, llm: FakeLLM):
@@ -96,16 +126,24 @@ def test_edits_must_trace_to_the_resume_and_reset_approval(client, owner, llm: F
     (line,) = [item["text"] for item in pack["writeup"]["fit"]]
 
     invented = call(
-        client, owner, "PATCH", f"/{pack['id']}", expect=400,
+        client,
+        owner,
+        "PATCH",
+        f"/{pack['id']}",
+        expect=400,
         fit=[line, "Led a team of 12 engineers at Goldman Sachs."],
-    )  # fmt: skip
+    )
     assert invented["detail"].startswith("Line 2: Adds")
 
     edited = call(
-        client, owner, "PATCH", f"/{pack['id']}",
+        client,
+        owner,
+        "PATCH",
+        f"/{pack['id']}",
         fit=[line, "Streamed account events to Kafka topics for reporting."],
-        rate="$92/hr", availability="Two weeks' notice",
-    )  # fmt: skip
+        rate="$92/hr",
+        availability="Two weeks' notice",
+    )
 
     fit = edited["writeup"]["fit"]
     assert [item["origin"] for item in fit] == ["ai", "recruiter"]
@@ -119,7 +157,11 @@ def test_only_owners_admins_and_the_jobs_recruiter_approve(client, owner):
     pack = _pending(client, owner)
 
     for path in ("approve", "reject"):
-        body = {"delivery": "download"} if path == "approve" else {"reason": "No"}
+        body = (
+            {"delivery": "download", "version": pack["version"]}
+            if path == "approve"
+            else {"reason": "No"}
+        )
         denied = call(client, recruiter, "POST", f"/{pack['id']}/{path}", expect=403, **body)
         assert "Only an owner, an admin or the job's recruiter" in denied["detail"]
     assert call(client, recruiter, "GET", f"/{pack['id']}")["can_approve"] is False
@@ -132,9 +174,14 @@ def test_only_owners_admins_and_the_jobs_recruiter_approve(client, owner):
     )
     assert own["can_approve"] is True
     assert (
-        call(client, recruiter, "POST", f"/{own['id']}/approve", delivery="download")[
-            "client_status"
-        ]
+        call(
+            client,
+            recruiter,
+            "POST",
+            f"/{own['id']}/approve",
+            delivery="download",
+            version=own["version"],
+        )["client_status"]
         == "sent"
     )
 

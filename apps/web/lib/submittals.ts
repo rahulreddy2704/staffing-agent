@@ -63,6 +63,8 @@ export interface Submittal {
   warning: string | null;
   generation_ms: number;
   generated_at: string;
+  /** A fingerprint of the resume and write-up; approving sends back the one reviewed. */
+  version: string;
   resume_source: "tailored" | "base";
   writeup: Writeup;
   blocked: { text: string; reason: string }[];

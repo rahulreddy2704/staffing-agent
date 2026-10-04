@@ -85,6 +85,7 @@ def _out(tenant: TenantContext, items: list[Submission]) -> list[SubmittalOut]:
                 warning=pack.warning,
                 generation_ms=pack.generation_ms,
                 generated_at=pack.generated_at,
+                version=pack.version,
                 resume_source=pack.resume_source,
                 writeup=pack.writeup,
                 blocked=pack.blocked,
@@ -122,10 +123,18 @@ def _detail(tenant: TenantContext, submission: Submission) -> SubmittalDetailOut
     "/jobs/{job_id}/candidates/{candidate_id}/submittal", status_code=status.HTTP_201_CREATED
 )
 def create_submittal(
-    job_id: uuid.UUID, candidate_id: uuid.UUID, data: SubmittalIn, tenant: Tenant
+    job_id: uuid.UUID,
+    candidate_id: uuid.UUID,
+    data: SubmittalIn,
+    tenant: Tenant,
+    response: Response,
 ) -> SubmittalDetailOut:
-    """Build (or rebuild) the pack; it waits in the approval queue."""
-    return _detail(tenant, service.create(tenant, job_id, candidate_id, data))
+    """Build the pack (201); it waits in the approval queue. One already waiting comes back
+    unchanged (200) unless `remake` is set."""
+    submission, built = service.create(tenant, job_id, candidate_id, data)
+    if not built:
+        response.status_code = status.HTTP_200_OK
+    return _detail(tenant, submission)
 
 
 @router.get("/submittals/settings")

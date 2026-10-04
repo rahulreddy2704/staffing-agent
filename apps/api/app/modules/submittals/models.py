@@ -6,6 +6,8 @@ the client sees: the resume content (agency template, no contact details) and th
 both as JSONB so the recruiter's edits are kept, and who approved it and how it went out.
 """
 
+import hashlib
+import json
 import uuid
 from datetime import datetime
 from enum import StrEnum
@@ -86,3 +88,9 @@ class SubmittalPack(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     delivery: Mapped[Delivery | None] = mapped_column(_enum(Delivery, "submittal_delivery", 10))
     # Why it was rejected in the queue.
     decision_note: Mapped[str | None] = mapped_column(Text)
+
+    @property
+    def version(self) -> str:
+        """A fingerprint of what the approver reads (the resume and the write-up)."""
+        data = json.dumps([self.resume_content, self.writeup], sort_keys=True, default=str)
+        return hashlib.sha256(data.encode()).hexdigest()[:16]
