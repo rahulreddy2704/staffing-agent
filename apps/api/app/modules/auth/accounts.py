@@ -90,7 +90,7 @@ def set_active(tenant: TenantContext, user_id: uuid.UUID, active: bool) -> User:
     user = _teammate(tenant, user_id)
     if user.is_active == active:
         return user
-    if user.role is Role.OWNER and not owners - {user.id}:
+    if not active and user.role is Role.OWNER and not owners - {user.id}:
         raise ConflictError("The agency needs at least one active owner.")
     user.is_active = active
     log_activity(

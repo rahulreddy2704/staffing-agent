@@ -59,8 +59,8 @@ export default async function PrivacyPage() {
       <p>We share personal data only with the service providers that run the features below:</p>
       <ul>
         <li>
-          <strong>Anthropic</strong> (AI model): resume and job text, and candidate profile details, to parse, rank,
-          draft and summarize.
+          <strong>Anthropic</strong> (AI model): resume and job text, candidate profile details, message replies
+          and pre-screen answers, to parse, rank, draft, classify and summarize.
         </li>
         <li>
           <strong>Voyage AI</strong> (embeddings): a candidate&apos;s title, summary, skills and recent roles, for

@@ -126,11 +126,13 @@ def test_deactivation_rules(client, admin_engine):
     assert deactivate(recruiter, admin.user_id).status_code == 403  # recruiters can't at all
     assert deactivate(owner, other_agency.user_id).status_code == 404  # another agency's user
 
-    # Owners can manage each other.
+    # Owners can manage each other, reactivating included.
     execute_as_owner(
         admin_engine, "UPDATE users SET role = 'owner' WHERE id = :id", id=admin.user_id
     )
     assert deactivate(admin, owner.user_id).status_code == 200
+    back = client.post(f"{API}/users/{owner.user_id}/reactivate", headers=admin.headers)
+    assert back.status_code == 200 and back.json()["is_active"] is True
 
 
 def test_the_last_active_owner_cannot_be_deactivated(client, admin_engine):
