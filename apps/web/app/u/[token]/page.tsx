@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { LegalFooter } from "@/components/legal/legal-footer";
 import { Unsubscribe } from "@/components/outreach/unsubscribe";
 
 export const metadata: Metadata = {
@@ -13,10 +14,11 @@ export const metadata: Metadata = {
 export default async function UnsubscribePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   return (
-    <div className="flex min-h-svh items-center justify-center bg-muted px-4 py-10 sm:px-6">
+    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted px-4 py-10 sm:px-6">
       <main className="w-full max-w-md">
         <Unsubscribe token={token} />
       </main>
+      <LegalFooter />
     </div>
   );
 }

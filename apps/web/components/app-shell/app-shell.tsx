@@ -12,10 +12,12 @@ interface AppShellProps {
   user: User;
   agency: Agency;
   children: ReactNode;
+  /** Rendered by the server layout (legal links read server-side settings). */
+  footer?: ReactNode;
 }
 
 /** Signed-in chrome: fixed sidebar on desktop, top bar + sheet on mobile. */
-export function AppShell({ user, agency, children }: AppShellProps) {
+export function AppShell({ user, agency, children, footer }: AppShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
@@ -61,6 +63,7 @@ export function AppShell({ user, agency, children }: AppShellProps) {
         <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-6 md:px-8 md:py-8">
           <div className="mx-auto w-full max-w-5xl">{children}</div>
         </main>
+        <div className="px-4 pb-6 sm:px-6 md:px-8">{footer}</div>
       </div>
     </div>
   );

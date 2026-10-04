@@ -13,6 +13,7 @@ const TABS = [
   { href: "/settings/submittals", label: "Submittals" },
   { href: "/settings/mailbox", label: "Mailbox" },
   { href: "/settings/extension", label: "Chrome extension" },
+  { href: "/settings/account", label: "Your account" },
 ];
 
 /** The settings pages' navigation, shown above each one. */

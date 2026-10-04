@@ -97,6 +97,30 @@ export interface SignupRequest {
   name: string;
   email: string;
   password: string;
+  /** Required when the server is invite-only (SIGNUP_CODE). */
+  signup_code?: string;
+}
+
+/** POST /users/{id}/password-reset: a one-time link for the admin to pass on (never emailed). */
+export interface PasswordResetLink {
+  reset_url: string;
+  expires_at: string;
+}
+
+export interface PasswordResetPreview {
+  email: string;
+  agency_name: string;
+  expires_at: string;
+}
+
+/** GET /system/status (owners and admins): what the server has set up, yes or no. */
+export interface SystemStatus {
+  ai_key: boolean;
+  embeddings_key: boolean;
+  email_backend_real: boolean;
+  sms_backend_real: boolean;
+  storage_s3: boolean;
+  signup_code_set: boolean;
 }
 
 export interface LoginRequest {

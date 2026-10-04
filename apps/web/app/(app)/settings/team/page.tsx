@@ -43,7 +43,7 @@ export default async function TeamPage() {
         }
       />
       {invites ? <TeamInvites initialInvites={invites} /> : null}
-      <MembersCard members={members.items} currentUserId={user.id} />
+      <MembersCard members={members.items} currentUserId={user.id} viewerRole={user.role} />
       {canManage ? <BenchSalesCard agency={agency} /> : null}
     </div>
   );

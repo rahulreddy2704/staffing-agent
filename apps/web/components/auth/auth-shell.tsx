@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { LegalFooter } from "@/components/legal/legal-footer";
 import { APP_NAME } from "@/lib/constants";
 
 /** Centered layout shared by login, signup and the public invite page. */
@@ -12,6 +13,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <span>{APP_NAME}</span>
       </div>
       <main className="w-full max-w-md">{children}</main>
+      <LegalFooter />
     </div>
   );
 }

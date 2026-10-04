@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronsUpDown, LoaderCircle, LogOut } from "lucide-react";
+import { ChevronsUpDown, KeyRound, LoaderCircle, LogOut } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -69,6 +70,12 @@ export function UserMenu({ user }: { user: User }) {
             <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/settings/account">
+              <KeyRound aria-hidden="true" />
+              Your account
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem
             disabled={signingOut}
             onSelect={(event) => {

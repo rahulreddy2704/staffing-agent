@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { LegalFooter } from "@/components/legal/legal-footer";
 import { PrescreenChat } from "@/components/prescreen/prescreen-chat";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default async function PrescreenPage({ params }: { params: Promise<{ toke
       <main className="mx-auto w-full max-w-lg sm:border-x">
         <PrescreenChat token={token} />
       </main>
+      <LegalFooter className="py-4" />
     </div>
   );
 }
