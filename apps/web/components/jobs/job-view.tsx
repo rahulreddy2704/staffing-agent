@@ -24,8 +24,6 @@ const TABS = [
   { id: "overview", label: "Overview" },
   { id: "matches", label: "Matches" },
   { id: "outreach", label: "Outreach" },
-  { id: "screenings", label: "Screenings", later: "AI pre-screens arrive with the pre-screen step." },
-  { id: "submittals", label: "Submittals", later: "Submittal packs arrive with the submittal step." },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -224,8 +222,6 @@ export function JobView({ initial, clients, team, timeline }: { initial: JobDeta
             tab === "matches" ? <MatchesPanel jobId={job.id} jobStatus={job.status} /> : null
           ) : item.id === "outreach" ? (
             tab === "outreach" ? <JobOutreach jobId={job.id} /> : null
-          ) : "later" in item ? (
-            <p className="rounded-xl border border-dashed px-6 py-12 text-center text-sm text-muted-foreground">{item.later}</p>
           ) : (
             <div className="grid items-start gap-6 lg:grid-cols-5">
               <Card className="lg:col-span-3">
