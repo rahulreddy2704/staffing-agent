@@ -4,7 +4,7 @@ Add each new module's models here.
 """
 
 from app.events.models import Activity
-from app.modules.auth.models import Agency, Invite, User
+from app.modules.auth.models import Agency, Invite, PasswordReset, User
 from app.modules.candidates.models import (
     Candidate,
     CandidateEmbedding,
@@ -55,6 +55,7 @@ __all__ = [
     "OutreachBatch",
     "OutreachMessage",
     "OutreachThread",
+    "PasswordReset",
     "Prescreen",
     "PrescreenTurn",
     "RawPosting",

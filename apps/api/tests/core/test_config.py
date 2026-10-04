@@ -16,6 +16,12 @@ SAFE_PRODUCTION = {
     "secrets_encryption_key": "k" * 40,
     "inbound_email_domain": "inbound.staffpilot.example",
     "outreach_email_from": "outreach@staffpilot.example",
+    "sendgrid_api_key": "SG.key",
+    "signup_code": "c" * 20,
+    "sms_backend": "twilio",
+    "twilio_account_sid": "AC1",
+    "twilio_auth_token": "t",
+    "inbound_sms_secret": "s" * 40,
 }
 
 
@@ -43,10 +49,12 @@ def test_safe_production_settings_are_accepted():
         ({"inbound_webhook_secret": "short"}, "INBOUND_WEBHOOK_SECRET"),
         ({"secrets_encryption_key": None}, "SECRETS_ENCRYPTION_KEY"),
         ({"secrets_encryption_key": "short"}, "SECRETS_ENCRYPTION_KEY"),
-        (
-            {"sms_backend": "twilio", "twilio_account_sid": "AC1", "twilio_auth_token": "t"},
-            "INBOUND_SMS_SECRET",
-        ),
+        ({"inbound_sms_secret": None}, "INBOUND_SMS_SECRET"),
+        ({"twilio_auth_token": None}, "TWILIO_AUTH_TOKEN"),
+        ({"sms_backend": "console"}, "SMS_BACKEND=console"),
+        ({"sendgrid_api_key": None}, "SENDGRID_API_KEY"),
+        ({"signup_code": None}, "SIGNUP_CODE"),
+        ({"signup_code": "too-short"}, "SIGNUP_CODE"),
         ({"inbound_email_domain": "inbound.staffpilot.local"}, "INBOUND_EMAIL_DOMAIN"),
         ({"outreach_email_from": "outreach@staffpilot.local"}, "OUTREACH_EMAIL_FROM"),
     ],

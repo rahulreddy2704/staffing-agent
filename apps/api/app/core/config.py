@@ -44,6 +44,14 @@ class Settings(BaseSettings):
     # Abuse limits on invite email (rate limiting in general comes with C13).
     invite_resend_cooldown_seconds: int = Field(default=60, ge=0)
     invite_daily_limit: int = Field(default=50, ge=1)
+    # Invite-only signup: when set, creating an agency needs this access code. Production
+    # requires it, so a public deployment is never open to anyone.
+    signup_code: SecretStr | None = None
+    # Login and signup attempts allowed per client IP per minute, each (core/limits.py).
+    auth_rate_limit_per_minute: int = Field(default=20, ge=1)
+    # Shown in the web app's footers and legal pages and in "contact support" messages.
+    support_email: str | None = None
+    business_name: str | None = None
 
     # Web app (invite links point here) and browsers allowed to call the API directly.
     web_app_url: str = "http://localhost:3000"
@@ -143,6 +151,11 @@ class Settings(BaseSettings):
             problems.append("COOKIE_SECURE must be true")
         if self.email_backend == "console":
             problems.append("EMAIL_BACKEND=console would only log invite links, not send them")
+        elif self.sendgrid_api_key is None:
+            problems.append("EMAIL_BACKEND=sendgrid requires SENDGRID_API_KEY")
+        signup_code = self.signup_code
+        if signup_code is None or len(signup_code.get_secret_value()) < 16:
+            problems.append("SIGNUP_CODE must be set (16+ characters) so signup is invite-only")
         if not self.web_app_url.startswith("https://"):
             problems.append("WEB_APP_URL must be https")
         if self.database_url == self.database_admin_url:
@@ -156,6 +169,8 @@ class Settings(BaseSettings):
         sms_secret = self.inbound_sms_secret
         if sms_secret is not None and len(sms_secret.get_secret_value()) < 32:
             problems.append("INBOUND_SMS_SECRET must be a random value of 32+ characters")
+        if self.sms_backend == "console":
+            problems.append("SMS_BACKEND=console would only log texts, not send them")
         if self.sms_backend == "twilio" and not (
             self.twilio_account_sid and self.twilio_auth_token
         ):

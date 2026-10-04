@@ -51,6 +51,8 @@ for _secret in (
     "S3_SECRET_ACCESS_KEY",
     "LLM_MODEL",
     "LLM_RERANK_MODEL",
+    "SIGNUP_CODE",
+    "SUPPORT_EMAIL",
 ):
     os.environ.pop(_secret, None)
 os.environ.update(
@@ -75,6 +77,7 @@ from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.core.db import Base, get_engine  # noqa: E402
+from app.core.limits import auth_limiter  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.modules.integrations.email_sender import EmailMessage  # noqa: E402
 from tests.fakes import FakeEmbedder, FakeLLM  # noqa: E402
@@ -113,6 +116,12 @@ def _clean_database(admin_engine: Engine) -> None:
     tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
     with admin_engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {tables} CASCADE"))
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limits() -> None:
+    """Every test client is "testclient"; the limits have their own test."""
+    auth_limiter.reset()
 
 
 @pytest.fixture(autouse=True)

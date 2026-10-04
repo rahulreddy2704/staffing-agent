@@ -1,4 +1,4 @@
-"""Request body size limits, enforced before anything reads the body.
+"""Request limits: body size, and attempts per client IP on the sign-in endpoints.
 
 FastAPI parses multipart uploads before dependencies (authentication included) run, so a
 limit inside an endpoint would come too late: anyone could make the server spool a huge body.
@@ -8,11 +8,60 @@ This middleware refuses oversized bodies up front (by Content-Length) and while 
 
 import json
 import re
-from collections.abc import Sequence
+import threading
+import time
+from collections import Counter
+from collections.abc import Callable, Sequence
 
+from fastapi import Request
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.config import get_settings
+from app.core.errors import TooManyRequestsError
+
 DEFAULT_MAX_BODY_BYTES = 1024 * 1024
+
+
+class FixedWindowLimiter:
+    """Counts hits per key in the current minute.
+
+    Kept in this process's memory (the app has no Redis client of its own): each API process
+    counts on its own and a restart forgets. The production compose runs one API process.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._window = -1
+        self._counts: Counter[tuple[str, str]] = Counter()
+
+    def allow(self, key: tuple[str, str], limit: int) -> bool:
+        window = int(time.monotonic() // 60)
+        with self._lock:
+            if window != self._window:
+                self._window, self._counts = window, Counter()
+            self._counts[key] += 1
+            return self._counts[key] <= limit
+
+    def reset(self) -> None:
+        with self._lock:
+            self._counts.clear()
+
+
+auth_limiter = FixedWindowLimiter()
+
+
+def limit_per_ip(bucket: str) -> Callable[[Request], None]:
+    """Dependency: AUTH_RATE_LIMIT_PER_MINUTE attempts per client IP on `bucket`.
+
+    The client IP is the socket peer, or the X-Forwarded-For client when uvicorn trusts the
+    proxy (--proxy-headers with FORWARDED_ALLOW_IPS, as the production compose sets)."""
+
+    def dependency(request: Request) -> None:
+        ip = request.client.host if request.client else "unknown"
+        if not auth_limiter.allow((bucket, ip), get_settings().auth_rate_limit_per_minute):
+            raise TooManyRequestsError("Too many attempts. Wait a minute and try again.")
+
+    return dependency
 
 
 class _BodyTooLarge(Exception):
