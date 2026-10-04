@@ -70,6 +70,16 @@ export function activityLabel(activity: Activity): string {
       return text(metadata, "reason") === "inactive"
         ? "Blocked a sign-in to a deactivated account"
         : "Recorded a failed sign-in attempt";
+    case "user.password_changed":
+      return "Changed their password";
+    case "user.deactivated":
+      return "Deactivated a teammate";
+    case "user.reactivated":
+      return "Reactivated a teammate";
+    case "user.password_reset_created":
+      return "Made a password reset link for a teammate";
+    case "user.password_reset":
+      return "Set a new password with a reset link";
     case "invite.created":
       return `Invited ${email ?? "a teammate"}${asRole(metadata)}`;
     case "invite.resent":
@@ -233,6 +243,12 @@ function candidateActivityLabel(action: string, metadata: Record<string, unknown
     }
     case "candidate.embedded":
       return "Refreshed the search profile";
+    case "candidate.exported":
+      return "Exported the candidate's data";
+    case "candidate.anonymised":
+      return "Anonymised the candidate";
+    case "candidate.deleted":
+      return "Deleted a candidate";
     case "candidate.bench_added":
       return `Added to the bench${benchStatus(text(metadata, "status"), " as ")}`;
     case "candidate.bench_removed":
