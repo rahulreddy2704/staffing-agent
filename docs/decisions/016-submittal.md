@@ -21,6 +21,12 @@ A pack waits in `pending_approval` until an owner, an admin or the job's own rec
 approves it. Approving either queues the client email (from the approver's mailbox, BS5's
 sender, which marks it sent when the email is out) or marks it sent for a portal/VMS upload.
 Any edit clears the approval; rejecting withdraws it, so it never counts as a duplicate.
+- Approving sends back the pack's `version` (a fingerprint of the resume and write-up) the
+  approver reviewed; a pack changed since is refused (409). Making a submittal that's
+  already waiting returns it unchanged; `remake` rebuilds it and keeps the approver's edits.
+- Withdrawing a waiting submittal through BS5 needs the same role as rejecting it.
+- The client PDF is rendered at approval, and a failure in the send task fails the email
+  instead of leaving it queued.
 - `mark_applied()` refuses a `pending_approval` submission unless the caller is the approval
   itself (the download approval, or the send task of an approved email), so BS5's "Applied?
   Yes" and the Chrome extension can't send one.
@@ -32,6 +38,9 @@ Any edit clears the approval; rejecting withdraws it, so it never counts as a du
   right to represent; a refusal shows the approver a red flag, and the approver decides.
 
 ### The duplicate guard is rule 18 with a window
+
+The client is matched by record as well as by name: any job order of the same agency client
+counts, and a placeholder end client ("Confidential") falls back to the client's name.
 
 The same candidate can't go to the same client (end client, or the client company's name)
 within the agency's window (`agencies.settings["submittal"]`, default 30 days). The window is
