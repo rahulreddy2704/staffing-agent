@@ -69,6 +69,15 @@ def test_stop_blocks_every_later_text_to_that_number(client, sent, admin_engine,
     )
     assert refused.status_code == 400
     text_in(client, phone, "START", sid="SM-start-1")
+    consent = rows(
+        admin_engine,
+        "SELECT sms_opt_in, sms_consent_source, sms_consent_by_user_id FROM candidates"
+        " WHERE id = :i",
+        i=candidate_id,
+    )
+    assert consent == [
+        {"sms_opt_in": True, "sms_consent_source": "inbound_text", "sms_consent_by_user_id": None}
+    ]
     reply = client.post(
         f"{API}/inbox/threads/{thread['id']}/messages",
         json={"body": "Welcome back"},

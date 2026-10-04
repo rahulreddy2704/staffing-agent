@@ -30,6 +30,7 @@ from app.modules.candidates.models import (
     CandidateImport,
     CandidateResume,
     CandidateSource,
+    ConsentSource,
     ImportKind,
     ImportStatus,
     ResumeStatus,
@@ -122,8 +123,14 @@ def preview_csv(tenant: TenantContext, filename: str | None, data: bytes) -> Can
 
 
 def start_csv_import(
-    tenant: TenantContext, import_id: uuid.UUID, mapping: dict[str, str | None]
+    tenant: TenantContext,
+    import_id: uuid.UUID,
+    mapping: dict[str, str | None],
+    *,
+    sms_consent_attested: bool = False,
 ) -> CandidateImport:
+    """Queue the import. An SMS opt-in column is used only when the recruiter attests the
+    agency holds the written consent (TCPA); otherwise it's dropped and nobody is opted in."""
     db = tenant.db
     candidate_import = db.scalar(
         select(CandidateImport).where(CandidateImport.id == import_id).with_for_update()
@@ -132,9 +139,11 @@ def start_csv_import(
         raise NotFoundError("Import not found.")
     if candidate_import.status is not ImportStatus.PENDING_MAPPING:
         raise ConflictError("This import has already started.")
-    candidate_import.column_mapping = csv_mapping.validate_mapping(
-        candidate_import.preview.get("headers", []), mapping
-    )
+    clean = csv_mapping.validate_mapping(candidate_import.preview.get("headers", []), mapping)
+    consent_mapped = "sms_opt_in" in clean.values()
+    if not sms_consent_attested:
+        clean = {header: field for header, field in clean.items() if field != "sms_opt_in"}
+    candidate_import.column_mapping = clean
     candidate_import.status = ImportStatus.QUEUED
     log_activity(
         db,
@@ -145,6 +154,7 @@ def start_csv_import(
         metadata={
             "kind": ImportKind.CSV,
             "fields": sorted(set(candidate_import.column_mapping.values())),
+            **({"sms_consent_attested": sms_consent_attested} if consent_mapped else {}),
         },
     )
     from app.modules.candidates.tasks import run_csv_import
@@ -159,7 +169,12 @@ def start_csv_import(
 
 
 def import_row(
-    db: Session, fields: dict[str, Any], *, import_id: uuid.UUID, row_number: int
+    db: Session,
+    fields: dict[str, Any],
+    *,
+    import_id: uuid.UUID,
+    row_number: int,
+    imported_by: uuid.UUID | None = None,
 ) -> tuple[str, Candidate | None]:
     """Create or merge one row. Returns ("created" | "merged" | "skipped", candidate)."""
     identity = dedup.Identity(
@@ -176,8 +191,10 @@ def import_row(
         candidate = Candidate(id=uuid.uuid4(), source=CandidateSource.CSV_IMPORT)
         new_fields = {k: v for k, v in fields.items() if k not in ("email_opt_out", "sms_opt_in")}
         dedup.apply_new(candidate, new_fields)
-        # SMS consent comes only from the agency's own records, and only for new candidates.
-        candidate.sms_opt_in = fields["sms_opt_in"] is True
+        # SMS consent comes only from the agency's own records (attested when the import
+        # started), and only for new candidates.
+        if fields["sms_opt_in"] is True:
+            candidate.record_sms_consent(ConsentSource.CSV_IMPORT, imported_by)
         candidate.email_opt_out = fields["email_opt_out"] is True
         db.add(candidate)
         log_activity(
@@ -219,6 +236,7 @@ def run_csv_import(agency_id: uuid.UUID, import_id: uuid.UUID) -> None:
         file_key = candidate_import.file_key or ""
         mapping: dict[str, str] = dict(candidate_import.column_mapping)
         preview = dict(candidate_import.preview)
+        imported_by = candidate_import.created_by_user_id
 
     try:
         data = get_file_storage().get(file_key)
@@ -236,7 +254,7 @@ def run_csv_import(agency_id: uuid.UUID, import_id: uuid.UUID) -> None:
     data_rows = rows[1 : MAX_CSV_ROWS + 1]
     for start in range(0, len(data_rows), BATCH_SIZE):
         batch = data_rows[start : start + BATCH_SIZE]
-        _run_batch(agency_id, import_id, batch, start + 2, columns, counts, errors)
+        _run_batch(agency_id, import_id, batch, start + 2, columns, counts, errors, imported_by)
     _finish(agency_id, import_id, counts=counts, errors=errors)
 
 
@@ -248,6 +266,7 @@ def _run_batch(
     columns: list[tuple[int, str]],
     counts: dict[str, int],
     errors: list[dict[str, Any]],
+    imported_by: uuid.UUID | None,
 ) -> None:
     touched: set[uuid.UUID] = set()
     wrote = False
@@ -266,6 +285,7 @@ def _run_batch(
                         csv_mapping.row_fields(values),
                         import_id=import_id,
                         row_number=row_number,
+                        imported_by=imported_by,
                     )
                     db.flush()
             except csv_mapping.RowError as exc:

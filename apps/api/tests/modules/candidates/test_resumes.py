@@ -236,7 +236,7 @@ def test_a_busy_ai_service_is_retried_then_reported(client, owner, llm):
 def test_without_an_api_key_the_error_says_so(client, owner, llm):
     body = upload(client, owner, ("jane.docx", docx_bytes(resume_text(parsed_resume())))).json()
     resume = get(client, owner, f"/resumes/{body['resumes'][0]['id']}")
-    assert "ANTHROPIC_API_KEY" in resume["error_message"]
+    assert "Ask your administrator to set up AI parsing" in resume["error_message"]
 
 
 def test_a_new_resume_uploaded_to_a_candidate_becomes_their_next_version(client, owner, llm):

@@ -1,5 +1,6 @@
 import logging
 
+import redis
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -37,18 +38,47 @@ logger = logging.getLogger(__name__)
 health_router = APIRouter(tags=["health"])
 
 
-@health_router.get("/health")
-def health() -> JSONResponse:
+def _database() -> str:
     try:
         with get_engine().connect() as conn:
             conn.execute(text("SELECT 1"))
-        database = "ok"
+        return "ok"
     except SQLAlchemyError:
         logger.exception("health check: database unavailable")
-        database = "unavailable"
+        return "unavailable"
+
+
+def _redis() -> str:
+    client = redis.Redis.from_url(
+        get_settings().redis_url, socket_connect_timeout=2, socket_timeout=2
+    )
+    try:
+        client.ping()
+        return "ok"
+    except redis.RedisError:
+        logger.exception("readiness check: redis unavailable")
+        return "unavailable"
+    finally:
+        client.close()
+
+
+@health_router.get("/health")
+def health() -> JSONResponse:
+    database = _database()
     healthy = database == "ok"
     return JSONResponse(
         {"status": "ok" if healthy else "degraded", "database": database, "version": __version__},
+        status_code=200 if healthy else 503,
+    )
+
+
+@health_router.get("/health/ready")
+def ready() -> JSONResponse:
+    """Ready for traffic: the database and Redis (the task queue) both answer."""
+    checks = {"database": _database(), "redis": _redis()}
+    healthy = set(checks.values()) == {"ok"}
+    return JSONResponse(
+        {"status": "ok" if healthy else "degraded", **checks, "version": __version__},
         status_code=200 if healthy else 503,
     )
 

@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.auth.models import Agency
-from app.modules.candidates.models import Candidate, CandidateStatus
+from app.modules.candidates.models import Candidate, CandidateStatus, ConsentSource
 from app.modules.outreach.agency_settings import OutreachSettings
 from app.modules.outreach.models import (
     BlockReason,
@@ -320,9 +320,19 @@ def lift(db: Session, *, channel: Channel, address: str, actor: Actor, by_candid
     if row is None:
         return False
     row.lifted_at = _now()
-    consent = {"sms_opt_in": True} if channel is Channel.SMS else {"email_opt_out": False}
+    consent: dict[str, object] = (
+        {"sms_opt_in": True} if channel is Channel.SMS else {"email_opt_out": False}
+    )
     if by_candidate:
         who = _candidates_with(channel, address)
+        if channel is Channel.SMS:
+            # The evidence for the consent they just gave (a recruiter's correction keeps the
+            # evidence of the consent it restores).
+            consent |= {
+                "sms_consent_source": ConsentSource.INBOUND_TEXT,
+                "sms_consent_at": row.lifted_at,
+                "sms_consent_by_user_id": None,
+            }
     else:
         who = Candidate.id.in_(row.cleared_candidate_ids or [])
     db.execute(update(Candidate).where(who).values(**consent))

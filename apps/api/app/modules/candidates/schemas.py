@@ -20,6 +20,7 @@ from app.modules.candidates.models import (
     BenchStatus,
     CandidateSource,
     CandidateStatus,
+    ConsentSource,
     ImportKind,
     ImportStatus,
     MatchReason,
@@ -120,6 +121,9 @@ class CandidateOut(CandidateListItem):
     availability: str | None
     source_detail: str | None
     sms_opt_in: bool
+    # Evidence of the last SMS consent given (kept after an opt-out).
+    sms_consent_source: ConsentSource | None
+    sms_consent_at: datetime | None
     email_opt_out: bool
     edited_fields: list[str]
     # Bench Sales (BS0)
@@ -311,3 +315,6 @@ class CsvStartIn(BaseModel):
     mapping: dict[Annotated[str, StringConstraints(max_length=100)], str | None] = Field(
         max_length=200
     )
+    # "I confirm our agency holds the written consent required to text these people."
+    # Without it, a mapped SMS opt-in column is ignored.
+    sms_consent_attested: bool = False

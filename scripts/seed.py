@@ -23,6 +23,7 @@ from seed_candidates import seed_candidates  # noqa: E402
 from seed_jobs import seed_jobs, seed_matching  # noqa: E402
 
 from app import models  # noqa: E402,F401
+from app.core.config import get_settings  # noqa: E402
 from app.core.security import Role, hash_password  # noqa: E402
 from app.core.tenancy import tenant_session  # noqa: E402
 from app.events.activity import log_activity  # noqa: E402
@@ -51,6 +52,10 @@ AGENCIES = [
 
 
 def main() -> None:
+    settings = get_settings()
+    if settings.environment == "production":
+        sys.exit("Refusing to seed demo accounts with a known password into production.")
+    signup_code = settings.signup_code.get_secret_value() if settings.signup_code else None
     for spec in AGENCIES:
         owner_name, owner_email = spec["owner"]
         found = service.find_login(owner_email)
@@ -71,6 +76,7 @@ def main() -> None:
                 name=owner_name,
                 email=owner_email,
                 password=DEMO_PASSWORD,
+                signup_code=signup_code,
             )
         )
         with tenant_session(session.agency.id) as db:

@@ -9,7 +9,7 @@ from tests.modules.candidates.helpers import (
     upload_csv,
     upload_people,
 )
-from tests.support import API, actions, signup
+from tests.support import API, actions, activity_rows, signup
 
 BULLHORN_EXPORT = (
     "First Name,Last Name,Email,Mobile Phone,Title,City,State,Skills,Visa Status,Status,Source,"
@@ -34,10 +34,10 @@ def preview(client, owner, content=BULLHORN_EXPORT):
     return response.json()
 
 
-def start(client, owner, import_id, mapping):
+def start(client, owner, import_id, mapping, attested=False):
     response = client.post(
         f"{API}/candidate-imports/{import_id}/start",
-        json={"mapping": mapping},
+        json={"mapping": mapping, "sms_consent_attested": attested},
         headers=owner.headers,
     )
     return response
@@ -71,7 +71,8 @@ def test_an_import_creates_and_merges_candidates_and_reports_row_errors(
     client, owner, admin_engine
 ):
     body = preview(client, owner)
-    response = start(client, owner, body["id"], body["preview"]["suggested_mapping"])
+    mapping = body["preview"]["suggested_mapping"]
+    response = start(client, owner, body["id"], mapping, attested=True)
     assert response.status_code == 200, response.text
 
     result = client.get(f"{API}/candidate-imports/{body['id']}", headers=owner.headers).json()
@@ -102,6 +103,7 @@ def test_an_import_creates_and_merges_candidates_and_reports_row_errors(
         False,
         "csv_import",
     )
+    assert maria["sms_consent_source"] == "csv_import" and maria["sms_consent_at"]
     wei = client.get(f"{API}/candidates/{listing['items'][1]['id']}", headers=owner.headers).json()
     assert (wei["status"], wei["email_opt_out"], wei["skills"]) == (
         "placed",
@@ -112,6 +114,20 @@ def test_an_import_creates_and_merges_candidates_and_reports_row_errors(
     assert logged.count("candidate.created") == 2
     assert logged.count("candidate.merged") == 1
     assert {"import.created", "import.started", "import.completed"} <= set(logged)
+
+
+def test_sms_opt_in_is_ignored_without_the_consent_attestation(client, owner, admin_engine):
+    body = preview(client, owner)
+    assert start(client, owner, body["id"], body["preview"]["suggested_mapping"]).status_code == 200
+    result = client.get(f"{API}/candidate-imports/{body['id']}", headers=owner.headers).json()
+    assert "sms_opt_in" not in result["column_mapping"].values()
+    listing = list_candidates(client, owner, sort="name")
+    maria = client.get(f"{API}/candidates/{listing['items'][0]['id']}", headers=owner.headers)
+    assert (maria.json()["sms_opt_in"], maria.json()["sms_consent_source"]) == (False, None)
+    started = [
+        r for r in activity_rows(admin_engine, owner.agency_id) if r["action"] == "import.started"
+    ]
+    assert started[0]["metadata"]["sms_consent_attested"] is False
 
 
 def test_rows_matching_existing_candidates_only_fill_blanks_and_apply_safety_fields(

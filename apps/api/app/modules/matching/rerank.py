@@ -147,7 +147,7 @@ def rerank(criteria: JobCriteria, entries: list[Entry]) -> RerankResult:
             results = list(pool.map(lambda batch: _rank_batch(criteria, batch), batches))
     except LLMNotConfiguredError:
         raise RerankUnavailable(
-            "AI ranking is off (no ANTHROPIC_API_KEY), so candidates are ranked by rules."
+            "AI ranking isn't set up (ask your administrator), so candidates are ranked by rules."
         ) from None
     except LLMUnavailableError:
         raise RerankUnavailable(

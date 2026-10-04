@@ -208,7 +208,9 @@ def upload_csv(tenant: Tenant, file: Annotated[UploadFile, File()]) -> ImportDet
 
 @router.post("/candidate-imports/{import_id}/start", tags=["imports"])
 def start_csv_import(import_id: uuid.UUID, data: CsvStartIn, tenant: Tenant) -> ImportDetailOut:
-    imports.start_csv_import(tenant, import_id, data.mapping)
+    imports.start_csv_import(
+        tenant, import_id, data.mapping, sms_consent_attested=data.sms_consent_attested
+    )
     return get_import(import_id, tenant)
 
 
