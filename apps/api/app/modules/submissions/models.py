@@ -32,6 +32,8 @@ if TYPE_CHECKING:
 class SubmissionStatus(StrEnum):
     # Prepared in the portal; nothing has left the agency yet.
     READY = "ready"
+    # C6: a client submittal pack waiting for an owner, admin or the job's recruiter to approve.
+    PENDING_APPROVAL = "pending_approval"
     APPLIED = "applied"
     VENDOR_ACK = "vendor_ack"
     INTERVIEW = "interview"
@@ -60,6 +62,8 @@ class ResumeKind(StrEnum):
     TAILORED = "tailored"
     # The consultant's own latest resume, unchanged.
     BASE = "base"
+    # C6's client-ready resume from the submittal pack (agency template, no contact details).
+    SUBMITTAL = "submittal"
 
 
 def _enum(cls: type[StrEnum], name: str, length: int) -> Enum:
@@ -73,6 +77,8 @@ def _enum(cls: type[StrEnum], name: str, length: int) -> Enum:
     )
 
 
+# Nothing has left the agency yet.
+UNSENT_STATUSES = frozenset({SubmissionStatus.READY, SubmissionStatus.PENDING_APPROVAL})
 # Statuses that mean the consultant's profile went out to a vendor or site.
 SENT_STATUSES = frozenset(
     {
@@ -175,6 +181,11 @@ class Submission(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     placed_at: Mapped[datetime | None]
     # The recruiter's latest nudge to the vendor; the 48-hour reminder counts from it.
     followed_up_at: Mapped[datetime | None]
+    # C6: rule 18 for a client submittal looks back this many days (the agency's setting when
+    # the pack was made); None looks at every submission, as BS5 does.
+    duplicate_window_days: Mapped[int | None]
+    # When it went out: seconds since the job was received (C6's time-to-submit clock).
+    time_to_submit_seconds: Mapped[int | None]
 
     candidate: Mapped["Candidate"] = relationship(
         primaryjoin="Submission.candidate_id == Candidate.id",

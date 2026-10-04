@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleAlert, CircleCheck, LoaderCircle, RotateCw, Send, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { MatchCard } from "@/components/matching/match-card";
@@ -137,6 +138,7 @@ export function MatchesPanel({
   onApply?: (match: Match) => void;
   refreshKey?: number;
 }) {
+  const router = useRouter();
   const views = matchViews(mode);
   const [view, setView] = useState<string>("open");
   const [list, setList] = useState<MatchList | null>(null);
@@ -312,6 +314,18 @@ export function MatchesPanel({
                   if (mode === "requirement") onApply?.(match);
                   else setContacting(match);
                 }}
+                onSubmittal={
+                  mode === "job"
+                    ? () =>
+                        act(async () => {
+                          const made = await api<{ id: string }>(`/jobs/${encodeURIComponent(jobId)}/candidates/${encodeURIComponent(match.candidate.id)}/submittal`, {
+                            method: "POST",
+                            body: {},
+                          });
+                          router.push(`/submittals?open=${encodeURIComponent(made.id)}`);
+                        })
+                    : undefined
+                }
               />
             ))}
           </ol>

@@ -55,9 +55,11 @@ interface Props {
   onReject: () => void;
   /** Contact now (a job) or Apply (a requirement). */
   onContact: () => void;
+  /** Make a client submittal (C6); a job's matches only. */
+  onSubmittal?: () => void;
 }
 
-export function MatchCard({ match, prescreen, busy, readOnly, mode = "job", onShortlist, onReset, onReject, onContact }: Props) {
+export function MatchCard({ match, prescreen, busy, readOnly, mode = "job", onShortlist, onReset, onReject, onContact, onSubmittal }: Props) {
   const { candidate } = match;
   const tone = scoreTone(match.score);
   const visa = mode === "requirement" && candidate.work_authorization ? workAuthorizationLabel(candidate.work_authorization) : null;
@@ -157,6 +159,11 @@ export function MatchCard({ match, prescreen, busy, readOnly, mode = "job", onSh
             <Button size="sm" onClick={onContact} disabled={busy} aria-label={mode === "requirement" ? `Apply ${candidate.full_name}` : undefined}>
               {mode === "requirement" ? "Apply" : "Contact now"}
             </Button>
+            {onSubmittal ? (
+              <Button size="sm" variant="outline" onClick={onSubmittal} disabled={busy} aria-label={`Make a submittal for ${candidate.full_name}`}>
+                Submittal
+              </Button>
+            ) : null}
             {match.status !== "rejected" ? (
               <Button size="sm" variant="ghost" onClick={onReject} disabled={busy}>
                 Not a fit

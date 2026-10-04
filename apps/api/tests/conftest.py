@@ -155,6 +155,7 @@ def llm(monkeypatch: pytest.MonkeyPatch) -> FakeLLM:
         "app.modules.prescreen.answers",
         "app.modules.prescreen.script",
         "app.modules.hotlists.rerank",
+        "app.modules.submittals.writeup",
     ):
         monkeypatch.setattr(f"{module}.get_llm", lambda: fake)
     return fake

@@ -7,6 +7,7 @@ same Message-ID; anything else fails the email with a reason the recruiter can a
 submission stays ready so they can fix it and send again.
 """
 
+import logging
 import uuid
 from datetime import UTC, datetime
 from email.utils import make_msgid
@@ -24,10 +25,12 @@ from app.modules.integrations.errors import (
     RequestRejectedError,
     ServiceUnavailableError,
 )
+from app.modules.jobs.models import JobOrder
 from app.modules.mailboxes.service import get_mailbox, smtp_config
 from app.modules.submissions import prepared, service
 from app.modules.submissions.duplicates import find_duplicate
 from app.modules.submissions.models import (
+    UNSENT_STATUSES,
     AppliedVia,
     EmailStatus,
     Submission,
@@ -37,6 +40,9 @@ from app.modules.submissions.models import (
 from app.modules.submissions.schemas import EmailSendIn
 
 MAX_ATTEMPTS = 4
+ATTACHMENT_FAILED = "The resume couldn't be attached. Try sending again."
+
+logger = logging.getLogger(__name__)
 
 
 class TransientSendError(Exception):
@@ -54,8 +60,17 @@ def _enqueue(db: Session, agency_id: uuid.UUID, email_id: uuid.UUID) -> None:
     run_after_commit(db, lambda: send_vendor_email.delay(*args))
 
 
-def queue_email(tenant: TenantContext, submission_id: uuid.UUID, data: EmailSendIn) -> Submission:
-    """Queue the vendor email the recruiter reviewed. It's sent from their mailbox."""
+def queue_email(
+    tenant: TenantContext,
+    submission_id: uuid.UUID,
+    data: EmailSendIn,
+    *,
+    approved_submittal: bool = False,
+) -> Submission:
+    """Queue the vendor email the recruiter reviewed. It's sent from their mailbox.
+
+    C6 queues an approved client submittal the same way (`approved_submittal`); its
+    attachment is the pack's resume."""
     db = tenant.db
     submission = service.get(db, submission_id)
     candidate = service.lock_candidate(db, submission.candidate_id)
@@ -66,7 +81,10 @@ def queue_email(tenant: TenantContext, submission_id: uuid.UUID, data: EmailSend
         .execution_options(populate_existing=True)
     )
     assert submission is not None
-    if submission.status != SubmissionStatus.READY:
+    sendable = SubmissionStatus.PENDING_APPROVAL if approved_submittal else SubmissionStatus.READY
+    if submission.status != sendable:
+        if submission.status == SubmissionStatus.PENDING_APPROVAL:
+            raise DomainError("This submittal needs approval before it's sent.")
         raise DomainError("This submission has already gone out or was withdrawn.")
     mailbox = get_mailbox(db, tenant.user_id)
     if mailbox is None:
@@ -84,11 +102,12 @@ def queue_email(tenant: TenantContext, submission_id: uuid.UUID, data: EmailSend
         candidate_id=submission.candidate_id,
         end_client=submission.end_client,
         job_id=submission.job_id,
+        within_days=submission.duplicate_window_days,
         exclude_id=submission.id,
     )
     if duplicate is not None:
         raise ConflictError(service.duplicate_message(candidate, duplicate))
-    if (
+    if not approved_submittal and (
         prepared.resume_summary(
             db, candidate_id=candidate.id, tailored_resume_id=submission.tailored_resume_id
         )
@@ -130,6 +149,17 @@ def _fail(
     db.commit()
 
 
+def _fail_again(agency_id: uuid.UUID, email_id: uuid.UUID, attempt: int) -> None:
+    """Fail the email in a fresh session, after an unexpected error spoiled the first one."""
+    with tenant_session(agency_id) as db:
+        email = db.scalar(
+            select(SubmissionEmail).where(SubmissionEmail.id == email_id).with_for_update()
+        )
+        submission = db.get(Submission, email.submission_id) if email is not None else None
+        if email is not None and submission is not None and email.status == EmailStatus.QUEUED:
+            _fail(db, email, submission, ATTACHMENT_FAILED, attempt)
+
+
 def send_queued_email(agency_id: uuid.UUID, email_id: uuid.UUID, *, attempt: int = 0) -> None:
     """Send one queued vendor email (the Celery task's body). Raises TransientSendError when
     the mail server can't be reached and attempts remain."""
@@ -156,13 +186,14 @@ def send_queued_email(agency_id: uuid.UUID, email_id: uuid.UUID, *, attempt: int
         )
         if submission is None or email is None or email.status != EmailStatus.QUEUED:
             return
-        if submission.status != SubmissionStatus.READY:
+        if submission.status not in UNSENT_STATUSES:
             return _fail(db, email, submission, "The submission already went out.", attempt)
         duplicate = find_duplicate(
             db,
             candidate_id=submission.candidate_id,
             end_client=submission.end_client,
             job_id=submission.job_id,
+            within_days=submission.duplicate_window_days,
             exclude_id=submission.id,
         )
         if duplicate is not None:
@@ -173,11 +204,28 @@ def send_queued_email(agency_id: uuid.UUID, email_id: uuid.UUID, *, attempt: int
             return _fail(db, email, submission, "Your mailbox was disconnected.", attempt)
         try:
             config = smtp_config(mailbox)
-            resume = prepared.resume_file(
-                db, candidate_id=candidate.id, tailored_resume_id=submission.tailored_resume_id
-            )
+            submittal = submission.status == SubmissionStatus.PENDING_APPROVAL
+            if submittal:
+                # C6: only an approved pack goes out, with its client-ready resume, and only
+                # while the candidate and job can still be submitted.
+                job = db.get(JobOrder, submission.job_id)
+                if job is None:
+                    raise NotFoundError("Job not found.")
+                service.check_can_apply(candidate, job)
+                resume = prepared.submittal_file(db, submission.id)
+            else:
+                resume = prepared.resume_file(
+                    db, candidate_id=candidate.id, tailored_resume_id=submission.tailored_resume_id
+                )
         except (DomainError, NotFoundError, ConflictError) as exc:
             return _fail(db, email, submission, exc.message, attempt)
+        except Exception:
+            # Anything else (rendering the resume, reading storage) must not leave the email
+            # queued forever: queued blocks every change to the submission. Fail it so the
+            # recruiter can fix it and send again.
+            logger.exception("vendor email %s: preparing the attachment failed", email_id)
+            db.rollback()
+            return _fail_again(agency_id, email_id, attempt)
 
         outgoing = smtp_sender.OutgoingEmail(
             from_email=mailbox.from_email,
@@ -211,6 +259,11 @@ def send_queued_email(agency_id: uuid.UUID, email_id: uuid.UUID, *, attempt: int
         actor = Actor.user(email.sender_user_id)
         service.log(db, actor, submission, "submission.email_sent", to=email.to_email)
         service.mark_applied(
-            db, submission, actor=actor, user_id=email.sender_user_id, via=AppliedVia.EMAIL
+            db,
+            submission,
+            actor=actor,
+            user_id=email.sender_user_id,
+            via=AppliedVia.EMAIL,
+            approved_submittal=submittal,
         )
         db.commit()

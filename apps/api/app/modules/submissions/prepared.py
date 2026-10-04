@@ -121,3 +121,12 @@ def _tailored_available() -> bool:
     except ImportError:
         return False
     return True
+
+
+def submittal_file(db: Session, submission_id: uuid.UUID) -> ResumeFile:
+    """C6's approved client-ready resume (PDF) for a submittal. Imported lazily, like BS4:
+    submittals builds on this module. Raises if the pack is missing or not approved."""
+    from app.modules.submittals.export import approved_resume
+
+    rendered = approved_resume(db, submission_id)
+    return ResumeFile(ResumeKind.SUBMITTAL, rendered.filename, rendered.content_type, rendered.data)
