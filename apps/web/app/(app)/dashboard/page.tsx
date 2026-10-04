@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { GetStartedCard } from "@/components/dashboard/get-started-card";
 import { RecentActivityList, RecentActivitySkeleton } from "@/components/dashboard/recent-activity";
+import { SetupStatusCard } from "@/components/dashboard/setup-status-card";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { firstName } from "@/lib/format";
@@ -27,7 +28,10 @@ export default async function DashboardPage() {
         description={`Here's what's happening at ${agency.name}.`}
       />
       <div className="grid items-start gap-6 lg:grid-cols-5">
-        <GetStartedCard canInvite={canInvite} className="lg:col-span-3" />
+        <div className="space-y-6 lg:col-span-3">
+          <GetStartedCard canInvite={canInvite} benchSales={agency.bench_sales_enabled} />
+          {user.role === "owner" ? <SetupStatusCard /> : null}
+        </div>
         <section aria-labelledby="recent-activity-title" className="lg:col-span-2">
           <Card>
             <CardHeader>

@@ -192,7 +192,9 @@ export function ProfileForm({
           <input type="checkbox" name="sms_opt_in" defaultChecked={candidate.sms_opt_in} className="mt-0.5 size-4 accent-primary" />
           <span>
             Consented to text messages
-            <span className="block text-muted-foreground">Only check this if the candidate agreed to receive texts.</span>
+            <span className="block text-muted-foreground">
+              I confirm our agency holds the written consent required to text this person.
+            </span>
           </span>
         </label>
         <label className="flex items-center gap-2 text-sm">

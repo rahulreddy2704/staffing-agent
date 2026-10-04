@@ -32,7 +32,24 @@ function Step({ number, title, description, action }: StepProps) {
   );
 }
 
-export function GetStartedCard({ canInvite, className }: { canInvite: boolean; className?: string }) {
+function StepLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Button asChild size="sm" variant="outline">
+      <Link href={href}>
+        {children}
+        <ArrowRight data-icon="inline-end" aria-hidden="true" />
+      </Link>
+    </Button>
+  );
+}
+
+interface GetStartedCardProps {
+  canInvite: boolean;
+  benchSales: boolean;
+  className?: string;
+}
+
+export function GetStartedCard({ canInvite, benchSales, className }: GetStartedCardProps) {
   return (
     <section aria-labelledby="get-started-title" className={className}>
       <Card>
@@ -87,6 +104,26 @@ export function GetStartedCard({ canInvite, className }: { canInvite: boolean; c
                 </Button>
               }
             />
+            <Step
+              number={4}
+              title="Set up outreach"
+              description="Add your postal address (every outreach email shows it) and, optionally, a texting number."
+              action={<StepLink href="/settings/outreach">Outreach settings</StepLink>}
+            />
+            <Step
+              number={5}
+              title="Connect your mailbox"
+              description="Send submittals to clients and vendors from your own email address."
+              action={<StepLink href="/settings/mailbox">Connect mailbox</StepLink>}
+            />
+            {benchSales ? (
+              <Step
+                number={6}
+                title="Add requirement sources"
+                description="Bring in C2C requirements from job boards and vendor emails for your bench."
+                action={<StepLink href="/settings/sources">Add sources</StepLink>}
+              />
+            ) : null}
           </ol>
         </CardContent>
       </Card>

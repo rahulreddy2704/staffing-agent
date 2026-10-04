@@ -214,6 +214,9 @@ export interface Candidate extends CandidateListItem {
   availability: string | null;
   source_detail: string | null;
   sms_opt_in: boolean;
+  /** Evidence of the last SMS consent given (kept after an opt-out). */
+  sms_consent_source: "csv_import" | "manual" | "inbound_text" | "api" | null;
+  sms_consent_at: string | null;
   email_opt_out: boolean;
   /** Fields a recruiter edited; later parses and imports leave them alone. */
   edited_fields: string[];
