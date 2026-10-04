@@ -3,12 +3,12 @@
 import { Copy, PlugZap } from "lucide-react";
 import { useState } from "react";
 
+import { DateTime } from "@/components/date-time";
 import { FormAlert } from "@/components/form";
 import { RelativeTime } from "@/components/relative-time";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError, api } from "@/lib/api";
-import { formatDateTime } from "@/lib/format";
 import type { ExtensionToken, ExtensionTokenCreated } from "@/lib/submissions";
 
 interface ChromeRuntime {
@@ -136,7 +136,8 @@ export function ExtensionTokens({ initial, connectTo }: { initial: ExtensionToke
                       ) : (
                         "Not used yet"
                       )}
-                      {` · expires ${formatDateTime(token.expires_at)}`}
+                      {" · expires "}
+                      <DateTime value={token.expires_at} />
                     </p>
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => revoke(token)} aria-label={`Revoke ${token.label}`}>

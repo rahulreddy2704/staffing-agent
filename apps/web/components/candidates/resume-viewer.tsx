@@ -6,6 +6,7 @@ import { useEffect, useId, useState } from "react";
 
 import { ResumeStatusBadge } from "@/components/candidates/badges";
 import { RetryButton } from "@/components/candidates/retry-button";
+import { DateTime } from "@/components/date-time";
 import { FormAlert } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +14,6 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { ApiError, api, apiUpload } from "@/lib/api";
 import { API_PREFIX } from "@/lib/constants";
 import { formatFileSize } from "@/lib/candidates";
-import { formatDateTime } from "@/lib/format";
 import type { Resume, ResumeDetail } from "@/lib/types";
 
 const PDF = "application/pdf";
@@ -121,7 +121,7 @@ export function ResumeViewer({ candidateId, resumes }: { candidateId: string; re
                 )}
                 <ResumeStatusBadge status={selected.status} />
                 <span className="text-xs text-muted-foreground">
-                  {formatFileSize(selected.file_size)} · uploaded {formatDateTime(selected.created_at)}
+                  {formatFileSize(selected.file_size)} · uploaded <DateTime value={selected.created_at} />
                 </span>
                 <Button asChild variant="ghost" size="xs">
                   <a href={fileUrl} download={selected.filename}>

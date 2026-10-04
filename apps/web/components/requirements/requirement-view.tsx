@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { SkillChips } from "@/components/candidates/badges";
+import { DateTime } from "@/components/date-time";
 import { MatchesPanel } from "@/components/matching/matches-panel";
 import { RelativeTime } from "@/components/relative-time";
 import { C2CBadge, SkillsReadBadge } from "@/components/requirements/requirement-badges";
@@ -17,7 +18,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError, api } from "@/lib/api";
-import { formatDateTime } from "@/lib/format";
 import { EMPLOYMENT_LABELS } from "@/lib/jobs";
 import {
   APPLY_METHOD_LABELS,
@@ -172,7 +172,7 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
             <span>
               · Posted <RelativeTime value={item.posted_at ?? item.received_at} />
             </span>
-            {item.expires_at ? <span>· Leaves the feed {formatDateTime(item.expires_at)}</span> : null}
+            {item.expires_at ? <span>· Leaves the feed <DateTime value={item.expires_at} /></span> : null}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

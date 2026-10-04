@@ -30,6 +30,7 @@ export function initials(name: string): string {
 
 const relativeFormatter = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 const dateTimeFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
+const utcDateTimeFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
@@ -53,7 +54,8 @@ export function formatRelativeTime(value: string, now: number = Date.now()): str
   return relativeFormatter.format(Math.round(seconds / (365 * DAY)), "year");
 }
 
-export function formatDateTime(value: string): string {
+/** In the runtime's timezone, or in UTC when `utc` is set (the same text on server and client). */
+export function formatDateTime(value: string, utc = false): string {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : dateTimeFormatter.format(date);
+  return Number.isNaN(date.getTime()) ? value : (utc ? utcDateTimeFormatter : dateTimeFormatter).format(date);
 }

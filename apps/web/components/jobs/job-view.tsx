@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { SkillChips } from "@/components/candidates/badges";
+import { DateTime } from "@/components/date-time";
 import { JobStatusBadge, PriorityBadge } from "@/components/jobs/badges";
 import { JobForm } from "@/components/jobs/job-form";
 import { MatchesPanel } from "@/components/matching/matches-panel";
@@ -14,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError, api } from "@/lib/api";
 import { WORK_AUTHORIZATION_LABELS } from "@/lib/candidates";
-import { formatDateTime } from "@/lib/format";
 import { EMPLOYMENT_LABELS, NEXT_STATUSES, billRate, jobLocation, jobTitle, payRange } from "@/lib/jobs";
 import type { Client, JobDetail, JobStatus, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -127,7 +127,7 @@ export function JobView({ initial, clients, team, timeline }: { initial: JobDeta
             <JobStatusBadge status={job.status} />
             <PriorityBadge priority={job.priority} />
             <span>{jobLocation(job)}</span>
-            <span>· Received {formatDateTime(job.received_at)}</span>
+            <span>· Received <DateTime value={job.received_at} /></span>
             <span>· {job.owner?.name ?? "Unassigned"}</span>
           </p>
         </div>
@@ -272,7 +272,9 @@ export function JobView({ initial, clients, team, timeline }: { initial: JobDeta
                       <p className="text-muted-foreground [overflow-wrap:anywhere]">
                         From {job.intake_email.from_name ? `${job.intake_email.from_name} <${job.intake_email.from_email}>` : job.intake_email.from_email}
                       </p>
-                      <p className="text-muted-foreground">{formatDateTime(job.intake_email.received_at)}</p>
+                      <p className="text-muted-foreground">
+                        <DateTime value={job.intake_email.received_at} />
+                      </p>
                       {job.intake_email.attachment_names.length ? (
                         <p className="text-muted-foreground">Attachments: {job.intake_email.attachment_names.join(", ")}</p>
                       ) : null}
