@@ -74,7 +74,12 @@ reported.
   - `do_not_use` status is kept;
   - the later `last_contacted_at` wins;
   - SMS consent (`sms_opt_in`) is only taken from a CSV for new candidates, never on a merge
-    (TCPA).
+    (TCPA), and only when the importer attested the agency holds written consent
+    (`sms_consent_attested`); otherwise the column is dropped from the mapping. Each grant
+    records `sms_consent_source`, `_at` and `_by_user_id` (R1).
+- **Data requests** (`erasure.py`, owners and admins): `GET /candidates/{id}/export`,
+  `DELETE /candidates/{id}` (refused once a submission went out), `POST
+  /candidates/{id}/anonymise`. Contact suppressions survive a delete.
 
 ## Search profile (embeddings)
 
