@@ -25,6 +25,8 @@ class Role(StrEnum):
     OWNER = "owner"
     ADMIN = "admin"
     RECRUITER = "recruiter"
+    # Works the bench only: no jobs, outreach, inbox or submittals (see modules/auth/access.py).
+    BENCH_SALES = "bench_sales"
 
 
 @lru_cache

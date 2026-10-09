@@ -10,6 +10,7 @@ import { ActivityItems } from "@/components/dashboard/recent-activity";
 import { CandidateConversations } from "@/components/outreach/candidate-conversations";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { canUseRecruiting, personNoun } from "@/lib/access";
 import { formatLocation } from "@/lib/candidates";
 import type { Thread } from "@/lib/outreach";
 import { ServerApiError, getSession, serverApi } from "@/lib/server-api";
@@ -38,26 +39,28 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function CandidatePage({ params }: { params: Params }) {
   const { id } = await params;
-  const [candidate, activity, session, team, threads] = await Promise.all([
+  const [candidate, activity, session, team] = await Promise.all([
     loadCandidate(id),
     serverApi<ListResponse<Activity>>(`/candidates/${id}/activity?limit=30`),
     getSession(),
     serverApi<ListResponse<User>>("/users"),
-    serverApi<Thread[]>(`/candidates/${id}/threads`),
   ]);
+  // Conversations are a Recruitment feature, and the API refuses them to everyone else.
+  const recruiting = Boolean(session && canUseRecruiting(session.user, session.agency));
+  const threads = recruiting ? await serverApi<Thread[]>(`/candidates/${id}/threads`) : null;
   const showBench = Boolean(session?.agency.bench_sales_enabled) || candidate.is_bench;
   const subtitle = [candidate.title, formatLocation(candidate)].filter(Boolean).join(" · ");
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Candidate" title={candidate.full_name} description={subtitle || undefined} />
+      <PageHeader eyebrow={session && personNoun(session.agency) === "consultant" ? "Consultant" : "Candidate"} title={candidate.full_name} description={subtitle || undefined} />
       <div className="grid items-start gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
           <ProfileCard initial={candidate} />
           <ResumeViewer candidateId={candidate.id} resumes={candidate.resumes} />
         </div>
         <div className="space-y-6 lg:col-span-2">
-          <CandidateConversations threads={threads} />
+          {threads ? <CandidateConversations threads={threads} /> : null}
           {showBench ? <BenchCard initial={candidate} team={team.items.filter((user) => user.is_active)} /> : null}
           <ExperienceCard profile={candidate.profile} />
           <section aria-labelledby="timeline-title">

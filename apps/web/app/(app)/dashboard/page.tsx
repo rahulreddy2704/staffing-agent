@@ -6,6 +6,7 @@ import { GetStartedCard } from "@/components/dashboard/get-started-card";
 import { RecentActivityList, RecentActivitySkeleton } from "@/components/dashboard/recent-activity";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { canUseRecruiting } from "@/lib/access";
 import { firstName } from "@/lib/format";
 import { getSession } from "@/lib/server-api";
 
@@ -27,7 +28,7 @@ export default async function DashboardPage() {
         description={`Here's what's happening at ${agency.name}.`}
       />
       <div className="grid items-start gap-6 lg:grid-cols-5">
-        <GetStartedCard canInvite={canInvite} className="lg:col-span-3" />
+        <GetStartedCard canInvite={canInvite} recruitment={canUseRecruiting(user, agency)} className="lg:col-span-3" />
         <section aria-labelledby="recent-activity-title" className="lg:col-span-2">
           <Card>
             <CardHeader>

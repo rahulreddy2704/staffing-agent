@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Query, Response, status
 
 from app.core.tenancy import Tenant, TenantAdmin, TenantContext
+from app.modules.auth.access import recruitment_only
 from app.modules.auth.models import User
 from app.modules.auth.schemas import InviterOut
 from app.modules.clients.models import Client
@@ -120,7 +121,9 @@ def _detail(tenant: TenantContext, submission: Submission) -> SubmittalDetailOut
 
 
 @router.post(
-    "/jobs/{job_id}/candidates/{candidate_id}/submittal", status_code=status.HTTP_201_CREATED
+    "/jobs/{job_id}/candidates/{candidate_id}/submittal",
+    dependencies=[recruitment_only],
+    status_code=status.HTTP_201_CREATED,
 )
 def create_submittal(
     job_id: uuid.UUID,
@@ -137,12 +140,12 @@ def create_submittal(
     return _detail(tenant, submission)
 
 
-@router.get("/submittals/settings")
+@router.get("/submittals/settings", dependencies=[recruitment_only])
 def get_submittal_settings(tenant: Tenant) -> SubmittalSettingsOut:
     return SubmittalSettingsOut(**service.settings_view(tenant).model_dump())
 
 
-@router.patch("/submittals/settings")
+@router.patch("/submittals/settings", dependencies=[recruitment_only])
 def update_submittal_settings(
     data: SubmittalSettingsIn, tenant: TenantAdmin
 ) -> SubmittalSettingsOut:
@@ -150,7 +153,7 @@ def update_submittal_settings(
     return SubmittalSettingsOut(**settings.model_dump())
 
 
-@router.get("/submittals")
+@router.get("/submittals", dependencies=[recruitment_only])
 def list_submittals(
     tenant: Tenant,
     which: Annotated[QueueFilter, Query(alias="status")] = "pending",
@@ -161,20 +164,20 @@ def list_submittals(
     return SubmittalListOut(items=_out(tenant, items), total=total, pending=pending)
 
 
-@router.get("/submittals/{submission_id}")
+@router.get("/submittals/{submission_id}", dependencies=[recruitment_only])
 def get_submittal(submission_id: uuid.UUID, tenant: Tenant) -> SubmittalDetailOut:
     submission, _ = service.get(tenant.db, submission_id)
     return _detail(tenant, submission)
 
 
-@router.patch("/submittals/{submission_id}")
+@router.patch("/submittals/{submission_id}", dependencies=[recruitment_only])
 def edit_submittal(
     submission_id: uuid.UUID, data: SubmittalEditIn, tenant: Tenant
 ) -> SubmittalDetailOut:
     return _detail(tenant, service.edit(tenant, submission_id, data))
 
 
-@router.post("/submittals/{submission_id}/approve")
+@router.post("/submittals/{submission_id}/approve", dependencies=[recruitment_only])
 def approve_submittal(
     submission_id: uuid.UUID, data: ApproveIn, tenant: Tenant
 ) -> SubmittalDetailOut:
@@ -182,21 +185,21 @@ def approve_submittal(
     return _detail(tenant, service.approve(tenant, submission_id, data))
 
 
-@router.post("/submittals/{submission_id}/reject")
+@router.post("/submittals/{submission_id}/reject", dependencies=[recruitment_only])
 def reject_submittal(
     submission_id: uuid.UUID, data: RejectIn, tenant: Tenant
 ) -> SubmittalDetailOut:
     return _detail(tenant, service.reject(tenant, submission_id, data.reason))
 
 
-@router.post("/submittals/{submission_id}/status")
+@router.post("/submittals/{submission_id}/status", dependencies=[recruitment_only])
 def move_submittal(
     submission_id: uuid.UUID, data: ClientStatusIn, tenant: Tenant
 ) -> SubmittalDetailOut:
     return _detail(tenant, service.move(tenant, submission_id, data.status, data.note))
 
 
-@router.get("/submittals/{submission_id}/resume")
+@router.get("/submittals/{submission_id}/resume", dependencies=[recruitment_only])
 def download_submittal_resume(
     submission_id: uuid.UUID,
     tenant: Tenant,

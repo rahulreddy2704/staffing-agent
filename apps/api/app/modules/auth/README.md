@@ -37,8 +37,15 @@ and expiry, never the token.
     Otherwise the link goes only to the invitee.
   - Limits: `INVITE_RESEND_COOLDOWN_SECONDS` between resends, and `INVITE_DAILY_LIMIT` per
     agency per day (429 when exceeded).
-- **Owners are created only by signup.** Invites can grant admin or recruiter, and a CHECK
-  constraint forbids `owner`.
+- **Owners are created only by signup.** Invites can grant admin, recruiter or bench_sales, and
+  a CHECK constraint forbids `owner`.
+- **Recruitment switch and the `bench_sales` role (BS7, `access.py`):** `PATCH /agency/settings`
+  takes `recruitment_enabled` (owners and admins). While it is off, or for a `bench_sales` user,
+  the recruiting routes answer 403: put `dependencies=[recruitment_only]` on a route that only
+  serves recruiting, and `in_job_scope` / `in_match_scope` on a route shared with Bench Sales (a
+  requirement is a job order of kind `external_requirement`, which is never gated). Public
+  routes (webhooks, unsubscribe, `/screens/{token}`) stay open. Background tasks call
+  `recruitment_enabled_for(agency_id)`. See docs/decisions/017-recruitment-switch.md.
 - **Names** reject control and text-direction characters, because they reach email subjects
   and logs.
 - **Failed logins** are logged: a `user.login_failed` activity for a known user, or an app-log

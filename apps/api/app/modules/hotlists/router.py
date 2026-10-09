@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.core.tenancy import Tenant
+from app.modules.auth.access import in_hotlist_item_scope
 from app.modules.hotlists import service
 from app.modules.hotlists.models import ItemStatus
 from app.modules.hotlists.schemas import (
@@ -77,6 +78,6 @@ def refresh_consultant_hotlist(candidate_id: uuid.UUID, tenant: Tenant) -> Hotli
     return HotlistRunOut.model_validate(service.request_consultant_refresh(tenant, candidate_id))
 
 
-@router.patch("/hotlist-items/{item_id}")
+@router.patch("/hotlist-items/{item_id}", dependencies=[in_hotlist_item_scope])
 def update_item(item_id: uuid.UUID, data: HotlistItemUpdateIn, tenant: Tenant) -> HotlistItemOut:
     return HotlistItemOut.build(service.update_item(tenant, item_id, data))

@@ -19,6 +19,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { UserMenu } from "@/components/app-shell/user-menu";
+import { canUseRecruiting, personNoun } from "@/lib/access";
 import { APP_NAME } from "@/lib/constants";
 import type { Agency, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -29,14 +30,16 @@ interface NavItem {
   icon: LucideIcon;
   /** Path prefix that marks the item active (defaults to href). */
   match?: string;
+  /** Shown only while Recruitment is on, and only to roles that may use it. */
+  recruiting?: boolean;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/jobs", label: "Jobs", icon: BriefcaseBusiness },
+  { href: "/jobs", label: "Jobs", icon: BriefcaseBusiness, recruiting: true },
   { href: "/candidates", label: "Candidates", icon: Users },
-  { href: "/submittals", label: "Submittals", icon: FileCheck },
-  { href: "/inbox", label: "Inbox", icon: Inbox },
+  { href: "/submittals", label: "Submittals", icon: FileCheck, recruiting: true },
+  { href: "/inbox", label: "Inbox", icon: Inbox, recruiting: true },
   { href: "/settings/team", label: "Settings", icon: Settings, match: "/settings" },
 ];
 
@@ -71,6 +74,9 @@ interface SidebarContentProps {
 
 export function SidebarContent({ user, agency, onNavigate, variant = "sidebar" }: SidebarContentProps) {
   const pathname = usePathname();
+  const recruiting = canUseRecruiting(user, agency);
+  const items = NAV_ITEMS.filter((item) => recruiting || !item.recruiting)
+    .map((item) => (item.href === "/candidates" && personNoun(agency) === "consultant" ? { ...item, label: "Consultants" } : item));
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -97,7 +103,7 @@ export function SidebarContent({ user, agency, onNavigate, variant = "sidebar" }
 
       <nav aria-label="Main" className="min-h-0 flex-1 overflow-y-auto p-3">
         <ul className="space-y-1">
-          {NAV_ITEMS.map((item) => (
+          {items.map((item) => (
             <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
           ))}
         </ul>

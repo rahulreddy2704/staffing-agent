@@ -10,6 +10,7 @@ const ROLE_VARIANTS: Record<Role, BadgeVariant> = {
   owner: "default",
   admin: "secondary",
   recruiter: "outline",
+  bench_sales: "outline",
 };
 
 export function RoleBadge({ role }: { role: Role }) {

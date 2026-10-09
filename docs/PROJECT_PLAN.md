@@ -2,7 +2,7 @@
 
 > Working name. Replace "StaffPilot" everywhere once you choose a brand.
 >
-> **Status (2026-10-03):** C0–C3, the Bench Sales Module BS0–BS6, C4, C5 and C6 are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4, C5, C6). **Next: C7** (Section 5).
+> **Status (2026-10-09):** C0–C3, the Bench Sales Module BS0–BS6, C4, C5, C6 and BS7 (the Recruitment switch and the `bench_sales` role, ADR 017) are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4, C5, C6). **Next: C7–C13** (Section 5).
 
 ## 1. What We Are Building
 
@@ -276,6 +276,7 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | **BS4** | **Bench:** prepare & verify panel | Bench | 4–5 days | ✅ Built (the real-Claude tailoring check waits on credits) |
 | **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | ✅ Built (live mailbox send and live Dice check pending) |
 | **BS6** | **Bench:** submission tracker + bench dashboard | Bench | 3–4 days | ✅ Built (no bench cost, by the user's decision) |
+| **BS7** | **Bench:** Recruitment switch + bench_sales role (ADR 017) | Bench | 1 day | ✅ Built |
 | C4 | Candidate outreach (SMS + email) | MVP | 4 days | ✅ Built (live Twilio check and the AI reply eval pending) |
 | C5 | AI pre-screen | MVP | 4–5 days | ✅ Built (the real-Claude check of skill questions and follow-ups pending) |
 | C6 | Submittal pack + approval queue | MVP | 4 days | ✅ Built (the real-Claude write-up check pending) |

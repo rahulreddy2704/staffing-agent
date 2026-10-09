@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.core.tenancy import Tenant
+from app.modules.auth.access import in_job_scope, in_match_scope
 from app.modules.matching import service
 from app.modules.matching.models import MatchStatus
 from app.modules.matching.schemas import (
@@ -18,7 +19,7 @@ from app.modules.matching.schemas import (
 router = APIRouter(tags=["matching"])
 
 
-@router.get("/jobs/{job_id}/matches")
+@router.get("/jobs/{job_id}/matches", dependencies=[in_job_scope])
 def list_matches(
     job_id: uuid.UUID,
     tenant: Tenant,
@@ -36,16 +37,16 @@ def list_matches(
     )
 
 
-@router.post("/jobs/{job_id}/matches/run", status_code=202)
+@router.post("/jobs/{job_id}/matches/run", dependencies=[in_job_scope], status_code=202)
 def run_matching(job_id: uuid.UUID, tenant: Tenant) -> MatchRunOut:
     return MatchRunOut.model_validate(service.request_run(tenant, job_id))
 
 
-@router.patch("/matches/{match_id}")
+@router.patch("/matches/{match_id}", dependencies=[in_match_scope])
 def update_match(match_id: uuid.UUID, data: MatchUpdateIn, tenant: Tenant) -> MatchOut:
     return MatchOut.build(service.update_match(tenant, match_id, data))
 
 
-@router.post("/matches/{match_id}/contacted")
+@router.post("/matches/{match_id}/contacted", dependencies=[in_match_scope])
 def mark_contacted(match_id: uuid.UUID, data: MatchContactIn, tenant: Tenant) -> MatchOut:
     return MatchOut.build(service.mark_contacted(tenant, match_id, data))

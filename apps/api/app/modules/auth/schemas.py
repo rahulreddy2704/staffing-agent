@@ -64,6 +64,7 @@ class AgencyOut(BaseModel):
     name: str
     plan: str
     bench_sales_enabled: bool
+    recruitment_enabled: bool
     created_at: datetime
 
 
@@ -92,6 +93,7 @@ class AgencySettingsIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     bench_sales_enabled: bool | None = None
+    recruitment_enabled: bool | None = None
 
 
 class UserListOut(BaseModel):
@@ -100,7 +102,7 @@ class UserListOut(BaseModel):
 
 class InviteCreateIn(BaseModel):
     email: Email
-    role: Literal["admin", "recruiter"]
+    role: Literal["admin", "recruiter", "bench_sales"]
 
 
 class InviterOut(BaseModel):

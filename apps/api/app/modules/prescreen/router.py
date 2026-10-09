@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter
 
 from app.core.tenancy import Tenant, TenantAdmin
+from app.modules.auth.access import recruitment_only
 from app.modules.prescreen import chat, service
 from app.modules.prescreen.schemas import (
     AnswerIn,
@@ -41,22 +42,22 @@ def answer_screen(token: str, data: AnswerIn) -> PublicScreenOut:
     return _public(chat.answer(token, data.text))
 
 
-@router.get("/jobs/{job_id}/prescreens")
+@router.get("/jobs/{job_id}/prescreens", dependencies=[recruitment_only])
 def list_job_prescreens(job_id: uuid.UUID, tenant: Tenant) -> list[PrescreenOut]:
     return service.list_for_job(tenant, job_id)
 
 
-@router.get("/prescreens/{prescreen_id}")
+@router.get("/prescreens/{prescreen_id}", dependencies=[recruitment_only])
 def get_prescreen(prescreen_id: uuid.UUID, tenant: Tenant) -> PrescreenDetailOut:
     return service.detail(tenant, prescreen_id)
 
 
-@router.get("/prescreen/settings")
+@router.get("/prescreen/settings", dependencies=[recruitment_only])
 def get_prescreen_settings(tenant: Tenant) -> PrescreenSettingsOut:
     return service.settings_view(tenant)
 
 
-@router.patch("/prescreen/settings")
+@router.patch("/prescreen/settings", dependencies=[recruitment_only])
 def update_prescreen_settings(
     data: PrescreenSettingsIn, tenant: TenantAdmin
 ) -> PrescreenSettingsOut:

@@ -20,7 +20,7 @@ from app.core.errors import DomainError
 from app.core.tenancy import TenantContext
 from app.modules.candidates import normalize
 from app.modules.candidates.models import Candidate
-from app.modules.jobs.models import JobOrder
+from app.modules.jobs.models import JobKind, JobOrder
 from app.modules.submissions import service
 from app.modules.submissions.models import Submission, SubmissionStatus
 
@@ -58,10 +58,18 @@ class BoardFilters:
     vendor_id: uuid.UUID | None = None
     q: str | None = None
     follow_up: bool = False
+    # A user who can't use Recruitment sees Bench Sales rows only, not client submittals.
+    requirements_only: bool = False
 
 
 def _filtered(tenant: TenantContext, filters: BoardFilters, now: datetime) -> Select:
     stmt = select(Submission)
+    if filters.requirements_only:
+        stmt = stmt.where(
+            Submission.job_id.in_(
+                select(JobOrder.id).where(JobOrder.kind == JobKind.EXTERNAL_REQUIREMENT)
+            )
+        )
     if filters.recruiter:
         who = Submission.applied_by_user_id
         recruiter = tenant.user_id if filters.recruiter == "me" else _user_id(filters.recruiter)

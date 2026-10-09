@@ -4,6 +4,7 @@ const ROLE_LABELS: Record<Role, string> = {
   owner: "Owner",
   admin: "Admin",
   recruiter: "Recruiter",
+  bench_sales: "Bench sales",
 };
 
 export function roleLabel(role: string): string {

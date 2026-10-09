@@ -1,8 +1,8 @@
 // Types mirroring the C0 API contract (base /api/v1, JSON, snake_case).
 // Timestamps are ISO 8601 strings with a UTC offset.
 
-export type Role = "owner" | "admin" | "recruiter";
-export type InviteRole = "admin" | "recruiter";
+export type Role = "owner" | "admin" | "recruiter" | "bench_sales";
+export type InviteRole = "admin" | "recruiter" | "bench_sales";
 export type InviteStatus = "pending" | "accepted" | "revoked" | "expired";
 export type ActorType = "user" | "system" | "ai";
 
@@ -22,6 +22,8 @@ export interface Agency {
   plan: string;
   /** The Bench Sales section (on unless an owner or admin turned it off). */
   bench_sales_enabled: boolean;
+  /** Jobs, outreach, inbox, pre-screen and submittals (on unless an owner or admin turned it off). */
+  recruitment_enabled: boolean;
   created_at: string;
 }
 

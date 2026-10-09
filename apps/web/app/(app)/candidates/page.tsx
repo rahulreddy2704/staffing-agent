@@ -9,8 +9,9 @@ import { PageHeader } from "@/components/page-header";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { personNoun } from "@/lib/access";
 import { candidateQuery, hasFilters, parseFilters } from "@/lib/candidates";
-import { serverApi } from "@/lib/server-api";
+import { getSession, serverApi } from "@/lib/server-api";
 import type { CandidateList, ListResponse, Resume } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Candidates" };
@@ -19,22 +20,24 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function CandidatesPage({ searchParams }: { searchParams: SearchParams }) {
   const filters = parseFilters(await searchParams);
-  const [list, failed] = await Promise.all([
+  const [list, failed, session] = await Promise.all([
     serverApi<CandidateList>(`/candidates?${candidateQuery(filters)}`),
     serverApi<ListResponse<Resume>>("/resumes?status=failed&limit=100"),
+    getSession(),
   ]);
+  const noun = session && personNoun(session.agency) === "consultant" ? "consultants" : "candidates";
   const filtered = hasFilters(filters);
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Candidates"
-        description="Your agency's candidate database: parsed resumes and imports, searchable by skill, location and more."
+        title={noun === "candidates" ? "Candidates" : "Consultants"}
+        description={`Your agency's ${noun}: parsed resumes and imports, searchable by skill, location and more.`}
         actions={
           <Button asChild>
             <Link href="/candidates/import">
               <Upload aria-hidden="true" />
-              Add candidates
+              Add {noun}
             </Link>
           </Button>
         }
@@ -57,7 +60,7 @@ export default async function CandidatesPage({ searchParams }: { searchParams: S
       {list.total === 0 && !filtered ? (
         <EmptyState
           icon={Users}
-          title="No candidates yet"
+          title={`No ${noun} yet`}
           description="Upload resumes (PDF or Word) or import a CSV export from your ATS. Each resume is parsed into a searchable profile."
         />
       ) : (
@@ -67,7 +70,7 @@ export default async function CandidatesPage({ searchParams }: { searchParams: S
             {list.items.length === 0 ? (
               <div className="flex flex-col items-center gap-2 py-10 text-center">
                 <SearchX className="size-6 text-muted-foreground" aria-hidden="true" />
-                <p className="font-medium">No candidates match these filters</p>
+                <p className="font-medium">No {noun} match these filters</p>
                 <p className="text-sm text-muted-foreground">Try fewer skills or a broader location.</p>
               </div>
             ) : (

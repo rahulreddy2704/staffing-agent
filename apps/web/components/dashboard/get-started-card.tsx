@@ -32,7 +32,25 @@ function Step({ number, title, description, action }: StepProps) {
   );
 }
 
-export function GetStartedCard({ canInvite, className }: { canInvite: boolean; className?: string }) {
+function StepLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Button asChild size="sm" variant="outline">
+      <Link href={href}>
+        {children}
+        <ArrowRight data-icon="inline-end" aria-hidden="true" />
+      </Link>
+    </Button>
+  );
+}
+
+interface GetStartedCardProps {
+  canInvite: boolean;
+  /** Recruitment on: candidates and job orders. Off: the bench and its requirement sources. */
+  recruitment: boolean;
+  className?: string;
+}
+
+export function GetStartedCard({ canInvite, recruitment, className }: GetStartedCardProps) {
   return (
     <section aria-labelledby="get-started-title" className={className}>
       <Card>
@@ -49,7 +67,7 @@ export function GetStartedCard({ canInvite, className }: { canInvite: boolean; c
               title="Invite your team"
               description={
                 canInvite
-                  ? "Add recruiters and admins so everyone works from the same workspace."
+                  ? "Add your team so everyone works from the same workspace."
                   : "See who's on your team. Owners and admins can send invites."
               }
               action={
@@ -61,32 +79,37 @@ export function GetStartedCard({ canInvite, className }: { canInvite: boolean; c
                 </Button>
               }
             />
-            <Step
-              number={2}
-              title="Import candidates"
-              description="Upload resumes or a CSV export from your ATS."
-              action={
-                <Button asChild size="sm" variant="outline">
-                  <Link href="/candidates/import">
-                    Add candidates
-                    <ArrowRight data-icon="inline-end" aria-hidden="true" />
-                  </Link>
-                </Button>
-              }
-            />
-            <Step
-              number={3}
-              title="Add your first job order"
-              description="Paste a job description or forward a client's email; AI reads the requirements."
-              action={
-                <Button asChild size="sm" variant="outline">
-                  <Link href="/jobs/new">
-                    New job order
-                    <ArrowRight data-icon="inline-end" aria-hidden="true" />
-                  </Link>
-                </Button>
-              }
-            />
+            {recruitment ? (
+              <>
+                <Step
+                  number={2}
+                  title="Import candidates"
+                  description="Upload resumes or a CSV export from your ATS."
+                  action={<StepLink href="/candidates/import">Add candidates</StepLink>}
+                />
+                <Step
+                  number={3}
+                  title="Add your first job order"
+                  description="Paste a job description or forward a client's email; AI reads the requirements."
+                  action={<StepLink href="/jobs/new">New job order</StepLink>}
+                />
+              </>
+            ) : (
+              <>
+                <Step
+                  number={2}
+                  title="Add your consultants"
+                  description="Upload resumes or a CSV, then put each consultant on the bench from the Bench page."
+                  action={<StepLink href="/candidates/import">Add consultants</StepLink>}
+                />
+                <Step
+                  number={3}
+                  title="Connect a requirement source"
+                  description="Vendor emails, Dice, Indeed or LinkedIn: C2C requirements arrive on their own and are matched to your bench."
+                  action={<StepLink href="/settings/sources">Requirement sources</StepLink>}
+                />
+              </>
+            )}
           </ol>
         </CardContent>
       </Card>

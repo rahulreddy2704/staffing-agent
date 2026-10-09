@@ -61,6 +61,8 @@ os.environ.update(
         "WEB_APP_URL": "http://web.test",
         # Tests resend invites back to back; the cooldown has its own test.
         "INVITE_RESEND_COOLDOWN_SECONDS": "0",
+        # Most tests exercise recruiting; the switch's own tests turn it off.
+        "NEW_AGENCY_RECRUITMENT_ENABLED": "true",
         "STORAGE_BACKEND": "local",
         "STORAGE_LOCAL_DIR": tempfile.mkdtemp(prefix="staffpilot-test-storage-"),
     }

@@ -20,7 +20,7 @@ from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.auth.models import Agency, User
 from app.modules.candidates.models import BenchStatus, Candidate, CandidateStatus, RateUnit
-from app.modules.jobs.models import JobOrder, JobStatus
+from app.modules.jobs.models import JobKind, JobOrder, JobStatus
 from app.modules.mailboxes.service import get_mailbox
 from app.modules.matching import service as matching
 from app.modules.submissions import prepared, requirement, stats
@@ -141,15 +141,20 @@ def list_for_job(db: Session, job_id: uuid.UUID) -> list[Submission]:
     )
 
 
-def list_for_candidate(db: Session, candidate_id: uuid.UUID) -> list[Submission]:
+def list_for_candidate(
+    db: Session, candidate_id: uuid.UUID, *, requirements_only: bool = False
+) -> list[Submission]:
     if db.get(Candidate, candidate_id) is None:
         raise NotFoundError("Candidate not found.")
+    stmt = select(Submission).where(Submission.candidate_id == candidate_id)
+    if requirements_only:
+        kind = select(JobOrder.id).where(JobOrder.kind == JobKind.EXTERNAL_REQUIREMENT)
+        stmt = stmt.where(Submission.job_id.in_(kind))
     return list(
         db.scalars(
-            select(Submission)
-            .where(Submission.candidate_id == candidate_id)
-            .options(*load_options())
-            .order_by(Submission.status_changed_at.desc(), Submission.id)
+            stmt.options(*load_options()).order_by(
+                Submission.status_changed_at.desc(), Submission.id
+            )
         )
     )
 

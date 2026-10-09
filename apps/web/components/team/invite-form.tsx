@@ -18,6 +18,7 @@ const FIELDS: readonly InviteField[] = ["email", "role"];
 
 const ROLE_OPTIONS: ReadonlyArray<{ value: InviteRole; label: string }> = [
   { value: "recruiter", label: "Recruiter" },
+  { value: "bench_sales", label: "Bench sales" },
   { value: "admin", label: "Admin" },
 ];
 
@@ -68,7 +69,8 @@ export function InviteForm({ onInvited }: { onInvited: (invite: InviteCreated) =
     const form = event.currentTarget;
     const data = new FormData(form);
     const email = String(data.get("email") ?? "").trim();
-    const role: InviteRole = data.get("role") === "admin" ? "admin" : "recruiter";
+    const picked = String(data.get("role"));
+    const role = ROLE_OPTIONS.find((option) => option.value === picked)?.value ?? "recruiter";
 
     const emailError = validateEmail(email);
     const errors: Partial<Record<InviteField, string>> = emailError ? { email: emailError } : {};

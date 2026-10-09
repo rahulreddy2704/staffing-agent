@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.core.errors import NotFoundError
 from app.core.tenancy import Tenant, TenantAdmin
 from app.events.schemas import ActivityListOut, ActivityOut
+from app.modules.auth.access import in_job_scope, recruitment_only, require_recruitment
 from app.modules.integrations.inbound_email import MAX_ATTACHMENTS, parse_sendgrid
 from app.modules.jobs import intake, service
 from app.modules.jobs.models import JobKind, JobOrder, JobPriority, JobStatus
@@ -61,6 +62,8 @@ def list_jobs(
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
 ) -> JobListOut:
+    if kind is JobKind.CLIENT_JOB_ORDER:  # requirements are Bench Sales, so they need no switch
+        require_recruitment(tenant)
     filters = service.JobFilters(
         q=q,
         status=status,
@@ -76,39 +79,39 @@ def list_jobs(
     return JobListOut(items=[JobListItem.model_validate(job) for job in items], total=total)
 
 
-@router.post("/jobs", status_code=201, tags=["jobs"])
+@router.post("/jobs", dependencies=[recruitment_only], status_code=201, tags=["jobs"])
 def create_job(data: JobCreateIn, tenant: Tenant) -> JobDetailOut:
     job = service.create_manual(tenant, data)
     return _detail(tenant, service.get_job(tenant, job.id))
 
 
-@router.post("/jobs/intake/paste", status_code=201, tags=["jobs"])
+@router.post("/jobs/intake/paste", dependencies=[recruitment_only], status_code=201, tags=["jobs"])
 def paste_job(data: JobPasteIn, tenant: Tenant) -> JobDetailOut:
     job = service.create_from_paste(tenant, data)
     return _detail(tenant, service.get_job(tenant, job.id))
 
 
-@router.get("/jobs/{job_id}", tags=["jobs"])
+@router.get("/jobs/{job_id}", dependencies=[in_job_scope], tags=["jobs"])
 def get_job(job_id: uuid.UUID, tenant: Tenant) -> JobDetailOut:
     return _detail(tenant, service.get_job(tenant, job_id))
 
 
-@router.patch("/jobs/{job_id}", tags=["jobs"])
+@router.patch("/jobs/{job_id}", dependencies=[in_job_scope], tags=["jobs"])
 def update_job(job_id: uuid.UUID, data: JobUpdateIn, tenant: Tenant) -> JobDetailOut:
     return _detail(tenant, service.update_job(tenant, job_id, data))
 
 
-@router.post("/jobs/{job_id}/activate", tags=["jobs"])
+@router.post("/jobs/{job_id}/activate", dependencies=[in_job_scope], tags=["jobs"])
 def activate_job(job_id: uuid.UUID, tenant: Tenant) -> JobDetailOut:
     return _detail(tenant, service.activate_job(tenant, job_id))
 
 
-@router.post("/jobs/{job_id}/reparse", tags=["jobs"])
+@router.post("/jobs/{job_id}/reparse", dependencies=[in_job_scope], tags=["jobs"])
 def reparse_job(job_id: uuid.UUID, tenant: Tenant) -> JobDetailOut:
     return _detail(tenant, service.reparse_job(tenant, job_id))
 
 
-@router.get("/jobs/{job_id}/activity", tags=["jobs"])
+@router.get("/jobs/{job_id}/activity", dependencies=[in_job_scope], tags=["jobs"])
 def job_activity(
     job_id: uuid.UUID,
     tenant: Tenant,
@@ -119,13 +122,13 @@ def job_activity(
     return ActivityListOut(items=[ActivityOut.from_row(activity, name) for activity, name in rows])
 
 
-@router.get("/intake-address", tags=["jobs"])
+@router.get("/intake-address", dependencies=[recruitment_only], tags=["jobs"])
 def get_intake_address(tenant: Tenant) -> IntakeAddressOut:
     address, enabled = service.get_intake_address(tenant)
     return IntakeAddressOut(address=address, enabled=enabled)
 
 
-@router.post("/intake-address/rotate", tags=["jobs"])
+@router.post("/intake-address/rotate", dependencies=[recruitment_only], tags=["jobs"])
 def rotate_intake_address(tenant: TenantAdmin) -> IntakeAddressOut:
     address, enabled = service.rotate_intake_address(tenant)
     return IntakeAddressOut(address=address, enabled=enabled)

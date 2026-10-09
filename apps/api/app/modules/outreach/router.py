@@ -8,6 +8,7 @@ from fastapi.concurrency import run_in_threadpool
 from app.core.config import get_settings
 from app.core.errors import NotFoundError
 from app.core.tenancy import Tenant, TenantAdmin
+from app.modules.auth.access import recruitment_only
 from app.modules.integrations.inbound_sms import parse_inbound, parse_status, valid_signature
 from app.modules.outreach import batches, inbound, inbox, sending, service
 from app.modules.outreach.models import Channel
@@ -42,44 +43,46 @@ router = APIRouter(tags=["outreach"])
 EMPTY_TWIML = '<?xml version="1.0" encoding="UTF-8"?><Response></Response>'
 
 
-@router.get("/outreach/templates")
+@router.get("/outreach/templates", dependencies=[recruitment_only])
 def list_templates(tenant: Tenant, channel: Channel | None = None) -> list[TemplateOut]:
     return service.list_templates(tenant, channel)
 
 
-@router.post("/outreach/templates", status_code=201)
+@router.post("/outreach/templates", dependencies=[recruitment_only], status_code=201)
 def create_template(data: TemplateIn, tenant: TenantAdmin) -> TemplateOut:
     return TemplateOut.model_validate(service.create_template(tenant, data))
 
 
-@router.patch("/outreach/templates/{template_id}")
+@router.patch("/outreach/templates/{template_id}", dependencies=[recruitment_only])
 def update_template(
     template_id: uuid.UUID, data: TemplateUpdateIn, tenant: TenantAdmin
 ) -> TemplateOut:
     return TemplateOut.model_validate(service.update_template(tenant, template_id, data))
 
 
-@router.delete("/outreach/templates/{template_id}", status_code=204)
+@router.delete(
+    "/outreach/templates/{template_id}", dependencies=[recruitment_only], status_code=204
+)
 def archive_template(template_id: uuid.UUID, tenant: TenantAdmin) -> None:
     service.archive_template(tenant, template_id)
 
 
-@router.post("/outreach/templates/preview")
+@router.post("/outreach/templates/preview", dependencies=[recruitment_only])
 def preview_template(data: PreviewIn, tenant: Tenant) -> PreviewOut:
     return service.preview(tenant, data)
 
 
-@router.get("/outreach/settings")
+@router.get("/outreach/settings", dependencies=[recruitment_only])
 def get_outreach_settings(tenant: Tenant) -> SettingsOut:
     return service.settings_view(tenant)
 
 
-@router.patch("/outreach/settings")
+@router.patch("/outreach/settings", dependencies=[recruitment_only])
 def update_outreach_settings(data: SettingsIn, tenant: TenantAdmin) -> SettingsOut:
     return service.update_settings(tenant, data)
 
 
-@router.post("/jobs/{job_id}/outreach")
+@router.post("/jobs/{job_id}/outreach", dependencies=[recruitment_only])
 def contact_matches(job_id: uuid.UUID, data: ContactIn, tenant: Tenant) -> ContactPlanOut:
     result = batches.contact_matches(
         tenant,
@@ -113,12 +116,12 @@ def contact_matches(job_id: uuid.UUID, data: ContactIn, tenant: Tenant) -> Conta
     return ContactPlanOut(batch_id=batch_id, counts=counts, entries=entries)
 
 
-@router.get("/jobs/{job_id}/outreach")
+@router.get("/jobs/{job_id}/outreach", dependencies=[recruitment_only])
 def job_outreach(job_id: uuid.UUID, tenant: Tenant) -> JobOutreachOut:
     return JobOutreachOut(items=inbox.job_outreach(tenant, job_id))
 
 
-@router.post("/matches/{match_id}/outreach/draft")
+@router.post("/matches/{match_id}/outreach/draft", dependencies=[recruitment_only])
 def draft_message(match_id: uuid.UUID, data: DraftIn, tenant: Tenant) -> DraftOut:
     draft = sending.draft_for_match(
         tenant,
@@ -130,7 +133,7 @@ def draft_message(match_id: uuid.UUID, data: DraftIn, tenant: Tenant) -> DraftOu
     return DraftOut(subject=draft.subject, body=draft.body, personalized=draft.personalized)
 
 
-@router.post("/matches/{match_id}/outreach", status_code=201)
+@router.post("/matches/{match_id}/outreach", dependencies=[recruitment_only], status_code=201)
 def send_message(match_id: uuid.UUID, data: SendIn, tenant: Tenant) -> MessageOut:
     message = sending.send_to_match(
         tenant,
@@ -144,7 +147,7 @@ def send_message(match_id: uuid.UUID, data: SendIn, tenant: Tenant) -> MessageOu
     return MessageOut.model_validate(message)
 
 
-@router.get("/inbox/threads")
+@router.get("/inbox/threads", dependencies=[recruitment_only])
 def list_threads(
     tenant: Tenant,
     view: Annotated[str, Query(pattern="^(all|needs_reply|interested|unread|unknown)$")] = "all",
@@ -155,34 +158,36 @@ def list_threads(
     return inbox.list_threads(tenant, view=view, channel=channel, limit=limit, offset=offset)
 
 
-@router.get("/inbox/threads/{thread_id}")
+@router.get("/inbox/threads/{thread_id}", dependencies=[recruitment_only])
 def get_thread(thread_id: uuid.UUID, tenant: Tenant) -> ThreadDetailOut:
     return inbox.thread_detail(tenant, thread_id)
 
 
-@router.post("/inbox/threads/{thread_id}/read", status_code=204)
+@router.post("/inbox/threads/{thread_id}/read", dependencies=[recruitment_only], status_code=204)
 def mark_read(thread_id: uuid.UUID, tenant: Tenant) -> None:
     inbox.mark_read(tenant, thread_id)
 
 
-@router.post("/inbox/threads/{thread_id}/messages", status_code=201)
+@router.post(
+    "/inbox/threads/{thread_id}/messages", dependencies=[recruitment_only], status_code=201
+)
 def reply(thread_id: uuid.UUID, data: ReplyIn, tenant: Tenant) -> MessageOut:
     return MessageOut.model_validate(
         sending.reply(tenant, thread_id, subject=data.subject, body=data.body)
     )
 
 
-@router.patch("/outreach/messages/{message_id}")
+@router.patch("/outreach/messages/{message_id}", dependencies=[recruitment_only])
 def set_label(message_id: uuid.UUID, data: LabelIn, tenant: Tenant) -> MessageOut:
     return MessageOut.model_validate(inbox.set_label(tenant, message_id, data.label))
 
 
-@router.get("/candidates/{candidate_id}/threads")
+@router.get("/candidates/{candidate_id}/threads", dependencies=[recruitment_only])
 def candidate_threads(candidate_id: uuid.UUID, tenant: Tenant) -> list[ThreadOut]:
     return inbox.candidate_threads(tenant, candidate_id)
 
 
-@router.post("/outreach/dev/inbound-sms", status_code=204)
+@router.post("/outreach/dev/inbound-sms", dependencies=[recruitment_only], status_code=204)
 def simulate_sms(data: DevSmsIn, tenant: Tenant) -> None:
     service.simulate_sms(tenant, data.from_number, data.body)
 

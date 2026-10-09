@@ -8,20 +8,20 @@ import { cn } from "@/lib/utils";
 const TABS = [
   { href: "/settings/team", label: "Team" },
   { href: "/settings/sources", label: "Requirement sources" },
-  { href: "/settings/outreach", label: "Outreach" },
-  { href: "/settings/prescreen", label: "Pre-screen" },
-  { href: "/settings/submittals", label: "Submittals" },
+  { href: "/settings/outreach", label: "Outreach", recruiting: true },
+  { href: "/settings/prescreen", label: "Pre-screen", recruiting: true },
+  { href: "/settings/submittals", label: "Submittals", recruiting: true },
   { href: "/settings/mailbox", label: "Mailbox" },
   { href: "/settings/extension", label: "Chrome extension" },
 ];
 
-/** The settings pages' navigation, shown above each one. */
-export function SettingsTabs() {
+/** The settings pages' navigation, shown above each one. `recruiting` is whether this user may use Recruitment. */
+export function SettingsTabs({ recruiting }: { recruiting: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Settings" className="border-b">
       <ul className="-mb-px flex gap-4 overflow-x-auto">
-        {TABS.map((tab) => {
+        {TABS.filter((tab) => recruiting || !tab.recruiting).map((tab) => {
           const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (
             <li key={tab.href}>

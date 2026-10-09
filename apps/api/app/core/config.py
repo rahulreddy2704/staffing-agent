@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     # Abuse limits on invite email (rate limiting in general comes with C13).
     invite_resend_cooldown_seconds: int = Field(default=60, ge=0)
     invite_daily_limit: int = Field(default=50, ge=1)
+    # Whether a new agency starts with the Recruitment features (jobs, outreach, inbox, pre-screen,
+    # submittals) on. Off while the product is bench-first; owners and admins can switch it on.
+    new_agency_recruitment_enabled: bool = False
 
     # Web app (invite links point here) and browsers allowed to call the API directly.
     web_app_url: str = "http://localhost:3000"

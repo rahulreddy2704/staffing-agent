@@ -13,7 +13,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import ColumnElement, Select, and_, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session, selectinload
 
@@ -22,13 +22,14 @@ from app.core.errors import ConflictError, DomainError, NotFoundError
 from app.core.tenancy import TenantContext, cross_tenant_lookup, tenant_session
 from app.events.activity import log_activity
 from app.events.actor import Actor
+from app.modules.auth.access import recruiting_allowed
 from app.modules.candidates import normalize
 from app.modules.candidates import service as candidates
 from app.modules.candidates.models import BenchStatus, Candidate
 from app.modules.hotlists import pipeline, rerank
 from app.modules.hotlists.models import HotlistItem, HotlistRun, HotlistTrigger, ItemStatus
 from app.modules.hotlists.schemas import HotlistItemUpdateIn
-from app.modules.jobs.models import JobOrder
+from app.modules.jobs.models import JobKind, JobOrder
 from app.modules.matching import bench, terms
 from app.modules.matching.models import RejectionReason, RunStatus
 from app.modules.matching.pipeline import load_facts
@@ -218,23 +219,31 @@ def queue_daily() -> int:
 # --- reading ---
 
 
-def _open_items(now: datetime) -> Select[tuple[HotlistItem]]:
+def _open_condition(now: datetime, requirements_only: bool) -> ColumnElement[bool]:
+    # A user who can't use Recruitment sees requirements only, not client job orders.
+    open_job = terms.open_condition(now)
+    if requirements_only:
+        return and_(open_job, JobOrder.kind == JobKind.EXTERNAL_REQUIREMENT)
+    return open_job
+
+
+def _open_items(now: datetime, requirements_only: bool) -> Select[tuple[HotlistItem]]:
     """Items whose job is still open (a closed or expired job drops off every list)."""
     return (
         select(HotlistItem)
         .join(JobOrder, JobOrder.id == HotlistItem.job_id)
-        .where(terms.open_condition(now))
+        .where(_open_condition(now, requirements_only))
     )
 
 
 def _counts(
-    db: Session, candidate_ids: list[uuid.UUID], now: datetime
+    db: Session, candidate_ids: list[uuid.UUID], now: datetime, requirements_only: bool
 ) -> dict[uuid.UUID, dict[str, int]]:
     counts = {cid: {status.value: 0 for status in ItemStatus} for cid in candidate_ids}
     rows = db.execute(
         select(HotlistItem.candidate_id, HotlistItem.status, func.count())
         .join(JobOrder, JobOrder.id == HotlistItem.job_id)
-        .where(HotlistItem.candidate_id.in_(candidate_ids), terms.open_condition(now))
+        .where(HotlistItem.candidate_id.in_(candidate_ids), _open_condition(now, requirements_only))
         .group_by(HotlistItem.candidate_id, HotlistItem.status)
     )
     for candidate_id, status, count in rows:
@@ -285,6 +294,7 @@ def list_hotlists(
 ) -> Overview:
     """The recruiter's view: each marketable consultant with the top of their hotlist."""
     db, now = tenant.db, _now()
+    only_requirements = not recruiting_allowed(tenant)
     stmt = select(Candidate).where(bench.marketable_condition())
     if owner == "me":
         stmt = stmt.where(Candidate.marketing_owner_user_id == tenant.user_id)
@@ -309,9 +319,9 @@ def list_hotlists(
     )
     ids = [c.id for c in people]
     runs = _latest_runs(db, ids)
-    counts = _counts(db, ids, now)
+    counts = _counts(db, ids, now, only_requirements)
     ranked = (
-        _open_items(now)
+        _open_items(now, only_requirements)
         .where(
             HotlistItem.candidate_id.in_(ids),
             HotlistItem.rank.is_not(None),
@@ -366,7 +376,8 @@ def consultant_hotlist(
     """One consultant's list: listed jobs by rank, then decided ones that dropped off."""
     db, now = tenant.db, _now()
     candidate = _consultant(db, candidate_id)
-    stmt = _open_items(now).where(HotlistItem.candidate_id == candidate_id)
+    only_requirements = not recruiting_allowed(tenant)
+    stmt = _open_items(now, only_requirements).where(HotlistItem.candidate_id == candidate_id)
     if statuses:
         stmt = stmt.where(HotlistItem.status.in_(statuses))
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
@@ -379,7 +390,7 @@ def consultant_hotlist(
     run = _latest_runs(db, [candidate_id]).get(candidate_id)
     done = _latest_runs(db, [candidate_id], completed=True).get(candidate_id)
     stale = done is not None and done.inputs_sha256 != _fingerprint(db, candidate)
-    counts = _counts(db, [candidate_id], now)[candidate_id]
+    counts = _counts(db, [candidate_id], now, only_requirements)[candidate_id]
     return Hotlist(candidate, run, stale, counts, list(items), total)
 
 

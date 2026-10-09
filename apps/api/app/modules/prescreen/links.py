@@ -50,7 +50,9 @@ def offer(db: Session, message: OutreachMessage, *, actor: Actor) -> Prescreen |
         return None
     agency = db.get(Agency, message.agency_id)
     job = db.get(JobOrder, message.job_id)
-    if agency is None or job is None or job.status not in OPEN_JOB:
+    if agency is None or not agency.recruitment_enabled:
+        return None  # Recruitment is off: a screen would wait for a link that is never sent
+    if job is None or job.status not in OPEN_JOB:
         return None
     settings = agency_settings.load(agency)
     if not settings.auto_send:

@@ -23,6 +23,7 @@ from app.core.config import get_settings
 from app.core.tenancy import cross_tenant_lookup, tenant_session
 from app.events.activity import log_activity
 from app.events.actor import Actor
+from app.modules.auth.access import recruitment_enabled_for
 from app.modules.candidates import extract
 from app.modules.integrations.file_storage import get_file_storage
 from app.modules.integrations.inbound_email import InboundEmail, recipient_token
@@ -84,6 +85,9 @@ def receive(email: InboundEmail) -> IntakeOutcome:
         logger.info("inbound email not addressed to a known agency; ignored")
         return IntakeOutcome.IGNORED
     agency_id: uuid.UUID = found.agency_id
+    if not recruitment_enabled_for(agency_id):
+        logger.info("agency %s has Recruitment turned off; inbound job email ignored", agency_id)
+        return IntakeOutcome.IGNORED
     message_id = _message_id(email)
     now = datetime.now(UTC)
 

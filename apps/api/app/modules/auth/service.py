@@ -92,7 +92,11 @@ def signup(data: SignupIn) -> AuthSession:
     """Create an agency and its owner. The new agency's id is the session's tenant."""
     agency_id = uuid.uuid4()
     with tenant_session(agency_id) as db:
-        agency = Agency(id=agency_id, name=data.agency_name)
+        agency = Agency(
+            id=agency_id,
+            name=data.agency_name,
+            settings={"recruitment_enabled": get_settings().new_agency_recruitment_enabled},
+        )
         db.add(agency)
         db.flush()  # the user and activities below reference the agency row
         user = User(

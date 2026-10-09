@@ -27,7 +27,8 @@ export function sidebar(page: Page): Locator {
   return page.getByRole("complementary", { name: "Sidebar" });
 }
 
-export async function signUp(page: Page, account: OwnerAccount): Promise<void> {
+/** New agencies start with Recruitment off, so most specs switch it on; pass `recruitment: false` to keep it off. */
+export async function signUp(page: Page, account: OwnerAccount, options: { recruitment?: boolean } = {}): Promise<void> {
   await page.goto("/signup");
   await page.getByLabel("Agency name", { exact: true }).fill(account.agencyName);
   await page.getByLabel("Your name", { exact: true }).fill(account.name);
@@ -37,6 +38,11 @@ export async function signUp(page: Page, account: OwnerAccount): Promise<void> {
   // Signup hashes the password with Argon2id (deliberately costly). When a run starts, every
   // worker signs up at once while browsers launch, which can take several seconds on a laptop.
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
+  if (options.recruitment !== false) {
+    const response = await page.request.patch("/api/v1/agency/settings", { data: { recruitment_enabled: true } });
+    expect(response.ok()).toBeTruthy();
+    await page.reload(); // the sidebar was drawn without Jobs, Inbox and Submittals
+  }
 }
 
 export async function logIn(page: Page, email: string, password: string): Promise<void> {

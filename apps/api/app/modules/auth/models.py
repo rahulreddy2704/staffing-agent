@@ -45,6 +45,12 @@ class Agency(TenantRoot, Timestamps, Base):
         """The Bench Sales section (BS0 onward). On unless an owner or admin turned it off."""
         return bool((self.settings or {}).get("bench_sales_enabled", True))
 
+    @property
+    def recruitment_enabled(self) -> bool:
+        """The Recruitment features. New agencies get an explicit value at signup; one with
+        none (created before the switch existed) keeps them on."""
+        return bool((self.settings or {}).get("recruitment_enabled", True))
+
 
 class User(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     __tablename__ = "users"

@@ -25,7 +25,7 @@ RLS key: `id` (an agency sees only itself). The app role can't delete agencies.
 | email         | varchar(320) | unique across the platform, stored lowercase (CHECK)      |
 | name          | varchar(200) | no control characters                                     |
 | password_hash | varchar(255) | Argon2id                                                  |
-| role          | varchar(20)  | `owner`, `admin` or `recruiter` (CHECK)                   |
+| role          | varchar(20)  | `owner`, `admin`, `recruiter` or `bench_sales` (CHECK)    |
 | is_active     | boolean      | default true; inactive users can't sign in or use tokens  |
 | last_login_at | timestamptz  |                                                           |
 
@@ -37,7 +37,7 @@ deleted: the app role has no DELETE on `users`.
 |--------------------|--------------|-----------------------------------------------------------|
 | agency_id          | uuid         |                                                           |
 | email              | varchar(320) | lowercase                                                 |
-| role               | varchar(20)  | `admin` or `recruiter` (CHECK: never `owner`)             |
+| role               | varchar(20)  | `admin`, `recruiter` or `bench_sales` (never `owner`)     |
 | token_nonce        | varchar(32)  | random; the link token is HMAC(SECRET_KEY, id + nonce)    |
 | token_hash         | varchar(64)  | SHA-256 of the link token; unique; the token isn't stored |
 | invited_by_user_id | uuid         | same-agency FK → users                                    |
@@ -310,6 +310,9 @@ Actions logged in C3:
 Indexes: `(agency_id, is_bench, bench_status)` and `(agency_id, marketing_owner_user_id)`.
 
 `agencies.settings.bench_sales_enabled` (default true) shows or hides the Bench Sales section.
+`agencies.settings.recruitment_enabled` (missing means true; signup writes
+`NEW_AGENCY_RECRUITMENT_ENABLED`, default false) closes jobs, outreach, inbox, pre-screen and
+submittals (ADR 017).
 
 Actions logged in BS0:
 - candidates: `candidate.bench_added` (`status`), `candidate.bench_removed` (`from`),
@@ -716,7 +719,7 @@ one active row per agency, channel and address.
 - `lookup_reply_address(token)` and `lookup_outreach_link(token)` return the agency and the
   message or thread.
 - `lookup_outreach_due(now, limit)` returns held texts that are due, and messages whose send
-  task was lost, across agencies.
+  task was lost, across agencies. It skips agencies with `recruitment_enabled = false` (0017).
 
 Actions logged in C4:
 - `outreach_batch.created`.

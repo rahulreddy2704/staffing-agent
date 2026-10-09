@@ -17,6 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps" / "api"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 # Seeding parses and imports inline, not through a worker.
 os.environ["CELERY_TASK_ALWAYS_EAGER"] = "true"
+# The demo has client job orders, so its agencies start with Recruitment on (real signups don't).
+os.environ.setdefault("NEW_AGENCY_RECRUITMENT_ENABLED", "true")
 
 from seed_bench import seed_bench  # noqa: E402
 from seed_candidates import seed_candidates  # noqa: E402
