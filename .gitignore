@@ -1,36 +1,84 @@
-# Python
+# Python & Virtual Environments
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+.Python
 .venv/
+env/
+venv/
+ENV/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
 .coverage
 htmlcov/
+*.log
+
+# Celery
+celerybeat-schedule*
+celerybeat.pid
 
 # Node / Next.js
 node_modules/
 .next/
 out/
+build/
+dist/
 *.tsbuildinfo
+.turbo/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 apps/web/test-results/
 apps/web/playwright-report/
 apps/web/blob-report/
+apps/extension/dist/
+apps/extension/dist-test/
 
 # Uploaded files in local development (STORAGE_BACKEND=local)
 apps/api/var/
+var/
 
-# Secrets
+# Secrets & Environment variables
 .env
 .env.*
 !.env.example
+*.pem
+*.key
 
-# OS and local tool settings
+# macOS System Files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.AppleDouble
+.LSOverride
+Icon?
+
+# Windows System Files
 Thumbs.db
-# Local Claude Code / ruflo state (a shared .claude/settings.json may be committed)
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+
+# IDE & Editor Settings
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# AI Agents & Worktrees
 .claude/*
 !.claude/settings.json
 !.claude/agents/
+!.claude/skills/
 .claude-flow/
 .swarm/
 ruvector.db
