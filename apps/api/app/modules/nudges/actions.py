@@ -170,17 +170,21 @@ def close(
 
 def close_stale(db: Session, now: datetime) -> None:
     """Close open tasks that no longer apply: the job closed, or the client answered."""
-    for task in db.scalars(
-        select(FollowUp).where(FollowUp.status == FollowUpStatus.OPEN).limit(LIST_LIMIT * 5)
-    ):
-        job = db.get(JobOrder, task.job_id) if task.job_id else None
+    rows = db.execute(
+        select(FollowUp, JobOrder.status, Submission.status)
+        .outerjoin(JobOrder, JobOrder.id == FollowUp.job_id)
+        .outerjoin(Submission, Submission.id == FollowUp.submission_id)
+        .where(FollowUp.status == FollowUpStatus.OPEN)
+        .limit(LIST_LIMIT * 5)
+    ).all()
+    for task, job_status, submission_status in rows:
         why = None
-        if job is not None and job.status not in OPEN_JOB:
+        if job_status is not None and job_status not in OPEN_JOB:
             why = "job_closed"
-        elif task.kind is FollowUpKind.CLIENT_FOLLOWUP and task.submission_id:
-            sub = db.get(Submission, task.submission_id)
-            if sub is None or sub.status != SubmissionStatus.APPLIED:
-                why = "status_changed"
+        elif task.kind is FollowUpKind.CLIENT_FOLLOWUP and submission_status != (
+            SubmissionStatus.APPLIED
+        ):
+            why = "status_changed"
         if why:
             close(db, task, FollowUpStatus.DONE, why, Actor.system(), None, now)
 

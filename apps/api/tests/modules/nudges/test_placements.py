@@ -98,6 +98,19 @@ def test_the_placement_can_be_changed_later(client, placed_ready, admin_engine):
     assert "placement.updated" in actions(admin_engine, w.owner.agency_id)
 
 
+def test_placing_again_after_a_cancellation_puts_it_back_on(client, placed_ready):
+    w, sub = placed_ready
+    set_status(client, w.owner, sub, status="placed", placement=PLACEMENT)
+    url = f"{API}/submissions/{sub}/placement"
+    cancelled = client.put(url, json={**PLACEMENT, "status": "cancelled"}, headers=w.owner.headers)
+    assert cancelled.json()["status"] == "cancelled"
+    again = client.put(url, json=PLACEMENT, headers=w.owner.headers)
+    assert again.json()["status"] == "scheduled"
+    active = client.put(url, json={**PLACEMENT, "status": "active"}, headers=w.owner.headers)
+    assert client.put(url, json=PLACEMENT, headers=w.owner.headers).json()["status"] == "active"
+    assert active.status_code == 200
+
+
 def test_bad_placements_are_refused(client, placed_ready):
     w, sub = placed_ready
     assert (

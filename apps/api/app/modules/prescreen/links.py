@@ -30,6 +30,7 @@ from app.modules.outreach import compliance, rendering, sending
 from app.modules.outreach.models import Channel, MessageKind, OutreachMessage, OutreachThread
 from app.modules.prescreen import agency_settings, chat, script
 from app.modules.prescreen.models import CLOSED_FOR_GOOD, Prescreen, PrescreenStatus
+from app.modules.submissions.models import Submission, SubmissionStatus
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +55,16 @@ def offer(db: Session, message: OutreachMessage, *, actor: Actor) -> Prescreen |
         return None  # Recruitment is off: a screen would wait for a link that is never sent
     if job is None or job.status not in OPEN_JOB:
         return None
+    if db.scalar(
+        select(Submission.id).where(
+            Submission.candidate_id == message.candidate_id,
+            Submission.job_id == message.job_id,
+            Submission.status != SubmissionStatus.WITHDRAWN,
+        )
+    ):
+        return (
+            None  # already submitted: a reply to a later text (a start date) isn't an application
+        )
     settings = agency_settings.load(agency)
     if not settings.auto_send:
         return None

@@ -37,6 +37,7 @@ from app.modules.matching.models import Match, MatchStatus
 from app.modules.nudges import actions, discovery, rules
 from app.modules.nudges.discovery import Subject
 from app.modules.nudges.models import (
+    NUDGED,
     FollowUp,
     FollowUpKind,
     FollowUpStatus,
@@ -271,13 +272,15 @@ def _message_step(
     address = sending.address_of(candidate, channel)
     assert address is not None
     # The message first, then the step: a duplicate step rolls both back, so nothing is sent.
+    # A start message isn't tied to the job: sending it would move the match back to
+    # "contacted" (delivery.record_contact), and it isn't a reply to outreach about the job.
     message = sending.queue(
         db,
         ctx,
         channel=channel,
         address=address,
         candidate=candidate,
-        job_id=s.job_id,
+        job_id=s.job_id if rule.trigger in NUDGED else None,
         rendered=rendered,
         verdict=verdict,
         kind=MessageKind.OUTREACH,

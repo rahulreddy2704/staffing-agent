@@ -39,15 +39,15 @@ def record(
     if row is None:
         row = Placement(id=uuid.uuid4(), submission_id=submission.id, created_by_user_id=user_id)
         db.add(row)
+    # Placing again after a cancellation puts it back on; otherwise the status stays.
+    previous = row.status if row.status not in (None, PlacementStatus.CANCELLED) else None
     values = {
         "start_date": data.start_date,
         "end_date": data.end_date,
         "bill_rate": data.bill_rate,
         "pay_rate": data.pay_rate,
         "rate_unit": unit,
-        "status": PlacementStatus(data.status)
-        if data.status
-        else (row.status or PlacementStatus.SCHEDULED),
+        "status": PlacementStatus(data.status or previous or PlacementStatus.SCHEDULED),
     }
     changed = [name for name, value in values.items() if getattr(row, name, None) != value]
     for name in changed:

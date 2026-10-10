@@ -13,6 +13,7 @@ from tests.modules.nudges.helpers import (
     steps,
     world,
 )
+from tests.modules.outreach.helpers import rows
 from tests.support import API, actions, execute_as_owner
 
 H = timedelta(hours=1)
@@ -38,6 +39,7 @@ def place(client, w, clock, *, days_ahead: int = 6, **placement) -> tuple[str, d
 
 def test_the_start_is_confirmed_two_days_before(client, sent, clock, admin_engine):
     w = world(client, admin_engine, contacted=False)
+    execute_as_owner(admin_engine, "UPDATE matches SET status = 'applied'")  # BS5 sets it
     _, start = place(client, w, clock)
     due = nine_am(start) - timedelta(hours=48)
 
@@ -54,6 +56,9 @@ def test_the_start_is_confirmed_two_days_before(client, sent, clock, admin_engin
     assert (step["trigger"], step["status"]) == ("start_confirm", "fired")
     (message,) = nudge_messages(admin_engine, w.owner)
     assert message["kind"] == "outreach" and message["status"] == "sent"
+    # Not tied to the job, so sending it didn't move the match back to "contacted".
+    assert message["job_id"] is None
+    assert rows(admin_engine, "SELECT status FROM matches")[0]["status"] == "applied"
 
     assert not run(w.owner, clock, 5 * H)  # once
     assert len(sent.sms) == 1
@@ -101,7 +106,8 @@ def test_a_reply_to_the_confirmation_stops_its_repeats_but_not_the_check_in(
     _, start = place(client, w, clock)
     clock.now = nine_am(start) - timedelta(hours=47)
     run(w.owner, clock)
-    reply(client, w, "Got it, thanks")
+    reply(client, w, "Yes, confirmed")
+    assert len(sent.sms) == 1  # an "interested" reading doesn't start a pre-screen: already placed
     clock.now += 25 * H
     assert not run(w.owner, clock)  # no second confirmation
     assert actions(admin_engine, w.owner.agency_id).count("nudge.cancelled") == 1
