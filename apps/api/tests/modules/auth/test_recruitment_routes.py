@@ -4,6 +4,7 @@ decides which."""
 
 from fastapi.routing import APIRoute
 
+from app.modules.analytics.router import router as analytics
 from app.modules.auth import access
 from app.modules.hotlists.router import router as hotlists
 from app.modules.jobs.router import router as jobs
@@ -23,7 +24,17 @@ GATES = {
     access.verification_scope,
     access.hotlist_item_scope,
 }
-ROUTERS = (jobs, matching, outreach, prescreen, submittals, preparation, submissions, hotlists)
+ROUTERS = (
+    jobs,
+    matching,
+    outreach,
+    prescreen,
+    submittals,
+    preparation,
+    submissions,
+    hotlists,
+    analytics,
+)
 
 OPEN_ON_PURPOSE = {
     # Webhooks and the pages a candidate was sent: a candidate can always opt out or answer.

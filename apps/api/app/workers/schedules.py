@@ -18,6 +18,11 @@ BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
         "task": "bench.weekly_digest",
         "schedule": crontab(day_of_week="mon", hour=13, minute=0),
     },
+    # C7: last week's recruiting numbers to each agency's owners (Monday, same clock as bench).
+    "analytics.weekly_digest": {
+        "task": "analytics.weekly_digest",
+        "schedule": crontab(day_of_week="mon", hour=13, minute=0),
+    },
     # C4: release texts held for quiet hours; recover messages whose send task was lost.
     "outreach.dispatch_due": {"task": "outreach.dispatch_due", "schedule": 60.0},
 }

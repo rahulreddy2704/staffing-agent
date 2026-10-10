@@ -12,6 +12,7 @@ import {
   ListChecks,
   Send,
   Settings,
+  TrendingUp,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -40,6 +41,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: "/candidates", label: "Candidates", icon: Users },
   { href: "/submittals", label: "Submittals", icon: FileCheck, recruiting: true },
   { href: "/inbox", label: "Inbox", icon: Inbox, recruiting: true },
+  { href: "/analytics", label: "Analytics", icon: TrendingUp, recruiting: true },
   { href: "/settings/team", label: "Settings", icon: Settings, match: "/settings" },
 ];
 

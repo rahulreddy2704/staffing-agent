@@ -330,6 +330,8 @@ function hotlistActivityLabel(action: string, metadata: Record<string, unknown>)
   const job = text(metadata, "job_title");
   const forJob = job ? ` ${job}` : " a job";
   switch (action) {
+    case "analytics.weekly_digest_sent":
+      return "Emailed the weekly recruiting summary";
     case "bench.weekly_digest_sent": {
       const people = count(metadata, "recipients");
       return `Sent the weekly bench email to ${people} ${people === 1 ? "owner" : "owners"}`;
