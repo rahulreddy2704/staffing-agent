@@ -9,6 +9,7 @@ from app.modules.auth import access
 from app.modules.hotlists.router import router as hotlists
 from app.modules.jobs.router import router as jobs
 from app.modules.matching.router import router as matching
+from app.modules.nudges.router import router as nudges
 from app.modules.outreach.router import router as outreach
 from app.modules.preparation.router import router as preparation
 from app.modules.prescreen.router import router as prescreen
@@ -34,6 +35,7 @@ ROUTERS = (
     submissions,
     hotlists,
     analytics,
+    nudges,
 )
 
 OPEN_ON_PURPOSE = {

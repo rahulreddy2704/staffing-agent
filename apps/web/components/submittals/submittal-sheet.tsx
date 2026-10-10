@@ -4,6 +4,7 @@ import { Download, FileText, LoaderCircle, Pencil, RotateCw, Send } from "lucide
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { PlacementPrompt } from "@/components/nudges/placement-prompt";
 import { StatusChip } from "@/components/submittals/status-chip";
 import { WriteupForm, WriteupView, type WriteupEdits } from "@/components/submittals/submittal-writeup";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -103,6 +104,7 @@ export function SubmittalSheet({ id, onClose, onChanged }: { id: string | null; 
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<"view" | "edit" | "email" | "reject">("view");
   const [reason, setReason] = useState("");
+  const [placing, setPlacing] = useState(false);
   const polls = useRef(0);
   const timer = useRef<number | null>(null);
 
@@ -204,6 +206,15 @@ export function SubmittalSheet({ id, onClose, onChanged }: { id: string | null; 
   return (
     <Sheet open={id !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full overflow-y-auto sm:max-w-3xl">
+        <PlacementPrompt
+          name={placing && detail ? detail.candidate.full_name : null}
+          busy={busy}
+          onSubmit={(placement) => {
+            setPlacing(false);
+            void act("/status", "POST", { status: "placed", ...(placement ? { placement } : {}) });
+          }}
+          onClose={() => setPlacing(false)}
+        />
         <SheetHeader>
           <SheetTitle>{detail ? `Submittal: ${detail.candidate.full_name}` : "Submittal"}</SheetTitle>
           <SheetDescription>{detail ? [detail.job.title, detail.client?.name ?? detail.end_client].filter(Boolean).join(" · ") : "Loading…"}</SheetDescription>
@@ -334,7 +345,7 @@ export function SubmittalSheet({ id, onClose, onChanged }: { id: string | null; 
                     id="submittal-status"
                     value={MOVE_TO.includes(detail.client_status as MovableStatus) ? detail.client_status : ""}
                     disabled={busy || detail.status === "withdrawn"}
-                    onChange={(event) => act("/status", "POST", { status: event.target.value })}
+                    onChange={(event) => (event.target.value === "placed" ? setPlacing(true) : act("/status", "POST", { status: event.target.value }))}
                   >
                     {MOVE_TO.map((status) => (
                       <NativeSelectOption key={status} value={status}>

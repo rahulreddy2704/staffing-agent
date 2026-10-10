@@ -28,6 +28,7 @@ from app.modules.candidates.models import (
 )
 from app.modules.candidates.schemas import CandidateUpdateIn
 from app.modules.matching import service as matching
+from app.modules.nudges import timeline as nudges
 
 
 @dataclass
@@ -251,6 +252,7 @@ def candidate_activity(
         ("candidate", candidate.id),
         *(("resume", rid) for rid in resume_ids),
         *matching.candidate_match_entities(tenant.db, candidate.id),
+        *nudges.candidate_entities(tenant.db, candidate.id),
     ]
     return events.list_activities(
         tenant.db, is_admin=tenant.is_admin, limit=limit, before_id=before_id, entities=entities

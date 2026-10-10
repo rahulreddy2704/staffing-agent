@@ -1,4 +1,4 @@
-import { Check, CircleAlert, Sparkles, Star, X } from "lucide-react";
+import { Check, CircleAlert, Ghost, Sparkles, Star, X } from "lucide-react";
 import Link from "next/link";
 
 import { ReplyLabelBadge } from "@/components/outreach/badges";
@@ -100,6 +100,12 @@ export function MatchCard({ match, prescreen, busy, readOnly, mode = "job", onSh
                 {match.responded_at ? <span title={formatDateTime(match.responded_at)}>Replied {formatRelativeTime(match.responded_at)}:</span> : "Replied:"}
                 <ReplyLabelBadge label={match.response} />
               </span>
+            ) : null}
+            {match.ghosting_risk ? (
+              <Badge variant="outline" className="border-amber-600/40 font-normal text-amber-800 dark:text-amber-300" title={match.ghosting_risk}>
+                <Ghost aria-hidden="true" />
+                May have gone quiet
+              </Badge>
             ) : null}
             {match.flags.map((flag) => (
               <Badge key={flag} variant="outline" className="border-amber-600/40 font-normal text-amber-800 dark:text-amber-300">

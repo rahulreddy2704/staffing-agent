@@ -196,7 +196,9 @@ def reject_submittal(
 def move_submittal(
     submission_id: uuid.UUID, data: ClientStatusIn, tenant: Tenant
 ) -> SubmittalDetailOut:
-    return _detail(tenant, service.move(tenant, submission_id, data.status, data.note))
+    return _detail(
+        tenant, service.move(tenant, submission_id, data.status, data.note, data.placement)
+    )
 
 
 @router.get("/submittals/{submission_id}/resume", dependencies=[recruitment_only])

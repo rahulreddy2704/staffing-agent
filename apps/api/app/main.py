@@ -23,6 +23,7 @@ from app.modules.hotlists.router import router as hotlists_router
 from app.modules.jobs import router as jobs
 from app.modules.mailboxes.router import router as mailboxes_router
 from app.modules.matching.router import router as matching_router
+from app.modules.nudges.router import router as nudges_router
 from app.modules.outreach.router import router as outreach_router
 from app.modules.preparation.router import router as preparation_router
 from app.modules.prescreen.router import router as prescreen_router
@@ -116,6 +117,7 @@ def create_app() -> FastAPI:
         analytics_router,
         mailboxes_router,
         extension_router,
+        nudges_router,
     )
     for router in routers:
         app.include_router(router, prefix=API_PREFIX)

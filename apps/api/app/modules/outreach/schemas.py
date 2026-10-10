@@ -172,6 +172,8 @@ class MessageOut(BaseModel):
     label_confidence: float | None
     label_reason: str | None
     created_at: datetime
+    # The follow-up rule that sent it (C9), when it's an automatic nudge.
+    nudge: str | None = None
 
 
 class ThreadOut(BaseModel):

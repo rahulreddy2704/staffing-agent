@@ -208,7 +208,10 @@ def withdraw(submission_id: uuid.UUID, data: WithdrawIn, tenant: Tenant) -> Subm
 
 @router.post("/submissions/{submission_id}/status", dependencies=[in_submission_scope])
 def change_status(submission_id: uuid.UUID, data: StatusIn, tenant: Tenant) -> SubmissionOut:
-    return _one(tenant.db, service.change_status(tenant, submission_id, data.status, data.note))
+    return _one(
+        tenant.db,
+        service.change_status(tenant, submission_id, data.status, data.note, data.placement),
+    )
 
 
 @router.post("/submissions/{submission_id}/follow-up", dependencies=[in_submission_scope])

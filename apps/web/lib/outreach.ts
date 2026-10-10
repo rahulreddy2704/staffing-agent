@@ -135,6 +135,8 @@ export interface OutreachMessage {
   label_confidence: number | null;
   label_reason: string | null;
   created_at: string;
+  /** The follow-up rule that sent it, when it's an automatic nudge (C9). */
+  nudge: string | null;
 }
 
 /** One conversation with one phone number or email address. */

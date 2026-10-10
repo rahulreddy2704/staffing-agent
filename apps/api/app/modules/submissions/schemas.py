@@ -8,6 +8,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 from app.modules.auth.schemas import Email, InviterOut
 from app.modules.candidates.models import BenchStatus, RateUnit, WorkAuthorization
 from app.modules.candidates.schemas import ShortText
+from app.modules.nudges.schemas import PlacementIn
 from app.modules.submissions.models import (
     AppliedVia,
     ApplyMethod,
@@ -67,6 +68,8 @@ class StatusIn(BaseModel):
 
     status: SubmissionStatus
     note: Note | None = None
+    # With `placed`: when the person starts and the rates (C9's start-day rules count from it).
+    placement: PlacementIn | None = None
 
 
 class EmailSendIn(BaseModel):

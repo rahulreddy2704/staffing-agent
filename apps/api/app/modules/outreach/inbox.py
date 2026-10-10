@@ -14,6 +14,7 @@ from app.events.activity import log_activity
 from app.modules.candidates.models import Candidate
 from app.modules.jobs.models import JobOrder
 from app.modules.matching.models import Match
+from app.modules.nudges.timeline import labels as nudge_labels
 from app.modules.outreach import compliance, inbound, sending
 from app.modules.outreach.models import (
     Channel,
@@ -150,6 +151,7 @@ def thread_detail(tenant: TenantContext, thread_id: uuid.UUID) -> ThreadDetailOu
             .limit(MAX_THREAD_MESSAGES)
         )
     )[::-1]
+    nudged = nudge_labels(db, [m.id for m in messages])
     ctx = sending.sender(db, tenant.agency_id, tenant.user_id)
     candidate = db.get(Candidate, thread.candidate_id) if thread.candidate_id else None
     kind = (
@@ -169,7 +171,10 @@ def thread_detail(tenant: TenantContext, thread_id: uuid.UUID) -> ThreadDetailOu
     opted_out = compliance.active_suppression(db, thread.channel, thread.address) is not None
     return ThreadDetailOut(
         thread=_threads_out(db, [thread])[0],
-        messages=[MessageOut.model_validate(m) for m in messages],
+        messages=[
+            MessageOut.model_validate(m).model_copy(update={"nudge": nudged.get(m.id)})
+            for m in messages
+        ],
         jobs=list(_jobs(db, {m.job_id for m in messages if m.job_id}).values()),
         opted_out=opted_out,
         reply_block=sending.BLOCK_TEXT[verdict.block] if verdict.block else None,

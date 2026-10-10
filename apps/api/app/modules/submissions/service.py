@@ -23,6 +23,8 @@ from app.modules.candidates.models import BenchStatus, Candidate, CandidateStatu
 from app.modules.jobs.models import JobKind, JobOrder, JobStatus
 from app.modules.mailboxes.service import get_mailbox
 from app.modules.matching import service as matching
+from app.modules.nudges import placements
+from app.modules.nudges.schemas import PlacementIn
 from app.modules.submissions import prepared, requirement, stats
 from app.modules.submissions.duplicates import end_client_key, find_duplicate
 from app.modules.submissions.emails import EmailDraft, Sender, vendor_email_draft
@@ -469,13 +471,24 @@ def withdraw(tenant: TenantContext, submission_id: uuid.UUID, reason: str) -> Su
 
 
 def change_status(
-    tenant: TenantContext, submission_id: uuid.UUID, to: SubmissionStatus, note: str | None
+    tenant: TenantContext,
+    submission_id: uuid.UUID,
+    to: SubmissionStatus,
+    note: str | None,
+    placement: PlacementIn | None = None,
 ) -> Submission:
-    """A tracker move after the profile went out. Applying and withdrawing have their own."""
+    """A tracker move after the profile went out. Applying and withdrawing have their own.
+    Moving to `placed` can record the placement (start date, rates) in the same step."""
     if to in (*UNSENT_STATUSES, SubmissionStatus.WITHDRAWN):
         raise DomainError("Use Apply or Withdraw for that.")
+    if placement is not None and to != SubmissionStatus.PLACED:
+        raise DomainError("A start date goes with the placed status.")
     db = tenant.db
     submission = _locked(db, submission_id)
-    if set_status(db, submission, to, actor=tenant.actor, note=note):
+    changed = set_status(db, submission, to, actor=tenant.actor, note=note)
+    if placement is not None:
+        placements.record(db, submission, placement, actor=tenant.actor, user_id=tenant.user_id)
+        changed = True
+    if changed:
         db.commit()
     return get(db, submission_id)

@@ -2,6 +2,7 @@ import { MATCH_REASON_LABELS, fieldLabel } from "@/lib/candidates";
 import { JOB_STATUS_LABELS } from "@/lib/jobs";
 import { BENCH_STATUS_LABELS } from "@/lib/bench";
 import { CHANNEL_LABELS, REJECTION_LABELS, type ContactChannel, type RejectionReason } from "@/lib/matching";
+import { nudgeActivityLabel } from "@/lib/nudges";
 import type { BenchStatus } from "@/lib/types";
 import { roleLabel } from "@/lib/format";
 import type { Activity, JobStatus, MatchReason } from "@/lib/types";
@@ -90,6 +91,7 @@ export function activityLabel(activity: Activity): string {
         submissionActivityLabel(activity.action, metadata) ??
         hotlistActivityLabel(activity.action, metadata) ??
         preparationActivityLabel(activity.action, metadata) ??
+        nudgeActivityLabel(activity.action, metadata) ??
         activity.action
       );
   }

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from app.modules.auth.schemas import Email, InviterOut
 from app.modules.candidates.models import RateUnit
+from app.modules.nudges.schemas import PlacementIn
 from app.modules.submissions.models import SubmissionStatus
 from app.modules.submissions.schemas import Rate, Subject, SubmissionEmailOut
 from app.modules.submittals.models import Delivery, WriteupMode
@@ -76,6 +77,8 @@ class ClientStatusIn(BaseModel):
 
     status: MovableStatus
     note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)] | None = None
+    # With `placed`: when the person starts and the rates.
+    placement: PlacementIn | None = None
 
 
 class SubmittalCandidateOut(BaseModel):

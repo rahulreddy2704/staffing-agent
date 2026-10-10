@@ -12,12 +12,13 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import Select, and_, func, or_, select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import Session, selectinload
 from sqlalchemy.sql.elements import ColumnElement
 
 from app.core.csv_export import to_csv
 from app.core.errors import DomainError
 from app.core.tenancy import TenantContext
+from app.events.actor import Actor
 from app.modules.candidates import normalize
 from app.modules.candidates.models import Candidate
 from app.modules.jobs.models import JobKind, JobOrder
@@ -32,13 +33,13 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-def follow_up_due(now: datetime) -> ColumnElement[bool]:
-    """SQL: still "applied" and nothing heard for FOLLOW_UP_AFTER."""
+def follow_up_due(now: datetime, after: timedelta = FOLLOW_UP_AFTER) -> ColumnElement[bool]:
+    """SQL: still "applied" and nothing heard for `after` (C9's rule sets its own)."""
     last_news = func.greatest(
         Submission.status_changed_at,
         func.coalesce(Submission.followed_up_at, Submission.status_changed_at),
     )
-    return and_(Submission.status == SubmissionStatus.APPLIED, last_news < now - FOLLOW_UP_AFTER)
+    return and_(Submission.status == SubmissionStatus.APPLIED, last_news < now - after)
 
 
 def is_follow_up_due(submission: Submission, now: datetime) -> bool:
@@ -132,14 +133,20 @@ def board(tenant: TenantContext, filters: BoardFilters, *, limit: int, offset: i
     return Board(list(items), total, counts, due or 0, now)
 
 
+def mark_followed_up(db: Session, actor: Actor, submission: Submission, note: str | None) -> None:
+    """The recruiter nudged the vendor or client: the reminder starts again from now. The
+    caller commits (C9's follow-up list uses it too)."""
+    if submission.status != SubmissionStatus.APPLIED:
+        raise DomainError("Only a submission waiting on the vendor's reply can be followed up.")
+    submission.followed_up_at = _now()
+    service.log(db, actor, submission, "submission.followed_up", note=note)
+
+
 def follow_up(tenant: TenantContext, submission_id: uuid.UUID, note: str | None) -> Submission:
     """The recruiter nudged the vendor: the 48-hour reminder starts again from now."""
     db = tenant.db
     submission = service._locked(db, submission_id)
-    if submission.status != SubmissionStatus.APPLIED:
-        raise DomainError("Only a submission waiting on the vendor's reply can be followed up.")
-    submission.followed_up_at = _now()
-    service.log(db, tenant.actor, submission, "submission.followed_up", note=note)
+    mark_followed_up(db, tenant.actor, submission, note)
     db.commit()
     return service.get(db, submission_id)
 

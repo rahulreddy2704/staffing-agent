@@ -22,6 +22,7 @@ from app.modules.auth.models import Agency
 from app.modules.candidates.models import Candidate, RateUnit
 from app.modules.clients.models import Client
 from app.modules.jobs.models import ApplyMethod, JobKind, JobOrder
+from app.modules.nudges.schemas import PlacementIn
 from app.modules.submissions import sending
 from app.modules.submissions import service as submissions
 from app.modules.submissions.duplicates import end_client_key, find_duplicate
@@ -381,11 +382,16 @@ def reject(tenant: TenantContext, submission_id: uuid.UUID, reason: str) -> Subm
 
 
 def move(
-    tenant: TenantContext, submission_id: uuid.UUID, to: MovableStatus, note: str | None
+    tenant: TenantContext,
+    submission_id: uuid.UUID,
+    to: MovableStatus,
+    note: str | None,
+    placement: PlacementIn | None = None,
 ) -> Submission:
-    """Status tracking after it went out: sent -> client reviewing -> interview / rejected."""
+    """Status tracking after it went out: sent -> client reviewing -> interview / rejected.
+    `placed` can carry the placement's start date and rates."""
     get(tenant.db, submission_id)
-    return submissions.change_status(tenant, submission_id, TO_STATUS[to], note)
+    return submissions.change_status(tenant, submission_id, TO_STATUS[to], note, placement)
 
 
 # --- Settings -------------------------------------------------------------------------------

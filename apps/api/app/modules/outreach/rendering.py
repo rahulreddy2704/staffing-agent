@@ -56,9 +56,12 @@ def variables_in(*texts: str | None) -> set[str]:
     return {m.group(1) for text in texts if text for m in _VAR.finditer(text)}
 
 
-def template_problems(channel: Channel, subject: str | None, body: str) -> list[str]:
+def template_problems(
+    channel: Channel, subject: str | None, body: str, extra: tuple[str, ...] = ()
+) -> list[str]:
+    """`extra` are further variables the caller fills in (the follow-up rules' start_date)."""
     problems = []
-    unknown = sorted(variables_in(subject, body) - set(VARIABLES))
+    unknown = sorted(variables_in(subject, body) - set(VARIABLES) - set(extra))
     if unknown:
         problems.append("Unknown variables: " + ", ".join("{{" + v + "}}" for v in unknown))
     if not body.strip():

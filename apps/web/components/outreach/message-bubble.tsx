@@ -76,6 +76,11 @@ export function MessageBubble({
         <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
           <span className="font-medium text-foreground">{inbound ? senderName : "Sent"}</span>
           <RelativeTime value={message.created_at} />
+          {!inbound && message.nudge ? (
+            <Badge variant="outline" className="font-normal" title="Sent automatically by a follow-up rule">
+              Automatic nudge
+            </Badge>
+          ) : null}
           {!inbound && message.personalized ? (
             <span className="inline-flex items-center gap-0.5" title="Includes an AI note">
               <Sparkles className="size-3" aria-hidden="true" />

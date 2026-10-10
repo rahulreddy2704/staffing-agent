@@ -219,6 +219,10 @@ def store_reply(
         metadata={"channel": channel, "job_id": job_id, "candidate_id": thread.candidate_id},
     )
     db.flush()
+    if thread.candidate_id is not None:
+        from app.modules.nudges.actions import candidate_replied  # nudges send through outreach
+
+        candidate_replied(db, thread.candidate_id, now)
     label = _keyword_label(db, channel, thread.address, body)
     if label is not None:
         apply_label(db, message, label, actor=Actor.system())

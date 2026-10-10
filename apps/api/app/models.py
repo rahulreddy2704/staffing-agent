@@ -17,6 +17,7 @@ from app.modules.hotlists.models import HotlistItem, HotlistRun
 from app.modules.jobs.models import JobIntakeEmail, JobOrder
 from app.modules.mailboxes.models import UserMailbox
 from app.modules.matching.models import JobEmbedding, Match, MatchRun
+from app.modules.nudges.models import FollowUp, NudgeRule, NudgeStep, Placement
 from app.modules.outreach.models import (
     AgencySmsNumber,
     ContactSuppression,
@@ -43,6 +44,7 @@ __all__ = [
     "Client",
     "ContactSuppression",
     "ExtensionToken",
+    "FollowUp",
     "HotlistItem",
     "HotlistRun",
     "Invite",
@@ -52,9 +54,12 @@ __all__ = [
     "Match",
     "MatchRun",
     "MessageTemplate",
+    "NudgeRule",
+    "NudgeStep",
     "OutreachBatch",
     "OutreachMessage",
     "OutreachThread",
+    "Placement",
     "Prescreen",
     "PrescreenTurn",
     "RawPosting",

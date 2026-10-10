@@ -37,6 +37,7 @@ from app.modules.jobs.models import (
 from app.modules.jobs.schemas import JobCreateIn, JobPasteIn, JobUpdateIn
 from app.modules.matching import service as matching
 from app.modules.matching.models import RunTrigger
+from app.modules.nudges import timeline as nudges
 
 # A queued parse whose task was lost (e.g. the broker restarted) can be re-run after this.
 STUCK_AFTER = timedelta(minutes=15)
@@ -391,7 +392,11 @@ def job_activity(
         is_admin=tenant.is_admin,
         limit=limit,
         before_id=before_id,
-        entities=[("job", job_id), *matching.job_run_entities(tenant.db, job_id)],
+        entities=[
+            ("job", job_id),
+            *matching.job_run_entities(tenant.db, job_id),
+            *nudges.job_entities(tenant.db, job_id),
+        ],
     )
 
 

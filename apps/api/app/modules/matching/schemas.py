@@ -100,6 +100,8 @@ class MatchOut(BaseModel):
     response: MatchResponse | None
     responded_at: datetime | None
     updated_at: datetime
+    # Why the candidate is flagged as a ghosting risk for this job (C9), or None.
+    ghosting_risk: str | None = None
 
     @classmethod
     def build(cls, match: Any) -> "MatchOut":

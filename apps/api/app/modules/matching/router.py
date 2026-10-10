@@ -15,6 +15,7 @@ from app.modules.matching.schemas import (
     MatchRunOut,
     MatchUpdateIn,
 )
+from app.modules.nudges.timeline import ghosting_reasons
 
 router = APIRouter(tags=["matching"])
 
@@ -28,11 +29,17 @@ def list_matches(
     offset: Annotated[int, Query(ge=0, le=10_000)] = 0,
 ) -> MatchListOut:
     result = service.list_matches(tenant, job_id, statuses=status, limit=limit, offset=offset)
+    ghosting = ghosting_reasons(tenant.db, job_id)
     return MatchListOut(
         run=MatchRunOut.model_validate(result.run) if result.run else None,
         stale=result.stale,
         counts=MatchCounts(**result.counts),
-        items=[MatchOut.build(match) for match in result.items],
+        items=[
+            MatchOut.build(match).model_copy(
+                update={"ghosting_risk": ghosting.get(match.candidate_id)}
+            )
+            for match in result.items
+        ],
         total=result.total,
     )
 

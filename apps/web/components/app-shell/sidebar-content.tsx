@@ -2,6 +2,7 @@
 
 import {
   Armchair,
+  BellRing,
   BriefcaseBusiness,
   Building,
   ClipboardList,
@@ -20,6 +21,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { UserMenu } from "@/components/app-shell/user-menu";
+import { FollowUpCount } from "@/components/nudges/follow-up-count";
 import { canUseRecruiting, personNoun } from "@/lib/access";
 import { APP_NAME } from "@/lib/constants";
 import type { Agency, User } from "@/lib/types";
@@ -42,6 +44,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: "/submittals", label: "Submittals", icon: FileCheck, recruiting: true },
   { href: "/inbox", label: "Inbox", icon: Inbox, recruiting: true },
   { href: "/analytics", label: "Analytics", icon: TrendingUp, recruiting: true },
+  { href: "/follow-ups", label: "Follow-ups", icon: BellRing, recruiting: true },
   { href: "/settings/team", label: "Settings", icon: Settings, match: "/settings" },
 ];
 
@@ -148,6 +151,7 @@ function NavLink({ item, pathname, onNavigate }: { item: NavItem; pathname: stri
       >
         <Icon className="size-4 shrink-0" aria-hidden="true" />
         {item.label}
+        {item.href === "/follow-ups" ? <FollowUpCount /> : null}
       </Link>
     </li>
   );

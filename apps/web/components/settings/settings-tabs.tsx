@@ -11,6 +11,7 @@ const TABS = [
   { href: "/settings/outreach", label: "Outreach", recruiting: true },
   { href: "/settings/prescreen", label: "Pre-screen", recruiting: true },
   { href: "/settings/submittals", label: "Submittals", recruiting: true },
+  { href: "/settings/follow-ups", label: "Follow-ups", recruiting: true },
   { href: "/settings/mailbox", label: "Mailbox" },
   { href: "/settings/extension", label: "Chrome extension" },
 ];

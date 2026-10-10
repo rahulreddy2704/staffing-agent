@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { PlacementPrompt } from "@/components/nudges/placement-prompt";
 import { RelativeTime } from "@/components/relative-time";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { ApiError, api } from "@/lib/api";
+import type { PlacementValues } from "@/lib/nudges";
 import { SUBMISSION_STATUS_LABELS, submissionRate, type SubmissionStatus } from "@/lib/submissions";
 import { BOARD_COLUMNS, MOVE_TO, type BoardItem } from "@/lib/tracker";
 
@@ -82,6 +84,7 @@ export function SubmissionBoard({ items, counts }: { items: BoardItem[]; counts:
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [placing, setPlacing] = useState<BoardItem | null>(null);
 
   async function act(task: () => Promise<unknown>) {
     setBusy(true);
@@ -96,12 +99,17 @@ export function SubmissionBoard({ items, counts }: { items: BoardItem[]; counts:
     }
   }
 
-  const move = (item: BoardItem, to: SubmissionStatus) =>
-    act(() => api(`/submissions/${encodeURIComponent(item.id)}/status`, { method: "POST", body: { status: to } }));
+  const move = (item: BoardItem, to: SubmissionStatus, placement?: PlacementValues | null) => {
+    // Placed asks for the start date first (the start-day follow-ups count from it).
+    if (to === "placed" && placement === undefined) return setPlacing(item);
+    setPlacing(null);
+    return act(() => api(`/submissions/${encodeURIComponent(item.id)}/status`, { method: "POST", body: { status: to, ...(placement ? { placement } : {}) } }));
+  };
   const followUp = (item: BoardItem) => act(() => api(`/submissions/${encodeURIComponent(item.id)}/follow-up`, { method: "POST", body: {} }));
 
   return (
     <div className="space-y-3">
+      <PlacementPrompt name={placing?.candidate.full_name ?? null} busy={busy} onSubmit={(placement) => placing && move(placing, "placed", placement)} onClose={() => setPlacing(null)} />
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}

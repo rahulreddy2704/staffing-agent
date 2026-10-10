@@ -86,6 +86,8 @@ export interface Match {
   response: MatchResponse | null;
   responded_at: string | null;
   updated_at: string;
+  /** Why the candidate is flagged as a ghosting risk for this job (C9), or null. */
+  ghosting_risk?: string | null;
 }
 
 export interface MatchList {

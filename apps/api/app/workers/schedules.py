@@ -25,4 +25,6 @@ BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
     },
     # C4: release texts held for quiet hours; recover messages whose send task was lost.
     "outreach.dispatch_due": {"task": "outreach.dispatch_due", "schedule": 60.0},
+    # C9: do every follow-up rule step that is due (nudges, client reminders, ghosting flags).
+    "nudges.evaluate": {"task": "nudges.evaluate", "schedule": 300.0},
 }

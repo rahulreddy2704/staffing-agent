@@ -173,6 +173,7 @@ def queue(
     template_id: uuid.UUID | None = None,
     batch_id: uuid.UUID | None = None,
     thread: OutreachThread | None = None,
+    actor: Actor | None = None,
 ) -> OutreachMessage:
     thread = thread or thread_for(db, channel, address, candidate.id if candidate else None)
     scheduled = verdict.send_after is not None
@@ -197,7 +198,7 @@ def queue(
     )
     db.add(message)
     thread.owner_user_id = ctx.user_id or thread.owner_user_id
-    actor = Actor.user(ctx.user_id) if ctx.user_id else Actor.system()
+    actor = actor or (Actor.user(ctx.user_id) if ctx.user_id else Actor.system())
     log_activity(
         db,
         actor=actor,
