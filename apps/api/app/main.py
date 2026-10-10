@@ -30,6 +30,7 @@ from app.modules.sources.router import router as sources_router
 from app.modules.submissions.router import router as submissions_router
 from app.modules.submittals.router import router as submittals_router
 from app.modules.vendors.router import router as vendors_router
+from app.modules.billing.router import router as billing_router
 
 API_PREFIX = "/api/v1"
 logger = logging.getLogger(__name__)
@@ -114,6 +115,7 @@ def create_app() -> FastAPI:
         submittals_router,
         mailboxes_router,
         extension_router,
+        billing_router,
     )
     for router in routers:
         app.include_router(router, prefix=API_PREFIX)

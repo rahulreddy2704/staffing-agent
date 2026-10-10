@@ -31,11 +31,14 @@ from app.modules.sources.models import RawPosting, Source, SourceRun
 from app.modules.submissions.models import Submission, SubmissionEmail
 from app.modules.submittals.models import SubmittalPack
 from app.modules.vendors.models import Vendor
+from app.modules.billing.models import BillingAccount, BillingEvent, UsageCounter
 
 __all__ = [
     "Activity",
     "Agency",
     "AgencySmsNumber",
+    "BillingAccount",
+    "BillingEvent",
     "Candidate",
     "CandidateEmbedding",
     "CandidateImport",
@@ -67,6 +70,7 @@ __all__ = [
     "TailoredResume",
     "User",
     "UserMailbox",
+    "UsageCounter",
     "Vendor",
     "Verification",
 ]

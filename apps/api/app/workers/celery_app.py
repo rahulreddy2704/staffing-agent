@@ -21,6 +21,7 @@ celery_app = Celery(
     include=[
         "app.modules.auth.tasks",
         "app.modules.bench.tasks",
+        "app.modules.billing.tasks",
         "app.modules.candidates.tasks",
         "app.modules.hotlists.tasks",
         "app.modules.jobs.tasks",

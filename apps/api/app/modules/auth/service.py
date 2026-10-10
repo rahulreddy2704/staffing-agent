@@ -44,6 +44,7 @@ from app.modules.auth.schemas import (
     UpdateMeIn,
 )
 from app.modules.auth.tasks import send_invite_email
+from app.modules.billing import service as billing_service
 
 logger = logging.getLogger(__name__)
 
@@ -268,6 +269,9 @@ def create_invite(tenant: TenantContext, data: InviteCreateIn) -> tuple[Invite, 
     if db.scalar(select(User.id).where(User.email == data.email)) is not None:
         raise ConflictError("This person is already on your team.")
 
+    # Check billing limits before creating an invite
+    billing_service.ensure_seat_available(db, tenant.agency_id)
+
     now = _now()
     invite = db.scalar(
         select(Invite)
@@ -363,6 +367,9 @@ def accept_invite(data: InviteAcceptIn) -> AuthSession:
         if agency is None:
             raise NotFoundError(INVALID_INVITE)
 
+        # Check billing limits before accepting an invite
+        billing_service.ensure_seat_available(db, ref.agency_id)
+
         now = _now()
         user = User(
             id=uuid.uuid4(),
@@ -394,3 +401,47 @@ def accept_invite(data: InviteAcceptIn) -> AuthSession:
         )
         _commit_new_account(db, "This email already has a StaffPilot account. Sign in instead.")
     return _start_session(user, agency)
+
+
+def deactivate_user(tenant: TenantContext, user_id: uuid.UUID) -> User:
+    """Deactivate a user. Deactivated users free up a billing seat."""
+    db = tenant.db
+    user = db.scalar(select(User).where(User.id == user_id).with_for_update())
+    if user is None:
+        raise NotFoundError("User not found.")
+    if not user.is_active:
+        return user
+    user.is_active = False
+    log_activity(
+        db,
+        actor=tenant.actor,
+        action="user.deactivated",
+        entity_type="user",
+        entity_id=user.id,
+        metadata={"email": user.email},
+    )
+    db.commit()
+    return user
+
+
+def reactivate_user(tenant: TenantContext, user_id: uuid.UUID) -> User:
+    """Reactivate a user. Requires an available billing seat."""
+    db = tenant.db
+    user = db.scalar(select(User).where(User.id == user_id).with_for_update())
+    if user is None:
+        raise NotFoundError("User not found.")
+    if user.is_active:
+        return user
+    # Check billing limits before reactivating
+    billing_service.ensure_seat_available(db, tenant.agency_id)
+    user.is_active = True
+    log_activity(
+        db,
+        actor=tenant.actor,
+        action="user.reactivated",
+        entity_type="user",
+        entity_id=user.id,
+        metadata={"email": user.email},
+    )
+    db.commit()
+    return user
