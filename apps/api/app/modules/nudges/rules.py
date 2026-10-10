@@ -14,7 +14,7 @@ from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.jobs.models import JobOrder
 from app.modules.nudges import defaults
-from app.modules.nudges.models import NudgeRule, RuleChannel, Trigger
+from app.modules.nudges.models import NudgeRule, RuleChannel
 from app.modules.nudges.schemas import PreviewIn, PreviewOut, PreviewText, RuleUpdateIn
 from app.modules.outreach import rendering, sending
 
@@ -69,13 +69,6 @@ def ensure(db: Session, actor: Actor, now: datetime | None = None) -> list[Nudge
         db.commit()
         rows = {r.trigger: r for r in db.scalars(select(NudgeRule))}
     return [rows[spec.trigger] for spec in defaults.SPECS if spec.trigger in rows]
-
-
-def get(db: Session, rule_id: uuid.UUID) -> NudgeRule:
-    rule = db.get(NudgeRule, rule_id)
-    if rule is None:
-        raise NotFoundError("Rule not found.")
-    return rule
 
 
 def update(tenant: TenantContext, rule_id: uuid.UUID, data: RuleUpdateIn) -> NudgeRule:
@@ -147,7 +140,3 @@ def preview(tenant: TenantContext, data: PreviewIn) -> PreviewOut:
         email=PreviewText(subject=subject, body=body),
         problems=problems,
     )
-
-
-def for_trigger(db: Session, trigger: Trigger) -> NudgeRule | None:
-    return db.scalar(select(NudgeRule).where(NudgeRule.trigger == trigger))

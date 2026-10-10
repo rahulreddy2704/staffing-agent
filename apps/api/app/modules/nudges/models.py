@@ -40,14 +40,9 @@ class Trigger(StrEnum):
     GHOSTING_RISK = "ghosting_risk"
 
 
-CANDIDATE_TRIGGERS = (
-    Trigger.OUTREACH_NO_REPLY,
-    Trigger.PRESCREEN_PENDING,
-    Trigger.START_CONFIRM,
-    Trigger.START_CHECKIN,
-)
 # A reply from the candidate ends these sequences (the start-day check-in is a fresh question).
 REPLY_STOPS = (Trigger.OUTREACH_NO_REPLY, Trigger.PRESCREEN_PENDING, Trigger.START_CONFIRM)
+STARTS = (Trigger.START_CONFIRM, Trigger.START_CHECKIN)
 # The sequences ghosting risk is counted over.
 NUDGED = (Trigger.OUTREACH_NO_REPLY, Trigger.PRESCREEN_PENDING)
 
@@ -144,6 +139,7 @@ class NudgeStep(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         Index("ix_nudge_steps_agency_fired", "agency_id", "fired_at"),
         Index("ix_nudge_steps_message", "agency_id", "message_id"),
         Index("ix_nudge_steps_subject", "agency_id", "subject_id"),
+        Index("ix_nudge_steps_job", "agency_id", "job_id"),
     )
 
     rule_id: Mapped[uuid.UUID]
@@ -177,6 +173,7 @@ class FollowUp(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         CheckConstraint("(status = 'open') = (resolved_at IS NULL)", name="resolved_has_time"),
         Index("ix_follow_ups_agency_status", "agency_id", "status", "due_at"),
         Index("ix_follow_ups_agency_candidate", "agency_id", "candidate_id"),
+        Index("ix_follow_ups_agency_job", "agency_id", "job_id"),
     )
 
     kind: Mapped[FollowUpKind] = mapped_column(_enum(FollowUpKind, "follow_up_kind", 20))

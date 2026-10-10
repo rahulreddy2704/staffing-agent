@@ -124,6 +124,9 @@ def test_bad_placements_are_refused(client, placed_ready):
     set_status(client, w.owner, sub, expect=422, status="placed",
                placement=PLACEMENT | {"bill_rate": "-5"})  # fmt: skip
     assert placement(client, w.owner, sub) is None
+    # A refused placement leaves the status where it was.
+    shown = client.get(f"{API}/submissions/{sub}", headers=w.owner.headers).json()
+    assert shown["status"] == "applied"
     not_placed = client.put(
         f"{API}/submissions/{sub}/placement", json=PLACEMENT, headers=w.owner.headers
     )

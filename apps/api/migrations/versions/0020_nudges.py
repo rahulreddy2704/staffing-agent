@@ -138,6 +138,7 @@ def upgrade() -> None:
     op.create_index(f"ix_{t}_agency_fired", t, ["agency_id", "fired_at"])
     op.create_index(f"ix_{t}_message", t, ["agency_id", "message_id"])
     op.create_index(f"ix_{t}_subject", t, ["agency_id", "subject_id"])
+    op.create_index(f"ix_{t}_job", t, ["agency_id", "job_id"])
 
     t = "follow_ups"
     op.create_table(
@@ -178,6 +179,7 @@ def upgrade() -> None:
     op.create_index(f"ix_{t}_agency_id", t, ["agency_id"])
     op.create_index(f"ix_{t}_agency_status", t, ["agency_id", "status", "due_at"])
     op.create_index(f"ix_{t}_agency_candidate", t, ["agency_id", "candidate_id"])
+    op.create_index(f"ix_{t}_agency_job", t, ["agency_id", "job_id"])
 
     t = "placements"
     op.create_table(

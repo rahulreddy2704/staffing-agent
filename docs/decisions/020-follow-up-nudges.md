@@ -24,7 +24,7 @@ rules (the Settings tab, or the beat for an agency that never opened it).
 - **A rule never reaches back.** `active_since` is set when a rule is created or switched on,
   and only messages sent, submittals sent and so on after it are counted. Without it, the
   first beat after deploy would nudge every unanswered message from the last month.
-- Defaults are on: 24 h no reply (2 nudges, 24 h apart), 24 h pre-screen link not opened
+- Defaults are on: 24 h no reply (2 nudges, 24 h apart), 24 h pre-screen link not started
   (2 reminders), 48 h before the start date, 9 am on the start day, 48 h with no news on a
   client submittal (up to 3 reminders), and ghosting risk after 2 unanswered nudges and
   24 h.
@@ -68,7 +68,7 @@ A nudge already handed to the provider can't be recalled. The engine checks for 
 again before every step, so a missed hook can't send a nudge either. The start-day check-in
 is a fresh question, so a reply to the confirmation doesn't cancel it.
 Other stops, checked each run: the job isn't active or on hold (filled, closed, draft), the
-match is rejected or applied, a live submission exists, the pre-screen was opened or ended, the
+match is rejected or applied, a live submission exists, the pre-screen was started or ended, the
 placement isn't scheduled or active, or the submission isn't placed any more.
 
 ### Client follow-ups and ghosting flags are tasks, never messages
@@ -100,8 +100,27 @@ the conversation, labelled "Automatic nudge" (`MessageOut.nudge`).
 
 ### Not done
 
-- One beat run looks at up to 200 subjects per rule (the next run takes the rest).
+- One beat run looks at up to 200 subjects per rule, oldest first. Subjects that aren't due
+  (inside the repeat gap, or with an open reminder) are left out in SQL, so they don't crowd
+  out the ones that are; the next run takes the rest.
 - Overlapping runs rely on the unique key, not a lock.
+- A reply that lands in the seconds between a step's reply check and its commit can't recall
+  that nudge (the reply hook can't see an uncommitted step). It goes out once; the sequence
+  still ends. Stopping is also best effort: if the hook fails, the reply is still stored (a
+  STOP is acted on) and the engine's own reply check before each step is the backstop.
+- Raising a rule's repeat count lets sequences that ended at the old count go on, and the
+  start rules (which look at start dates near today) ignore `active_since`.
+- Moving a placement's start date after the confirmation went out sends no second
+  confirmation (one step per placement and number).
+- A nudge held for quiet hours is called back each run if the job closed, the match was
+  rejected, the pre-screen was started or the placement ended. A start message that can't go
+  out for a limit or a missing setting waits, and is dropped when its window closes.
+- "What the rules did" on the follow-ups page shows every recruiter's candidates, as the
+  candidate list does.
+- A start message is tied to the job like any outreach, so a reply is attributed to it. It
+  doesn't move the match back to "contacted" (`record_contact` leaves `applied` alone), and an
+  "interested" reply never starts a pre-screen for a candidate already submitted to the job
+  (`prescreen.links.offer`), so "Yes, I'll be there" doesn't send a link.
 - Quiet hours can hold a nudge past its repeat gap; the next step then follows the gap from
   when the previous one fired.
 
@@ -130,7 +149,7 @@ and same-agency foreign keys.
 
 `apps/api/app/modules/nudges`: `models.py`, `defaults.py` (the six rules and their limits),
 `rules.py` (create, edit, preview), `discovery.py` (SQL: what each rule is about),
-`engine.py` (the beat body), `actions.py` (reply hook, follow-up list and actions),
+`engine.py` (the beat body), `stops.py` (stop reasons, recalling held nudges), `actions.py` (reply hook, follow-up list and actions),
 `placements.py`, `timeline.py`, `router.py`, `tasks.py`. Celery beat runs `nudges.evaluate`
 every 5 minutes; it visits each agency with Recruitment on (`recruitment_enabled`) in its own
 tenant session. Messages are queued through `outreach.sending.queue`, replies are hooked in

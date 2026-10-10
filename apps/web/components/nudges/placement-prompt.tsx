@@ -50,7 +50,7 @@ function PromptForm({ name, busy, onSubmit }: { name: string; busy: boolean; onS
       <SheetHeader>
         <SheetTitle>{name} is placed</SheetTitle>
         <SheetDescription>
-          When do they start? Two days before, they get a text asking them to confirm, and on the start day a check-in. You can change this later.
+          When do they start? Your follow-up rules use the date to message them around the start (see Settings → Follow-ups). You can change it later.
         </SheetDescription>
       </SheetHeader>
       <div className="space-y-4 px-4">

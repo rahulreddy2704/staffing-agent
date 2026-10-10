@@ -6,10 +6,11 @@ conditions that end a sequence."""
 import uuid
 from datetime import timedelta
 
+from sqlalchemy import select
+
 from app.core.tenancy import tenant_session
 from app.modules.nudges import discovery, engine
-from app.modules.nudges import rules as rules_mod
-from app.modules.nudges.models import Trigger
+from app.modules.nudges.models import NudgeRule, Trigger
 from app.modules.outreach import delivery
 from tests.modules.nudges.helpers import (
     nudge_messages,
@@ -116,7 +117,9 @@ def test_a_second_worker_losing_the_race_sends_nothing(
 
     def due_rule_and_subjects():
         with tenant_session(agency) as db:
-            rule = rules_mod.for_trigger(db, Trigger.OUTREACH_NO_REPLY)
+            rule = db.scalar(
+                select(NudgeRule).where(NudgeRule.trigger == Trigger.OUTREACH_NO_REPLY)
+            )
             return rule, discovery.outreach_no_reply(db, rule, clock.now)
 
     rule, stale = due_rule_and_subjects()  # what the slower beat read

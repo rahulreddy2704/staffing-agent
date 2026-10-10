@@ -65,10 +65,35 @@ def _cancel_log(db: Session, step: NudgeStep, trigger: str, reason: str) -> None
     )
 
 
+def recall(
+    db: Session, step: NudgeStep, message: OutreachMessage, trigger: str, reason: str
+) -> None:
+    """Call back a nudge that hasn't gone out yet: the message fails, the step is cancelled."""
+    why = "the candidate replied" if reason == "replied" else reason.replace("_", " ")
+    message.status, message.error = MessageStatus.FAILED, f"Cancelled: {why}."
+    step.status, step.reason = StepStatus.CANCELLED, reason
+    _cancel_log(db, step, trigger, reason)
+
+
+def waiting_message(db: Session, step: NudgeStep) -> OutreachMessage | None:
+    """The step's message, locked, if it is still waiting to go out."""
+    if step.message_id is None:
+        return None
+    return db.scalar(
+        select(OutreachMessage)
+        .where(
+            OutreachMessage.id == step.message_id,
+            OutreachMessage.status.in_((MessageStatus.SCHEDULED, MessageStatus.QUEUED)),
+        )
+        .with_for_update()
+    )
+
+
 def candidate_replied(db: Session, candidate_id: uuid.UUID, now: datetime | None = None) -> None:
     """The candidate wrote to us: end their no-reply, pre-screen and confirm sequences, call
     back a nudge still waiting for quiet hours to end, and close a ghosting flag. In the
-    reply's transaction."""
+    reply's transaction, and safe to run for every reply: a sequence that already ended
+    (cancelled, or out of steps) is left alone."""
     now = now or _now()
     stoppable = {
         r.id: r for r in db.scalars(select(NudgeRule).where(NudgeRule.trigger.in_(REPLY_STOPS)))
@@ -78,36 +103,16 @@ def candidate_replied(db: Session, candidate_id: uuid.UUID, now: datetime | None
     steps = list(
         db.scalars(
             select(NudgeStep)
-            .where(
-                NudgeStep.candidate_id == candidate_id,
-                NudgeStep.rule_id.in_(stoppable),
-                NudgeStep.status == StepStatus.FIRED,
-            )
+            .where(NudgeStep.candidate_id == candidate_id, NudgeStep.rule_id.in_(stoppable))
             .order_by(NudgeStep.step)
         )
     )
     for step in steps:
-        waiting = (
-            db.scalar(
-                select(OutreachMessage)
-                .where(
-                    OutreachMessage.id == step.message_id,
-                    OutreachMessage.status.in_((MessageStatus.SCHEDULED, MessageStatus.QUEUED)),
-                )
-                .with_for_update()
-            )
-            if step.message_id
-            else None
-        )
+        waiting = waiting_message(db, step) if step.status is StepStatus.FIRED else None
         if waiting is not None:
-            waiting.status, waiting.error = (
-                MessageStatus.FAILED,
-                "Cancelled: the candidate replied.",
-            )
-            step.status, step.reason = StepStatus.CANCELLED, "replied"
-            _cancel_log(db, step, stoppable[step.rule_id].trigger, "replied")
+            recall(db, step, waiting, stoppable[step.rule_id].trigger, "replied")
     last: dict[tuple[uuid.UUID, uuid.UUID], NudgeStep] = {}
-    for step in steps:  # the highest step of each sequence
+    for step in steps:  # the highest step of each sequence, whatever became of it
         last[(step.rule_id, step.subject_id)] = step
     for (rule_id, subject_id), step in last.items():
         rule = stoppable[rule_id]
@@ -171,20 +176,21 @@ def close(
 def close_stale(db: Session, now: datetime) -> None:
     """Close open tasks that no longer apply: the job closed, or the client answered."""
     rows = db.execute(
-        select(FollowUp, JobOrder.status, Submission.status)
+        select(FollowUp, JobOrder.status, Submission.status, Submission.followed_up_at)
         .outerjoin(JobOrder, JobOrder.id == FollowUp.job_id)
         .outerjoin(Submission, Submission.id == FollowUp.submission_id)
         .where(FollowUp.status == FollowUpStatus.OPEN)
         .limit(LIST_LIMIT * 5)
     ).all()
-    for task, job_status, submission_status in rows:
+    for task, job_status, submission_status, followed_up_at in rows:
         why = None
         if job_status is not None and job_status not in OPEN_JOB:
             why = "job_closed"
-        elif task.kind is FollowUpKind.CLIENT_FOLLOWUP and submission_status != (
-            SubmissionStatus.APPLIED
-        ):
-            why = "status_changed"
+        elif task.kind is FollowUpKind.CLIENT_FOLLOWUP:
+            if submission_status != SubmissionStatus.APPLIED:
+                why = "status_changed"
+            elif followed_up_at is not None and followed_up_at > task.created_at:
+                why = "followed_up"  # the board's "Followed up" button counts
         if why:
             close(db, task, FollowUpStatus.DONE, why, Actor.system(), None, now)
 

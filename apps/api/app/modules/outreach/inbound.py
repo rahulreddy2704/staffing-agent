@@ -222,7 +222,11 @@ def store_reply(
     if thread.candidate_id is not None:
         from app.modules.nudges.actions import candidate_replied  # nudges send through outreach
 
-        candidate_replied(db, thread.candidate_id, now)
+        try:
+            with db.begin_nested():
+                candidate_replied(db, thread.candidate_id, now)
+        except Exception:  # the reply, and a STOP in it, must be stored whatever happens here
+            logger.exception("ending the nudges of candidate %s failed", thread.candidate_id)
     label = _keyword_label(db, channel, thread.address, body)
     if label is not None:
         apply_label(db, message, label, actor=Actor.system())

@@ -1,7 +1,7 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Literal
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -150,7 +150,7 @@ class PlacementIn(BaseModel):
     bill_rate: Rate | None = None
     pay_rate: Rate | None = None
     rate_unit: RateUnit | None = None
-    status: Literal["scheduled", "active", "ended", "cancelled"] | None = None
+    status: PlacementStatus | None = None
 
 
 class PlacementOut(BaseModel):

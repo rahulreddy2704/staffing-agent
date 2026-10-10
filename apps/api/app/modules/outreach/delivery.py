@@ -396,8 +396,9 @@ def record_contact(db: Session, message: OutreachMessage, now: datetime) -> None
     )
     if match is None:
         return
-    match.status = MatchStatus.CONTACTED
-    match.rejection_reason, match.rejection_note = None, None
+    if match.status is not MatchStatus.APPLIED:  # a later text (a start date) doesn't undo it
+        match.status = MatchStatus.CONTACTED
+        match.rejection_reason, match.rejection_note = None, None
     match.contact_channel = ContactChannel(message.channel.value)
     match.contacted_at = now
     if message.sent_by_user_id:

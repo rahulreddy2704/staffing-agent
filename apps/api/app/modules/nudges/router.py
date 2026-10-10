@@ -49,7 +49,6 @@ def list_rules(tenant: Tenant) -> RulesOut:
 
 @router.patch("/nudges/rules/{rule_id}", dependencies=[recruitment_only])
 def update_rule(rule_id: uuid.UUID, data: RuleUpdateIn, tenant: TenantAdmin) -> RuleOut:
-    rules.ensure(tenant.db, tenant.actor)
     return _rule_out(rules.update(tenant, rule_id, data))
 
 

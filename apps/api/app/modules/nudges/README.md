@@ -12,7 +12,7 @@ edit; everyone else reads.
 | Trigger | Default | What it does |
 |---|---|---|
 | `outreach_no_reply` | 24 h after the message, up to 2 times, 24 h apart | Texts or emails a candidate who hasn't answered the outreach |
-| `prescreen_pending` | 24 h after the link, up to 2 times | Sends the pre-screen link again if it wasn't opened |
+| `prescreen_pending` | 24 h after the link, up to 2 times | Sends the pre-screen link again if it wasn't started |
 | `start_confirm` | 48 h before the start day (9 am local) | Asks a placed candidate to confirm |
 | `start_checkin` | 9 am local on the start day | Checks in on the first day |
 | `client_followup` | 48 h with no status change, up to 3 times | A task: follow up with the client (nothing is sent to them) |
@@ -79,6 +79,7 @@ use `in_submission_scope`, as the other submission routes do.
 | `rules.py` | Create on first read, edit, preview |
 | `discovery.py` | SQL: the subjects each rule is about |
 | `engine.py` | The beat body |
+| `stops.py` | Why a sequence stops; calling back nudges held for quiet hours |
 | `actions.py` | The reply hook; the follow-up list, dismiss, snooze, done |
 | `placements.py` | Record and edit a placement |
 | `timeline.py` | Timeline entities, the nudge label on messages, ghosting flags on matches |

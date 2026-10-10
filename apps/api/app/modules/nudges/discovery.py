@@ -16,6 +16,9 @@ from app.modules.candidates.models import Candidate
 from app.modules.jobs.models import JobKind, JobOrder
 from app.modules.nudges.models import (
     NUDGED,
+    FollowUp,
+    FollowUpKind,
+    FollowUpStatus,
     NudgeRule,
     NudgeStep,
     Placement,
@@ -75,6 +78,16 @@ def sequence_over(rule: NudgeRule, subject_id: ColumnElement) -> ColumnElement[b
     )
 
 
+def waiting(rule: NudgeRule, subject_id: ColumnElement, now: datetime) -> ColumnElement[bool]:
+    """SQL: the last step was inside the repeat gap, so the next isn't due. Leaving these out
+    keeps subjects that aren't due from crowding out the ones that are."""
+    return exists().where(
+        NudgeStep.rule_id == rule.id,
+        NudgeStep.subject_id == subject_id,
+        NudgeStep.fired_at > now - timedelta(hours=rule.repeat_hours),
+    )
+
+
 def _delay(rule: NudgeRule) -> timedelta:
     return timedelta(hours=rule.delay_hours)
 
@@ -106,6 +119,7 @@ def outreach_no_reply(db: Session, rule: NudgeRule, now: datetime) -> list[Subje
             ),
             ~replied_since(m.candidate_id, m.sent_at),
             ~sequence_over(rule, m.id),
+            ~waiting(rule, m.id, now),
         )
         .order_by(m.sent_at)
         .limit(BATCH)
@@ -124,7 +138,7 @@ def outreach_no_reply(db: Session, rule: NudgeRule, now: datetime) -> list[Subje
 
 
 def prescreen_pending(db: Session, rule: NudgeRule, now: datetime) -> list[Subject]:
-    """A pre-screen link that went out and hasn't been opened."""
+    """A pre-screen link that went out and the candidate hasn't started."""
     from app.modules.prescreen.links import link_url  # prescreen sends through outreach
 
     p, m = Prescreen, OutreachMessage
@@ -140,6 +154,7 @@ def prescreen_pending(db: Session, rule: NudgeRule, now: datetime) -> list[Subje
             m.sent_at <= now - _delay(rule),
             ~replied_since(p.candidate_id, m.sent_at),
             ~sequence_over(rule, p.id),
+            ~waiting(rule, p.id, now),
         )
         .order_by(m.sent_at)
         .limit(BATCH)
@@ -165,7 +180,9 @@ def start_at(start: date, candidate: Candidate) -> datetime:
     return datetime.combine(start, time(START_HOUR), tzinfo=zone).astimezone(UTC)
 
 
-def _placements(db: Session, rule: NudgeRule, now: datetime, ahead: int) -> list[tuple]:
+def _placements(
+    db: Session, rule: NudgeRule, now: datetime, ahead: int, behind: int
+) -> list[tuple]:
     today = now.date()
     stmt = (
         select(Placement, Submission, Candidate, JobOrder.owner_user_id)
@@ -175,9 +192,11 @@ def _placements(db: Session, rule: NudgeRule, now: datetime, ahead: int) -> list
         .where(
             Placement.status.in_((PlacementStatus.SCHEDULED, PlacementStatus.ACTIVE)),
             Submission.status == SubmissionStatus.PLACED,
-            Placement.start_date >= today - timedelta(days=2),
+            JobOrder.kind == JobKind.CLIENT_JOB_ORDER,
+            Placement.start_date >= today - timedelta(days=behind + 2),
             Placement.start_date <= today + timedelta(days=ahead + 2),
             ~sequence_over(rule, Placement.id),
+            ~waiting(rule, Placement.id, now),
         )
         .order_by(Placement.start_date)
         .limit(BATCH)
@@ -209,12 +228,12 @@ def _starting(
 
 
 def start_confirm(db: Session, rule: NudgeRule, now: datetime) -> list[Subject]:
-    rows = _placements(db, rule, now, math.ceil(rule.delay_hours / 24))
+    rows = _placements(db, rule, now, math.ceil(rule.delay_hours / 24), 0)
     return _starting(rows, lambda start: start - _delay(rule), lambda start: start)
 
 
 def start_checkin(db: Session, rule: NudgeRule, now: datetime) -> list[Subject]:
-    rows = _placements(db, rule, now, 0)
+    rows = _placements(db, rule, now, 0, math.ceil(rule.delay_hours / 24))
     return _starting(
         rows,
         lambda start: start + _delay(rule),
@@ -233,6 +252,14 @@ def client_followup(db: Session, rule: NudgeRule, now: datetime) -> list[Subject
             JobOrder.kind == JobKind.CLIENT_JOB_ORDER,
             Submission.applied_at >= rule.active_since,
             ~sequence_over(rule, Submission.id),
+            ~exists().where(  # a reminder is open, or was closed inside the gap
+                FollowUp.submission_id == Submission.id,
+                FollowUp.kind == FollowUpKind.CLIENT_FOLLOWUP,
+                or_(
+                    FollowUp.status == FollowUpStatus.OPEN,
+                    FollowUp.resolved_at > now - timedelta(hours=rule.repeat_hours),
+                ),
+            ),
         )
         .order_by(Submission.status_changed_at)
         .limit(BATCH)
@@ -252,8 +279,9 @@ def client_followup(db: Session, rule: NudgeRule, now: datetime) -> list[Subject
 
 def ghosting(db: Session, rule: NudgeRule, now: datetime) -> list[tuple]:
     """(subject id, candidate id, job id, nudges, first nudge, last nudge) for sequences that
-    got `max_repeats` nudges with no answer, the last one `delay` ago. Others are skipped."""
-    s, other = NudgeStep, aliased(NudgeStep)
+    got `max_repeats` nudges that went out (not failed or blocked) with no answer, the last one
+    `delay` ago, and no older than the rule."""
+    s, other, m = NudgeStep, aliased(NudgeStep), OutreachMessage
     rules = select(NudgeRule.id).where(NudgeRule.trigger.in_(NUDGED))
     stmt = (
         select(
@@ -264,7 +292,8 @@ def ghosting(db: Session, rule: NudgeRule, now: datetime) -> list[tuple]:
             func.min(s.fired_at),
             func.max(s.fired_at),
         )
-        .where(s.rule_id.in_(rules), s.status == StepStatus.FIRED)
+        .join(m, and_(m.id == s.message_id, m.agency_id == s.agency_id))
+        .where(s.rule_id.in_(rules), s.status == StepStatus.FIRED, m.status.in_(SENT))
         .where(
             ~exists().where(
                 other.subject_id == s.subject_id,
@@ -272,7 +301,11 @@ def ghosting(db: Session, rule: NudgeRule, now: datetime) -> list[tuple]:
             )
         )
         .group_by(s.subject_id, s.candidate_id, s.job_id)
-        .having(func.count() >= rule.max_repeats, func.max(s.fired_at) <= now - _delay(rule))
+        .having(
+            func.count() >= rule.max_repeats,
+            func.max(s.fired_at) <= now - _delay(rule),
+            func.max(s.fired_at) >= rule.active_since,
+        )
         .order_by(func.max(s.fired_at))
         .limit(BATCH)
     )

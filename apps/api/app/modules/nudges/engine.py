@@ -22,7 +22,7 @@ import uuid
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -32,12 +32,11 @@ from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.auth.models import Agency
 from app.modules.candidates.models import Candidate
-from app.modules.jobs.models import JobOrder, JobStatus
-from app.modules.matching.models import Match, MatchStatus
-from app.modules.nudges import actions, discovery, rules
+from app.modules.jobs.models import JobOrder
+from app.modules.nudges import actions, discovery, rules, stops
 from app.modules.nudges.discovery import Subject
 from app.modules.nudges.models import (
-    NUDGED,
+    STARTS,
     FollowUp,
     FollowUpKind,
     FollowUpStatus,
@@ -48,12 +47,10 @@ from app.modules.nudges.models import (
     Trigger,
 )
 from app.modules.outreach import compliance, sending
-from app.modules.outreach.models import BlockReason, Channel, MessageKind, OutreachThread
-from app.modules.submissions.models import Submission, SubmissionStatus
+from app.modules.outreach.models import BlockReason, Channel, MessageKind
 
 logger = logging.getLogger(__name__)
 
-OPEN_JOB = (JobStatus.ACTIVE, JobStatus.ON_HOLD)
 # The candidate can't be reached on any channel: the sequence is over, not just delayed.
 FOR_GOOD = frozenset(
     {
@@ -96,7 +93,9 @@ def run_agency(agency_id: uuid.UUID, now: datetime | None = None) -> Counter[str
         agency = db.get(Agency, agency_id)
         if agency is None or not agency.recruitment_enabled:
             return counts
-        for rule in rules.ensure(db, Actor.system(), now):
+        every = rules.ensure(db, Actor.system(), now)
+        stops.recall_held(db, {rule.id: rule for rule in every})
+        for rule in every:
             if rule.enabled:
                 counts.update(RUNNERS[rule.trigger](db, rule, now))
         actions.close_stale(db, now)
@@ -175,39 +174,6 @@ def _record(
     return step
 
 
-def last_inbound(db: Session, candidate_id: uuid.UUID) -> datetime | None:
-    return db.scalar(
-        select(func.max(OutreachThread.last_inbound_at)).where(
-            OutreachThread.candidate_id == candidate_id
-        )
-    )
-
-
-def _stop_reason(db: Session, rule: NudgeRule, s: Subject, done: list[NudgeStep]) -> str | None:
-    floor = done[-1].fired_at if done else s.reply_floor
-    heard = last_inbound(db, s.candidate_id)
-    if floor is not None and heard is not None and heard > floor:
-        return "replied"
-    if rule.trigger not in (Trigger.OUTREACH_NO_REPLY, Trigger.PRESCREEN_PENDING):
-        return None
-    job = db.get(JobOrder, s.job_id) if s.job_id else None
-    if job is None or job.status not in OPEN_JOB:
-        return "job_closed"
-    match = db.scalar(
-        select(Match).where(Match.job_id == s.job_id, Match.candidate_id == s.candidate_id)
-    )
-    if match is not None and match.status in (MatchStatus.REJECTED, MatchStatus.APPLIED):
-        return "moved_on"
-    live = db.scalar(
-        select(Submission.id).where(
-            Submission.job_id == s.job_id,
-            Submission.candidate_id == s.candidate_id,
-            Submission.status != SubmissionStatus.WITHDRAWN,
-        )
-    )
-    return "moved_on" if live is not None else None
-
-
 def pick_channel(
     db: Session, ctx: sending.Sender, preference: RuleChannel, candidate: Candidate, now: datetime
 ) -> tuple[Channel | None, compliance.Verdict]:
@@ -251,7 +217,7 @@ def _message_step(
         _record(db, rule, s, n, due, now, status, reason, message_id, detail)
         return status.value
 
-    reason = _stop_reason(db, rule, s, done)
+    reason = stops.stop_reason(db, rule, s, done)
     if reason:
         return record(StepStatus.CANCELLED, reason)
     candidate = db.get(Candidate, s.candidate_id)
@@ -262,6 +228,8 @@ def _message_step(
     if channel is None:
         assert verdict.block is not None
         status = StepStatus.CANCELLED if verdict.block in FOR_GOOD else StepStatus.SKIPPED
+        if status is StepStatus.SKIPPED and rule.trigger in STARTS and verdict.block in HOPEFUL:
+            return "waiting"  # the one start message waits for the limit or setting to clear
         return record(status, verdict.block.value)
     try:
         subject = rule.subject if channel is Channel.EMAIL else None
@@ -272,15 +240,13 @@ def _message_step(
     address = sending.address_of(candidate, channel)
     assert address is not None
     # The message first, then the step: a duplicate step rolls both back, so nothing is sent.
-    # A start message isn't tied to the job: sending it would move the match back to
-    # "contacted" (delivery.record_contact), and it isn't a reply to outreach about the job.
     message = sending.queue(
         db,
         ctx,
         channel=channel,
         address=address,
         candidate=candidate,
-        job_id=s.job_id if rule.trigger in NUDGED else None,
+        job_id=s.job_id,
         rendered=rendered,
         verdict=verdict,
         kind=MessageKind.OUTREACH,
@@ -400,7 +366,7 @@ def _client(db: Session, rule: NudgeRule, now: datetime) -> Counter[str]:
         try:
             with db.begin_nested():
                 job = db.get(JobOrder, s.job_id) if s.job_id else None
-                if job is None or job.status not in OPEN_JOB:
+                if job is None or job.status not in actions.OPEN_JOB:
                     _record(db, rule, s, n, due, now, StepStatus.CANCELLED, "job_closed")
                     outcome = "cancelled"
                 else:
@@ -422,7 +388,7 @@ def _ghosting(db: Session, rule: NudgeRule, now: datetime) -> Counter[str]:
         s = Subject(subject_id, candidate_id, job_id, last, None)
         try:
             with db.begin_nested():
-                heard = last_inbound(db, candidate_id)
+                heard = stops.last_inbound(db, candidate_id)
                 job = db.get(JobOrder, job_id) if job_id else None
                 flagged = db.scalar(
                     select(FollowUp.id).where(
@@ -436,7 +402,7 @@ def _ghosting(db: Session, rule: NudgeRule, now: datetime) -> Counter[str]:
                     "replied"
                     if heard is not None and heard > first
                     else "job_closed"
-                    if job is None or job.status not in OPEN_JOB
+                    if job is None or job.status not in actions.OPEN_JOB
                     else "already_flagged"
                     if flagged is not None
                     else None

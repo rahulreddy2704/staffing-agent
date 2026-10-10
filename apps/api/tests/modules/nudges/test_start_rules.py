@@ -56,8 +56,8 @@ def test_the_start_is_confirmed_two_days_before(client, sent, clock, admin_engin
     assert (step["trigger"], step["status"]) == ("start_confirm", "fired")
     (message,) = nudge_messages(admin_engine, w.owner)
     assert message["kind"] == "outreach" and message["status"] == "sent"
-    # Not tied to the job, so sending it didn't move the match back to "contacted".
-    assert message["job_id"] is None
+    # Tied to the job, yet sending it didn't move the match back to "contacted".
+    assert str(message["job_id"]) == w.job["id"]
     assert rows(admin_engine, "SELECT status FROM matches")[0]["status"] == "applied"
 
     assert not run(w.owner, clock, 5 * H)  # once
@@ -154,6 +154,58 @@ def test_a_candidate_who_opted_out_isnt_texted_about_the_start(client, sent, clo
     clock.now = nine_am(start) - timedelta(hours=47)
     assert run(w.owner, clock) == {"cancelled": 1}
     assert sent.sms == [] and sent.email == []
+
+
+def test_a_long_check_in_delay_still_fires(client, sent, clock, admin_engine):
+    w = world(client, admin_engine, contacted=False)
+    set_rule(client, w.owner, "start_checkin", delay_hours=60)
+    _, start = place(client, w, clock)
+    clock.now = nine_am(start) + timedelta(hours=61)  # two and a half days after the start
+    assert run(w.owner, clock) == {"fired": 1}
+    assert [s["trigger"] for s in steps(admin_engine, w.owner)] == ["start_checkin"]
+
+
+def test_a_start_message_waits_for_a_missing_setting_instead_of_giving_up(
+    client, sent, clock, admin_engine
+):
+    w = world(client, admin_engine, contacted=False)
+    set_rule(client, w.owner, "start_confirm", channel="email")
+    client.patch(f"{API}/outreach/settings", json={"postal_address": ""}, headers=w.owner.headers)
+    _, start = place(client, w, clock)
+    clock.now = nine_am(start) - timedelta(hours=47)
+    assert run(w.owner, clock) == {"waiting": 1}  # email needs the postal address
+    assert steps(admin_engine, w.owner) == [] and not sent.email
+
+    client.patch(
+        f"{API}/outreach/settings",
+        json={"postal_address": "1 Main St, Austin TX"},
+        headers=w.owner.headers,
+    )
+    assert run(w.owner, clock, H) == {"fired": 1}
+    assert len(sent.email) == 1 and "starts on" in sent.email[0].text
+
+
+def test_a_held_start_message_is_called_back_when_the_placement_is_cancelled(
+    client, sent, clock, admin_engine
+):
+    w = world(client, admin_engine, contacted=False)
+    set_rule(client, w.owner, "start_checkin", delay_hours=14)  # 11 pm Texas time: held
+    sub, start = place(client, w, clock)
+    clock.now = nine_am(start) + timedelta(hours=15)
+    assert run(w.owner, clock) == {"fired": 1}
+    (message,) = nudge_messages(admin_engine, w.owner)
+    assert message["status"] == "scheduled"
+
+    cancelled = client.put(
+        f"{API}/submissions/{sub}/placement",
+        json={"start_date": start.isoformat(), "status": "cancelled"},
+        headers=w.owner.headers,
+    )
+    assert cancelled.status_code == 200, cancelled.text
+    run(w.owner, clock, timedelta(minutes=5))
+    (message,) = nudge_messages(admin_engine, w.owner)
+    assert message["status"] == "failed" and "placement ended" in message["error"]
+    assert [s["status"] for s in steps(admin_engine, w.owner)] == ["cancelled"]
 
 
 def test_the_start_rules_can_be_switched_off(client, sent, clock, admin_engine):

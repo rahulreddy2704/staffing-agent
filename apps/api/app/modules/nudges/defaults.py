@@ -59,7 +59,7 @@ SPECS: tuple[Spec, ...] = (
     Spec(
         Trigger.PRESCREEN_PENDING,
         "Pre-screen not started",
-        "Remind a candidate who got a pre-screen link and hasn't opened it.",
+        "Remind a candidate who got a pre-screen link and hasn't started it.",
         24,
         2,
         24,

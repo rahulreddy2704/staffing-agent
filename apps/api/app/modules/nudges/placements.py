@@ -47,7 +47,7 @@ def record(
         "bill_rate": data.bill_rate,
         "pay_rate": data.pay_rate,
         "rate_unit": unit,
-        "status": PlacementStatus(data.status or previous or PlacementStatus.SCHEDULED),
+        "status": data.status or previous or PlacementStatus.SCHEDULED,
     }
     changed = [name for name, value in values.items() if getattr(row, name, None) != value]
     for name in changed:
