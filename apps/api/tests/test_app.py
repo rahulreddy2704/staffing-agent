@@ -23,6 +23,8 @@ PUBLIC_ENDPOINTS = {
     # Pre-screen chats: the random screen token is the key.
     ("GET", f"{API}/screens/{{token}}"),
     ("POST", f"{API}/screens/{{token}}/answers"),
+    # Stripe webhooks: signature-checked.
+    ("POST", f"{API}/billing/webhook"),
 }
 
 

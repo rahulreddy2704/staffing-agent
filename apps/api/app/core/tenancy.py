@@ -20,6 +20,7 @@ DEFINER functions created in migrations (login by email, invite by token) to fin
 import re
 import uuid
 from collections.abc import Callable, Iterator
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Annotated, Any
 
@@ -46,6 +47,11 @@ from app.events.actor import Actor
 
 class TenantIsolationError(RuntimeError):
     """Code tried to read or write tenant data without the right tenant."""
+
+
+# The agency of the latest tenant query in this thread or task. Code with no session in hand
+# (the LLM client's usage limit) reads it to find out whose call this is.
+current_agency_id: ContextVar[uuid.UUID | None] = ContextVar("current_agency_id", default=None)
 
 
 class TenantRoot:
@@ -151,6 +157,7 @@ def _scope_statement(state: ORMExecuteState) -> None:
     agency_id = state.session.info.get("agency_id")
     if agency_id is None:
         raise TenantIsolationError("Query on tenant data without a tenant. Use tenant_session().")
+    current_agency_id.set(agency_id)
     if state.is_insert:
         raise TenantIsolationError("Add tenant rows with session.add(); insert() skips the checks.")
     if state.is_update or state.is_delete:

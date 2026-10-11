@@ -51,6 +51,8 @@ for _secret in (
     "S3_SECRET_ACCESS_KEY",
     "LLM_MODEL",
     "LLM_RERANK_MODEL",
+    "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
 ):
     os.environ.pop(_secret, None)
 os.environ.update(
@@ -79,7 +81,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app.core.db import Base, get_engine  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.modules.integrations.email_sender import EmailMessage  # noqa: E402
-from tests.fakes import FakeEmbedder, FakeLLM  # noqa: E402
+from tests.fakes import FakeBillingProvider, FakeEmbedder, FakeLLM  # noqa: E402
 from tests.support import ActivityGuard  # noqa: E402
 
 
@@ -173,6 +175,14 @@ def embedder(monkeypatch: pytest.MonkeyPatch) -> FakeEmbedder:
         "app.modules.hotlists.pipeline",
     ):
         monkeypatch.setattr(f"{module}.get_embedder", lambda: fake)
+    return fake
+
+
+@pytest.fixture(autouse=True)
+def billing_provider(monkeypatch: pytest.MonkeyPatch) -> FakeBillingProvider:
+    """Replaces the billing provider; records all calls for assertions."""
+    fake = FakeBillingProvider()
+    monkeypatch.setattr("app.modules.billing.service.get_billing_provider", lambda: fake)
     return fake
 
 

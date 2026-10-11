@@ -116,6 +116,22 @@ class Settings(BaseSettings):
     # LLM_MODEL.
     llm_outreach_model: str | None = None
 
+    # Billing (C12). Without STRIPE_SECRET_KEY an agency is on an unlimited internal plan, so
+    # development and tests behave as before. Stripe posts events to /api/v1/billing/webhook,
+    # signed with STRIPE_WEBHOOK_SECRET (the endpoint's `whsec_...` secret); without it the
+    # webhook is off. Each plan is one recurring per-seat Stripe Price (quantity = seats).
+    stripe_secret_key: SecretStr | None = None
+    stripe_webhook_secret: SecretStr | None = None
+    stripe_webhook_tolerance_seconds: int = Field(default=300, ge=30, le=3600)
+    stripe_price_starter: str | None = None
+    stripe_price_team: str | None = None
+    stripe_price_agency: str | None = None
+    # A new agency's trial: days from signup, and what it may use during it.
+    billing_trial_days: int = Field(default=14, ge=0, le=90)
+    billing_trial_seats: int = Field(default=5, ge=1, le=100)
+    billing_trial_sms_segments: int = Field(default=100, ge=0)
+    billing_trial_ai_calls: int = Field(default=500, ge=0)
+
     @property
     def api_public_url(self) -> str:
         return (self.public_api_url or self.web_app_url).rstrip("/")
@@ -168,6 +184,9 @@ class Settings(BaseSettings):
             problems.append("SMS_BACKEND=twilio requires INBOUND_SMS_SECRET")
         if self.public_api_url and not self.public_api_url.startswith("https://"):
             problems.append("PUBLIC_API_URL must be https")
+        if self.stripe_secret_key is not None and self.stripe_webhook_secret is None:
+            # Without it a paid subscription would never reach the agency's account.
+            problems.append("STRIPE_SECRET_KEY requires STRIPE_WEBHOOK_SECRET")
         if self.inbound_email_domain.endswith(".local"):
             # Reply-To and the mailto unsubscribe use it, so replies would go nowhere.
             problems.append("INBOUND_EMAIL_DOMAIN must be the real domain that receives replies")
