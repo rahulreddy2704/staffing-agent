@@ -19,6 +19,7 @@ celery_app = Celery(
     "staffpilot",
     broker=settings.redis_url,
     include=[
+        "app.modules.ats.tasks",
         "app.modules.auth.tasks",
         "app.modules.bench.tasks",
         "app.modules.candidates.tasks",

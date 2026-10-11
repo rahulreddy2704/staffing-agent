@@ -4,6 +4,7 @@ Add each new module's models here.
 """
 
 from app.events.models import Activity
+from app.modules.ats.models import AtsConnection, AtsExternalLink, AtsRun
 from app.modules.auth.models import Agency, Invite, User
 from app.modules.candidates.models import (
     Candidate,
@@ -36,6 +37,9 @@ __all__ = [
     "Activity",
     "Agency",
     "AgencySmsNumber",
+    "AtsConnection",
+    "AtsExternalLink",
+    "AtsRun",
     "Candidate",
     "CandidateEmbedding",
     "CandidateImport",
