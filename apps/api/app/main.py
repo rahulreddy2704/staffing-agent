@@ -14,6 +14,7 @@ from app.core.errors import DomainError
 from app.core.limits import BodySizeLimitMiddleware
 from app.events.router import router as activities_router
 from app.modules.analytics.router import router as analytics_router
+from app.modules.ats.router import router as ats_router
 from app.modules.auth.router import router as auth_router
 from app.modules.bench.router import router as bench_router
 from app.modules.candidates import router as candidates
@@ -124,6 +125,7 @@ def create_app() -> FastAPI:
         billing_router,
         branding_router,
         onboarding_router,
+        ats_router,
     )
     for router in routers:
         app.include_router(router, prefix=API_PREFIX)

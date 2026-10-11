@@ -20,6 +20,7 @@ celery_app = Celery(
     broker=settings.redis_url,
     include=[
         "app.modules.analytics.tasks",
+        "app.modules.ats.tasks",
         "app.modules.auth.tasks",
         "app.modules.bench.tasks",
         "app.modules.billing.tasks",
