@@ -6,7 +6,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.modules.ats.models import ATSProvider, ATSConnectionStatus
+from app.modules.ats.models import ATSConnectionStatus, ATSProvider
 
 
 class ATSConnectionCreateIn(BaseModel):

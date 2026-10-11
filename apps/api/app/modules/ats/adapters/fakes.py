@@ -1,11 +1,9 @@
 """Fake adapters for testing."""
 
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any
 
 from app.modules.ats.adapters.base import (
-    ATSAdapter,
-    ATSConfigError,
     AdapterConfig,
     ATSRecord,
     PullResult,

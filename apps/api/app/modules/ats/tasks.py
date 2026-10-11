@@ -4,10 +4,10 @@ import uuid
 from datetime import datetime
 
 from celery import shared_task
-from sqlalchemy import select
+from sqlalchemy import text
 
 from app.core.tenancy import tenant_session
-from app.modules.ats.models import AtsConnection, AtsRun, ATSConnectionStatus
+from app.modules.ats.models import AtsConnection, ATSConnectionStatus, AtsRun
 from app.modules.ats.sync import sync_candidates, sync_jobs
 
 
@@ -16,6 +16,13 @@ def run_ats_sync(self, agency_id: str, connection_id: str) -> dict:
     """Sync one ATS connection: pull candidates and jobs, push queued submittals."""
     try:
         with tenant_session(uuid.UUID(agency_id)) as db:
+            # Advisory lock to prevent concurrent syncs on same connection
+            lock_id = int(uuid.UUID(connection_id).int % (2**31))
+            try:
+                db.execute(text(f"SELECT pg_advisory_lock({lock_id})"))
+            except Exception:
+                return {"status": "skipped", "reason": "sync already in progress"}
+
             conn = db.get(AtsConnection, uuid.UUID(connection_id))
             if not conn or conn.status == ATSConnectionStatus.DISCONNECTED:
                 return {"status": "skipped", "reason": "connection not connected"}
@@ -64,4 +71,6 @@ def run_ats_sync(self, agency_id: str, connection_id: str) -> dict:
 
     except Exception as exc:
         # Retry with exponential backoff
-        raise self.retry(exc=exc, countdown=60 * (2**self.request.retries))
+        raise self.retry(
+            exc=exc, countdown=60 * (2**self.request.retries)
+        ) from exc

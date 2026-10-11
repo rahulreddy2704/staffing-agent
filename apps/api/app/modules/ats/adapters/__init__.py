@@ -17,11 +17,13 @@ def build_adapter(
     use_fake = settings.ats_use_fakes
 
     secret: str | None = None
-    if secret_encrypted:
+    if secret_encrypted and len(secret_encrypted) > 0:
         try:
             secret = decrypt_secret(secret_encrypted)
-        except SecretUnreadableError:
-            raise ATSConfigError("Stored credentials can't be decrypted (encryption key changed)")
+        except SecretUnreadableError as e:
+            raise ATSConfigError(
+                "Stored credentials can't be decrypted (encryption key changed)"
+            ) from e
 
     if provider == ATSProvider.BULLHORN:
         if use_fake:

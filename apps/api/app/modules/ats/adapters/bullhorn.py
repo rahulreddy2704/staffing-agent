@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Any
 
-from app.modules.ats.adapters.base import ATSAdapter, AdapterConfig, ATSRecord, PullResult
+from app.modules.ats.adapters.base import AdapterConfig, PullResult
 
 
 class BullhornConfig(AdapterConfig):

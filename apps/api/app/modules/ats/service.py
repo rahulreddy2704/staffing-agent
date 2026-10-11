@@ -1,7 +1,6 @@
 """ATS service logic."""
 
 import uuid
-from datetime import datetime
 
 from sqlalchemy import delete, select
 
@@ -9,7 +8,7 @@ from app.core.errors import NotFoundError
 from app.core.secrets import encrypt_secret
 from app.core.tenancy import Tenant
 from app.modules.ats.adapters import build_adapter, catalog
-from app.modules.ats.models import AtsConnection, AtsRun, ATSConnectionStatus, ATSProvider
+from app.modules.ats.models import AtsConnection, ATSConnectionStatus, AtsRun
 from app.modules.ats.schemas import ATSConnectionCreateIn, ATSConnectionUpdateIn
 
 
@@ -69,7 +68,7 @@ def update_connection(
 
 def delete_connection(tenant: Tenant, connection_id: uuid.UUID) -> None:
     """Delete ATS connection."""
-    conn = get_connection(tenant, connection_id)
+    get_connection(tenant, connection_id)  # Verify exists and is scoped to this agency
     tenant.db.execute(delete(AtsConnection).where(AtsConnection.id == connection_id))
 
 
@@ -97,7 +96,7 @@ def test_connection(tenant: Tenant, connection_id: uuid.UUID) -> tuple[bool, str
 
 def list_runs(tenant: Tenant, connection_id: uuid.UUID) -> list[AtsRun]:
     """List sync runs for a connection."""
-    conn = get_connection(tenant, connection_id)
+    get_connection(tenant, connection_id)  # Verify exists and is scoped to this agency
     stmt = (
         select(AtsRun)
         .where(

@@ -9,8 +9,7 @@ from sqlalchemy import select
 
 from app.core.tenancy import TenantContext
 from app.modules.ats.adapters import build_adapter
-from app.modules.ats.models import AtsConnection, AtsExternalLink, AtsRun, ATSExternalEntityType
-from app.modules.candidates.models import Candidate
+from app.modules.ats.models import AtsConnection, ATSExternalEntityType, AtsExternalLink, AtsRun
 
 
 def _hash_fields(fields: dict[str, Any]) -> str:
@@ -31,7 +30,7 @@ def sync_candidates(
 
     try:
         adapter = build_adapter(connection.provider, connection.config, connection.secret_encrypted)
-        result = adapter.pull_candidates(connection.last_success_at, connection.cursor)
+        result = adapter.pull_candidates(connection.last_run_at, connection.cursor)
 
         if result.error:
             errors["pull"] = [result.error]
@@ -82,7 +81,6 @@ def sync_candidates(
                 errors["candidate"].append(error_msg)
                 run.error_count += 1
 
-        run.cursor = result.next_cursor
         connection.cursor = result.next_cursor
 
     except Exception as e:
@@ -104,7 +102,7 @@ def sync_jobs(
 
     try:
         adapter = build_adapter(connection.provider, connection.config, connection.secret_encrypted)
-        result = adapter.pull_jobs(connection.last_success_at, connection.cursor)
+        result = adapter.pull_jobs(connection.last_run_at, connection.cursor)
 
         if result.error:
             errors["pull"] = [result.error]
@@ -151,7 +149,6 @@ def sync_jobs(
                 errors["job"].append(error_msg)
                 run.error_count += 1
 
-        run.cursor = result.next_cursor
         connection.cursor = result.next_cursor
 
     except Exception as e:

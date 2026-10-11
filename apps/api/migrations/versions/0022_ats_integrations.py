@@ -7,8 +7,8 @@ Create Date: 2026-10-10
 
 from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 from migrations.rls import enable_tenant_rls
 
@@ -24,24 +24,55 @@ def upgrade() -> None:
         sa.Column("id", sa.UUID(), nullable=False),
         sa.Column("agency_id", sa.UUID(), nullable=False),
         sa.Column("provider", sa.String(length=20), nullable=False),
-        sa.Column("config", sa.JSON(), server_default=sa.text("'{}'"), nullable=False),
+        sa.Column(
+            "config", sa.JSON(), server_default=sa.text("'{}'"), nullable=False
+        ),
         sa.Column("secret_encrypted", sa.LargeBinary(), nullable=True),
-        sa.Column("status", sa.String(length=20), server_default=sa.text("'disconnected'"), nullable=False),
-        sa.Column("cursor", sa.JSON(), server_default=sa.text("'{}'"), nullable=False),
+        sa.Column(
+            "status",
+            sa.String(length=20),
+            server_default=sa.text("'disconnected'"),
+            nullable=False,
+        ),
+        sa.Column(
+            "cursor", sa.JSON(), server_default=sa.text("'{}'"), nullable=False
+        ),
         sa.Column("last_run_at", sa.DateTime(), nullable=True),
         sa.Column("last_error", sa.String(length=1000), nullable=True),
-        sa.Column("created_at", sa.DateTime(), server_default=sa.func.now(), nullable=False),
-        sa.Column("updated_at", sa.DateTime(), server_default=sa.func.now(), nullable=False),
-        sa.CheckConstraint("provider IN ('bullhorn', 'ceipal', 'jobdiva')", name=op.f("ck_ats_provider")),
-        sa.CheckConstraint("status IN ('connected', 'disconnected', 'failed')", name=op.f("ck_ats_status")),
+        sa.Column(
+            "created_at",
+            sa.DateTime(),
+            server_default=sa.func.now(),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(),
+            server_default=sa.func.now(),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "provider IN ('bullhorn', 'ceipal', 'jobdiva')",
+            name=op.f("ck_ats_provider"),
+        ),
+        sa.CheckConstraint(
+            "status IN ('connected', 'disconnected', 'failed')",
+            name=op.f("ck_ats_status"),
+        ),
         sa.ForeignKeyConstraint(
             ["agency_id"],
             ["agencies.id"],
             name=op.f("fk_ats_connections_agency_id_agencies"),
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_ats_connections")),
-        sa.UniqueConstraint("agency_id", "id", name=op.f("uq_ats_connections_agency_id_id")),
-        sa.UniqueConstraint("agency_id", "provider", name=op.f("uq_ats_connections_agency_provider")),
+        sa.UniqueConstraint(
+            "agency_id", "id", name=op.f("uq_ats_connections_agency_id_id")
+        ),
+        sa.UniqueConstraint(
+            "agency_id",
+            "provider",
+            name=op.f("uq_ats_connections_agency_provider"),
+        ),
     )
     op.create_table(
         "ats_runs",

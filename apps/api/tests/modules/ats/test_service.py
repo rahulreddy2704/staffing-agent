@@ -1,11 +1,8 @@
 """Test ATS service."""
 
-import uuid
 
 import pytest
-from sqlalchemy import select
 
-from app.core.secrets import encrypt_secret
 from app.modules.ats.adapters import build_adapter
 from app.modules.ats.models import ATSProvider
 

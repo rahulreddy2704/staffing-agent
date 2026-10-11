@@ -5,7 +5,6 @@ import uuid
 from fastapi import APIRouter, Response
 
 from app.core.tenancy import Tenant, TenantAdmin
-from app.modules.auth.access import recruitment_only
 from app.modules.ats import service
 from app.modules.ats.schemas import (
     ATSConnectionCreateIn,
@@ -16,6 +15,7 @@ from app.modules.ats.schemas import (
     ATSRunListOut,
     ATSRunOut,
 )
+from app.modules.auth.access import recruitment_only
 
 router = APIRouter(tags=["ats"], prefix="/ats")
 

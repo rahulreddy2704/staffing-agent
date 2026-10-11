@@ -1,6 +1,6 @@
 """ATSAdapter interface for syncing with ATS providers."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, ClassVar, Protocol
 
@@ -34,18 +34,10 @@ class ATSRecord:
 class PullResult:
     """Pull operation result."""
 
-    candidates: list[ATSRecord] = None
-    jobs: list[ATSRecord] = None
-    next_cursor: dict[str, Any] = None
+    candidates: list[ATSRecord] = field(default_factory=list)
+    jobs: list[ATSRecord] = field(default_factory=list)
+    next_cursor: dict[str, Any] = field(default_factory=dict)
     error: str | None = None
-
-    def __post_init__(self) -> None:
-        if self.candidates is None:
-            self.candidates = []
-        if self.jobs is None:
-            self.jobs = []
-        if self.next_cursor is None:
-            self.next_cursor = {}
 
 
 class ATSAdapter(Protocol):
