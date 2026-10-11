@@ -38,6 +38,8 @@ class SignupIn(BaseModel):
     name: PersonName
     email: Email
     password: Password
+    # Required when the server sets SIGNUP_CODE (invite-only signup).
+    signup_code: str | None = Field(default=None, max_length=200)
 
 
 class LoginIn(BaseModel):
@@ -153,3 +155,36 @@ class InviteAcceptIn(BaseModel):
     token: InviteToken
     name: PersonName
     password: Password
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: Password
+
+
+class PasswordResetCreatedOut(BaseModel):
+    # Shown to the owner or admin to pass on; never emailed.
+    reset_url: str
+    expires_at: datetime
+
+
+class PasswordResetPreviewOut(BaseModel):
+    email: str
+    agency_name: str
+    expires_at: datetime
+
+
+class PasswordResetIn(BaseModel):
+    token: InviteToken
+    password: Password
+
+
+class SystemStatusOut(BaseModel):
+    """What's configured on the server, as yes/no only (owners and admins)."""
+
+    ai_key: bool
+    embeddings_key: bool
+    email_backend_real: bool
+    sms_backend_real: bool
+    storage_s3: bool
+    signup_code_set: bool

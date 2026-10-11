@@ -3,15 +3,21 @@
 import re
 import uuid
 
+import redis
+
 from tests.support import API
 
 PUBLIC_ENDPOINTS = {
     ("GET", f"{API}/health"),
+    ("GET", f"{API}/health/ready"),
     ("POST", f"{API}/auth/signup"),
     ("POST", f"{API}/auth/login"),
     ("POST", f"{API}/auth/logout"),
     ("POST", f"{API}/invites/preview"),
     ("POST", f"{API}/invites/accept"),
+    # Reset links an admin made: the derived token is the key (auth/accounts.py).
+    ("POST", f"{API}/password-resets/preview"),
+    ("POST", f"{API}/password-resets/complete"),
     # SendGrid Inbound Parse can't sign in; the secret in the path guards it (jobs/router.py).
     ("POST", f"{API}/inbound/email/{{secret}}"),
     # Twilio webhooks: the path secret and Twilio's signature guard them (outreach/router.py).
@@ -34,6 +40,21 @@ def test_health_reports_the_database(client):
     body = response.json()
     assert body["status"] == "ok"
     assert body["database"] == "ok"
+
+
+def test_readiness_needs_the_database_and_redis(client, monkeypatch):
+    monkeypatch.setattr(redis.Redis, "ping", lambda self: True)
+    response = client.get(f"{API}/health/ready")
+    assert response.status_code == 200
+    assert (response.json()["database"], response.json()["redis"]) == ("ok", "ok")
+
+    def down(self):
+        raise redis.ConnectionError("refused")
+
+    monkeypatch.setattr(redis.Redis, "ping", down)
+    response = client.get(f"{API}/health/ready")
+    assert response.status_code == 503
+    assert response.json()["redis"] == "unavailable"
 
 
 def test_cors_allows_only_configured_origins(client):

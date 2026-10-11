@@ -31,6 +31,6 @@ def update_branding(data: BrandingIn, tenant: TenantAdmin) -> AgencyOut:
 @router.post("/agency/branding/logo", status_code=200)
 def upload_logo(file: UploadFile, tenant: TenantAdmin) -> dict:
     """Upload agency logo."""
-    logo_key = service.upload_logo(tenant, file.file.read())
+    logo_key = service.upload_logo(tenant, file.file.read(), file.content_type or "")
     service.update_branding(tenant, logo_key=logo_key)
     return {"logo_key": logo_key}

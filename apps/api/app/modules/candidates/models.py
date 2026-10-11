@@ -75,6 +75,15 @@ class CandidateSource(StrEnum):
     CSV_IMPORT = "csv_import"
 
 
+class ConsentSource(StrEnum):
+    """Where a candidate's SMS consent came from (the evidence kept with sms_opt_in)."""
+
+    CSV_IMPORT = "csv_import"  # the agency's records, with an attestation at import
+    MANUAL = "manual"  # a recruiter ticked the box on the profile
+    INBOUND_TEXT = "inbound_text"  # the candidate texted START
+    API = "api"  # reserved for API clients
+
+
 class RateUnit(StrEnum):
     HOUR = "hour"
     YEAR = "year"
@@ -176,6 +185,7 @@ class Candidate(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
             f"tax_terms_ok <@ ARRAY[{TAX_TERM_VALUES}]::text[]", name="tax_terms_values"
         ),
         Index("ix_candidates_agency_bench", "agency_id", "is_bench", "bench_status"),
+        same_agency_fk("candidates", "sms_consent_by_user_id", "users"),
         Index("ix_candidates_agency_marketing_owner", "agency_id", "marketing_owner_user_id"),
     )
 
@@ -217,8 +227,15 @@ class Candidate(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         default=CandidateStatus.ACTIVE,
         server_default=CandidateStatus.ACTIVE.value,
     )
-    # No SMS consent is assumed (TCPA): only a CSV import of a new candidate can set it.
+    # No SMS consent is assumed (TCPA). It's given by an attested CSV import of a new
+    # candidate, a recruiter's edit, or the candidate texting START; the last grant is kept
+    # as evidence below (never cleared by an opt-out). Resume parsing never sets it.
     sms_opt_in: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
+    sms_consent_source: Mapped[ConsentSource | None] = mapped_column(
+        _enum(ConsentSource, "sms_consent_source", 20)
+    )
+    sms_consent_at: Mapped[datetime | None]
+    sms_consent_by_user_id: Mapped[uuid.UUID | None]
     email_opt_out: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
     last_contacted_at: Mapped[datetime | None]
     # Fields a recruiter edited by hand. Later parses and imports never overwrite them.
@@ -261,6 +278,12 @@ class Candidate(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     @property
     def email(self) -> str | None:
         return self.emails[0] if self.emails else None
+
+    def record_sms_consent(self, source: ConsentSource, user_id: uuid.UUID | None) -> None:
+        self.sms_opt_in = True
+        self.sms_consent_source = source
+        self.sms_consent_at = datetime.now(UTC)
+        self.sms_consent_by_user_id = user_id
 
     @property
     def days_on_bench(self) -> int | None:

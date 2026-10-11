@@ -334,6 +334,30 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   `set_status()` tracks it afterwards under client names. See
   [ADR 016](decisions/016-submittal.md).
 
+## Pilot readiness (R1)
+
+- **Production path:** `docker-compose.prod.yml` on one VM: Caddy (automatic HTTPS) → Next.js
+  → API, plus a worker, exactly one beat and a one-shot `migrate` (owner URL) that the API
+  waits for. Postgres and Redis are managed. `GET /api/v1/health/ready` checks the database and
+  Redis; `/health` stays a database-only liveness check.
+- **Sign-up is invite-only in production:** `SIGNUP_CODE` is required there and checked in
+  constant time; invites don't need it. Login and sign-up allow `AUTH_RATE_LIMIT_PER_MINUTE`
+  attempts per client IP each (`core/limits.py`, in process memory: the compose runs one API
+  process). The client IP comes from Caddy's X-Forwarded-For, which uvicorn trusts because
+  only the web container reaches the API (`FORWARDED_ALLOW_IPS`).
+- **Accounts** (`auth/accounts.py`): change password; owners and admins deactivate and
+  reactivate teammates (never themselves, never the last active owner, and only owners act on
+  owners) and make 24-hour single-use reset links shown to them, not emailed. A deactivated
+  user's session fails on its next request because `get_tenant` checks `is_active`.
+- **Data-subject requests** (`candidates/erasure.py`, owners and admins): export one JSON
+  document, delete (refused once a submission went out; anonymise instead), anonymise.
+  Suppressions survive deletion.
+- **Consent evidence:** `sms_consent_source`/`_at`/`_by_user_id` record every grant; a CSV's
+  opt-in column counts only with the importer's attestation.
+- `GET /system/status` (owners and admins) reports what the server has set up as booleans;
+  the web app's footers and legal pages read `SUPPORT_EMAIL` and `BUSINESS_NAME` at request
+  time. `/privacy` and `/terms` are draft templates for counsel to replace.
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,

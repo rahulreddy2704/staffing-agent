@@ -351,7 +351,11 @@ def process_resume(agency_id: uuid.UUID, resume_id: uuid.UUID) -> None:
         mark_failed(agency_id, resume_id, str(exc))
         return
     except LLMNotConfiguredError:
-        mark_failed(agency_id, resume_id, "AI parsing isn't set up (no ANTHROPIC_API_KEY).")
+        mark_failed(
+            agency_id,
+            resume_id,
+            "AI parsing isn't set up. Ask your administrator to set up AI parsing.",
+        )
         return
     except LLMError as exc:
         logger.warning("resume %s: parse failed: %s", resume_id, type(exc).__name__)

@@ -70,7 +70,11 @@ def process_job(agency_id: uuid.UUID, job_id: uuid.UUID) -> None:
         mark_failed(agency_id, job_id, str(exc))
         return
     except LLMNotConfiguredError:
-        mark_failed(agency_id, job_id, "AI parsing isn't set up (no ANTHROPIC_API_KEY).")
+        mark_failed(
+            agency_id,
+            job_id,
+            "AI parsing isn't set up. Ask your administrator to set up AI parsing.",
+        )
         return
     except LLMError as exc:
         logger.warning("job %s: parse failed: %s", job_id, type(exc).__name__)

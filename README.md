@@ -80,6 +80,45 @@ and Node 24.
 6. Tests: `cd apps/api && uv run pytest` and `cd apps/web && npm run check`
 7. Demo data: `cd apps/api && uv run python ../../scripts/seed.py`
 
+## Production
+
+One Linux VM runs everything with `docker-compose.prod.yml`: the API, a worker, one beat
+scheduler, the web app, a one-shot `migrate` service, and Caddy for HTTPS. Postgres and Redis
+are managed services.
+
+**Prerequisites:** Docker with the Compose plugin; a domain whose DNS points at the VM (ports
+80 and 443 open); managed Postgres 16+ with pgvector and managed Redis; an S3 (or R2) bucket;
+SendGrid (a verified sender, Inbound Parse for the inbound domain); a Twilio number; Anthropic
+and Voyage AI keys.
+
+**First deploy**
+
+1. In the database, as the owner: `CREATE EXTENSION IF NOT EXISTS vector;` and create the app
+   role: `CREATE ROLE staffpilot_app LOGIN PASSWORD '<random>' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;`
+2. `cp config/production.env.template .env`, fill in every value (`chmod 600 .env`). The API
+   refuses to start while a required production setting is missing or unsafe.
+3. `docker compose -f docker-compose.prod.yml up -d --build`. `migrate` applies migrations
+   with `DATABASE_ADMIN_URL` before the API starts; `docker compose -f docker-compose.prod.yml ps`
+   shows health, and `https://<DOMAIN>/api/v1/health/ready` checks the database and Redis.
+4. Create the first agency at `https://<DOMAIN>/signup` with `SIGNUP_CODE`; invite the team
+   from Settings, Team. The dashboard's Setup status card lists anything still missing.
+5. Point Twilio's incoming-message and status webhooks and SendGrid's Inbound Parse at the URLs
+   in the template.
+
+**Migrate:** runs on every `up`; to run it alone, `docker compose -f docker-compose.prod.yml run --rm migrate`.
+
+**Backup:** `scripts/backup_db.sh` (pg_dump through a Postgres container, gzipped into
+`./backups`; set `BACKUP_UPLOAD_URI` to copy it to S3). Run it daily from cron, e.g.
+`0 3 * * * cd /srv/staffpilot && scripts/backup_db.sh`.
+
+**Restore:** into an empty database with the extension and app role from step 1:
+`gunzip -c backups/<file>.sql.gz | docker run --rm -i --network host postgres:17-alpine psql --set ON_ERROR_STOP=1 "<owner URL without +psycopg>"`,
+then `up -d`.
+
+**Upgrade:** take a backup, `git pull`, then `docker compose -f docker-compose.prod.yml up -d --build`
+(migrations run first). Legal pages at `/privacy` and `/terms` are draft templates: have counsel
+replace them before inviting agencies.
+
 ## Layout
 
 ```

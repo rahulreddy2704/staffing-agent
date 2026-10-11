@@ -7,35 +7,33 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.errors import BadRequestError
-from app.core.storage import get_storage
+from app.core.errors import DomainError
 from app.core.tenancy import TenantContext
 from app.modules.auth.models import Agency
 from app.events.activity import log_activity
+from app.modules.integrations.file_storage import StorageError, get_file_storage
 
 logger = logging.getLogger(__name__)
 
 
-def upload_logo(tenant: TenantContext, image_bytes: bytes) -> str:
-    """Upload a logo. Returns storage key."""
+LOGO_TYPES = {"image/png", "image/jpeg", "image/webp"}  # no SVG: it can carry script
+
+
+def upload_logo(tenant: TenantContext, image_bytes: bytes, content_type: str) -> str:
+    """Store a logo privately. Returns the storage key."""
     if not image_bytes:
-        raise BadRequestError("Logo file is empty.")
+        raise DomainError("Logo file is empty.")
     if len(image_bytes) > 5 * 1024 * 1024:  # 5 MB limit
-        raise BadRequestError("Logo file is too large.")
+        raise DomainError("Logo file is too large.")
+    if content_type not in LOGO_TYPES:
+        raise DomainError("Logo must be a PNG, JPEG or WebP image.")
 
-    # Store with auth-required serving
-    storage = get_storage()
     key = f"branding/logo-{tenant.agency_id}-{uuid.uuid4().hex[:8]}"
-    storage.save(key, image_bytes)
+    try:
+        get_file_storage().put(key, image_bytes, content_type)
+    except StorageError as exc:
+        raise DomainError("Logo could not be stored.") from exc
     return key
-
-
-def get_logo_url(tenant: TenantContext, logo_key: Optional[str]) -> Optional[str]:
-    """Get authenticated URL for logo (if stored, otherwise None)."""
-    if not logo_key:
-        return None
-    storage = get_storage()
-    return storage.get_signed_url(logo_key)
 
 
 def update_branding(
@@ -64,7 +62,7 @@ def update_branding(
 
     if resume_template is not None and branding.get("resume_template") != resume_template:
         if resume_template not in ("classic", "compact"):
-            raise BadRequestError("Template must be 'classic' or 'compact'.")
+            raise DomainError("Template must be 'classic' or 'compact'.")
         branding["resume_template"] = resume_template
         changed = True
 

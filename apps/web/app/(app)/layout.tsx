@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AppShell } from "@/components/app-shell/app-shell";
+import { LegalFooter } from "@/components/legal/legal-footer";
 import { getSession } from "@/lib/server-api";
 
 // Every signed-in page checks the session at request time; nothing here is prerendered.
@@ -13,7 +14,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   if (!session) redirect("/login");
 
   return (
-    <AppShell user={session.user} agency={session.agency}>
+    <AppShell user={session.user} agency={session.agency} footer={<LegalFooter />}>
       {children}
     </AppShell>
   );

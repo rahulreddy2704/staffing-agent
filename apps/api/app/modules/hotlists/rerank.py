@@ -124,7 +124,7 @@ def _warning(exc: Exception) -> str:
     if isinstance(exc, Unavailable):
         return str(exc)
     if isinstance(exc, LLMNotConfiguredError):
-        return "AI ranking is off (no ANTHROPIC_API_KEY), so jobs are ranked by rules."
+        return "AI ranking isn't set up (ask your administrator), so jobs are ranked by rules."
     if isinstance(exc, LLMUnavailableError):
         return "The AI service is busy, so jobs are ranked by rules. Refresh to try again."
     return "The AI couldn't rank these jobs, so they're ranked by rules."

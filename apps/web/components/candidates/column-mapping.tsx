@@ -38,6 +38,8 @@ export function ColumnMappingForm({
   );
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [attested, setAttested] = useState(false);
+  const consentMapped = Object.values(mapping).includes("sms_opt_in");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,7 +48,10 @@ export function ColumnMappingForm({
     if (problem) return;
     setPending(true);
     try {
-      const body = { mapping: Object.fromEntries(Object.entries(mapping).map(([h, f]) => [h, f || null])) };
+      const body = {
+        mapping: Object.fromEntries(Object.entries(mapping).map(([h, f]) => [h, f || null])),
+        sms_consent_attested: consentMapped && attested,
+      };
       onStarted(await api<CandidateImportDetail>(`/candidate-imports/${detail.id}/start`, { method: "POST", body }));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't start the import. Please try again.");
@@ -104,6 +109,24 @@ export function ColumnMappingForm({
           })}
         </TableBody>
       </Table>
+      {consentMapped ? (
+        <div className="space-y-1 rounded-md border p-3 text-sm">
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              checked={attested}
+              onChange={(event) => setAttested(event.target.checked)}
+              className="mt-0.5 size-4 accent-primary"
+            />
+            <span>I confirm our agency holds the written consent required to text these people.</span>
+          </label>
+          {attested ? null : (
+            <p className="text-muted-foreground">
+              Without this, the SMS opt-in column is ignored and nobody in the file is opted in to texts.
+            </p>
+          )}
+        </div>
+      ) : null}
       <FormAlert message={error} />
       <SubmitButton pending={pending} pendingLabel="Starting…">
         Import {detail.total.toLocaleString("en-US")} {detail.total === 1 ? "row" : "rows"}

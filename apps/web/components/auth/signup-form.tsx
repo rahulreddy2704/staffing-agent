@@ -24,7 +24,7 @@ import {
 } from "@/lib/validation";
 
 type SignupField = keyof SignupRequest;
-const FIELDS: readonly SignupField[] = ["agency_name", "name", "email", "password"];
+const FIELDS: readonly SignupField[] = ["agency_name", "name", "email", "password", "signup_code"];
 
 export function SignupForm() {
   const router = useRouter();
@@ -36,12 +36,13 @@ export function SignupForm() {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const values: Record<SignupField, string> = {
+    const values = {
       agency_name: String(data.get("agency_name") ?? "").trim(),
       name: String(data.get("name") ?? "").trim(),
       email: String(data.get("email") ?? "").trim(),
       password: String(data.get("password") ?? ""),
     };
+    const signupCode = String(data.get("signup_code") ?? "").trim();
 
     const errors = validateFields(values, {
       agency_name: validateAgencyName,
@@ -59,7 +60,7 @@ export function SignupForm() {
     setPending(true);
     try {
       // The API sets the httpOnly session cookie. The token in the body is ignored on purpose.
-      const body: SignupRequest = values;
+      const body: SignupRequest = signupCode ? { ...values, signup_code: signupCode } : values;
       await api<Session>("/auth/signup", { method: "POST", body });
       router.replace(DEFAULT_APP_PATH);
     } catch (error) {
@@ -67,6 +68,11 @@ export function SignupForm() {
       // 409: the email already has an account. Show it next to the email field.
       if (error instanceof ApiError && error.status === 409 && !result.fields.email) {
         result.fields.email = error.message;
+        result.form = null;
+      }
+      // 403: signup is invite-only and the access code is missing or wrong.
+      if (error instanceof ApiError && error.status === 403) {
+        result.fields.signup_code = error.message;
         result.form = null;
       }
       setFieldErrors(result.fields);
@@ -128,6 +134,26 @@ export function SignupForm() {
               description={`At least ${PASSWORD_MIN_LENGTH} characters.`}
               error={fieldErrors.password}
             />
+            <TextField
+              id="signup-code"
+              name="signup_code"
+              label="Access code"
+              autoComplete="off"
+              maxLength={200}
+              description="Only needed if you were given one."
+              error={fieldErrors.signup_code}
+            />
+            <p className="text-sm text-muted-foreground">
+              By creating a workspace you agree to the{" "}
+              <Link href="/terms" className="font-medium text-foreground underline underline-offset-4">
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="font-medium text-foreground underline underline-offset-4">
+                Privacy Policy
+              </Link>
+              .
+            </p>
             <SubmitButton pending={pending} pendingLabel="Creating workspace…" size="lg" className="w-full">
               Create workspace
             </SubmitButton>

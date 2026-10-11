@@ -23,6 +23,7 @@ from app.modules.candidates.models import (
     Candidate,
     CandidateResume,
     CandidateStatus,
+    ConsentSource,
     ResumeStatus,
     WorkAuthorization,
 )
@@ -215,6 +216,8 @@ def update_candidate(
     changed = [name for name, value in changes.items() if getattr(candidate, name) != value]
     for name in changed:
         setattr(candidate, name, changes[name])
+    if "sms_opt_in" in changed and candidate.sms_opt_in:
+        candidate.record_sms_consent(ConsentSource.MANUAL, tenant.user_id)
     moved = membership.set_membership(
         db, tenant.actor, candidate, is_bench=is_bench, status=bench_status, since=since
     )

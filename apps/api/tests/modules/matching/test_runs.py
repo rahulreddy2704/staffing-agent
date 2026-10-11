@@ -44,7 +44,7 @@ def test_activating_a_job_runs_matching_ranked_by_rules_without_ai(client, owner
     assert run["status"] == "completed"
     assert run["trigger"] == "activation"
     assert run["ranker"] == "rules"
-    assert "no ANTHROPIC_API_KEY" in run["warning"]
+    assert "AI ranking isn't set up" in run["warning"]
     assert set(run["timings"]) == {"embed", "filter", "retrieve", "rank", "total"}
     assert ranked_ids(listing) == [best, partial]
     top, second = listing["items"]

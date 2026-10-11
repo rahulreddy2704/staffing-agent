@@ -18,6 +18,13 @@ and inviting teammates.
 | POST   | `/invites/{id}/revoke`      | owner, admin    | Revoke an open invite |
 | POST   | `/invites/preview`          | public (token)  | What an invite link is for |
 | POST   | `/invites/accept`           | public (token)  | Create the account and start a session |
+| POST   | `/auth/change-password`     | signed in       | Change your password (other sessions stay) |
+| POST   | `/users/{id}/deactivate`    | owner, admin    | Sign a teammate out for good (not yourself, not the last owner) |
+| POST   | `/users/{id}/reactivate`    | owner, admin    | Let them sign in again |
+| POST   | `/users/{id}/password-reset`| owner, admin    | A 24-hour single-use reset link, shown to you |
+| POST   | `/password-resets/preview`  | public (token)  | Who a reset link is for |
+| POST   | `/password-resets/complete` | public (token)  | Set the new password |
+| GET    | `/system/status`            | owner, admin    | What the server has set up, as booleans |
 
 Sessions come back only as an httpOnly `sp_session` cookie; the body carries the user, agency
 and expiry, never the token.
@@ -46,6 +53,12 @@ and expiry, never the token.
   requirement is a job order of kind `external_requirement`, which is never gated). Public
   routes (webhooks, unsubscribe, `/screens/{token}`) stay open. Background tasks call
   `recruitment_enabled_for(agency_id)`. See docs/decisions/017-recruitment-switch.md.
+- **Invite-only signup:** with `SIGNUP_CODE` set (required in production), signup needs the
+  code. Login and signup are rate limited per client IP (`AUTH_RATE_LIMIT_PER_MINUTE`).
+- **Only owners act on owners** (deactivate, reset links), so an admin can't take over or lock
+  out an owner (`accounts.py`).
+- **Owners are created only by signup.** Invites can grant admin or recruiter, and a CHECK
+  constraint forbids `owner`.
 - **Names** reject control and text-direction characters, because they reach email subjects
   and logs.
 - **Failed logins** are logged: a `user.login_failed` activity for a known user, or an app-log
@@ -56,6 +69,8 @@ and expiry, never the token.
     `user.login_failed`
   - `invite.created`, `invite.resent`, `invite.sent` (system), `invite.revoked`,
     `invite.accepted`
+  - `user.password_changed`, `user.deactivated`, `user.reactivated`,
+    `user.password_reset_created`, `user.password_reset`
 
 See docs/decisions/003-auth-sessions.md for what's deferred, especially email verification
 before public signup.

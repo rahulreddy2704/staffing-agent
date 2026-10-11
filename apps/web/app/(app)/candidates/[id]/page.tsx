@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { BenchCard } from "@/components/bench/bench-card";
+import { DataRequestsCard } from "@/components/candidates/data-requests-card";
 import { ExperienceCard } from "@/components/candidates/experience-card";
 import { ProfileCard } from "@/components/candidates/profile-card";
 import { ResumeViewer } from "@/components/candidates/resume-viewer";
@@ -49,6 +50,7 @@ export default async function CandidatePage({ params }: { params: Params }) {
   const recruiting = Boolean(session && canUseRecruiting(session.user, session.agency));
   const threads = recruiting ? await serverApi<Thread[]>(`/candidates/${id}/threads`) : null;
   const showBench = Boolean(session?.agency.bench_sales_enabled) || candidate.is_bench;
+  const isAdmin = session?.user.role === "owner" || session?.user.role === "admin";
   const subtitle = [candidate.title, formatLocation(candidate)].filter(Boolean).join(" · ");
 
   return (
@@ -80,6 +82,7 @@ export default async function CandidatePage({ params }: { params: Params }) {
               </CardContent>
             </Card>
           </section>
+          {isAdmin ? <DataRequestsCard candidateId={candidate.id} name={candidate.full_name} /> : null}
         </div>
       </div>
     </div>

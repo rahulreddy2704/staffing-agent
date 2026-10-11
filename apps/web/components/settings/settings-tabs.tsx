@@ -14,6 +14,7 @@ const TABS = [
   { href: "/settings/follow-ups", label: "Follow-ups", recruiting: true },
   { href: "/settings/mailbox", label: "Mailbox" },
   { href: "/settings/extension", label: "Chrome extension" },
+  { href: "/settings/account", label: "Your account" },
 ];
 
 /** The settings pages' navigation, shown above each one. `recruiting` is whether this user may use Recruitment. */

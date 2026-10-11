@@ -814,3 +814,46 @@ Actions logged in C6:
 - `submittal.created`, `.regenerated`, `.edited`, `.approved`, `.rejected`;
 - then BS5's `submission.email_queued`, `.email_sent`, `.applied`, `.status_changed`;
 - `agency.submittal_settings_updated`.
+
+## R1: Pilot readiness
+
+Migration 0019.
+
+### password_resets
+
+A one-time link an owner or admin makes for a teammate who can't sign in (shown to the admin,
+never emailed). `agency_id`, row-level security and composite same-agency foreign keys.
+
+| Column | Type | Notes |
+|---|---|---|
+| user_id | uuid | same-agency FK → users |
+| token_nonce | varchar(32) | random; the link token is HMAC(SECRET_KEY, id + nonce), as for invites |
+| token_hash | varchar(64) | SHA-256 of the link token; unique; the token isn't stored |
+| expires_at | timestamptz | 24 hours after it was made |
+| used_at | timestamptz | set when the password is set; a used link never works again |
+| created_by_user_id | uuid | same-agency FK → users |
+
+A partial unique index (`uq_password_resets_open_user`) allows one unused link per user; making
+another rotates it. `lookup_password_reset(token_hash)` (SECURITY DEFINER) returns the reset and
+agency for the public page.
+
+### candidates (new columns)
+
+The evidence for the last SMS consent given. Set whenever `sms_opt_in` becomes true; an
+opt-out clears `sms_opt_in` but keeps these. Resume parsing never sets consent.
+
+| Column | Type | Notes |
+|---|---|---|
+| sms_consent_source | varchar(20) | `csv_import` (attested at import), `manual` (a recruiter), `inbound_text` (texted START), `api` (reserved) |
+| sms_consent_at | timestamptz | |
+| sms_consent_by_user_id | uuid | same-agency FK → users; the importer or editor, null for a text |
+
+Deleting a candidate (owners and admins) removes the row and everything hanging off it;
+`contact_suppressions` rows stay (their `message_id` is cleared) so STOP and unsubscribes keep
+being honored. Anonymising blanks the identifying fields and resume text instead.
+
+Actions logged in R1:
+- `user.password_changed`, `.deactivated`, `.reactivated`, `.password_reset_created`,
+  `.password_reset`;
+- `candidate.exported`, `.deleted` (counts only, no PII), `.anonymised`;
+- `import.started` carries `sms_consent_attested` when an SMS opt-in column was mapped.

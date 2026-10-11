@@ -1,6 +1,7 @@
 """Accounts: agency signup, login, profile, the team list and invites. No HTTP here."""
 
 import hashlib
+import hmac
 import logging
 import uuid
 from dataclasses import dataclass
@@ -17,6 +18,7 @@ from app.core.errors import (
     AuthenticationError,
     ConflictError,
     NotFoundError,
+    PermissionDeniedError,
     TooManyRequestsError,
 )
 from app.core.security import (
@@ -89,8 +91,17 @@ def find_login(email: str) -> Row[Any] | None:
     return cross_tenant_lookup("lookup_login", email)
 
 
+def _check_signup_code(given: str | None) -> None:
+    expected = get_settings().signup_code
+    if expected is None:
+        return
+    if not hmac.compare_digest((given or "").encode(), expected.get_secret_value().encode()):
+        raise PermissionDeniedError("Signup is by invitation. Check your access code.")
+
+
 def signup(data: SignupIn) -> AuthSession:
     """Create an agency and its owner. The new agency's id is the session's tenant."""
+    _check_signup_code(data.signup_code)
     agency_id = uuid.uuid4()
     with tenant_session(agency_id) as db:
         agency = Agency(

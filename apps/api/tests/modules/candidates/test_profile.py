@@ -30,7 +30,9 @@ def test_the_profile_has_parsed_sections_from_the_current_resume(client, owner, 
     assert detail["profile"]["education"][0]["institution"] == "University of Texas at Austin"
     assert detail["profile"]["certifications"] == []
     assert detail["resumes"][0]["status"] == "parsed"
+    # Parsing a resume never gives SMS consent.
     assert (detail["sms_opt_in"], detail["email_opt_out"]) == (False, False)
+    assert detail["sms_consent_source"] is None
 
 
 def test_an_edit_is_normalized_logged_and_locked_against_later_parses(
@@ -60,6 +62,7 @@ def test_an_edit_is_normalized_logged_and_locked_against_later_parses(
         ["Python", "Rust"],
         "95.00",
     )
+    assert (body["sms_consent_source"], bool(body["sms_consent_at"])) == ("manual", True)
     assert set(body["edited_fields"]) == {
         "title",
         "emails",

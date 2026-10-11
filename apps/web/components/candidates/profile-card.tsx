@@ -16,6 +16,7 @@ import {
   formatYears,
   workAuthorizationLabel,
 } from "@/lib/candidates";
+import { formatDateTime } from "@/lib/format";
 import type { Candidate } from "@/lib/types";
 
 function Row({ label, edited, children }: { label: string; edited?: boolean; children: ReactNode }) {
@@ -31,6 +32,13 @@ function Row({ label, edited, children }: { label: string; edited?: boolean; chi
 }
 
 const DASH = <span className="text-muted-foreground">—</span>;
+
+const CONSENT_SOURCES: Record<NonNullable<Candidate["sms_consent_source"]>, string> = {
+  csv_import: "from a CSV import",
+  manual: "set by a recruiter",
+  inbound_text: "texted START",
+  api: "set through the API",
+};
 
 /** The candidate's fields, with an edit mode. Saving refreshes the page's timeline too. */
 export function ProfileCard({ initial }: { initial: Candidate }) {
@@ -91,6 +99,9 @@ export function ProfileCard({ initial }: { initial: Candidate }) {
                 {candidate.phones.length ? candidate.phones.map(formatPhone).join(", ") : DASH}
                 <span className="block text-xs text-muted-foreground">
                   {candidate.sms_opt_in ? "Consented to text messages" : "No consent to text messages recorded"}
+                  {candidate.sms_opt_in && candidate.sms_consent_source && candidate.sms_consent_at
+                    ? ` (${CONSENT_SOURCES[candidate.sms_consent_source]}, ${formatDateTime(candidate.sms_consent_at)})`
+                    : null}
                 </span>
               </Row>
               <Row label="LinkedIn" edited={edited.has("linkedin_url")}>

@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from migrations.rls import enable_tenant_rls
 
 revision: str = "0023"
-down_revision: str | None = "0017"
+down_revision: str | None = "0022"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

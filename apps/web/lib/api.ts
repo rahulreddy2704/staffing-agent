@@ -34,6 +34,8 @@ const PUBLIC_ENDPOINTS = new Set([
   "/auth/logout",
   "/invites/preview",
   "/invites/accept",
+  "/password-resets/preview",
+  "/password-resets/complete",
 ]);
 
 function isPublicEndpoint(path: string): boolean {

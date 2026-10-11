@@ -4,12 +4,14 @@ from typing import Annotated, Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, File, Form, Query, Response, UploadFile
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 
 from app.core.errors import DomainError
-from app.core.tenancy import Tenant
+from app.core.tenancy import Tenant, TenantAdmin
 from app.events.schemas import ActivityListOut, ActivityOut
 from app.modules.auth.schemas import InviterOut
-from app.modules.candidates import csv_mapping, extract, imports, resumes, service
+from app.modules.candidates import csv_mapping, erasure, extract, imports, resumes, service
 from app.modules.candidates.models import (
     CandidateImport,
     CandidateResume,
@@ -134,6 +136,28 @@ def update_candidate(
     return CandidateOut.model_validate(service.update_candidate(tenant, candidate_id, data))
 
 
+@router.delete(
+    "/candidates/{candidate_id}", status_code=204, response_class=Response, tags=["candidates"]
+)
+def delete_candidate(candidate_id: uuid.UUID, tenant: TenantAdmin) -> Response:
+    erasure.delete_candidate(tenant, candidate_id)
+    return Response(status_code=204)
+
+
+@router.post("/candidates/{candidate_id}/anonymise", tags=["candidates"])
+def anonymise_candidate(candidate_id: uuid.UUID, tenant: TenantAdmin) -> CandidateOut:
+    erasure.anonymise(tenant, candidate_id)
+    return CandidateOut.model_validate(service.get_candidate(tenant, candidate_id).candidate)
+
+
+@router.get("/candidates/{candidate_id}/export", tags=["candidates"])
+def export_candidate(candidate_id: uuid.UUID, tenant: TenantAdmin) -> JSONResponse:
+    return JSONResponse(
+        jsonable_encoder(erasure.export(tenant, candidate_id)),
+        headers={"Content-Disposition": f'attachment; filename="candidate-{candidate_id}.json"'},
+    )
+
+
 @router.get("/candidates/{candidate_id}/activity", tags=["candidates"])
 def candidate_activity(
     candidate_id: uuid.UUID,
@@ -184,7 +208,9 @@ def upload_csv(tenant: Tenant, file: Annotated[UploadFile, File()]) -> ImportDet
 
 @router.post("/candidate-imports/{import_id}/start", tags=["imports"])
 def start_csv_import(import_id: uuid.UUID, data: CsvStartIn, tenant: Tenant) -> ImportDetailOut:
-    imports.start_csv_import(tenant, import_id, data.mapping)
+    imports.start_csv_import(
+        tenant, import_id, data.mapping, sms_consent_attested=data.sms_consent_attested
+    )
     return get_import(import_id, tenant)
 
 

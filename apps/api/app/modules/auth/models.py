@@ -126,3 +126,32 @@ class Invite(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         if self.expires_at <= datetime.now(UTC):
             return InviteStatus.EXPIRED
         return InviteStatus.PENDING
+
+
+class PasswordReset(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
+    """A one-time link an owner or admin makes for a teammate who can't sign in.
+
+    The link is shown to the admin to pass on, never emailed. Its token is derived like an
+    invite's (see Invite.token_nonce) and only its hash is stored.
+    """
+
+    __tablename__ = "password_resets"
+    __table_args__ = (
+        # At most one unused link per user; making another rotates it.
+        Index(
+            "uq_password_resets_open_user",
+            "agency_id",
+            "user_id",
+            unique=True,
+            postgresql_where=text("used_at IS NULL"),
+        ),
+        same_agency_fk("password_resets", "user_id", "users"),
+        same_agency_fk("password_resets", "created_by_user_id", "users"),
+    )
+
+    user_id: Mapped[uuid.UUID]
+    token_nonce: Mapped[str] = mapped_column(String(32))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime]
+    used_at: Mapped[datetime | None]
+    created_by_user_id: Mapped[uuid.UUID | None]

@@ -234,8 +234,10 @@ def _check_owned(number: str) -> None:
     except SmsDeliveryError:
         raise DomainError("Couldn't check the number with Twilio. Try again.") from None
     if not owned:
+        support = get_settings().support_email
+        who = f"support ({support})" if support else "support"
         raise DomainError(
-            "That number isn't on StaffPilot's Twilio account. Ask support to add it first."
+            f"That number isn't on StaffPilot's Twilio account. Ask {who} to add it first."
         )
 
 
