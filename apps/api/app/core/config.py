@@ -52,6 +52,12 @@ class Settings(BaseSettings):
     signup_code: SecretStr | None = None
     # Login and signup attempts allowed per client IP per minute, each (core/limits.py).
     auth_rate_limit_per_minute: int = Field(default=20, ge=1)
+    # Sentry error reporting (Render's SENTRY_DSN). Unset: nothing is sent.
+    sentry_dsn: str | None = None
+    sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)
+    # Proxies in front of the API that append to X-Forwarded-For (Render's edge is 1). The client
+    # IP is the entry this many hops from the right; anything to its left was sent by the client.
+    trusted_proxy_hops: int = Field(default=1, ge=0, le=5)
     # Requests per client IP per minute across the whole API (webhooks and inbound mail excepted).
     api_rate_limit_per_minute: int = Field(default=600, ge=1)
     # ClamAV daemon for resume uploads. Unset: uploads are not scanned (development).

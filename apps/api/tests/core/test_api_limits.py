@@ -107,3 +107,51 @@ def test_without_a_scanner_configured_uploads_pass(monkeypatch):
     monkeypatch.setattr(get_settings(), "clamav_host", None)
 
     get_scanner().scan(b"anything")
+
+
+def _scope(xff: str | None, peer: str = "10.0.0.9") -> dict:
+    headers = [] if xff is None else [(b"x-forwarded-for", xff.encode())]
+    return {"headers": headers, "client": (peer, 1234)}
+
+
+def test_the_client_is_the_entry_the_edge_proxy_appended(monkeypatch):
+    from app.core.limits import client_ip
+
+    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+
+    assert client_ip(_scope("203.0.113.7")) == "203.0.113.7"
+    # Two proxies: the rightmost entry is the one the nearest proxy appended (one hop).
+    assert client_ip(_scope("203.0.113.7, 10.1.1.1")) == "10.1.1.1"
+
+
+def test_a_spoofed_leading_entry_is_ignored(monkeypatch):
+    from app.core.limits import client_ip
+
+    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+
+    # The client sent "6.6.6.6"; the edge appended the address it really connected from.
+    assert client_ip(_scope("6.6.6.6, 203.0.113.7")) == "203.0.113.7"
+
+
+def test_without_the_header_the_socket_peer_is_used(monkeypatch):
+    from app.core.limits import client_ip
+
+    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+
+    assert client_ip(_scope(None, peer="192.0.2.5")) == "192.0.2.5"
+
+
+def test_the_cap_separates_real_clients_and_ignores_spoofing(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "api_rate_limit_per_minute", 1)
+    monkeypatch.setattr(get_settings(), "trusted_proxy_hops", 1)
+    api_limiter.reset()
+
+    first = client.get(f"{API}/health", headers={"X-Forwarded-For": "198.51.100.1"})
+    other_user = client.get(f"{API}/health", headers={"X-Forwarded-For": "198.51.100.2"})
+    spoofed = client.get(
+        f"{API}/health", headers={"X-Forwarded-For": "203.0.113.99, 198.51.100.1"}
+    )
+
+    assert first.status_code != 429
+    assert other_user.status_code != 429
+    assert spoofed.status_code == 429

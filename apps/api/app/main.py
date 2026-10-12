@@ -13,6 +13,7 @@ from app.core.config import get_settings
 from app.core.db import get_engine
 from app.core.errors import DomainError
 from app.core.limits import ApiRateLimitMiddleware, BodySizeLimitMiddleware
+from app.core.monitoring import init_monitoring
 from app.events.router import router as activities_router
 from app.modules.analytics.router import router as analytics_router
 from app.modules.ats.router import router as ats_router
@@ -98,6 +99,7 @@ async def _domain_error(_: Request, exc: Exception) -> JSONResponse:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    init_monitoring(settings)
     logging.basicConfig(
         level=settings.log_level.upper(),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",

@@ -51,14 +51,28 @@ auth_limiter = FixedWindowLimiter()
 api_limiter = FixedWindowLimiter()
 
 
-def limit_per_ip(bucket: str) -> Callable[[Request], None]:
-    """Dependency: AUTH_RATE_LIMIT_PER_MINUTE attempts per client IP on `bucket`.
+def client_ip(scope: Scope) -> str:
+    """The client's IP as the edge proxy saw it.
 
-    The client IP is the socket peer, or the X-Forwarded-For client when uvicorn trusts the
-    proxy (--proxy-headers with FORWARDED_ALLOW_IPS, as the production compose sets)."""
+    The socket peer is the proxy, so it can't identify a user. Each trusted proxy appends the
+    address it received to X-Forwarded-For, so the entry `trusted_proxy_hops` from the right is
+    the client. Entries to its left were written by the client and are ignored, so a spoofed
+    header can't buy a fresh bucket. Uvicorn's own rewrite is not used: with FORWARDED_ALLOW_IPS
+    set to "*" it takes the leftmost entry, which is exactly the one a client controls."""
+    hops = get_settings().trusted_proxy_hops
+    forwarded = [v for name, v in scope.get("headers", []) if name == b"x-forwarded-for"]
+    entries = [e.strip() for e in b", ".join(forwarded).decode("latin1").split(",") if e.strip()]
+    if hops and len(entries) >= hops:
+        return entries[-hops]
+    client = scope.get("client")
+    return client[0] if client else "unknown"
+
+
+def limit_per_ip(bucket: str) -> Callable[[Request], None]:
+    """Dependency: AUTH_RATE_LIMIT_PER_MINUTE attempts per client IP on `bucket`."""
 
     def dependency(request: Request) -> None:
-        ip = request.client.host if request.client else "unknown"
+        ip = client_ip(request.scope)
         if not auth_limiter.allow((bucket, ip), get_settings().auth_rate_limit_per_minute):
             raise TooManyRequestsError("Too many attempts. Wait a minute and try again.")
 
@@ -81,9 +95,7 @@ class ApiRateLimitMiddleware:
         if scope["type"] != "http" or UNCAPPED_PATHS.fullmatch(scope["path"]):
             await self.app(scope, receive, send)
             return
-        client = scope.get("client")
-        ip = client[0] if client else "unknown"
-        if api_limiter.allow(("api", ip), get_settings().api_rate_limit_per_minute):
+        if api_limiter.allow(("api", client_ip(scope)), get_settings().api_rate_limit_per_minute):
             await self.app(scope, receive, send)
             return
         body = json.dumps({"detail": "Too many requests. Wait a minute and try again."}).encode()
