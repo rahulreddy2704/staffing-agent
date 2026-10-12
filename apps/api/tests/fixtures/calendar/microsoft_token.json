@@ -1,0 +1,8 @@
+{
+  "token_type": "Bearer",
+  "scope": "User.Read Calendars.ReadWrite",
+  "expires_in": 3599,
+  "ext_expires_in": 3599,
+  "access_token": "EwBwA8l6BAAUExampleAccessToken",
+  "refresh_token": "M.C507_BAY.0.U.-ExampleRefreshToken"
+}

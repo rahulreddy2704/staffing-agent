@@ -4,6 +4,7 @@
 sender name, a reply-to address and List-Unsubscribe headers per message.
 """
 
+import base64
 import logging
 import uuid
 from dataclasses import dataclass, field
@@ -18,6 +19,14 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
+class EmailAttachment:
+    filename: str
+    # The full Content-Type, e.g. "text/calendar; method=REQUEST; charset=UTF-8".
+    content_type: str
+    data: bytes = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
 class EmailMessage:
     to: str
     subject: str
@@ -27,6 +36,7 @@ class EmailMessage:
     from_address: str | None = None
     reply_to: str | None = None
     headers: dict[str, str] = field(default_factory=dict)
+    attachments: tuple[EmailAttachment, ...] = ()
 
 
 class EmailDeliveryError(Exception):
@@ -99,6 +109,16 @@ class SendGridEmailSender:
             payload["reply_to"] = {"email": message.reply_to}
         if message.headers:
             payload["headers"] = dict(message.headers)
+        if message.attachments:
+            payload["attachments"] = [
+                {
+                    "content": base64.b64encode(item.data).decode(),
+                    "type": item.content_type,
+                    "filename": item.filename,
+                    "disposition": "attachment",
+                }
+                for item in message.attachments
+            ]
         try:
             response = client.post(
                 self.API_URL, json=payload, headers={"Authorization": f"Bearer {self._api_key}"}

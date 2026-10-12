@@ -142,6 +142,16 @@ class Settings(BaseSettings):
     billing_trial_seats: int = Field(default=5, ge=1, le=100)
     billing_trial_sms_segments: int = Field(default=100, ge=0)
     billing_trial_ai_calls: int = Field(default=500, ge=0)
+    # Interview scheduling (C8). A recruiter can connect Google Calendar or Outlook once the
+    # agency's own OAuth app is set up (client id and secret for each); without them, interview
+    # invites are emailed as .ics files. Register this redirect URI with each provider:
+    # <PUBLIC_API_URL, or WEB_APP_URL>/api/v1/calendar/callback/google (or .../microsoft).
+    google_calendar_client_id: str | None = None
+    google_calendar_client_secret: SecretStr | None = None
+    microsoft_calendar_client_id: str | None = None
+    microsoft_calendar_client_secret: SecretStr | None = None
+    # "common" accepts work and personal accounts; use a tenant id to limit sign-in to one.
+    microsoft_calendar_tenant: str = "common"
 
     @property
     def api_public_url(self) -> str:

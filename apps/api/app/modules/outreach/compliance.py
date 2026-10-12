@@ -10,7 +10,9 @@ sent, so a STOP that arrives in between still wins.
 - Quiet hours (SMS): texts go out between the agency's start and end hour in the candidate's
   time zone, from their state. A state that spans zones, or an unknown one, must be inside
   the window in every zone it could be in.
-- Limits: at most N messages we start per candidate per day and per week. Replies are exempt.
+- Limits: at most N messages we start per candidate per day and per week. Replies are exempt,
+  and so are service notices (a booked interview's confirmation and reminders), which still
+  need consent and wait out quiet hours.
 """
 
 import re
@@ -205,7 +207,9 @@ def check(
             return Verdict(BlockReason.INVALID_ADDRESS)
         if not agency.sms_from_number:
             return Verdict(BlockReason.NO_SMS_NUMBER)
-        if kind is MessageKind.OUTREACH and not (candidate and candidate.sms_opt_in):
+        if kind in (MessageKind.OUTREACH, MessageKind.SERVICE) and not (
+            candidate and candidate.sms_opt_in
+        ):
             return Verdict(BlockReason.NO_CONSENT)
     else:
         if candidate is not None and candidate.email_opt_out:
@@ -214,7 +218,7 @@ def check(
             return Verdict(BlockReason.NO_POSTAL_ADDRESS)
     if kind is MessageKind.REPLY:
         return Verdict()
-    if candidate is not None:
+    if candidate is not None and kind is not MessageKind.SERVICE:
         day = started_since(db, candidate.id, now - timedelta(days=1))
         week = started_since(db, candidate.id, now - timedelta(days=7))
         if exclude_message is not None:  # the message being checked is already counted

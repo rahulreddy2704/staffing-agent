@@ -1,0 +1,22 @@
+{
+  "kind": "calendar#event",
+  "etag": "\"3512345678901000\"",
+  "id": "0f3a9c1d2b4e4c6f8a7b1c2d3e4f5a6b",
+  "status": "confirmed",
+  "htmlLink": "https://www.google.com/calendar/event?eid=MGYzYTljMWQyYjRlNGM2ZjhhN2IxYzJkM2U0ZjVhNmI",
+  "created": "2026-10-10T15:00:01.000Z",
+  "updated": "2026-10-10T15:00:01.512Z",
+  "summary": "Interview: Ravi Kumar - Senior Java Developer",
+  "description": "Video interview with Ravi Kumar.",
+  "creator": {"email": "olivia@agency.example", "self": true},
+  "organizer": {"email": "olivia@agency.example", "self": true},
+  "start": {"dateTime": "2026-10-14T14:00:00-05:00", "timeZone": "America/Chicago"},
+  "end": {"dateTime": "2026-10-14T14:30:00-05:00", "timeZone": "America/Chicago"},
+  "iCalUID": "0f3a9c1d2b4e4c6f8a7b1c2d3e4f5a6b@google.com",
+  "sequence": 0,
+  "attendees": [
+    {"email": "priya@contoso.example", "displayName": "Priya Shah", "responseStatus": "needsAction"}
+  ],
+  "reminders": {"useDefault": true},
+  "eventType": "default"
+}

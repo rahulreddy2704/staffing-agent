@@ -33,6 +33,7 @@ from app.modules.outreach.router import router as outreach_router
 from app.modules.preparation.router import router as preparation_router
 from app.modules.prescreen.router import router as prescreen_router
 from app.modules.requirements.router import router as requirements_router
+from app.modules.scheduling.router import router as scheduling_router
 from app.modules.sources.router import router as sources_router
 from app.modules.submissions.router import router as submissions_router
 from app.modules.submittals.router import router as submittals_router
@@ -140,6 +141,7 @@ def create_app() -> FastAPI:
         matching_router,
         outreach_router,
         prescreen_router,
+        scheduling_router,
         bench_router,
         sources_router,
         requirements_router,

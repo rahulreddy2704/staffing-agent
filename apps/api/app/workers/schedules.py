@@ -27,4 +27,6 @@ BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
     "outreach.dispatch_due": {"task": "outreach.dispatch_due", "schedule": 60.0},
     # C9: do every follow-up rule step that is due (nudges, client reminders, ghosting flags).
     "nudges.evaluate": {"task": "nudges.evaluate", "schedule": 300.0},
+    # C8: interview reminders (24 h and 1 h before), and calendar or email work that was missed.
+    "scheduling.dispatch": {"task": "scheduling.dispatch", "schedule": 60.0},
 }

@@ -33,6 +33,7 @@ celery_app = Celery(
         "app.modules.preparation.tasks",
         "app.modules.prescreen.tasks",
         "app.modules.requirements.tasks",
+        "app.modules.scheduling.tasks",
         "app.modules.sources.tasks",
         "app.modules.submissions.tasks",
     ],
