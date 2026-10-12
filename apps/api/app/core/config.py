@@ -52,6 +52,12 @@ class Settings(BaseSettings):
     signup_code: SecretStr | None = None
     # Login and signup attempts allowed per client IP per minute, each (core/limits.py).
     auth_rate_limit_per_minute: int = Field(default=20, ge=1)
+    # Requests per client IP per minute across the whole API (webhooks and inbound mail excepted).
+    api_rate_limit_per_minute: int = Field(default=600, ge=1)
+    # ClamAV daemon for resume uploads. Unset: uploads are not scanned (development).
+    clamav_host: str | None = None
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_timeout_seconds: float = Field(default=20, gt=0, le=120)
     # Shown in the web app's footers and legal pages and in "contact support" messages.
     support_email: str | None = None
     business_name: str | None = None

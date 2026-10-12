@@ -1,4 +1,4 @@
-"""Request limits: body size, and attempts per client IP on the sign-in endpoints.
+"""Request limits: body size, requests per client IP, and attempts on the sign-in endpoints.
 
 FastAPI parses multipart uploads before dependencies (authentication included) run, so a
 limit inside an endpoint would come too late: anyone could make the server spool a huge body.
@@ -48,6 +48,7 @@ class FixedWindowLimiter:
 
 
 auth_limiter = FixedWindowLimiter()
+api_limiter = FixedWindowLimiter()
 
 
 def limit_per_ip(bucket: str) -> Callable[[Request], None]:
@@ -62,6 +63,42 @@ def limit_per_ip(bucket: str) -> Callable[[Request], None]:
             raise TooManyRequestsError("Too many attempts. Wait a minute and try again.")
 
     return dependency
+
+
+# Signed by the provider (Stripe, Twilio, SendGrid) or the inbound-mail route's own token; they
+# come from a few provider addresses, so a per-IP cap would drop real events.
+UNCAPPED_PATHS = re.compile(r".*/(webhooks?|inbound)(/.*)?")
+
+
+class ApiRateLimitMiddleware:
+    """Caps requests per client IP per minute on the whole API. Pure ASGI, so it sees every
+    request, including those that fail before a route runs."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or UNCAPPED_PATHS.fullmatch(scope["path"]):
+            await self.app(scope, receive, send)
+            return
+        client = scope.get("client")
+        ip = client[0] if client else "unknown"
+        if api_limiter.allow(("api", ip), get_settings().api_rate_limit_per_minute):
+            await self.app(scope, receive, send)
+            return
+        body = json.dumps({"detail": "Too many requests. Wait a minute and try again."}).encode()
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 429,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(body)).encode()),
+                    (b"retry-after", b"60"),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": body})
 
 
 class _BodyTooLarge(Exception):

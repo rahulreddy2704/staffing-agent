@@ -12,7 +12,7 @@ from app import models as _models  # noqa: F401  (register every table before th
 from app.core.config import get_settings
 from app.core.db import get_engine
 from app.core.errors import DomainError
-from app.core.limits import BodySizeLimitMiddleware
+from app.core.limits import ApiRateLimitMiddleware, BodySizeLimitMiddleware
 from app.events.router import router as activities_router
 from app.modules.analytics.router import router as analytics_router
 from app.modules.ats.router import router as ats_router
@@ -120,6 +120,7 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    app.add_middleware(ApiRateLimitMiddleware)
     # Uploads get room; every other body is small JSON.
     app.add_middleware(
         BodySizeLimitMiddleware,
