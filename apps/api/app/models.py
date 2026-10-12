@@ -3,6 +3,7 @@
 Add each new module's models here.
 """
 
+from app.ai.models import AiCall
 from app.events.models import Activity
 from app.modules.ats.models import AtsConnection, AtsExternalLink, AtsRun
 from app.modules.auth.models import Agency, Invite, PasswordReset, User
@@ -47,6 +48,7 @@ from app.modules.vendors.models import Vendor
 
 __all__ = [
     "Activity",
+    "AiCall",
     "Agency",
     "AgencySmsNumber",
     "BillingAccount",
