@@ -14,8 +14,9 @@ import logging
 import uuid
 from collections.abc import Sequence
 
-from sqlalchemy import exists, func, or_, select
+from sqlalchemy import exists, func, or_, select, true
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.elements import ColumnElement
 
 from app.ai.embeddings import Embedder, EmbeddingError
 from app.modules.candidates.models import (
@@ -88,8 +89,16 @@ def _query_text(criteria: JobCriteria) -> str:
     return " OR ".join(f'"{term}"' for term in dict.fromkeys(terms))
 
 
-def keyword_hits(db: Session, criteria: JobCriteria) -> list[uuid.UUID]:
-    """Candidate ids, best text match first."""
+def keyword_hits(
+    db: Session,
+    criteria: JobCriteria,
+    *,
+    pool: ColumnElement[bool] | None = None,
+    limit: int = KEYWORD_LIMIT,
+    reachable: bool = True,
+) -> list[uuid.UUID]:
+    """Candidate ids, best text match first. `pool` narrows the search to candidates a SQL
+    predicate selects (reactivation); `reachable=False` keeps opted-out candidates in."""
     query = _query_text(criteria)
     if not query:
         return []
@@ -104,7 +113,8 @@ def keyword_hits(db: Session, criteria: JobCriteria) -> list[uuid.UUID]:
     rows = db.execute(
         select(Candidate.id)
         .where(
-            eligible(criteria),
+            eligible(criteria, reachable=reachable),
+            pool if pool is not None else true(),
             or_(
                 Candidate.search_vector.op("@@")(tsquery),
                 Candidate.skill_keys.overlap(raw_skills),
@@ -112,6 +122,6 @@ def keyword_hits(db: Session, criteria: JobCriteria) -> list[uuid.UUID]:
             ),
         )
         .order_by(rank.desc(), Candidate.id)
-        .limit(KEYWORD_LIMIT)
+        .limit(limit)
     )
     return [row.id for row in rows]
