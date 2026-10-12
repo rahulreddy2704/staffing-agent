@@ -20,4 +20,6 @@ BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
     },
     # C4: release texts held for quiet hours; recover messages whose send task was lost.
     "outreach.dispatch_due": {"task": "outreach.dispatch_due", "schedule": 60.0},
+    # C8: interview reminders (24 h and 1 h before), and calendar or email work that was missed.
+    "scheduling.dispatch": {"task": "scheduling.dispatch", "schedule": 60.0},
 }

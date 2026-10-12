@@ -49,6 +49,10 @@ class MessageKind(StrEnum):
     OUTREACH = "outreach"
     # A reply to a candidate who wrote in the last 24 hours; exempt from limits and quiet hours.
     REPLY = "reply"
+    # A notice about a step the candidate already took (an interview they booked: confirmation,
+    # reminder, change). Needs consent and waits out quiet hours like outreach, but doesn't count
+    # toward the per-candidate limits.
+    SERVICE = "service"
     INBOUND = "inbound"
 
 

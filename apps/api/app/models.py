@@ -27,6 +27,13 @@ from app.modules.outreach.models import (
 )
 from app.modules.preparation.models import RtrConfirmation, TailoredResume, Verification
 from app.modules.prescreen.models import Prescreen, PrescreenTurn
+from app.modules.scheduling.models import (
+    CalendarConnection,
+    Interview,
+    InterviewNotice,
+    InterviewOffer,
+    InterviewSlot,
+)
 from app.modules.sources.models import RawPosting, Source, SourceRun
 from app.modules.submissions.models import Submission, SubmissionEmail
 from app.modules.submittals.models import SubmittalPack
@@ -36,6 +43,7 @@ __all__ = [
     "Activity",
     "Agency",
     "AgencySmsNumber",
+    "CalendarConnection",
     "Candidate",
     "CandidateEmbedding",
     "CandidateImport",
@@ -45,6 +53,10 @@ __all__ = [
     "ExtensionToken",
     "HotlistItem",
     "HotlistRun",
+    "Interview",
+    "InterviewNotice",
+    "InterviewOffer",
+    "InterviewSlot",
     "Invite",
     "JobEmbedding",
     "JobIntakeEmail",

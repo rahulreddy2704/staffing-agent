@@ -23,6 +23,13 @@ PUBLIC_ENDPOINTS = {
     # Pre-screen chats: the random screen token is the key.
     ("GET", f"{API}/screens/{{token}}"),
     ("POST", f"{API}/screens/{{token}}/answers"),
+    # Interview scheduling: the candidate's pick-a-time page, keyed by the random offer token.
+    ("GET", f"{API}/schedule/{{token}}"),
+    ("POST", f"{API}/schedule/{{token}}/book"),
+    ("POST", f"{API}/schedule/{{token}}/reschedule"),
+    ("POST", f"{API}/schedule/{{token}}/cancel"),
+    ("POST", f"{API}/schedule/{{token}}/other-times"),
+    ("GET", f"{API}/schedule/{{token}}/calendar.ics"),
 }
 
 

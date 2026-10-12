@@ -11,6 +11,7 @@ from app.modules.matching.router import router as matching
 from app.modules.outreach.router import router as outreach
 from app.modules.preparation.router import router as preparation
 from app.modules.prescreen.router import router as prescreen
+from app.modules.scheduling.router import router as scheduling
 from app.modules.submissions.router import router as submissions
 from app.modules.submittals.router import router as submittals
 
@@ -23,7 +24,17 @@ GATES = {
     access.verification_scope,
     access.hotlist_item_scope,
 }
-ROUTERS = (jobs, matching, outreach, prescreen, submittals, preparation, submissions, hotlists)
+ROUTERS = (
+    jobs,
+    matching,
+    outreach,
+    prescreen,
+    scheduling,
+    submittals,
+    preparation,
+    submissions,
+    hotlists,
+)
 
 OPEN_ON_PURPOSE = {
     # Webhooks and the pages a candidate was sent: a candidate can always opt out or answer.
@@ -34,6 +45,12 @@ OPEN_ON_PURPOSE = {
     ("POST", "/unsubscribe/{token}"),
     ("GET", "/screens/{token}"),
     ("POST", "/screens/{token}/answers"),
+    ("GET", "/schedule/{token}"),
+    ("POST", "/schedule/{token}/book"),
+    ("POST", "/schedule/{token}/reschedule"),
+    ("POST", "/schedule/{token}/cancel"),
+    ("POST", "/schedule/{token}/other-times"),
+    ("GET", "/schedule/{token}/calendar.ics"),
     # Checked in the handler: the client job order list needs Recruitment, requirements don't.
     ("GET", "/jobs"),
     # Shared with Bench Sales: rows of client job orders are filtered out for users without

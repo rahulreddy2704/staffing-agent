@@ -1,0 +1,35 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#Collection(microsoft.graph.scheduleInformation)",
+  "value": [
+    {
+      "scheduleId": "olivia@agency.example",
+      "availabilityView": "002200",
+      "scheduleItems": [
+        {
+          "isPrivate": false,
+          "status": "busy",
+          "start": {"dateTime": "2026-10-14T19:00:00.0000000", "timeZone": "UTC"},
+          "end": {"dateTime": "2026-10-14T20:00:00.0000000", "timeZone": "UTC"}
+        },
+        {
+          "isPrivate": false,
+          "status": "free",
+          "start": {"dateTime": "2026-10-14T21:00:00.0000000", "timeZone": "UTC"},
+          "end": {"dateTime": "2026-10-14T22:00:00.0000000", "timeZone": "UTC"}
+        },
+        {
+          "isPrivate": true,
+          "status": "tentative",
+          "start": {"dateTime": "2026-10-14T22:00:00.0000000", "timeZone": "UTC"},
+          "end": {"dateTime": "2026-10-14T22:30:00.0000000", "timeZone": "UTC"}
+        }
+      ],
+      "workingHours": {
+        "daysOfWeek": ["monday", "tuesday", "wednesday", "thursday", "friday"],
+        "startTime": "08:00:00.0000000",
+        "endTime": "17:00:00.0000000",
+        "timeZone": {"name": "Central Standard Time"}
+      }
+    }
+  ]
+}

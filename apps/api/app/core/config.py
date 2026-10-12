@@ -116,6 +116,17 @@ class Settings(BaseSettings):
     # LLM_MODEL.
     llm_outreach_model: str | None = None
 
+    # Interview scheduling (C8). A recruiter can connect Google Calendar or Outlook once the
+    # agency's own OAuth app is set up (client id and secret for each); without them, interview
+    # invites are emailed as .ics files. Register this redirect URI with each provider:
+    # <PUBLIC_API_URL, or WEB_APP_URL>/api/v1/calendar/callback/google (or .../microsoft).
+    google_calendar_client_id: str | None = None
+    google_calendar_client_secret: SecretStr | None = None
+    microsoft_calendar_client_id: str | None = None
+    microsoft_calendar_client_secret: SecretStr | None = None
+    # "common" accepts work and personal accounts; use a tenant id to limit sign-in to one.
+    microsoft_calendar_tenant: str = "common"
+
     @property
     def api_public_url(self) -> str:
         return (self.public_api_url or self.web_app_url).rstrip("/")
