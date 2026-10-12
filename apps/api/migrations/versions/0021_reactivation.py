@@ -20,7 +20,7 @@ from migrations.rls import (
 )
 
 revision: str = "0021"
-down_revision: str | None = "0017"
+down_revision: str | None = "0020"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
@@ -29,7 +29,8 @@ LINK_LOOKUP = ("lookup_reactivation_link", [("p_token", "text")])
 NEW_TOKEN = "replace(gen_random_uuid()::text, '-', '')"
 OLD_TRIGGERS = "'activation', 'reactivation', 'manual'"
 NEW_TRIGGERS = OLD_TRIGGERS + ", 'candidate_open'"
-TRIGGER_CHECK = "ck_match_runs_match_run_trigger"
+# The name the naming convention gave the 0004 constraint in the database.
+TRIGGER_CHECK = "ck_match_runs_ck_match_runs_match_run_trigger"
 
 
 def _timestamps() -> list[sa.Column]:
