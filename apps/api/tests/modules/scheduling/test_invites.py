@@ -4,6 +4,7 @@ the outreach confirmation, with a link that downloads the file."""
 
 import email
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 from email import policy
 
 from app.modules.integrations.email_sender import EmailDeliveryError
@@ -37,8 +38,9 @@ def test_without_a_calendar_the_recruiter_and_client_get_an_ics_request_by_email
     (mine,) = invites(mail, owner.email)
     (theirs,) = invites(mail, made.sent.client_email)
     assert mine.attachments[0].content_type == "text/calendar; method=REQUEST; charset=UTF-8"
-    assert (
-        mine.subject == "Interview: Ravi Kumar - Senior Java Developer (Tue Oct 13, 11:00 AM CDT)"
+    local = times[0].astimezone(ZoneInfo("America/Chicago"))  # the day follows the test clock
+    assert mine.subject == (
+        f"Interview: Ravi Kumar - Senior Java Developer ({local:%a %b} {local.day}, 11:00 AM CDT)"
     )
     assert "Join: https://meet.example.com/abc" in mine.text and "Wed" not in mine.text
     lines = invite_of(theirs)

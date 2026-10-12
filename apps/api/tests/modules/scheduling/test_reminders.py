@@ -3,6 +3,7 @@ noise, held by quiet hours, stopped by a STOP, and a lost task picked up again."
 
 import uuid
 from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
@@ -74,9 +75,9 @@ def test_reminder_text_gives_the_time_in_the_interviews_zone_and_the_link(
 
     reminder = texts(sent, made.phone)[-1]
     assert reminder.startswith("Reminder: your video interview for the Senior Java Developer role")
-    assert (
-        "Tue Oct 13, 11:00 AM CDT" in reminder and "Join: https://meet.example.com/abc" in reminder
-    )
+    local = start.astimezone(ZoneInfo("America/Chicago"))  # the day follows the test clock
+    assert f"{local:%a %b} {local.day}, 11:00 AM CDT" in reminder
+    assert "Join: https://meet.example.com/abc" in reminder
     assert f"/i/{made.token}" in reminder
     last = messages(admin_engine, owner.agency_id)[-1]
     assert last["kind"] == "service" and last["status"] == "sent"

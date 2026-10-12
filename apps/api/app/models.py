@@ -30,6 +30,9 @@ from app.modules.outreach.models import (
 )
 from app.modules.preparation.models import RtrConfirmation, TailoredResume, Verification
 from app.modules.prescreen.models import Prescreen, PrescreenTurn
+from app.modules.reactivation.models import Campaign as ReactivationCampaign
+from app.modules.reactivation.models import Change as ReactivationChange
+from app.modules.reactivation.models import Recipient as ReactivationRecipient
 from app.modules.scheduling.models import (
     CalendarConnection,
     Interview,
@@ -80,6 +83,9 @@ __all__ = [
     "OutreachThread",
     "Placement",
     "PasswordReset",
+    "ReactivationCampaign",
+    "ReactivationChange",
+    "ReactivationRecipient",
     "Prescreen",
     "PrescreenTurn",
     "RawPosting",
