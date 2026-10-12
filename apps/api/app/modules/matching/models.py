@@ -29,6 +29,8 @@ class RunTrigger(StrEnum):
     # An on-hold job made active again.
     REACTIVATION = "reactivation"
     MANUAL = "manual"
+    # A past candidate said they're open to roles again (reactivation, C10).
+    CANDIDATE_OPEN = "candidate_open"
 
 
 class Ranker(StrEnum):

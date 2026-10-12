@@ -117,15 +117,21 @@ def _converted_rate(target: RateUnit) -> ColumnElement[Any]:
     )
 
 
-def exclusion_reason(criteria: JobCriteria) -> ColumnElement[Any]:
-    """SQL: the first hard filter a candidate fails, or NULL when they pass them all."""
+def exclusion_reason(criteria: JobCriteria, *, reachable: bool = True) -> ColumnElement[Any]:
+    """SQL: the first hard filter a candidate fails, or NULL when they pass them all.
+
+    `reachable=False` leaves out the opted-out filter, for a caller that lists the people it
+    won't contact (reactivation's preview) and says why."""
     whens: list[tuple[ColumnElement[bool], ColumnElement[str]]] = [
         (Candidate.status != CandidateStatus.ACTIVE, literal("status")),
-        (
-            and_(Candidate.email_opt_out.is_(True), Candidate.sms_opt_in.is_(False)),
-            literal("opted_out"),
-        ),
     ]
+    if reachable:
+        whens.append(
+            (
+                and_(Candidate.email_opt_out.is_(True), Candidate.sms_opt_in.is_(False)),
+                literal("opted_out"),
+            )
+        )
     if criteria.work_auth_allowed:
         allowed = [WorkAuthorization(value) for value in criteria.work_auth_allowed]
         whens.append(
@@ -166,8 +172,8 @@ def _location_mismatch(criteria: JobCriteria) -> ColumnElement[bool] | None:
     return None
 
 
-def eligible(criteria: JobCriteria) -> ColumnElement[bool]:
-    return exclusion_reason(criteria).is_(None)
+def eligible(criteria: JobCriteria, *, reachable: bool = True) -> ColumnElement[bool]:
+    return exclusion_reason(criteria, reachable=reachable).is_(None)
 
 
 @dataclass(frozen=True, slots=True)
