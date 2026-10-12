@@ -378,3 +378,37 @@ outreach email (C4) when the recruiter connected one. Texts go through
 - End to end: Playwright (`apps/web/tests/e2e`) against a running stack.
 - Chrome extension: Playwright (`apps/extension/tests`) loads the built extension against
   fixture job sites and a mock API, plus a static scan for any submit code.
+
+## Hardening (C13)
+
+- **Client IP for limits** (`app/core/limits.py`, `client_ip`): the edge proxy's address is the
+  socket peer, so limits key on the `X-Forwarded-For` entry `TRUSTED_PROXY_HOPS` from the right
+  (Render's edge appends one). Entries to its left are client-written and ignored. Uvicorn's own
+  rewrite is not used: with `FORWARDED_ALLOW_IPS=*` it takes the leftmost entry.
+- **Rate limits:** `ApiRateLimitMiddleware` caps every request per IP per minute
+  (`API_RATE_LIMIT_PER_MINUTE`, 600). Webhooks and inbound mail are exempt, because they are
+  signed by the provider. Auth attempts keep their own cap (`AUTH_RATE_LIMIT_PER_MINUTE`).
+- **Error monitoring** (`app/core/monitoring.py`): Sentry when `SENTRY_DSN` is set. No PII is
+  sent (`send_default_pii=False`, no local variables), request bodies, headers, URLs (they carry
+  tokens) and breadcrumbs are dropped, and validation messages that echo input are replaced.
+- **AI audit** (`app/ai/audit.py`): each model call needs an agency in scope. The scope comes from
+  the signed-in token (`AiScopeMiddleware`) or the tenant session a worker or public route opens.
+  A call with no scope raises `MissingAgencyError` (not an `LLMError`, so no fallback hides it).
+  Each call leaves an `ai_calls` row: prompt name, model, outcome, token counts and SHA-256 hashes
+  of the input and output. No prompt or output text. The system scope logs but writes no row.
+- **Retention** (`app/modules/retention`): per agency, `agencies.settings["retention"]`, default
+  24 months, minimum 12, maximum 120. Status **pending legal review**. A daily sweep anonymises
+  candidates whose last touch (update or contact) is older than the limit, using the same path as
+  the manual anonymise. Deletions run on request, far inside the 30-day commitment; a candidate
+  submitted to a client is refused, not deferred, and that case is part of the legal review.
+  Anonymising strips the metadata of the candidate's activity rows through one scoped function,
+  because the app role cannot update the activity log.
+- **Resume scanning** (`app/modules/integrations/virus_scan.py`): ClamAV `INSTREAM` over TCP when
+  `CLAMAV_HOST` is set. Off by default. A scanner that can't answer refuses the file.
+- **Load test** (`scripts/load_test_candidates.py`): seeds candidates and invites recruiters through
+  the app, then runs searches over HTTP. The scaled run (10K candidates, 50 recruiters, 1,000
+  searches, all 200) gave p50 837 ms and p95 2.3 s. The tail is probably the default pool of 15
+  connections queueing 50 concurrent requests; not yet tested. The 100K run belongs on staging.
+- **Not done:** PII encryption at rest. Plan-governor returned NOT READY: the listed fields
+  (SSN, date of birth, passport, bank details) are not in the models, and collecting them needs a
+  product and legal decision first.

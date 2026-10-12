@@ -857,3 +857,25 @@ Actions logged in R1:
   `.password_reset`;
 - `candidate.exported`, `.deleted` (counts only, no PII), `.anonymised`;
 - `import.started` carries `sms_consent_attested` when an SMS opt-in column was mapped.
+
+## C13: Hardening
+
+Migrations 0025–0027. No change to the tables above.
+
+### ai_calls (0027)
+One row per model call. Tenant-scoped with row-level security. Columns: `prompt`, `model`,
+`status` (`ok` or the error class), `input_sha256`, `output_sha256` (null on failure), `request_id`,
+`input_tokens`, `output_tokens`, `latency_ms`. It holds no prompt or output text. Exempt from the
+activity-log guard, because the row is itself the record.
+
+### Lookup function (0025)
+- `lookup_all_agencies()`: SECURITY DEFINER, returns every agency id, for the retention sweep.
+
+### Scoped function (0026)
+- `strip_candidate_activity_meta(agency, candidate)`: SECURITY DEFINER. Clears the metadata of one
+  candidate's activity rows, except the `candidate.anonymised` row. The app role gets EXECUTE on this
+  function only; it has no UPDATE on `activities` (foundation).
+
+### Settings
+- `agencies.settings["retention"]` = `{"anonymise_after_months": int}`. Read and set through
+  `GET`/`PUT /agency/retention` (owners and admins).
