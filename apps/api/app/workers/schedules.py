@@ -25,6 +25,8 @@ BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
     },
     # C4: release texts held for quiet hours; recover messages whose send task was lost.
     "outreach.dispatch_due": {"task": "outreach.dispatch_due", "schedule": 60.0},
+    # Retention: anonymise candidates past each agency's inactivity limit (pending legal review).
+    "retention.sweep": {"task": "retention.sweep", "schedule": crontab(hour=2, minute=30)},
     # C9: do every follow-up rule step that is due (nudges, client reminders, ghosting flags).
     "nudges.evaluate": {"task": "nudges.evaluate", "schedule": 300.0},
     # C8: interview reminders (24 h and 1 h before), and calendar or email work that was missed.

@@ -14,12 +14,13 @@ import logging
 import uuid
 from typing import Any
 
-from sqlalchemy import delete, inspect, or_, select, update
+from sqlalchemy import delete, inspect, or_, select, text, update
 from sqlalchemy.orm import Session
 
 from app.core.errors import ConflictError, NotFoundError
 from app.core.tenancy import TenantContext
 from app.events.activity import log_activity
+from app.events.actor import Actor
 from app.modules.candidates.models import (
     Candidate,
     CandidateEmbedding,
@@ -162,9 +163,14 @@ def delete_candidate(tenant: TenantContext, candidate_id: uuid.UUID) -> None:
 
 
 def anonymise(tenant: TenantContext, candidate_id: uuid.UUID) -> None:
+    anonymise_candidate(tenant.db, candidate_id, tenant.actor)
+
+
+def anonymise_candidate(db: Session, candidate_id: uuid.UUID, actor: Actor) -> None:
     """Blank who the candidate is but keep the row, so submissions, tailored resumes and
-    messages already sent stay on the agency's record. Resume files and text are removed."""
-    db = tenant.db
+    messages already sent stay on the agency's record. Resume files and text are removed, and
+    the candidate's earlier activity rows lose their metadata (the rows stay as the audit trail).
+    `actor` is the user, or Actor.system() for the retention sweep."""
     candidate = _locked(db, candidate_id)
     blanked = {
         "full_name": ANONYMISED_NAME,
@@ -199,9 +205,14 @@ def anonymise(tenant: TenantContext, candidate_id: uuid.UUID) -> None:
         resume.parsed_json = None
         resume.filename = "removed"
     db.execute(delete(CandidateEmbedding).where(CandidateEmbedding.candidate_id == candidate.id))
+    # The app role can't update activity rows; this function clears only this candidate's metadata.
+    db.execute(
+        text("SELECT strip_candidate_activity_meta(:agency, :candidate)"),
+        {"agency": candidate.agency_id, "candidate": candidate.id},
+    )
     log_activity(
         db,
-        actor=tenant.actor,
+        actor=actor,
         action="candidate.anonymised",
         entity_type="candidate",
         entity_id=candidate.id,

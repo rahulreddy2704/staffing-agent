@@ -14,6 +14,7 @@ from app.core.db import get_engine
 from app.core.errors import DomainError
 from app.core.limits import ApiRateLimitMiddleware, BodySizeLimitMiddleware
 from app.core.monitoring import init_monitoring
+from app.modules.retention.router import router as retention_router
 from app.events.router import router as activities_router
 from app.modules.analytics.router import router as analytics_router
 from app.modules.ats.router import router as ats_router
@@ -157,6 +158,7 @@ def create_app() -> FastAPI:
         mailboxes_router,
         extension_router,
         nudges_router,
+        retention_router,
         billing_router,
         branding_router,
         onboarding_router,
