@@ -12,8 +12,7 @@ def test_ats_tables_have_rls(admin_engine):
         for table_name in tables:
             result = session.execute(
                 text(
-                    f"SELECT schemaname, tablename FROM pg_tables"
-                    f" WHERE tablename = '{table_name}'"
+                    f"SELECT schemaname, tablename FROM pg_tables WHERE tablename = '{table_name}'"
                 )
             ).first()
             assert result is not None, f"{table_name} does not exist"

@@ -1,15 +1,11 @@
 """Billing routes: overview, checkout, portal, seat changes, and webhook."""
 
-import uuid
-
 from fastapi import APIRouter, Request, Response
-from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.errors import DomainError
-from app.core.tenancy import Tenant, TenantAdmin, tenant_session
+from app.core.tenancy import Tenant, TenantAdmin
 from app.modules.billing import service
-from app.modules.billing.models import BillingAccount, BillingEvent
 from app.modules.billing.webhook import handle_webhook
 
 router = APIRouter(tags=["billing"])
@@ -53,18 +49,18 @@ async def webhook(request: Request) -> dict:
     settings = get_settings()
     if not settings.stripe_webhook_secret:
         raise DomainError("Webhook not configured.")
-    
+
     body = await request.body()
     header = request.headers.get("Stripe-Signature")
-    
+
     if not header:
         raise DomainError("Missing signature.")
-    
+
     try:
         handle_webhook(body, header)
     except DomainError:
         raise
     except Exception as exc:
         raise DomainError(f"Webhook processing failed: {str(exc)}") from exc
-    
+
     return {"status": "ok"}

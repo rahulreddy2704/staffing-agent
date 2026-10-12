@@ -10,9 +10,9 @@ def owner(client):
     return signup(client)
 
 
-def test_ats_catalog(client):
-    """Test catalog endpoint (public)."""
-    resp = client.get(f"{API}/ats/catalog")
+def test_ats_catalog(client, owner):
+    """The provider catalog is for signed-in users only."""
+    resp = client.get(f"{API}/ats/catalog", headers=owner.headers)
     assert resp.status_code == 200
     data = resp.json()
     assert "providers" in data

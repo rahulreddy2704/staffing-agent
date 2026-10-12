@@ -103,7 +103,11 @@ def _flatten(value: Any, prefix: str = "") -> list[tuple[str, str]]:
             for pair in _flatten(item, f"{prefix}[{key}]" if prefix else str(key))
         ]
     if isinstance(value, list):
-        return [pair for index, item in enumerate(value) for pair in _flatten(item, f"{prefix}[{index}]")]
+        return [
+            pair
+            for index, item in enumerate(value)
+            for pair in _flatten(item, f"{prefix}[{index}]")
+        ]
     if isinstance(value, bool):
         return [(prefix, "true" if value else "false")]
     return [(prefix, str(value))]
@@ -173,7 +177,9 @@ class StripeBillingProvider:
         data = dict(_flatten(form)) if form else None
         try:
             if self._client is not None:
-                response = self._client.request(method, STRIPE_API + path, data=data, headers=headers)
+                response = self._client.request(
+                    method, STRIPE_API + path, data=data, headers=headers
+                )
             else:
                 with httpx.Client(timeout=15.0) as client:
                     response = client.request(method, STRIPE_API + path, data=data, headers=headers)
@@ -196,7 +202,9 @@ def _parse(response: httpx.Response) -> dict[str, Any]:
     if response.status_code >= 400:
         error = body.get("error")
         message = str(error.get("message") or "") if isinstance(error, dict) else ""
-        raise RequestRejectedError(f"Stripe refused the request: {message[:300] or response.status_code}")
+        raise RequestRejectedError(
+            f"Stripe refused the request: {message[:300] or response.status_code}"
+        )
     return body
 
 

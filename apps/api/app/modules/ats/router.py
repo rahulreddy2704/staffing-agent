@@ -21,7 +21,7 @@ router = APIRouter(tags=["ats"], prefix="/ats")
 
 
 @router.get("/catalog")
-def get_catalog() -> dict:
+def get_catalog(tenant: Tenant) -> dict:
     """Get available ATS providers."""
     return {"providers": service.catalog_providers()}
 

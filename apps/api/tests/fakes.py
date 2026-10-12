@@ -5,6 +5,7 @@ import hashlib
 import math
 import re
 from collections.abc import Callable
+from dataclasses import asdict
 from typing import Any
 
 from pydantic import BaseModel
@@ -71,18 +72,22 @@ class FakeBillingProvider:
     def create_customer(self, *, agency_id, name: str, email: str) -> str:
         cid = f"cus_test_{len(self.customers)}"
         self.customers[cid] = {"agency_id": str(agency_id), "name": name, "email": email}
-        self.calls.append(("create_customer", {"agency_id": str(agency_id), "name": name, "email": email}))
+        self.calls.append(
+            ("create_customer", {"agency_id": str(agency_id), "name": name, "email": email})
+        )
         return cid
 
     def create_checkout_session(self, request) -> str:
         url = f"https://checkout.stripe.com/pay/cs_test_{len(self.sessions)}"
         self.sessions[url] = request
-        self.calls.append(("create_checkout_session", vars(request)))
+        self.calls.append(("create_checkout_session", asdict(request)))
         return url
 
     def create_portal_session(self, *, customer_id: str, return_url: str) -> str:
         url = f"https://billing.stripe.com/p/{customer_id}"
-        self.calls.append(("create_portal_session", {"customer_id": customer_id, "return_url": return_url}))
+        self.calls.append(
+            ("create_portal_session", {"customer_id": customer_id, "return_url": return_url})
+        )
         return url
 
     def set_seats(self, *, subscription_id: str, seats: int) -> None:

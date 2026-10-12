@@ -129,5 +129,5 @@ def test_without_the_ai_the_list_is_ranked_by_rules_with_a_warning(client, admin
     body = refresh(client, owner, consultant)
 
     assert body["run"]["ranker"] == "rules"
-    assert "AI ranking is off" in body["run"]["warning"]
+    assert "AI ranking isn't set up" in body["run"]["warning"]
     assert len(listed(body)) == 1

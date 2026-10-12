@@ -31,6 +31,7 @@ Per-recruiter-seat subscription billing with Stripe, trial periods, and usage me
 ### Check billing state
 ```python
 from app.modules.billing.state import derive
+
 state = derive(db, agency_id)
 print(state.mode)  # "trial", "subscribed", "lapsed"
 ```
@@ -38,12 +39,14 @@ print(state.mode)  # "trial", "subscribed", "lapsed"
 ### Ensure seats available before invite
 ```python
 from app.modules.billing.service import ensure_seat_available
+
 ensure_seat_available(db, agency_id)  # Raises if full
 ```
 
 ### Meter AI usage
 ```python
 from app.modules.billing.usage import ai_call_allowed, record_ai_call
+
 if not ai_call_allowed(agency_id):
     raise LimitExceededError("AI limit reached")
 record_ai_call(agency_id)
@@ -52,6 +55,7 @@ record_ai_call(agency_id)
 ### Count SMS segments
 ```python
 from app.modules.billing.usage import sms_segments
+
 segs = sms_segments("Hello 👋")  # UCS-2, returns 1
 ```
 

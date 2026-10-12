@@ -6,6 +6,7 @@ Add each new module's models here.
 from app.events.models import Activity
 from app.modules.ats.models import AtsConnection, AtsExternalLink, AtsRun
 from app.modules.auth.models import Agency, Invite, PasswordReset, User
+from app.modules.billing.models import BillingAccount, BillingEvent, UsageCounter
 from app.modules.candidates.models import (
     Candidate,
     CandidateEmbedding,
@@ -33,7 +34,6 @@ from app.modules.sources.models import RawPosting, Source, SourceRun
 from app.modules.submissions.models import Submission, SubmissionEmail
 from app.modules.submittals.models import SubmittalPack
 from app.modules.vendors.models import Vendor
-from app.modules.billing.models import BillingAccount, BillingEvent, UsageCounter
 
 __all__ = [
     "Activity",

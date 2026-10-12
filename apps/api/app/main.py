@@ -18,6 +18,8 @@ from app.modules.analytics.router import router as analytics_router
 from app.modules.ats.router import router as ats_router
 from app.modules.auth.router import router as auth_router
 from app.modules.bench.router import router as bench_router
+from app.modules.billing.router import router as billing_router
+from app.modules.branding.router import router as branding_router
 from app.modules.candidates import router as candidates
 from app.modules.clients.router import router as clients_router
 from app.modules.extension.router import router as extension_router
@@ -26,6 +28,7 @@ from app.modules.jobs import router as jobs
 from app.modules.mailboxes.router import router as mailboxes_router
 from app.modules.matching.router import router as matching_router
 from app.modules.nudges.router import router as nudges_router
+from app.modules.onboarding.router import router as onboarding_router
 from app.modules.outreach.router import router as outreach_router
 from app.modules.preparation.router import router as preparation_router
 from app.modules.prescreen.router import router as prescreen_router
@@ -34,9 +37,6 @@ from app.modules.sources.router import router as sources_router
 from app.modules.submissions.router import router as submissions_router
 from app.modules.submittals.router import router as submittals_router
 from app.modules.vendors.router import router as vendors_router
-from app.modules.billing.router import router as billing_router
-from app.modules.branding.router import router as branding_router
-from app.modules.onboarding.router import router as onboarding_router
 
 API_PREFIX = "/api/v1"
 logger = logging.getLogger(__name__)

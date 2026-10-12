@@ -2,15 +2,13 @@
 
 import logging
 import uuid
-from typing import Optional
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from app.core.errors import DomainError
 from app.core.tenancy import TenantContext
-from app.modules.auth.models import Agency
 from app.events.activity import log_activity
+from app.modules.auth.models import Agency
 from app.modules.integrations.file_storage import StorageError, get_file_storage
 
 logger = logging.getLogger(__name__)
@@ -38,10 +36,10 @@ def upload_logo(tenant: TenantContext, image_bytes: bytes, content_type: str) ->
 
 def update_branding(
     tenant: TenantContext,
-    brand_name: Optional[str] = None,
-    accent_color: Optional[str] = None,
-    resume_template: Optional[str] = None,
-    logo_key: Optional[str] = None,
+    brand_name: str | None = None,
+    accent_color: str | None = None,
+    resume_template: str | None = None,
+    logo_key: str | None = None,
 ) -> Agency:
     """Update agency branding settings."""
     db = tenant.db

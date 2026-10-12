@@ -1,6 +1,5 @@
 """Test ATS adapters."""
 
-
 from app.modules.ats.adapters import build_adapter, catalog
 from app.modules.ats.adapters.fakes import FakeBullhorn, FakeCeipal, FakeJobDiva
 from app.modules.ats.models import ATSProvider

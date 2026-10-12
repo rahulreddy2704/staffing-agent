@@ -71,6 +71,4 @@ def run_ats_sync(self, agency_id: str, connection_id: str) -> dict:
 
     except Exception as exc:
         # Retry with exponential backoff
-        raise self.retry(
-            exc=exc, countdown=60 * (2**self.request.retries)
-        ) from exc
+        raise self.retry(exc=exc, countdown=60 * (2**self.request.retries)) from exc

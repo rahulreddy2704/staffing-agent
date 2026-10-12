@@ -1,6 +1,6 @@
 """Branding router: logo upload, settings management."""
 
-from fastapi import APIRouter, File, UploadFile
+from fastapi import APIRouter, UploadFile
 from pydantic import BaseModel, Field
 
 from app.core.tenancy import TenantAdmin

@@ -6,7 +6,8 @@ which bind every session to one agency (or mark it as a deliberate cross-tenant 
 
 import logging
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from functools import lru_cache
 from typing import Any
@@ -126,3 +127,15 @@ def _drop_after_commit_callbacks(session: Session, previous_transaction: Any) ->
     # it, so tasks must tolerate rows that turn out not to exist.
     if previous_transaction.parent is None:
         session.info.pop("after_commit", None)
+
+
+@contextmanager
+def get_session(agency_id: uuid.UUID) -> Iterator[Session]:
+    """Context manager for a session bound to an agency."""
+    from app.core.tenancy import tenant_session
+
+    db = tenant_session(agency_id)
+    try:
+        yield db
+    finally:
+        db.close()

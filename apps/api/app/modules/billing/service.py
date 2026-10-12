@@ -74,8 +74,14 @@ def ensure_seat_available(db: Session, *, invite: bool) -> None:
     if active + reserved + 1 <= current.seats:
         return
     if not current.entitled:
-        what = "Your trial has ended" if current.status == "trial_expired" else "Your plan is not active"
-        raise PlanLimitError(f"{what}. An owner can choose a plan on the Billing page to add people.")
+        what = (
+            "Your trial has ended"
+            if current.status == "trial_expired"
+            else "Your plan is not active"
+        )
+        raise PlanLimitError(
+            f"{what}. An owner can choose a plan on the Billing page to add people."
+        )
     held = f", {reserved} invited" if reserved else ""
     raise PlanLimitError(
         f"All {current.seats} seats on your {current.label} plan are in use ({active} active"
@@ -123,7 +129,9 @@ def start_checkout(tenant: TenantContext, plan_key: str, seats: int) -> str:
     agency = _locked_agency(db)
     current = state.current(db)
     if current.mode == "subscribed":
-        raise ConflictError("Your agency already has a subscription. Use Manage billing to change it.")
+        raise ConflictError(
+            "Your agency already has a subscription. Use Manage billing to change it."
+        )
     active = seats_in_use(db)
     if not 1 <= seats <= MAX_SEATS or seats < active:
         raise ConflictError(

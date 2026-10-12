@@ -179,13 +179,3 @@ def preview_invite(data: InviteTokenIn) -> InvitePreviewOut:
 @router.post("/invites/accept", status_code=201, tags=["team"])
 def accept_invite(data: InviteAcceptIn, response: Response) -> SessionOut:
     return _session_response(service.accept_invite(data), response)
-
-
-@router.post("/users/{user_id}/deactivate", tags=["team"])
-def deactivate_user(user_id: uuid.UUID, tenant: TenantAdmin) -> UserOut:
-    return UserOut.model_validate(service.deactivate_user(tenant, user_id))
-
-
-@router.post("/users/{user_id}/reactivate", tags=["team"])
-def reactivate_user(user_id: uuid.UUID, tenant: TenantAdmin) -> UserOut:
-    return UserOut.model_validate(service.reactivate_user(tenant, user_id))

@@ -1,6 +1,5 @@
 """Test ATS service."""
 
-
 import pytest
 
 from app.modules.ats.adapters import build_adapter

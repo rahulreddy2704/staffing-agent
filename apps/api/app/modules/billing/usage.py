@@ -70,7 +70,9 @@ class Meter:
     @property
     def warning(self) -> bool:
         """At or past 80% of the limit (and not simply unlimited)."""
-        return self.limit is not None and self.used * SOFT_DENOMINATOR >= self.limit * SOFT_NUMERATOR
+        return (
+            self.limit is not None and self.used * SOFT_DENOMINATOR >= self.limit * SOFT_NUMERATOR
+        )
 
 
 def _now() -> datetime:
@@ -111,7 +113,9 @@ def record(db: Session, metric: str, amount: int = 1) -> Meter:
     table = UsageCounter.__table__
     row = db.execute(
         pg_insert(table)
-        .values(id=uuid.uuid4(), agency_id=agency_id, metric=metric, period_start=start, used=amount)
+        .values(
+            id=uuid.uuid4(), agency_id=agency_id, metric=metric, period_start=start, used=amount
+        )
         .on_conflict_do_update(
             constraint="uq_usage_counters_period",
             set_={"used": table.c.used + amount, "updated_at": func.now()},
@@ -171,4 +175,13 @@ def record_ai_call() -> None:
         logger.exception("could not record an AI call for metering")
 
 
-__all__ = ["AI_CALLS", "SMS_SEGMENTS", "Meter", "check", "meter", "meters", "record", "sms_segments"]
+__all__ = [
+    "AI_CALLS",
+    "SMS_SEGMENTS",
+    "Meter",
+    "check",
+    "meter",
+    "meters",
+    "record",
+    "sms_segments",
+]

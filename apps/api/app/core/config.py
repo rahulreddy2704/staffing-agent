@@ -106,7 +106,7 @@ class Settings(BaseSettings):
     # posted (or received, when the posting has no date).
     requirement_fresh_days: int = Field(default=14, ge=1, le=90)
 
-    # ATS integrations (C11): use fake adapters instead of real ones (for testing without credentials).
+    # ATS integrations (C11): fake adapters instead of real ones, for testing without credentials.
     ats_use_fakes: bool = True
 
     # Outreach (C4). Texts go through Twilio from each agency's own number (set on the

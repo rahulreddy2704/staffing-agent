@@ -2,15 +2,13 @@
 
 import logging
 from dataclasses import dataclass
-from datetime import UTC, datetime
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
 
 from app.core.tenancy import TenantContext
-from app.modules.auth.models import User, Agency
+from app.modules.auth.models import User
 from app.modules.candidates.models import Candidate
-from app.modules.jobs.models import JobOrder
+from app.modules.jobs.models import JobOrder, JobStatus
 from app.modules.matching.models import Match
 from app.modules.submittals.models import SubmittalPack
 
@@ -31,21 +29,16 @@ def get_onboarding_checklist(tenant: TenantContext) -> list[ChecklistItem]:
     db = tenant.db
 
     # Count real data
-    team_count = db.scalar(
-        select(func.count()).select_from(User).where(User.is_active)
-    ) or 0
-    candidate_count = db.scalar(
-        select(func.count()).select_from(Candidate)
-    ) or 0
-    job_count = db.scalar(
-        select(func.count()).select_from(JobOrder).where(JobOrder.is_active)
-    ) or 0
-    match_count = db.scalar(
-        select(func.count()).select_from(Match)
-    ) or 0
-    submittal_count = db.scalar(
-        select(func.count()).select_from(SubmittalPack)
-    ) or 0
+    team_count = db.scalar(select(func.count()).select_from(User).where(User.is_active)) or 0
+    candidate_count = db.scalar(select(func.count()).select_from(Candidate)) or 0
+    job_count = (
+        db.scalar(
+            select(func.count()).select_from(JobOrder).where(JobOrder.status == JobStatus.ACTIVE)
+        )
+        or 0
+    )
+    match_count = db.scalar(select(func.count()).select_from(Match)) or 0
+    submittal_count = db.scalar(select(func.count()).select_from(SubmittalPack)) or 0
 
     items = [
         ChecklistItem(
