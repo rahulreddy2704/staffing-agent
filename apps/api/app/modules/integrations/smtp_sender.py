@@ -74,12 +74,16 @@ def build_message(email: OutgoingEmail) -> EmailMessage:
         message[name] = value
     message.set_content(email.text)
     for attachment in email.attachments:
-        maintype, _, subtype = attachment.content_type.partition("/")
+        # "text/calendar; method=REQUEST": the parameters go through `params`.
+        media, *extras = (part.strip() for part in attachment.content_type.split(";"))
+        maintype, _, subtype = media.partition("/")
+        params = dict(extra.split("=", 1) for extra in extras if "=" in extra)
         message.add_attachment(
             attachment.data,
             maintype=maintype or "application",
             subtype=subtype or "octet-stream",
             filename=attachment.filename,
+            params=params or None,
         )
     return message
 

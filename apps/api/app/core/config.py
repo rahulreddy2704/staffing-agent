@@ -52,6 +52,18 @@ class Settings(BaseSettings):
     signup_code: SecretStr | None = None
     # Login and signup attempts allowed per client IP per minute, each (core/limits.py).
     auth_rate_limit_per_minute: int = Field(default=20, ge=1)
+    # Sentry error reporting (Render's SENTRY_DSN). Unset: nothing is sent.
+    sentry_dsn: str | None = None
+    sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)
+    # Proxies in front of the API that append to X-Forwarded-For (Render's edge is 1). The client
+    # IP is the entry this many hops from the right; anything to its left was sent by the client.
+    trusted_proxy_hops: int = Field(default=1, ge=0, le=5)
+    # Requests per client IP per minute across the whole API (webhooks and inbound mail excepted).
+    api_rate_limit_per_minute: int = Field(default=600, ge=1)
+    # ClamAV daemon for resume uploads. Unset: uploads are not scanned (development).
+    clamav_host: str | None = None
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_timeout_seconds: float = Field(default=20, gt=0, le=120)
     # Shown in the web app's footers and legal pages and in "contact support" messages.
     support_email: str | None = None
     business_name: str | None = None
@@ -142,6 +154,16 @@ class Settings(BaseSettings):
     billing_trial_seats: int = Field(default=5, ge=1, le=100)
     billing_trial_sms_segments: int = Field(default=100, ge=0)
     billing_trial_ai_calls: int = Field(default=500, ge=0)
+    # Interview scheduling (C8). A recruiter can connect Google Calendar or Outlook once the
+    # agency's own OAuth app is set up (client id and secret for each); without them, interview
+    # invites are emailed as .ics files. Register this redirect URI with each provider:
+    # <PUBLIC_API_URL, or WEB_APP_URL>/api/v1/calendar/callback/google (or .../microsoft).
+    google_calendar_client_id: str | None = None
+    google_calendar_client_secret: SecretStr | None = None
+    microsoft_calendar_client_id: str | None = None
+    microsoft_calendar_client_secret: SecretStr | None = None
+    # "common" accepts work and personal accounts; use a tenant id to limit sign-in to one.
+    microsoft_calendar_tenant: str = "common"
 
     @property
     def api_public_url(self) -> str:

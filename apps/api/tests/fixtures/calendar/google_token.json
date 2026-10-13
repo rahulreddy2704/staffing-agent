@@ -1,0 +1,8 @@
+{
+  "access_token": "ya29.a0AfB_byExampleAccessToken",
+  "expires_in": 3599,
+  "refresh_token": "1//0gExampleRefreshToken",
+  "scope": "openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.freebusy",
+  "token_type": "Bearer",
+  "id_token": "eyJhbGciOiJSUzI1NiJ9.example.signature"
+}

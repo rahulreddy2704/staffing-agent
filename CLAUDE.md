@@ -11,6 +11,10 @@
 - **Seed Dev Data:** `make seed`
 - **Re-verify Repomix Engine:** `repomix`
 
+## Keep Documents Current
+- After every finished task or commit: run `repomix` (regenerates the gitignored `repomix-output.xml`), and update `Build Status.docx`.
+- Update `docs/architecture.md` and `docs/data-model.md` in the same change when a task changes structure, tables or endpoints.
+
 ## Communication
 - **Conciseness (Caveman Mode):** Keep responses direct, dense, and terse. Omit greetings, transitional phrases, and pleasantries. Focus purely on technical code and actionable execution steps.
 

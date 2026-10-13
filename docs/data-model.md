@@ -857,3 +857,161 @@ Actions logged in R1:
   `.password_reset`;
 - `candidate.exported`, `.deleted` (counts only, no PII), `.anonymised`;
 - `import.started` carries `sms_consent_attested` when an SMS opt-in column was mapped.
+
+## C7: Recruiting KPIs
+
+Migration 0018. No tables: every number is a query over `matches`, `outreach_messages`,
+`prescreens`, `submissions`, `job_orders` and `activities`.
+
+### Lookup function
+- `lookup_recruitment_agencies()`: SECURITY DEFINER, returns the agencies with Recruitment on,
+  for the weekly digest beat.
+
+The one new activity action is `analytics.weekly_digest_sent` (one per owner and week).
+
+## C8: Interview scheduling
+
+Migration 0024. Five tables, all `agency_id`-scoped with row-level security and composite
+same-agency foreign keys.
+
+### calendar_connections
+One per user: `user_id` (unique), `provider` (`google`, `microsoft`, `ics_email`),
+`account_email`, `calendar_id`, `refresh_token_encrypted` and `access_token_encrypted`
+(`core/secrets.py`, never returned by the API), `status` and `last_error`.
+
+### interview_offers
+The token link a candidate opens. `submission_id`, `job_id`, `candidate_id`,
+`created_by_user_id`, `token` (random, 32 chars), `status`, `interview_type`
+(`phone`, `video`, `onsite`), `duration_minutes`, `timezone`, `meeting_link`, `location`,
+`notes`, `client_contact_name`, `client_contact_email`, `thread_id`, `link_message_id`,
+`link_channel`, `link_block_reason` (why the link was not sent) and `other_times_note`.
+
+### interview_slots
+The times offered: `offer_id`, `job_id`, `status`.
+
+### interviews
+The booked interview: `submission_id`, `job_id`, `candidate_id`, `offer_id`, `slot_id`,
+`recruiter_user_id`, `status`, `interview_type`, `timezone`, `meeting_link`, `location`,
+`notes`, the client contact, `uid` and `sequence` (the iCalendar identity, so a reschedule
+updates the same event), `booked_by`, `calendar_provider`, `calendar_event_id`,
+`calendar_synced_sequence`, `calendar_error`, `cancelled_by`, `cancel_reason` and
+`outcome_by_user_id`.
+
+### interview_notices
+One row per notice actually sent, unique on (`interview_id`, `kind`, `audience`, `sequence`),
+so a reminder goes out once: `channel`, `address`, `status`, `detail` and `outreach_message_id`.
+
+### Lookup functions
+- `lookup_interview_link(p_token)`: SECURITY DEFINER, finds the offer and agency for the public
+  `/schedule/{token}` page, which has no session.
+- `lookup_interview_due(p_now, p_limit)`: SECURITY DEFINER, the interviews whose 24 h or 1 h
+  reminder is due, for the `scheduling.dispatch` beat.
+
+`outreach_messages.kind` gains `service`, for the booking and reminder messages.
+
+## C9: Follow-up nudges
+
+Migration 0020. Tables `nudge_rules`, `nudge_steps`, `follow_ups` and `placements`.
+
+### nudge_rules
+One row per agency and `trigger` (no reply, pre-screen not started, start confirm, start
+check-in, client follow-up, ghosting risk), created on first read: `enabled`, `delay_hours`,
+`max_repeats`, `repeat_hours`, `channel`, `subject`, `body`, `active_since` and
+`updated_by_user_id`.
+
+### nudge_steps
+The ledger, unique on (`agency_id`, `rule_id`, `subject_id`, `step`): `candidate_id`, `job_id`,
+`status` (sent, `skipped`, `cancelled`), `reason`, `due_at`, `fired_at` and `message_id`.
+
+### follow_ups
+Recruiter work items, never messages: `kind`, `status`, `step_id`, `candidate_id`, `job_id`,
+`submission_id`, `assigned_user_id`, `reason`, `due_at`, `snoozed_until`, `resolved_at`,
+`resolved_by_user_id` and `resolution`.
+
+### placements
+One per submission: `start_date`, `end_date`, `bill_rate`, `pay_rate`, `rate_unit` and
+`created_by_user_id`.
+
+### Lookup function
+- `lookup_nudge_agencies()`: SECURITY DEFINER, the agencies the `nudges.evaluate` beat runs for.
+
+## C10: Candidate reactivation
+
+Migration 0021. The data model and the matching hooks are in; the service, routes and sending
+are not (see the architecture notes).
+
+### reactivation_campaigns
+`name`, `months` (1–60, how stale a candidate must be), `channel_mode`, `sms_body`,
+`email_subject`, `email_body`, `batch_size` (1–50), `status` (default `draft`),
+`created_by_user_id` and `closed_at`.
+
+### reactivation_recipients
+One per campaign and candidate: `message_id`, `token` (random, 32 chars), `channel`,
+`best_score`, `expires_at`, `opened_at`, `replied_at`, `response` (`open`, `not_looking`,
+`opted_out`), `responded_at` and `snoozed_until`.
+
+### reactivation_changes
+What an answer would change on the candidate: `recipient_id`, `candidate_id`, `message_id`,
+`field`, `old_value` and `new_value` (jsonb), `source`, `confidence` (0–1), `evidence` (the
+words of the reply), `status`, `decided_by_user_id` and `decided_at`.
+
+### Lookup function
+- `lookup_reactivation_link(p_token)`: SECURITY DEFINER, for the public reply page.
+
+`match_runs.trigger` gains `candidate_open`, and `matches.source` gains `reactivation`.
+
+## C11: ATS integrations
+
+Migration 0022. Tables `ats_connections`, `ats_runs` and `ats_external_links`.
+
+### ats_connections
+`provider` (`bullhorn`, `ceipal`, `jobdiva`), config, `secret_encrypted` (`core/secrets.py`,
+never returned), the sync cursor, `status`, `last_run_at` and `last_error`.
+
+### ats_runs
+One per sync: `connection_id`, `started_at`, `finished_at`, `pulled_count`, `pushed_count`,
+`error_count` and `error_log` (jsonb; a bad record is logged and does not stop the run).
+
+### ats_external_links
+`connection_id`, `provider`, `entity_type`, `local_id`, `external_id`,
+`last_external_hash` (so an unchanged record is skipped) and `synced_at`.
+
+## C12: Billing, branding and onboarding
+
+Migration 0023. Tables `billing_accounts`, `usage_counters` and `billing_events`.
+
+### billing_accounts
+One per agency: `stripe_customer_id`, `stripe_subscription_id`, `status`, `plan`, `seats`,
+`trial_ends_at`, `current_period_start`, `current_period_end`, `cancel_at_period_end` and
+`last_event_at`.
+
+### usage_counters
+Per agency, `metric` and `period_start`: `used` and `soft_warned_at` (the 80% owner warning).
+
+### billing_events
+`stripe_event_id` (unique) and `type`, so each Stripe webhook event is handled once, with
+`applied`.
+
+Branding and the onboarding checklist add no tables: they live in `agencies.settings`.
+
+## C13: Hardening
+
+Migrations 0025–0027. No change to the tables above.
+
+### ai_calls (0027)
+One row per model call. Tenant-scoped with row-level security. Columns: `prompt`, `model`,
+`status` (`ok` or the error class), `input_sha256`, `output_sha256` (null on failure), `request_id`,
+`input_tokens`, `output_tokens`, `latency_ms`. It holds no prompt or output text. Exempt from the
+activity-log guard, because the row is itself the record.
+
+### Lookup function (0025)
+- `lookup_all_agencies()`: SECURITY DEFINER, returns every agency id, for the retention sweep.
+
+### Scoped function (0026)
+- `strip_candidate_activity_meta(agency, candidate)`: SECURITY DEFINER. Clears the metadata of one
+  candidate's activity rows, except the `candidate.anonymised` row. The app role gets EXECUTE on this
+  function only; it has no UPDATE on `activities` (foundation).
+
+### Settings
+- `agencies.settings["retention"]` = `{"anonymise_after_months": int}`. Read and set through
+  `GET`/`PUT /agency/retention` (owners and admins).

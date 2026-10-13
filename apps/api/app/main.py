@@ -9,10 +9,12 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app import __version__
 from app import models as _models  # noqa: F401  (register every table before the first query)
+from app.ai.audit import AiScopeMiddleware
 from app.core.config import get_settings
 from app.core.db import get_engine
 from app.core.errors import DomainError
-from app.core.limits import BodySizeLimitMiddleware
+from app.core.limits import ApiRateLimitMiddleware, BodySizeLimitMiddleware
+from app.core.monitoring import init_monitoring
 from app.events.router import router as activities_router
 from app.modules.analytics.router import router as analytics_router
 from app.modules.ats.router import router as ats_router
@@ -33,6 +35,8 @@ from app.modules.outreach.router import router as outreach_router
 from app.modules.preparation.router import router as preparation_router
 from app.modules.prescreen.router import router as prescreen_router
 from app.modules.requirements.router import router as requirements_router
+from app.modules.retention.router import router as retention_router
+from app.modules.scheduling.router import router as scheduling_router
 from app.modules.sources.router import router as sources_router
 from app.modules.submissions.router import router as submissions_router
 from app.modules.submittals.router import router as submittals_router
@@ -97,6 +101,7 @@ async def _domain_error(_: Request, exc: Exception) -> JSONResponse:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    init_monitoring(settings)
     logging.basicConfig(
         level=settings.log_level.upper(),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
@@ -119,6 +124,8 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    app.add_middleware(ApiRateLimitMiddleware)
+    app.add_middleware(AiScopeMiddleware)
     # Uploads get room; every other body is small JSON.
     app.add_middleware(
         BodySizeLimitMiddleware,
@@ -140,6 +147,7 @@ def create_app() -> FastAPI:
         matching_router,
         outreach_router,
         prescreen_router,
+        scheduling_router,
         bench_router,
         sources_router,
         requirements_router,
@@ -152,6 +160,7 @@ def create_app() -> FastAPI:
         mailboxes_router,
         extension_router,
         nudges_router,
+        retention_router,
         billing_router,
         branding_router,
         onboarding_router,

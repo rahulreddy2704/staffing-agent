@@ -358,6 +358,119 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   the web app's footers and legal pages read `SUPPORT_EMAIL` and `BUSINESS_NAME` at request
   time. `/privacy` and `/terms` are draft templates for counsel to replace.
 
+## Recruiting KPIs (C7)
+
+- **Queries, not stored metrics.** Every number is a query over `matches`, `outreach_messages`,
+  `prescreens`, `submissions`, `job_orders` and `activities`. `app/modules/analytics/` is
+  read-only: `metrics.py` and `queue.py` hold the queries, `service.py` composes the views,
+  `exports.py` renders the same views as CSV.
+- **Routes** (`/analytics`, Recruitment-gated): `GET /analytics/dashboard`, `/me`, `/export.csv`.
+  Owners and admins get the agency view; everyone else gets their own. The web page is a server
+  component whose filters are GET parameters, so a link is the state.
+- **Definitions** (contacted, replied, screened, matched, response rate) are in
+  [ADR 018](decisions/018-kpi-analytics.md). "Recruiter" means the job order's owner.
+- **Weekly email:** beat `analytics.weekly_digest`, Monday 13:00 UTC. One email per owner and
+  week, recorded as an `analytics.weekly_digest_sent` activity; an advisory lock per agency and
+  week prevents double sends.
+- **Migration `0018_analytics`** adds `lookup_recruitment_agencies()` and no tables.
+
+## Interview scheduling (C8)
+
+There is no ADR; the module is `app/modules/scheduling/`.
+
+- **Tables:** `calendar_connections` (one per user), `interview_offers` (token link for a
+  candidate), `interview_slots`, `interviews` (UID, sequence, outcome) and `interview_notices`
+  (unique per kind, audience and sequence). Migration `0024_scheduling`.
+- **Calendars** sit behind a provider protocol (`providers/`): Google Calendar, Microsoft Graph
+  and `ics_email`, which sends a `.ics` invite and needs no account. The candidate is never an
+  attendee; candidate messages go through outreach.
+- **Public booking:** `/schedule/{token}` (book, reschedule, cancel, other times, `calendar.ics`).
+  No session; the token finds the offer.
+- **Recruiter routes** (Recruitment-gated): `/calendar*`, `/scheduling/settings`,
+  `/interview-offers*`, and `/interviews*`, including `needs-scheduling`, `stats`, `reschedule`,
+  `cancel` and `outcome`.
+- **Tasks:** `scheduling.process_interview` and `scheduling.alert_other_times` are queued after
+  commit. Beat `scheduling.dispatch` runs every 60 s and sends the 24 h and 1 h reminders
+  (`reminders.py`), each claimed under a unique key so it goes out once.
+- An agency with Recruitment off gets no calendar work or reminders; they catch up when it is
+  turned back on.
+
+## Follow-up nudges (C9)
+
+- **Rules are rows.** `nudge_rules` has one row per agency and trigger, created on first read. Six
+  triggers: no reply, pre-screen not started, start confirm, start check-in, client follow-up and
+  ghosting risk. Templates use outreach's renderer. `active_since` means a rule never reaches back
+  to older messages.
+- **Candidate messages go through outreach.** A nudge is an outreach message queued after
+  `compliance.check()`, so consent, opt-outs, limits and quiet hours apply. A nudge due at night
+  is held as `scheduled`.
+- **Ledger:** `nudge_steps` is unique on (agency, rule, subject, step). A due step that is not
+  sent is recorded as `skipped` or `cancelled` with a reason, so the timeline explains it.
+- **Replies stop sequences.** `outreach.inbound.store_reply` calls `nudges.actions.candidate_replied()`
+  in the same transaction. The engine checks for a reply again before each step.
+- **Client reminders and ghosting flags are `follow_ups` rows**, never messages. Client reminders
+  use BS6's follow-up clock (`board.follow_up_due`).
+- **Placements:** `placements` (one per submission) holds start and end dates and rates. Start-day
+  messages go out at 9 am in the candidate's time zone.
+- **Beat:** `nudges.evaluate` every 300 s, for each agency with Recruitment on. Up to 200 subjects
+  per rule per run. Migration `0020_nudges` adds `lookup_nudge_agencies()`.
+- **Web and routes:** `/follow-ups`, Settings → Follow-ups, `/nudges/rules*` and
+  `/submissions/{id}/placement`. See [ADR 020](decisions/020-follow-up-nudges.md).
+
+## Candidate reactivation (C10)
+
+Partial: the data model and matching hooks are in; the service, routes and sending are not.
+
+- **Tables:** `reactivation_campaigns` (months 1 to 60, batch size 1 to 50, channel mode),
+  `reactivation_recipients` (one per campaign and candidate, with a token, message id and
+  response) and `reactivation_changes` (the candidate fields each answer changed, with source
+  and confidence). Migration `0021_reactivation`.
+- **Responses:** `open`, `not_looking` and `opted_out`.
+- **Matching:** `MatchSource.REACTIVATION` (`matching/models.py`). `filters.py` and
+  `retrieval.py` let the reactivation preview include opted-out candidates and say why each is
+  not contactable.
+- **Missing:** no `reactivation` router, service, Celery task or beat entry. The only reference
+  outside the package is a comment in `workers/schedules.py`.
+
+## ATS integrations (C11)
+
+- **Adapters:** `ATSAdapter` protocol in `ats/adapters/base.py`. `fakes.py` is used when
+  `ATS_USE_FAKES` is true (default). The Bullhorn, Ceipal and JobDiva adapters raise
+  `NotImplementedError` until credentials exist.
+- **Tables:** `ats_connections` (config, encrypted secret, cursor, status), `ats_runs` (counts,
+  error log) and `ats_external_links` (local id to external id, last field hash). Migration
+  `0022_ats_integrations`.
+- **Sync** (`ats/sync.py`): pulls candidates and jobs, hashes fields, skips unchanged records and
+  upserts links. The ATS wins on record fields. A bad record goes to the run's error log and
+  does not stop the run. A submittal push with no link is skipped.
+- **Routes** (admin-only, Recruitment-gated): `/ats/catalog`, connection CRUD, `/test`, `/run`
+  (202, queued) and `/runs`.
+- **Task:** `run_ats_sync` (`ats/tasks.py`), queued on demand. There is no beat entry.
+- Secrets are encrypted with `core/secrets.py` and never returned. The web settings page is not
+  in `apps/web` yet. See [ADR 022](decisions/022-ats-integrations.md).
+
+## Billing, branding and onboarding (C12)
+
+- **Provider:** `BillingProvider` protocol. `StripeBillingProvider` calls the REST API through
+  httpx, with no SDK. Without `STRIPE_SECRET_KEY` the agency is on an unlimited `internal` plan
+  and `FakeBillingProvider` is used in tests.
+- **Plans** (`billing/plans.py`): Starter, Team and Agency, each priced per seat with SMS segments
+  and AI calls per seat per month. Without a subscription there is a trial of
+  `BILLING_TRIAL_DAYS`, after which the agency is lapsed until it subscribes.
+- **Tables:** `billing_accounts`, `usage_counters` (per period and metric) and `billing_events`
+  (Stripe event ids, so each event is handled once). Migration `0023_billing`.
+- **Webhook:** `POST /billing/webhook` verifies the Stripe signature with `STRIPE_WEBHOOK_SECRET`,
+  stores the event and handles subscription created, updated and deleted.
+- **Seats:** `ensure_seat_available(db, invite=...)` runs when an invite is created and when one
+  is accepted (`auth/service.py`).
+- **Metering is not wired yet.** `usage.py` has `check`, `record`, the 80% owner warning
+  (`billing.send_usage_warning`) and `ai_call_allowed` / `record_ai_call`. No outreach or LLM
+  code calls them.
+- **Routes:** `GET /billing`, `POST /billing/checkout`, `/portal` and `/seats` (owners only for
+  changes). `PATCH /agency/branding` and `POST /agency/branding/logo` (`branding/`). `GET /onboarding` returns the checklist and progress (`onboarding/service.py`).
+- The plan quotas in `plans.py` are the current source. [ADR 023](adr/023-billing-architecture.md)
+  records the original decision and predates the plan tiers.
+
 ## Email
 
 `app/modules/integrations/email_sender.py`: `console` (logs the message) in development,
@@ -378,3 +491,37 @@ outreach email (C4) when the recruiter connected one. Texts go through
 - End to end: Playwright (`apps/web/tests/e2e`) against a running stack.
 - Chrome extension: Playwright (`apps/extension/tests`) loads the built extension against
   fixture job sites and a mock API, plus a static scan for any submit code.
+
+## Hardening (C13)
+
+- **Client IP for limits** (`app/core/limits.py`, `client_ip`): the edge proxy's address is the
+  socket peer, so limits key on the `X-Forwarded-For` entry `TRUSTED_PROXY_HOPS` from the right
+  (Render's edge appends one). Entries to its left are client-written and ignored. Uvicorn's own
+  rewrite is not used: with `FORWARDED_ALLOW_IPS=*` it takes the leftmost entry.
+- **Rate limits:** `ApiRateLimitMiddleware` caps every request per IP per minute
+  (`API_RATE_LIMIT_PER_MINUTE`, 600). Webhooks and inbound mail are exempt, because they are
+  signed by the provider. Auth attempts keep their own cap (`AUTH_RATE_LIMIT_PER_MINUTE`).
+- **Error monitoring** (`app/core/monitoring.py`): Sentry when `SENTRY_DSN` is set. No PII is
+  sent (`send_default_pii=False`, no local variables), request bodies, headers, URLs (they carry
+  tokens) and breadcrumbs are dropped, and validation messages that echo input are replaced.
+- **AI audit** (`app/ai/audit.py`): each model call needs an agency in scope. The scope comes from
+  the signed-in token (`AiScopeMiddleware`) or the tenant session a worker or public route opens.
+  A call with no scope raises `MissingAgencyError` (not an `LLMError`, so no fallback hides it).
+  Each call leaves an `ai_calls` row: prompt name, model, outcome, token counts and SHA-256 hashes
+  of the input and output. No prompt or output text. The system scope logs but writes no row.
+- **Retention** (`app/modules/retention`): per agency, `agencies.settings["retention"]`, default
+  24 months, minimum 12, maximum 120. Status **pending legal review**. A daily sweep anonymises
+  candidates whose last touch (update or contact) is older than the limit, using the same path as
+  the manual anonymise. Deletions run on request, far inside the 30-day commitment; a candidate
+  submitted to a client is refused, not deferred, and that case is part of the legal review.
+  Anonymising strips the metadata of the candidate's activity rows through one scoped function,
+  because the app role cannot update the activity log.
+- **Resume scanning** (`app/modules/integrations/virus_scan.py`): ClamAV `INSTREAM` over TCP when
+  `CLAMAV_HOST` is set. Off by default. A scanner that can't answer refuses the file.
+- **Load test** (`scripts/load_test_candidates.py`): seeds candidates and invites recruiters through
+  the app, then runs searches over HTTP. The scaled run (10K candidates, 50 recruiters, 1,000
+  searches, all 200) gave p50 837 ms and p95 2.3 s. The tail is probably the default pool of 15
+  connections queueing 50 concurrent requests; not yet tested. The 100K run belongs on staging.
+- **Not done:** PII encryption at rest. Plan-governor returned NOT READY: the listed fields
+  (SSN, date of birth, passport, bank details) are not in the models, and collecting them needs a
+  product and legal decision first.

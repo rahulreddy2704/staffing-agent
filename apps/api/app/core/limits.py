@@ -1,4 +1,4 @@
-"""Request limits: body size, and attempts per client IP on the sign-in endpoints.
+"""Request limits: body size, requests per client IP, and attempts on the sign-in endpoints.
 
 FastAPI parses multipart uploads before dependencies (authentication included) run, so a
 limit inside an endpoint would come too late: anyone could make the server spool a huge body.
@@ -48,20 +48,69 @@ class FixedWindowLimiter:
 
 
 auth_limiter = FixedWindowLimiter()
+api_limiter = FixedWindowLimiter()
+
+
+def client_ip(scope: Scope) -> str:
+    """The client's IP as the edge proxy saw it.
+
+    The socket peer is the proxy, so it can't identify a user. Each trusted proxy appends the
+    address it received to X-Forwarded-For, so the entry `trusted_proxy_hops` from the right is
+    the client. Entries to its left were written by the client and are ignored, so a spoofed
+    header can't buy a fresh bucket. Uvicorn's own rewrite is not used: with FORWARDED_ALLOW_IPS
+    set to "*" it takes the leftmost entry, which is exactly the one a client controls."""
+    hops = get_settings().trusted_proxy_hops
+    forwarded = [v for name, v in scope.get("headers", []) if name == b"x-forwarded-for"]
+    entries = [e.strip() for e in b", ".join(forwarded).decode("latin1").split(",") if e.strip()]
+    if hops and len(entries) >= hops:
+        return entries[-hops]
+    client = scope.get("client")
+    return client[0] if client else "unknown"
 
 
 def limit_per_ip(bucket: str) -> Callable[[Request], None]:
-    """Dependency: AUTH_RATE_LIMIT_PER_MINUTE attempts per client IP on `bucket`.
-
-    The client IP is the socket peer, or the X-Forwarded-For client when uvicorn trusts the
-    proxy (--proxy-headers with FORWARDED_ALLOW_IPS, as the production compose sets)."""
+    """Dependency: AUTH_RATE_LIMIT_PER_MINUTE attempts per client IP on `bucket`."""
 
     def dependency(request: Request) -> None:
-        ip = request.client.host if request.client else "unknown"
+        ip = client_ip(request.scope)
         if not auth_limiter.allow((bucket, ip), get_settings().auth_rate_limit_per_minute):
             raise TooManyRequestsError("Too many attempts. Wait a minute and try again.")
 
     return dependency
+
+
+# Signed by the provider (Stripe, Twilio, SendGrid) or the inbound-mail route's own token; they
+# come from a few provider addresses, so a per-IP cap would drop real events.
+UNCAPPED_PATHS = re.compile(r".*/(webhooks?|inbound)(/.*)?")
+
+
+class ApiRateLimitMiddleware:
+    """Caps requests per client IP per minute on the whole API. Pure ASGI, so it sees every
+    request, including those that fail before a route runs."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or UNCAPPED_PATHS.fullmatch(scope["path"]):
+            await self.app(scope, receive, send)
+            return
+        if api_limiter.allow(("api", client_ip(scope)), get_settings().api_rate_limit_per_minute):
+            await self.app(scope, receive, send)
+            return
+        body = json.dumps({"detail": "Too many requests. Wait a minute and try again."}).encode()
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 429,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(body)).encode()),
+                    (b"retry-after", b"60"),
+                ],
+            }
+        )
+        await send({"type": "http.response.body", "body": body})
 
 
 class _BodyTooLarge(Exception):

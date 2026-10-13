@@ -10,6 +10,7 @@ from sqlalchemy import event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
+from app.ai.models import AiCall
 from app.core.security import Role
 from app.core.tenancy import TenantRoot, TenantScoped
 from app.events.models import Activity
@@ -135,6 +136,9 @@ def execute_as_owner(admin_engine: Engine, sql: str, **params: Any) -> None:
         conn.execute(text(sql), params)
 
 
+AUDITED_BY_ITSELF = (AiCall,)
+
+
 class ActivityGuard:
     """Records commits that wrote tenant rows without also writing an activity row."""
 
@@ -157,6 +161,8 @@ class ActivityGuard:
         for obj in session.new:
             if isinstance(obj, Activity):
                 state["activities"] += 1
+            elif isinstance(obj, AUDITED_BY_ITSELF):
+                continue  # an AI audit row is the record of the call; it needs no activity row
             elif isinstance(obj, TenantScoped | TenantRoot):
                 state["writes"].add(f"insert {type(obj).__name__}")
         for obj in session.dirty:

@@ -19,6 +19,7 @@ from typing import Any, Literal
 import anthropic
 from pydantic import BaseModel, ValidationError
 
+from app.ai.audit import current_scope, digest, record, text_digest
 from app.ai.prompts import Prompt
 from app.core.config import get_settings
 
@@ -168,6 +169,29 @@ class LLMClient:
         ) from None
 
     def _send(self, params: dict[str, Any], *, name: str) -> tuple[Any, int]:
+        """One audited call. Refuses (MissingAgencyError, not an LLMError, so no fallback hides it)
+        when no agency is in scope."""
+        scope = current_scope()
+        inputs = digest({"system": str(params.get("system")), "messages": params["messages"]})
+        try:
+            response, latency_ms = self._call(params, name=name)
+        except LLMError as exc:
+            record(
+                scope=scope, prompt=name, model=params["model"], status=type(exc).__name__,
+                input_hash=inputs, output_hash=None, request_id=None,
+                input_tokens=0, output_tokens=0, latency_ms=0,
+            )  # fmt: skip
+            raise
+        usage = _usage(response)
+        record(
+            scope=scope, prompt=name, model=response.model, status="ok",
+            input_hash=inputs, output_hash=text_digest(_text_of(response)),
+            request_id=_request_id(response), input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens, latency_ms=latency_ms,
+        )  # fmt: skip
+        return response, latency_ms
+
+    def _call(self, params: dict[str, Any], *, name: str) -> tuple[Any, int]:
         model = params["model"]
         messages_api = self._client.messages
         if self._refusal_fallback and model.startswith(_FALLBACK_MODEL_PREFIXES):

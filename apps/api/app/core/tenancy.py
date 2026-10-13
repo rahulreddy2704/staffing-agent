@@ -38,6 +38,7 @@ from sqlalchemy.orm import (
     with_loader_criteria,
 )
 
+from app.ai.audit import set_scope
 from app.core.config import get_settings
 from app.core.db import get_engine
 from app.core.errors import AuthenticationError, PermissionDeniedError
@@ -87,7 +88,9 @@ _SessionFactory = sessionmaker(expire_on_commit=False)
 
 
 def tenant_session(agency_id: uuid.UUID) -> Session:
-    """A session that can only see and write `agency_id`'s data."""
+    """A session that can only see and write `agency_id`'s data. It also sets the AI scope, so
+    model calls made under it are attributed to this agency (see app/ai/audit.py)."""
+    set_scope(agency_id)
     return _SessionFactory(bind=get_engine(), info={"agency_id": agency_id})
 
 

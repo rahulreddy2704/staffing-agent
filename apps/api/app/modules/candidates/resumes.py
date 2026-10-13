@@ -39,6 +39,7 @@ from app.modules.integrations.file_storage import (
     StoredFileNotFound,
     get_file_storage,
 )
+from app.modules.integrations.virus_scan import ScanError, ThreatFoundError, get_scanner
 
 logger = logging.getLogger(__name__)
 
@@ -106,6 +107,16 @@ def _store_resume(
 ) -> CandidateResume:
     """Check, store and record one file (not committed). Raises UnsupportedFileError."""
     checked = extract.check_resume_file(upload.filename, upload.data)
+    try:
+        get_scanner().scan(upload.data)
+    except ThreatFoundError:
+        raise extract.UnsupportedFileError(
+            "This file failed a security scan and was not stored."
+        ) from None
+    except ScanError:
+        raise extract.UnsupportedFileError(
+            "The file couldn't be checked right now. Please try again."
+        ) from None
     resume_id = uuid.uuid4()
     resume = CandidateResume(
         id=resume_id,

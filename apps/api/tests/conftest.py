@@ -81,7 +81,7 @@ from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.core.db import Base, get_engine  # noqa: E402
-from app.core.limits import auth_limiter  # noqa: E402
+from app.core.limits import api_limiter, auth_limiter  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.modules.integrations.email_sender import EmailMessage  # noqa: E402
 from tests.fakes import FakeBillingProvider, FakeEmbedder, FakeLLM  # noqa: E402
@@ -126,6 +126,7 @@ def _clean_database(admin_engine: Engine) -> None:
 def _fresh_rate_limits() -> None:
     """Every test client is "testclient"; the limits have their own test."""
     auth_limiter.reset()
+    api_limiter.reset()
 
 
 @pytest.fixture(autouse=True)

@@ -3,6 +3,7 @@
 Add each new module's models here.
 """
 
+from app.ai.models import AiCall
 from app.events.models import Activity
 from app.modules.ats.models import AtsConnection, AtsExternalLink, AtsRun
 from app.modules.auth.models import Agency, Invite, PasswordReset, User
@@ -30,6 +31,16 @@ from app.modules.outreach.models import (
 )
 from app.modules.preparation.models import RtrConfirmation, TailoredResume, Verification
 from app.modules.prescreen.models import Prescreen, PrescreenTurn
+from app.modules.reactivation.models import Campaign as ReactivationCampaign
+from app.modules.reactivation.models import Change as ReactivationChange
+from app.modules.reactivation.models import Recipient as ReactivationRecipient
+from app.modules.scheduling.models import (
+    CalendarConnection,
+    Interview,
+    InterviewNotice,
+    InterviewOffer,
+    InterviewSlot,
+)
 from app.modules.sources.models import RawPosting, Source, SourceRun
 from app.modules.submissions.models import Submission, SubmissionEmail
 from app.modules.submittals.models import SubmittalPack
@@ -37,6 +48,7 @@ from app.modules.vendors.models import Vendor
 
 __all__ = [
     "Activity",
+    "AiCall",
     "Agency",
     "AgencySmsNumber",
     "BillingAccount",
@@ -44,6 +56,7 @@ __all__ = [
     "AtsConnection",
     "AtsExternalLink",
     "AtsRun",
+    "CalendarConnection",
     "Candidate",
     "CandidateEmbedding",
     "CandidateImport",
@@ -54,6 +67,10 @@ __all__ = [
     "FollowUp",
     "HotlistItem",
     "HotlistRun",
+    "Interview",
+    "InterviewNotice",
+    "InterviewOffer",
+    "InterviewSlot",
     "Invite",
     "JobEmbedding",
     "JobIntakeEmail",
@@ -68,6 +85,9 @@ __all__ = [
     "OutreachThread",
     "Placement",
     "PasswordReset",
+    "ReactivationCampaign",
+    "ReactivationChange",
+    "ReactivationRecipient",
     "Prescreen",
     "PrescreenTurn",
     "RawPosting",
