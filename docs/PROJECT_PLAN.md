@@ -32,6 +32,7 @@ Job order in → Parse requirement → Match candidates (own DB first) → Outre
 3. **Everything is an event:** every action writes to the `activities` table, which powers analytics.
 4. **Configurable, not hardcoded:** screening questions, templates and rules live in per-agency settings.
 5. **Integrations use the adapter pattern:** the core never talks to Bullhorn, Ceipal or others directly.
+Pilot: no SSN/DOB/passport/bank/visa-document storage. Volume-level encryption covers the remaining PII. Field-level encryption is required before any of these fields are added.
 
 ### Added feature: Bench Sales Module (build first)
 

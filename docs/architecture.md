@@ -524,4 +524,5 @@ outreach email (C4) when the recruiter connected one. Texts go through
   connections queueing 50 concurrent requests; not yet tested. The 100K run belongs on staging.
 - **Not done:** PII encryption at rest. Plan-governor returned NOT READY: the listed fields
   (SSN, date of birth, passport, bank details) are not in the models, and collecting them needs a
-  product and legal decision first.
+  product and legal decision first. `tests/core/test_sensitive_fields.py` fails if any model gains
+  a column named after one, so the decision has to be made before the column lands.
