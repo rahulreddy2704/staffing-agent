@@ -170,6 +170,15 @@ def test_refusals_and_truncation_raise_before_parsing():
         (anthropic.APIConnectionError(request=_REQUEST), LLMUnavailableError),
         (status_error(anthropic.BadRequestError, 400), LLMRequestError),
         (status_error(anthropic.NotFoundError, 404), LLMRequestError),
+        # An unfunded account 400s: callers must see it as "AI is off", not a bad request.
+        (
+            anthropic.BadRequestError(
+                "Your credit balance is too low to access the Anthropic API",
+                response=httpx2.Response(400, request=_REQUEST),
+                body=None,
+            ),
+            LLMNotConfiguredError,
+        ),
         (status_error(anthropic.AuthenticationError, 401), LLMNotConfiguredError),
         (
             anthropic.APIResponseValidationError(httpx2.Response(200, request=_REQUEST), None),

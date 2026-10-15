@@ -215,6 +215,12 @@ class LLMClient:
         except anthropic.APIStatusError as exc:
             if exc.status_code >= 500:
                 raise LLMUnavailableError(f"{name}: Anthropic API error {exc.status_code}") from exc
+            # An unfunded account is a 400, not a 401. It means the same thing to us as a
+            # missing key: AI is off until someone tops up, so callers take the same path.
+            if "credit balance" in str(getattr(exc, "message", "") or exc).lower():
+                raise LLMNotConfiguredError(
+                    "The Anthropic account is out of credits. Add credits to use AI features."
+                ) from exc
             raise LLMRequestError(f"{name}: request rejected ({exc.status_code})") from exc
         except anthropic.APIConnectionError as exc:  # includes APITimeoutError
             raise LLMUnavailableError(f"{name}: could not reach the Anthropic API") from exc

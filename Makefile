@@ -3,11 +3,12 @@ COMPOSE ?= docker compose
 API_RUN = $(COMPOSE) run --rm api
 
 .DEFAULT_GOAL := help
-.PHONY: help dev down logs test test-api test-web e2e migrate migration seed eval-parsing eval-jobs eval-matching eval-tailoring eval-replies eval-submittal lint shell
+.PHONY: help dev web-reset down logs test test-api test-web e2e migrate migration seed eval-parsing eval-jobs eval-matching eval-tailoring eval-replies eval-submittal lint shell
 
 help:
 	@echo make dev        - build and start db, redis, api, worker, beat and web
 	@echo make down       - stop everything
+	@echo make web-reset  - drop the Next dev cache and restart web, fixes stray 404s
 	@echo make logs       - follow the logs of every service
 	@echo make test       - backend tests plus frontend typecheck and lint
 	@echo make e2e        - browser tests against the running stack
@@ -26,6 +27,12 @@ help:
 dev:
 	$(COMPOSE) up --build --detach --wait
 	@echo Web: http://localhost:3000  API docs: http://localhost:8000/api/docs
+
+# The Next dev cache lives in an anonymous volume that outlives the container. On a bind
+# mount it can go stale and stop serving nested routes, which shows up as 404s.
+web-reset:
+	$(COMPOSE) exec web rm -rf /app/.next/dev /app/.next/cache
+	$(COMPOSE) restart web
 
 down:
 	$(COMPOSE) down
