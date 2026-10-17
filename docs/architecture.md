@@ -343,8 +343,10 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
 - **Sign-up is invite-only in production:** `SIGNUP_CODE` is required there and checked in
   constant time; invites don't need it. Login and sign-up allow `AUTH_RATE_LIMIT_PER_MINUTE`
   attempts per client IP each (`core/limits.py`, in process memory: the compose runs one API
-  process). The client IP comes from Caddy's X-Forwarded-For, which uvicorn trusts because
-  only the web container reaches the API (`FORWARDED_ALLOW_IPS`).
+  process). The client IP comes from Caddy's X-Forwarded-For: `core/limits.py` reads the raw
+  header and takes the entry `TRUSTED_PROXY_HOPS` from the right. `FORWARDED_ALLOW_IPS=*` in
+  `docker-compose.prod.yml` only changes uvicorn's own client rewrite, which the limiter does
+  not use; it is safe because only the web container can reach the API.
 - **Accounts** (`auth/accounts.py`): change password; owners and admins deactivate and
   reactivate teammates (never themselves, never the last active owner, and only owners act on
   owners) and make 24-hour single-use reset links shown to them, not emailed. A deactivated
