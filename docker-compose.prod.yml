@@ -17,12 +17,17 @@ services:
   # One-shot: applies migrations as the table owner, then exits. The API waits for it.
   migrate:
     <<: *api
+    environment:
+      ENVIRONMENT: production
     restart: "no"
     command: alembic upgrade head
 
   api:
     <<: *api
     environment:
+      # Set here, not only in the image, because .env overrides the image's value. Production
+      # refuses resume uploads without a scanner (CLAMAV_HOST) and a raised auth rate limit.
+      ENVIRONMENT: production
       # The server runs as the restricted app role only; the owner URL is for migrate.
       DATABASE_ADMIN_URL: ""
       # Only the web container can reach the API, so trust its X-Forwarded-For (set by Caddy):
@@ -41,6 +46,7 @@ services:
   worker:
     <<: *api
     environment:
+      ENVIRONMENT: production
       DATABASE_ADMIN_URL: ""
     command: celery -A app.workers.celery_app worker --loglevel=INFO
     depends_on:
@@ -57,6 +63,7 @@ services:
   beat:
     <<: *api
     environment:
+      ENVIRONMENT: production
       DATABASE_ADMIN_URL: ""
     command: celery -A app.workers.celery_app beat --loglevel=INFO --schedule /tmp/celerybeat-schedule
     depends_on:
