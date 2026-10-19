@@ -17,6 +17,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.pool import NullPool
 
 from app.core.config import Settings, get_settings
+from app.modules.candidates import resumes
 
 API_DIR = Path(__file__).resolve().parents[1]
 
@@ -55,6 +56,8 @@ for _secret in (
     "STRIPE_WEBHOOK_SECRET",
     "SIGNUP_CODE",
     "SUPPORT_EMAIL",
+    "AUTH_RATE_LIMIT_PER_MINUTE",
+    "CLAMAV_HOST",
 ):
     os.environ.pop(_secret, None)
 os.environ.update(
@@ -194,6 +197,18 @@ def billing_provider(monkeypatch: pytest.MonkeyPatch) -> FakeBillingProvider:
     fake = FakeBillingProvider()
     monkeypatch.setattr("app.modules.billing.service.get_billing_provider", lambda: fake)
     return fake
+
+
+class _CleanScanner:
+    def scan(self, data: bytes) -> None:
+        return None
+
+
+@pytest.fixture(autouse=True)
+def scanner(monkeypatch: pytest.MonkeyPatch) -> None:
+    """ENVIRONMENT is "test", so the real scanner refuses uploads without CLAMAV_HOST. Uploads
+    in tests take a clean stub; tests of get_scanner itself call the real one."""
+    monkeypatch.setattr(resumes, "get_scanner", lambda: _CleanScanner())
 
 
 @pytest.fixture

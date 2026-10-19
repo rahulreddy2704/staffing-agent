@@ -8,13 +8,17 @@ import pytest
 
 from app.core.config import get_settings
 from app.core.limits import api_limiter
+from app.modules.candidates import resumes
 from app.modules.integrations.virus_scan import (
     ClamdScanner,
     ScanError,
+    ScannerNotConfiguredError,
     ThreatFoundError,
     get_scanner,
+    scanner_configured,
 )
-from tests.support import API
+from tests.modules.candidates.helpers import docx_bytes, parsed_resume, resume_text, upload
+from tests.support import API, signup
 
 
 def test_requests_past_the_per_minute_cap_get_429(client, monkeypatch):
@@ -103,10 +107,50 @@ def test_an_unreachable_scanner_is_an_error_not_a_pass():
         ClamdScanner("127.0.0.1", port, timeout=2).scan(b"data")
 
 
-def test_without_a_scanner_configured_uploads_pass(monkeypatch):
+def test_in_development_uploads_pass_unscanned_without_a_scanner(monkeypatch):
     monkeypatch.setattr(get_settings(), "clamav_host", None)
+    monkeypatch.setattr(get_settings(), "environment", "development")
 
     get_scanner().scan(b"anything")
+    assert scanner_configured() is False
+
+
+def test_outside_development_uploads_are_refused_without_a_scanner(monkeypatch):
+    monkeypatch.setattr(get_settings(), "clamav_host", None)
+    monkeypatch.setattr(get_settings(), "environment", "production")
+
+    with pytest.raises(ScannerNotConfiguredError, match="CLAMAV_HOST"):
+        get_scanner()
+
+
+@pytest.mark.parametrize("environment", ["development", "production"])
+def test_a_resume_upload_without_a_scanner_passes_only_in_development(
+    client, monkeypatch, environment
+):
+    owner = signup(client)
+    # The autouse fixture stubs the scanner for other upload tests; this one needs the real check.
+    monkeypatch.setattr(resumes, "get_scanner", get_scanner)
+    monkeypatch.setattr(get_settings(), "clamav_host", None)
+    monkeypatch.setattr(get_settings(), "environment", environment)
+
+    result = upload(client, owner, ("jane.docx", docx_bytes(resume_text(parsed_resume())))).json()
+
+    if environment == "development":
+        assert result["rejected"] == []
+        assert len(result["resumes"]) == 1
+    else:
+        assert result["resumes"] == []
+        assert [r["filename"] for r in result["rejected"]] == ["jane.docx"]
+        assert "CLAMAV_HOST" in result["rejected"][0]["reason"]
+
+
+def test_the_upload_page_is_told_when_the_scanner_is_off(client, monkeypatch):
+    owner = signup(client)
+    monkeypatch.setattr(get_settings(), "clamav_host", None)
+    assert client.get(f"{API}/resumes/scanner", headers=owner.headers).json() == {"enabled": False}
+
+    monkeypatch.setattr(get_settings(), "clamav_host", "clamd.internal")
+    assert client.get(f"{API}/resumes/scanner", headers=owner.headers).json() == {"enabled": True}
 
 
 def _scope(xff: str | None, peer: str = "10.0.0.9") -> dict:

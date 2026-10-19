@@ -123,6 +123,11 @@ export interface SystemStatus {
   sms_backend_real: boolean;
   storage_s3: boolean;
   signup_code_set: boolean;
+  virus_scan: boolean;
+}
+
+export interface ResumeScanner {
+  enabled: boolean;
 }
 
 export interface LoginRequest {

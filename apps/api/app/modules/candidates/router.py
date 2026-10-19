@@ -36,8 +36,10 @@ from app.modules.candidates.schemas import (
     ResumeDetailOut,
     ResumeListOut,
     ResumeOut,
+    ResumeScannerOut,
     UploadResultOut,
 )
+from app.modules.integrations.virus_scan import scanner_configured
 
 router = APIRouter()
 
@@ -254,6 +256,11 @@ def list_resumes(
 ) -> ResumeListOut:
     items = resumes.list_resumes(tenant, status=status, limit=limit)
     return ResumeListOut(items=[_resume_out(r) for r in items])
+
+
+@router.get("/resumes/scanner", tags=["resumes"])
+def resume_scanner(tenant: Tenant) -> ResumeScannerOut:
+    return ResumeScannerOut(enabled=scanner_configured())
 
 
 @router.get("/resumes/{resume_id}", tags=["resumes"])

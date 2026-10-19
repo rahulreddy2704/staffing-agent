@@ -188,3 +188,4 @@ class SystemStatusOut(BaseModel):
     sms_backend_real: bool
     storage_s3: bool
     signup_code_set: bool
+    virus_scan: bool

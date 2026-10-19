@@ -11,6 +11,7 @@ const MISSING: Record<keyof SystemStatus, string> = {
   sms_backend_real: "Texting isn't connected: texts are logged on the server, not sent.",
   storage_s3: "Files are kept on the server's own disk rather than cloud storage.",
   signup_code_set: "Anyone who finds the signup page can create a workspace: no access code is set.",
+  virus_scan: "Virus scan OFF: resume files aren't checked for malware. Uploads are refused outside development until CLAMAV_HOST is set.",
 };
 
 /** For owners: what the server still needs, in plain words (GET /system/status). */

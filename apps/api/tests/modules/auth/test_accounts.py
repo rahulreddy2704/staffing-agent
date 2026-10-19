@@ -226,8 +226,16 @@ def test_system_status_is_booleans_for_admins_only(client, configure):
         "sms_backend_real": False,
         "storage_s3": False,
         "signup_code_set": True,
+        "virus_scan": False,
     }
     assert client.get(f"{API}/system/status", headers=recruiter.headers).status_code == 403
+
+
+def test_system_status_reports_a_configured_virus_scanner(client, configure):
+    owner = signup(client)
+    configure(clamav_host="clamd.internal")
+    status = client.get(f"{API}/system/status", headers=owner.headers)
+    assert status.json()["virus_scan"] is True
 
 
 def test_invite_links_are_not_reset_links(client):

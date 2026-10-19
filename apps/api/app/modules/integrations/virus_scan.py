@@ -2,8 +2,8 @@
 
 ClamAV's clamd speaks a small TCP protocol: `zINSTREAM\\0`, then length-prefixed chunks, then a
 zero-length chunk; it answers `stream: OK` or `stream: <name> FOUND`. Without CLAMAV_HOST no
-scanner is configured and uploads pass unscanned, which is the development default. Production
-sets it (the compose file runs a clamd sidecar).
+scanner is configured: in development uploads pass unscanned (the web app shows "Virus scan OFF"),
+and anywhere else uploads are refused until CLAMAV_HOST is set.
 """
 
 import socket
@@ -17,6 +17,10 @@ CHUNK_BYTES = 64 * 1024
 
 class ScanError(Exception):
     """The scanner could not give a verdict. Callers refuse the file: unscanned is not safe."""
+
+
+class ScannerNotConfiguredError(ScanError):
+    """CLAMAV_HOST is unset outside development, so resume uploads are refused."""
 
 
 class ThreatFoundError(Exception):
@@ -71,8 +75,16 @@ class _NoScanner:
         return None
 
 
+def scanner_configured() -> bool:
+    return get_settings().clamav_host is not None
+
+
 def get_scanner() -> Scanner:
     settings = get_settings()
-    if not settings.clamav_host:
+    if settings.clamav_host:
+        return ClamdScanner(
+            settings.clamav_host, settings.clamav_port, settings.clamav_timeout_seconds
+        )
+    if settings.environment == "development":
         return _NoScanner()
-    return ClamdScanner(settings.clamav_host, settings.clamav_port, settings.clamav_timeout_seconds)
+    raise ScannerNotConfiguredError("virus scanner not configured: set CLAMAV_HOST")

@@ -5,14 +5,15 @@ import { FailedResumes, RecentImports } from "@/components/candidates/import-lis
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { serverApi } from "@/lib/server-api";
-import type { CandidateImport, ListResponse, Resume } from "@/lib/types";
+import type { CandidateImport, ListResponse, Resume, ResumeScanner } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Add candidates" };
 
 export default async function ImportCandidatesPage() {
-  const [imports, failed] = await Promise.all([
+  const [imports, failed, scanner] = await Promise.all([
     serverApi<ListResponse<CandidateImport>>("/candidate-imports?limit=10"),
     serverApi<ListResponse<Resume>>("/resumes?status=failed&limit=100"),
+    serverApi<ResumeScanner>("/resumes/scanner"),
   ]);
 
   return (
@@ -25,6 +26,11 @@ export default async function ImportCandidatesPage() {
       <div className="grid items-start gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardContent>
+            {scanner.enabled ? null : (
+              <p role="note" className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                Virus scan OFF: uploaded resumes aren&apos;t checked for malware on this server.
+              </p>
+            )}
             <CandidateImporter />
           </CardContent>
         </Card>

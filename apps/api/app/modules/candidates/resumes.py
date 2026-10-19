@@ -39,7 +39,12 @@ from app.modules.integrations.file_storage import (
     StoredFileNotFound,
     get_file_storage,
 )
-from app.modules.integrations.virus_scan import ScanError, ThreatFoundError, get_scanner
+from app.modules.integrations.virus_scan import (
+    ScanError,
+    ScannerNotConfiguredError,
+    ThreatFoundError,
+    get_scanner,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -109,6 +114,10 @@ def _store_resume(
     checked = extract.check_resume_file(upload.filename, upload.data)
     try:
         get_scanner().scan(upload.data)
+    except ScannerNotConfiguredError:
+        raise extract.UnsupportedFileError(
+            "Resume uploads are off: this server has no virus scanner set up (CLAMAV_HOST)."
+        ) from None
     except ThreatFoundError:
         raise extract.UnsupportedFileError(
             "This file failed a security scan and was not stored."

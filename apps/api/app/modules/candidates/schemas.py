@@ -70,6 +70,11 @@ class ResumeListOut(BaseModel):
     items: list[ResumeOut]
 
 
+class ResumeScannerOut(BaseModel):
+    # False: no virus scanner is set up. Uploads are refused outside development.
+    enabled: bool
+
+
 class ResumeDetailOut(ResumeOut):
     raw_text: str | None
     parsed: dict[str, Any] | None

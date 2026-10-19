@@ -145,6 +145,7 @@ def system_status(tenant: TenantAdmin) -> SystemStatusOut:
         sms_backend_real=settings.sms_backend != "console",
         storage_s3=settings.storage_backend == "s3",
         signup_code_set=settings.signup_code is not None,
+        virus_scan=settings.clamav_host is not None,
     )
 
 
