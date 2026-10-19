@@ -38,7 +38,8 @@ export async function recordTextConsent(page: Page, name: string) {
   await profile.getByRole("button", { name: "Edit" }).click();
   await page.getByRole("form", { name: "Edit candidate" }).getByLabel("Consented to text messages").check();
   await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(profile.getByText("Consented to text messages", { exact: true })).toBeVisible();
+  // The line now reads "Consented to text messages (<source>, <date>)", so match the phrase up to the bracket.
+  await expect(profile.getByText(/^Consented to text messages \(/)).toBeVisible();
 }
 
 export async function newActiveJob(page: Page, mustHave = "Java"): Promise<string> {
