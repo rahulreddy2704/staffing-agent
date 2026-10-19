@@ -49,7 +49,9 @@ test("an owner changes their password, and resets and deactivates a teammate", a
     // A reset link the owner passes on sets a new password.
     await page.reload();
     await page.getByRole("button", { name: "Make a password reset link for Riley Recruiter" }).click();
-    const resetUrl = new URL(await page.getByLabel("Password reset link for Riley Recruiter").inputValue(), baseURL);
+    const resetField = page.getByRole("textbox", { name: "Password reset link for Riley Recruiter", exact: true });
+    await expect(resetField).toHaveValue(/\/reset\//);
+    const resetUrl = new URL(await resetField.inputValue(), baseURL);
     const reset = await browser.newContext({ baseURL });
     try {
       const resetPage = await reset.newPage();
