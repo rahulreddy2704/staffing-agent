@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlert, LoaderCircle, RotateCw, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { HotlistItemCard } from "@/components/hotlists/hotlist-item-card";
 import { RejectSheet } from "@/components/matching/match-sheets";
@@ -45,17 +45,21 @@ export function HotlistView({ initial }: { initial: Hotlist }) {
   const [rejecting, setRejecting] = useState<HotlistItem | null>(null);
   const [sheetError, setSheetError] = useState<string | null>(null);
 
-  const load = useCallback(async () => setHotlist(await fetchHotlist(candidateId, view)), [candidateId, view]);
+  // Every fetch takes a number; only the newest one may write. A reload started before the user
+  // switched views would otherwise overwrite the list they are looking at.
+  const latest = useRef(0);
+
+  const load = useCallback(async () => {
+    const request = ++latest.current;
+    const next = await fetchHotlist(candidateId, view);
+    if (request === latest.current) setHotlist(next);
+  }, [candidateId, view]);
 
   useEffect(() => {
-    // Ignore a response for a view the user has already left.
-    let current = true;
+    const request = ++latest.current;
     fetchHotlist(candidateId, view)
-      .then((next) => current && setHotlist(next))
-      .catch((err) => current && setError(message(err)));
-    return () => {
-      current = false;
-    };
+      .then((next) => request === latest.current && setHotlist(next))
+      .catch((err) => request === latest.current && setError(message(err)));
   }, [candidateId, view]);
 
   const run = hotlist.run;
