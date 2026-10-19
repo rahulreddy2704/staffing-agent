@@ -83,6 +83,13 @@ def test_cors_origins_accept_a_comma_separated_list(monkeypatch):
     ]
 
 
+def test_requirement_fresh_days_defaults_to_14_and_reads_the_env(monkeypatch):
+    monkeypatch.delenv("REQUIREMENT_FRESH_DAYS", raising=False)
+    assert Settings(_env_file=None, environment="test").requirement_fresh_days == 14
+    monkeypatch.setenv("REQUIREMENT_FRESH_DAYS", "21")
+    assert Settings(_env_file=None, environment="test").requirement_fresh_days == 21
+
+
 def test_db_app_role_must_be_a_plain_identifier():
     with pytest.raises(ValidationError):
         Settings(_env_file=None, environment="test", db_app_role='app"; DROP TABLE users; --')
