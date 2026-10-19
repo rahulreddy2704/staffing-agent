@@ -10,7 +10,7 @@ test("the legal pages are public drafts linked from sign-up", async ({ page }) =
   await page.getByRole("main").getByRole("link", { name: "Privacy Policy" }).click();
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.getByRole("heading", { level: 1, name: "Privacy Policy" })).toBeVisible();
-  await expect(page.getByText("DRAFT TEMPLATE: replace with text reviewed by your counsel.")).toBeVisible();
+  await expect(page.getByText("DRAFT, pending legal review.")).toBeVisible();
   await page.getByRole("contentinfo").getByRole("link", { name: "Terms" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Terms of Service" })).toBeVisible();
 });

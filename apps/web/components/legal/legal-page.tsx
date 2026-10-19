@@ -18,7 +18,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
           role="note"
           className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-950"
         >
-          DRAFT TEMPLATE: replace with text reviewed by your counsel.
+          DRAFT, pending legal review.
         </p>
         <main className="rounded-xl border bg-background px-5 py-6 sm:px-8">
           <article className="flex flex-col gap-4 text-sm leading-6 [&_h2]:mt-4 [&_h2]:text-base [&_h2]:font-semibold [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
