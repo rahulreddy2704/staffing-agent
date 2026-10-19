@@ -51,6 +51,9 @@ services:
       # The table owner, for migrations and `make test` only. The server process itself
       # starts without it (env -u below).
       DATABASE_ADMIN_URL: postgresql+psycopg://${POSTGRES_USER:-staffpilot}:${POSTGRES_PASSWORD:-staffpilot}@db:5432/${POSTGRES_DB:-staffpilot}
+      # Sign-in attempts per IP per minute. The e2e suite signs up and logs in from one IP, so it
+      # raises the limit here. Production refuses anything above the default of 20.
+      AUTH_RATE_LIMIT_PER_MINUTE: ${E2E_AUTH_RATE_LIMIT_PER_MINUTE:-600}
     command: >-
       sh -c "alembic upgrade head &&
       exec env -u DATABASE_ADMIN_URL uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --timeout-keep-alive 75"

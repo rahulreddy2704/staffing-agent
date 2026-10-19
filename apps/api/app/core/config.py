@@ -8,6 +8,8 @@ from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 DEV_SECRET_KEY = "dev-only-insecure-secret-key-change-me"
+# Production refuses a higher limit. The e2e stack raises it through E2E_AUTH_RATE_LIMIT_PER_MINUTE.
+DEFAULT_AUTH_RATE_LIMIT = 20
 
 
 class Settings(BaseSettings):
@@ -51,7 +53,7 @@ class Settings(BaseSettings):
     # requires it, so a public deployment is never open to anyone.
     signup_code: SecretStr | None = None
     # Login and signup attempts allowed per client IP per minute, each (core/limits.py).
-    auth_rate_limit_per_minute: int = Field(default=20, ge=1)
+    auth_rate_limit_per_minute: int = Field(default=DEFAULT_AUTH_RATE_LIMIT, ge=1)
     # Sentry error reporting (Render's SENTRY_DSN). Unset: nothing is sent.
     sentry_dsn: str | None = None
     sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)
@@ -204,6 +206,11 @@ class Settings(BaseSettings):
             problems.append("WEB_APP_URL must be https")
         if self.database_url == self.database_admin_url:
             problems.append("DATABASE_URL must use the restricted app role, not the owner")
+        if self.auth_rate_limit_per_minute > DEFAULT_AUTH_RATE_LIMIT:
+            problems.append(
+                "AUTH_RATE_LIMIT_PER_MINUTE must not exceed "
+                f"{DEFAULT_AUTH_RATE_LIMIT} in production"
+            )
         secret = self.inbound_webhook_secret
         if secret is not None and len(secret.get_secret_value()) < 32:
             problems.append("INBOUND_WEBHOOK_SECRET must be a random value of 32+ characters")

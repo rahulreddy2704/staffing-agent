@@ -57,11 +57,22 @@ def test_safe_production_settings_are_accepted():
         ({"signup_code": "too-short"}, "SIGNUP_CODE"),
         ({"inbound_email_domain": "inbound.staffpilot.local"}, "INBOUND_EMAIL_DOMAIN"),
         ({"outreach_email_from": "outreach@staffpilot.local"}, "OUTREACH_EMAIL_FROM"),
+        ({"auth_rate_limit_per_minute": 21}, "AUTH_RATE_LIMIT_PER_MINUTE"),
     ],
 )
 def test_production_refuses_unsafe_settings(override, message):
     with pytest.raises(ValidationError, match=message):
         Settings(_env_file=None, **(SAFE_PRODUCTION | override))
+
+
+def test_production_accepts_the_default_auth_rate_limit():
+    settings = Settings(_env_file=None, **(SAFE_PRODUCTION | {"auth_rate_limit_per_minute": 20}))
+    assert settings.auth_rate_limit_per_minute == 20
+
+
+def test_the_e2e_stack_may_raise_the_auth_rate_limit_outside_production(monkeypatch):
+    monkeypatch.setenv("AUTH_RATE_LIMIT_PER_MINUTE", "600")
+    assert Settings(_env_file=None, environment="development").auth_rate_limit_per_minute == 600
 
 
 def test_cors_origins_accept_a_comma_separated_list(monkeypatch):
