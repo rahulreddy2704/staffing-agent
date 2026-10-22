@@ -334,17 +334,23 @@ def send_to_match(
 
 def last_job(db: Session, thread_id: uuid.UUID, now: datetime) -> uuid.UUID | None:
     """The job of the latest message we sent in the thread (inbound replies belong to it)."""
-    return db.scalar(
-        select(OutreachMessage.job_id)
+    latest = db.execute(
+        select(OutreachMessage.id, OutreachMessage.job_id)
         .where(
             OutreachMessage.thread_id == thread_id,
             OutreachMessage.direction == Direction.OUTBOUND,
-            OutreachMessage.job_id.is_not(None),
             OutreachMessage.created_at > now - ATTRIBUTION_WINDOW,
         )
         .order_by(OutreachMessage.created_at.desc())
         .limit(1)
-    )
+    ).first()
+    if latest is None:
+        return None
+    from app.modules.reactivation.models import Recipient
+
+    if db.scalar(select(Recipient.id).where(Recipient.message_id == latest.id)) is not None:
+        return None
+    return latest.job_id
 
 
 def reply(

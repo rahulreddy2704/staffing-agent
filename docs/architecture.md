@@ -421,7 +421,8 @@ There is no ADR; the module is `app/modules/scheduling/`.
 
 ## Candidate reactivation (C10)
 
-Partial: the data model and matching hooks are in; the service, routes and sending are not.
+The agency workflow is implemented; candidate sends reuse the shared consent-enforcing outreach
+queue and are only created after a recruiter selects previewed recipients.
 
 - **Tables:** `reactivation_campaigns` (months 1 to 60, batch size 1 to 50, channel mode),
   `reactivation_recipients` (one per campaign and candidate, with a token, message id and
@@ -431,25 +432,29 @@ Partial: the data model and matching hooks are in; the service, routes and sendi
 - **Matching:** `MatchSource.REACTIVATION` (`matching/models.py`). `filters.py` and
   `retrieval.py` let the reactivation preview include opted-out candidates and say why each is
   not contactable.
-- **Missing:** no `reactivation` router, service, Celery task or beat entry. The only reference
-  outside the package is a comment in `workers/schedules.py`.
+- **Routes:** `/reactivation/campaigns*` supports list/create/detail/preview/send/close;
+  `/availability/{token}` records a candidate-owned response. Candidate links expire after 30 days.
+- **Safety:** eligibility, stale-contact window, opt-outs, snoozes and shared sending checks are
+  re-evaluated at send time. Link responses are audited; opt-out suppresses both channels.
+- **Web:** `/reactivation` is recruiter-gated and `/a/{token}` is the candidate response page.
 
 ## ATS integrations (C11)
 
 - **Adapters:** `ATSAdapter` protocol in `ats/adapters/base.py`. `fakes.py` is used when
-  `ATS_USE_FAKES` is true (default). The Bullhorn, Ceipal and JobDiva adapters raise
-  `NotImplementedError` until credentials exist.
+  `ATS_USE_FAKES` is true (tests only). It defaults false. The Bullhorn, Ceipal and JobDiva
+  adapters report unavailable until their live transports are implemented.
 - **Tables:** `ats_connections` (config, encrypted secret, cursor, status), `ats_runs` (counts,
   error log) and `ats_external_links` (local id to external id, last field hash). Migration
   `0022_ats_integrations`.
-- **Sync** (`ats/sync.py`): pulls candidates and jobs, hashes fields, skips unchanged records and
-  upserts links. The ATS wins on record fields. A bad record goes to the run's error log and
-  does not stop the run. A submittal push with no link is skipped.
+- **Sync** (`ats/sync.py`): validated candidate/job upserts, preserves recruiter edits and
+  consent, hashes fields, skips unchanged records and repairs links. Jobs remain drafts. A bad
+  record is isolated; a connection-level advisory lock serializes runs. Live transports and
+  submittal push remain unavailable.
 - **Routes** (admin-only, Recruitment-gated): `/ats/catalog`, connection CRUD, `/test`, `/run`
   (202, queued) and `/runs`.
 - **Task:** `run_ats_sync` (`ats/tasks.py`), queued on demand. There is no beat entry.
-- Secrets are encrypted with `core/secrets.py` and never returned. The web settings page is not
-  in `apps/web` yet. See [ADR 022](decisions/022-ats-integrations.md).
+- Secrets are encrypted with `core/secrets.py` and never returned. Settings are at
+  `/settings/ats`; imported records remain when a connection is removed. See [ADR 022](decisions/022-ats-integrations.md).
 
 ## Billing, branding and onboarding (C12)
 
@@ -465,11 +470,14 @@ Partial: the data model and matching hooks are in; the service, routes and sendi
   stores the event and handles subscription created, updated and deleted.
 - **Seats:** `ensure_seat_available(db, invite=...)` runs when an invite is created and when one
   is accepted (`auth/service.py`).
-- **Metering is not wired yet.** `usage.py` has `check`, `record`, the 80% owner warning
-  (`billing.send_usage_warning`) and `ai_call_allowed` / `record_ai_call`. No outreach or LLM
-  code calls them.
+- **Metering:** LLM calls pass the agency from the signed AI scope to `ai_call_allowed` /
+  `record_ai_call`, avoiding ambient tenant context. Outbound SMS checks the rendered segment
+  count and records it before provider delivery. Checks and records are separate for both paths,
+  so concurrent calls can exceed a quota; rejected SMS sends can also remain counted.
 - **Routes:** `GET /billing`, `POST /billing/checkout`, `/portal` and `/seats` (owners only for
-  changes). `PATCH /agency/branding` and `POST /agency/branding/logo` (`branding/`). `GET /onboarding` returns the checklist and progress (`onboarding/service.py`).
+  changes). `GET/PATCH /agency/branding` and `POST /agency/branding/logo` (`branding/`).
+  `GET /onboarding` returns the checklist and progress (`onboarding/service.py`). Web settings
+  and onboarding pages are available under `/settings/*` and `/onboarding`.
 - The plan quotas in `plans.py` are the current source. [ADR 023](adr/023-billing-architecture.md)
   records the original decision and predates the plan tiers.
 

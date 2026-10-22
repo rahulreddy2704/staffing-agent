@@ -128,9 +128,7 @@ class Recipient(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     expires_at: Mapped[datetime]
     opened_at: Mapped[datetime | None]
     replied_at: Mapped[datetime | None]
-    response: Mapped[Response | None] = mapped_column(
-        _enum(Response, "reactivation_response", 12)
-    )
+    response: Mapped[Response | None] = mapped_column(_enum(Response, "reactivation_response", 12))
     responded_at: Mapped[datetime | None]
     # "Not looking right now": left out of later campaigns until then.
     snoozed_until: Mapped[datetime | None]

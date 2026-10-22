@@ -12,5 +12,7 @@ from app.ai.audit import ai_scope
 def ai_agency(monkeypatch):
     rows: list[dict] = []
     monkeypatch.setattr("app.ai.llm.record", lambda **kw: rows.append(kw))
+    monkeypatch.setattr("app.modules.billing.usage.ai_call_allowed", lambda *_: True)
+    monkeypatch.setattr("app.modules.billing.usage.record_ai_call", lambda *_: None)
     with ai_scope(uuid.uuid4()):
         yield rows

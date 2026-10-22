@@ -70,6 +70,7 @@ os.environ.update(
         "INVITE_RESEND_COOLDOWN_SECONDS": "0",
         # Most tests exercise recruiting; the switch's own tests turn it off.
         "NEW_AGENCY_RECRUITMENT_ENABLED": "true",
+        "ATS_USE_FAKES": "true",
         "STORAGE_BACKEND": "local",
         "STORAGE_LOCAL_DIR": tempfile.mkdtemp(prefix="staffpilot-test-storage-"),
     }

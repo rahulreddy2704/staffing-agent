@@ -273,8 +273,6 @@ def calendar_file(token: str) -> tuple[str, bytes]:
             raise NotFoundError("There's no upcoming interview on this link.")
         facts = notices.facts_for(db, interview, page=notices.page_url(offer.token))
         description = [f"Interview arranged by {facts.agency}."]
-        if interview.notes:
-            description += ["", interview.notes]
         spec = EventSpec(
             uid=interview.uid,
             sequence=interview.sequence,

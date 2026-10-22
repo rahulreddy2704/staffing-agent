@@ -22,6 +22,7 @@ from app.ai.llm import (
 )
 from app.ai.prompts import Prompt
 from app.ai.schemas import StructuredOutput
+from app.core.errors import TooManyRequestsError
 
 _REQUEST = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
 
@@ -93,6 +94,14 @@ def test_complete_returns_text_usage_and_logs_the_call(caplog):
     log = caplog.records[-1].getMessage()
     for fragment in ("name=greeting@v1", "input_tokens=120", "output_tokens=45", "req_test123"):
         assert fragment in log
+
+
+def test_ai_quota_blocks_provider_call(monkeypatch):
+    monkeypatch.setattr("app.modules.billing.usage.ai_call_allowed", lambda *_: False)
+    fake = FakeAnthropic(reply("should not be sent"))
+    with pytest.raises(TooManyRequestsError):
+        LLMClient(fake, model="claude-haiku-4-5").complete("hi")
+    assert fake.calls == []
 
 
 def test_opus_5_uses_server_side_refusal_fallbacks():

@@ -7,11 +7,16 @@ import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/settings/team", label: "Team" },
+  { href: "/onboarding", label: "Setup" },
   { href: "/settings/sources", label: "Requirement sources" },
   { href: "/settings/outreach", label: "Outreach", recruiting: true },
   { href: "/settings/prescreen", label: "Pre-screen", recruiting: true },
   { href: "/settings/submittals", label: "Submittals", recruiting: true },
   { href: "/settings/follow-ups", label: "Follow-ups", recruiting: true },
+  { href: "/settings/billing", label: "Billing" },
+  { href: "/settings/branding", label: "Agency profile" },
+  { href: "/settings/ats", label: "ATS", recruiting: true },
+  { href: "/settings/calendar", label: "Calendar", recruiting: true },
   { href: "/settings/mailbox", label: "Mailbox" },
   { href: "/settings/extension", label: "Chrome extension" },
   { href: "/settings/account", label: "Your account" },

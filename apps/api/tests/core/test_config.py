@@ -41,6 +41,7 @@ def test_safe_production_settings_are_accepted():
         ({"secret_key": "dev-only-insecure-secret-key-change-me"}, "SECRET_KEY"),
         ({"secret_key": "short"}, "SECRET_KEY"),
         ({"cookie_secure": False}, "COOKIE_SECURE"),
+        ({"ats_use_fakes": True}, "ATS_USE_FAKES"),
         ({"email_backend": "console"}, "EMAIL_BACKEND"),
         ({"web_app_url": "http://app.staffpilot.example"}, "WEB_APP_URL"),
         ({"database_url": SAFE_PRODUCTION["database_admin_url"]}, "DATABASE_URL"),

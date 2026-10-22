@@ -5,6 +5,7 @@ import uuid
 from fastapi import APIRouter, Response
 
 from app.core.tenancy import Tenant, TenantAdmin
+from app.events.activity import log_activity
 from app.modules.ats import service
 from app.modules.ats.schemas import (
     ATSConnectionCreateIn,
@@ -80,6 +81,14 @@ def run_connection(connection_id: uuid.UUID, tenant: Tenant) -> dict:
     run_after_commit(
         tenant.db, lambda: run_ats_sync.delay(str(tenant.agency_id), str(connection.id))
     )
+    log_activity(
+        tenant.db,
+        actor=tenant.actor,
+        action="ats.sync_requested",
+        entity_type="ats_connection",
+        entity_id=connection.id,
+    )
+    tenant.db.commit()
     return {"queued": True}
 
 

@@ -38,6 +38,8 @@ PUBLIC_ENDPOINTS = {
     ("POST", f"{API}/schedule/{{token}}/cancel"),
     ("POST", f"{API}/schedule/{{token}}/other-times"),
     ("GET", f"{API}/schedule/{{token}}/calendar.ics"),
+    ("GET", f"{API}/availability/{{token}}"),
+    ("POST", f"{API}/availability/{{token}}"),
 }
 
 

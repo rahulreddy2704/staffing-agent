@@ -3,6 +3,7 @@
 import {
   Armchair,
   BellRing,
+  CalendarDays,
   BriefcaseBusiness,
   Building,
   ClipboardList,
@@ -39,9 +40,12 @@ interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/onboarding", label: "Setup", icon: ListChecks },
   { href: "/jobs", label: "Jobs", icon: BriefcaseBusiness, recruiting: true },
   { href: "/candidates", label: "Candidates", icon: Users },
   { href: "/submittals", label: "Submittals", icon: FileCheck, recruiting: true },
+  { href: "/interviews", label: "Interviews", icon: CalendarDays, recruiting: true },
+  { href: "/reactivation", label: "Reactivation", icon: Users, recruiting: true },
   { href: "/inbox", label: "Inbox", icon: Inbox, recruiting: true },
   { href: "/analytics", label: "Analytics", icon: TrendingUp, recruiting: true },
   { href: "/follow-ups", label: "Follow-ups", icon: BellRing, recruiting: true },

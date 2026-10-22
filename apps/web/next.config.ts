@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // apps/web is self-contained. Pin the tracing root so a stray lockfile in a parent
   // directory can't change the standalone layout (server.js must sit at its root).
-  outputFileTracingRoot: __dirname,
+  outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
   experimental: {
     // shadcn components import primitives from the `radix-ui` barrel. Without this, a server

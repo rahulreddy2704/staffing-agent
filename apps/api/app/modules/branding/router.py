@@ -16,6 +16,11 @@ class BrandingIn(BaseModel):
     resume_template: str | None = Field(None, pattern="^(classic|compact)$")
 
 
+@router.get("/agency/branding", status_code=200)
+def get_branding(tenant: TenantAdmin) -> dict:
+    return service.get_branding(tenant.agency_id)
+
+
 @router.patch("/agency/branding", status_code=200)
 def update_branding(data: BrandingIn, tenant: TenantAdmin) -> AgencyOut:
     """Update agency branding: brand name, accent color, resume template."""

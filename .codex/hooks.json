@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python 'c:\\Users\\apurr\\Desktop\\StaffPilot\\.codex\\hooks\\build_status_context.py' 2>/dev/null || true",
+            "timeout": 30,
+            "statusMessage": "Reading Build Status.docx"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -127,6 +127,21 @@ def test_per_candidate_limits(client, sent):
     assert plan["entries"][0]["block_reason"] == "limit_reached"
 
 
+def test_agency_sms_quota_blocks_delivery(client, sent, admin_engine, monkeypatch):
+    owner = signup(client)
+    ready(client, owner)
+    candidates(owner, 1)
+    job = matched_job(client, owner)
+    monkeypatch.setattr("app.modules.billing.usage.check", lambda *args: False)
+
+    contact(client, owner, job["id"])
+
+    assert sent.sms == []
+    [message] = messages(admin_engine, owner.agency_id)
+    assert message["status"] == "blocked"
+    assert message["block_reason"] == "limit_reached"
+
+
 def test_a_grounded_ai_note_is_added_and_an_invented_one_dropped(client, sent, llm):
     owner = signup(client)
     ready(client, owner)

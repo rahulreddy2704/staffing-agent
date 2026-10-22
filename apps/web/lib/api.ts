@@ -40,7 +40,7 @@ const PUBLIC_ENDPOINTS = new Set([
 
 function isPublicEndpoint(path: string): boolean {
   const [pathname] = path.split("?");
-  return PUBLIC_ENDPOINTS.has(pathname);
+  return PUBLIC_ENDPOINTS.has(pathname) || /^\/(schedule|availability)\/[^/]+(?:\/|$)/.test(pathname);
 }
 
 async function readPayload(response: Response): Promise<unknown> {

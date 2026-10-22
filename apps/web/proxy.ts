@@ -42,10 +42,13 @@ export const config = {
   matcher: [
     "/",
     "/dashboard/:path*",
+    "/onboarding/:path*",
     "/jobs/:path*",
     "/candidates/:path*",
     "/submittals/:path*",
     "/inbox/:path*",
+    "/interviews/:path*",
+    "/reactivation/:path*",
     "/settings/:path*",
   ],
 };

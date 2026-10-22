@@ -31,12 +31,16 @@ class FakeBullhorn:
             candidates=[
                 ATSRecord(
                     external_id="candidate_1",
-                    fields={"name": "Alice", "email": "alice@example.com", "skills": ["Python"]},
+                    fields={
+                        "full_name": "Alice",
+                        "emails": ["alice@example.com"],
+                        "skills": ["Python"],
+                    },
                     modified_at=datetime.now(),
                 ),
                 ATSRecord(
                     external_id="candidate_2",
-                    fields={"name": "Bob", "email": "bob@example.com", "skills": ["Java"]},
+                    fields={"full_name": "Bob", "emails": ["bob@example.com"], "skills": ["Java"]},
                     modified_at=datetime.now(),
                 ),
             ],
@@ -48,7 +52,7 @@ class FakeBullhorn:
             jobs=[
                 ATSRecord(
                     external_id="job_1",
-                    fields={"title": "Python Developer", "location": "Remote"},
+                    fields={"title": "Python Developer", "remote_type": "remote"},
                     modified_at=datetime.now(),
                 ),
             ],

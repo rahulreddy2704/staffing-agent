@@ -25,32 +25,32 @@ class Ceipal:
 
     def pull_candidates(self, since: datetime | None, cursor: dict[str, Any]) -> PullResult:
         """Pull candidates from Ceipal."""
-        raise NotImplementedError("Live Ceipal integration requires credentials")
+        raise NotImplementedError("Live Ceipal integration is not implemented")
 
     def pull_jobs(self, since: datetime | None, cursor: dict[str, Any]) -> PullResult:
         """Pull jobs from Ceipal."""
-        raise NotImplementedError("Live Ceipal integration requires credentials")
+        raise NotImplementedError("Live Ceipal integration is not implemented")
 
     def push_submittal(self, external_id: str, data: dict[str, Any]) -> bool:
-        raise NotImplementedError("Live Ceipal integration requires credentials")
+        raise NotImplementedError("Live Ceipal integration is not implemented")
 
     def push_activity(self, external_id: str, data: dict[str, Any]) -> bool:
-        raise NotImplementedError("Live Ceipal integration requires credentials")
+        raise NotImplementedError("Live Ceipal integration is not implemented")
 
     def push_note(self, external_id: str, data: dict[str, Any]) -> bool:
-        raise NotImplementedError("Live Ceipal integration requires credentials")
+        raise NotImplementedError("Live Ceipal integration is not implemented")
 
     def health_check(self) -> tuple[bool, str]:
         if not self.secret:
             return False, "No API key configured"
-        return True, "Connected to Ceipal"
+        return False, "Live provider integration is not implemented"
 
     @property
     def capabilities(self) -> dict[str, bool]:
         return {
-            "pull_candidates": True,
-            "pull_jobs": True,
-            "push_submittal": True,
-            "push_activity": True,
-            "push_note": True,
+            "pull_candidates": False,
+            "pull_jobs": False,
+            "push_submittal": False,
+            "push_activity": False,
+            "push_note": False,
         }

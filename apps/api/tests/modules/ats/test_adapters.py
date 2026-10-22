@@ -11,7 +11,7 @@ def test_fake_bullhorn_pull_candidates():
     result = adapter.pull_candidates(None, {})
     assert len(result.candidates) == 2
     assert result.candidates[0].external_id == "candidate_1"
-    assert result.candidates[0].fields["name"] == "Alice"
+    assert result.candidates[0].fields["full_name"] == "Alice"
 
 
 def test_fake_bullhorn_health_check():

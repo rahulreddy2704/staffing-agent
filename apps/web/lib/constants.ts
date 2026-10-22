@@ -13,9 +13,12 @@ export const DEFAULT_APP_PATH = "/dashboard";
 /** App routes that need a session. Keep in sync with the matcher in proxy.ts. */
 export const PROTECTED_PREFIXES = [
   "/dashboard",
+  "/onboarding",
   "/jobs",
   "/candidates",
   "/submittals",
   "/inbox",
+  "/interviews",
+  "/reactivation",
   "/settings",
 ] as const;

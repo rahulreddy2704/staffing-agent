@@ -4,6 +4,30 @@
 >
 > **Status (2026-10-09):** C0–C3, the Bench Sales Module BS0–BS6, C4, C5, C6 and BS7 (the Recruitment switch and the `bench_sales` role, ADR 017) are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4, C5, C6). **Next: C7–C13** (Section 5).
 
+## Completion audit — 2026-10-21
+
+The historical status above is not a release verdict. The current completion work covers the
+existing roadmap, in milestone order, with no new dependencies or sensitive data collection.
+
+| Area | Verified source state | Closure evidence required |
+|---|---|---|
+| C0–C7, BS0–BS7, C9 | Implementations and tests exist | Fresh backend, frontend, extension and browser checks; live-provider checks separately |
+| C8 | Scheduling backend plus candidate booking, recruiter interview and calendar settings pages implemented | Booking/change/cancel browser coverage and live calendar-provider checks |
+| C10 | Campaign preview/send, expiring candidate response links, audited updates and recruiter/candidate pages implemented | Focused tenant/idempotency/opt-out tests; inbox reply attribution remains incomplete |
+| C11 | Candidate/job upserts, safe sync locking, truthful adapter status and settings UI implemented | Live transports, outbound integration and provider contract checks remain external/incomplete |
+| C12 | Billing, branding and onboarding pages implemented; AI metering now uses the signed call agency explicitly | 18 AI unit tests pass; DB-backed seat/webhook/quota tests blocked by unavailable local PostgreSQL; concurrent quota reservation semantics and live Stripe verification remain |
+| C13 | Hardening code exists; release evidence incomplete | Scanner, recovery and monitoring checks; 100K candidates/50 recruiters on staging; business/legal review remains external |
+
+Sequence: establish baseline; close demonstrated failures and C8; finish C10, C11 and C12;
+verify C13; independently review and record evidence. Every completed slice updates this plan,
+architecture/data-model documentation where relevant, `Build Status.docx`, and Repomix.
+Required checks: `make test`, `make e2e`, backend Ruff lint/format, web production build,
+extension typecheck/build/tests, plus focused regressions. Native equivalents are acceptable
+when Docker/make are unavailable; record failures and missing prerequisites explicitly.
+Do not mark fake-provider results as live integration evidence. No production sends, charges,
+deletion jobs or deployment are part of local verification. Preserve existing migrations/data
+on rollback; disable new actions and revert application code instead of reversing sent work.
+
 ## 1. What We Are Building
 
 An AI system that takes a staffing agency's **job order to a submitted, interviewed and started candidate**, with as little manual work as possible.

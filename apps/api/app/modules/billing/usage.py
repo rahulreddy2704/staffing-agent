@@ -154,17 +154,17 @@ def _warn_owners(db: Session, agency_id: uuid.UUID, meter_: Meter, counter_id: u
 # --- The LLM client has no session, so it asks by agency -----------------------------------
 
 
-def ai_call_allowed() -> bool:
-    agency_id = current_agency_id.get()
+def ai_call_allowed(agency_id: uuid.UUID | None = None) -> bool:
+    agency_id = agency_id or current_agency_id.get()
     if agency_id is None:
         return True
     with tenant_session(agency_id) as db:
         return check(db, AI_CALLS)
 
 
-def record_ai_call() -> None:
+def record_ai_call(agency_id: uuid.UUID | None = None) -> None:
     """Count one Claude call. A failure here never fails the call that was made."""
-    agency_id = current_agency_id.get()
+    agency_id = agency_id or current_agency_id.get()
     if agency_id is None:
         return
     try:

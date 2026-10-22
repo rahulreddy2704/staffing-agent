@@ -1,6 +1,9 @@
 """Billing routes: overview, checkout, portal, seat changes, and webhook."""
 
+from typing import Literal
+
 from fastapi import APIRouter, Request, Response
+from pydantic import AliasChoices, BaseModel, Field
 
 from app.core.config import get_settings
 from app.core.errors import DomainError
@@ -11,6 +14,19 @@ from app.modules.billing.webhook import handle_webhook
 router = APIRouter(tags=["billing"])
 
 
+class CheckoutIn(BaseModel):
+    model_config = {"extra": "forbid"}
+    plan: Literal["starter", "team", "agency"] = Field(
+        default="starter", validation_alias=AliasChoices("plan", "plan_key")
+    )
+    seats: int = Field(default=1, ge=1, le=500)
+
+
+class SeatsIn(BaseModel):
+    model_config = {"extra": "forbid"}
+    seats: int = Field(ge=1, le=500)
+
+
 @router.get("/billing", tags=["billing"])
 def get_overview(tenant: Tenant) -> dict:
     """Plan, seats, usage and buttons (owners only can change)."""
@@ -18,11 +34,9 @@ def get_overview(tenant: Tenant) -> dict:
 
 
 @router.post("/billing/checkout", tags=["billing"])
-def create_checkout(body: dict, tenant: TenantAdmin) -> dict:
+def create_checkout(body: CheckoutIn, tenant: TenantAdmin) -> dict:
     """Create a Stripe Checkout session. Only owners."""
-    plan = body.get("plan", "starter")
-    seats = body.get("seats", 1)
-    url = service.start_checkout(tenant, plan, seats)
+    url = service.start_checkout(tenant, body.plan, body.seats)
     return {"checkout_url": url}
 
 
@@ -34,12 +48,9 @@ def open_customer_portal(tenant: TenantAdmin) -> dict:
 
 
 @router.post("/billing/seats", tags=["billing"])
-def set_subscription_seats(body: dict, tenant: TenantAdmin) -> Response:
+def set_subscription_seats(body: SeatsIn, tenant: TenantAdmin) -> Response:
     """Change seat count. Only owners."""
-    seats = body.get("seats")
-    if seats is None:
-        raise DomainError("Missing seats.")
-    service.change_seats(tenant, seats)
+    service.change_seats(tenant, body.seats)
     return Response(status_code=204)
 
 

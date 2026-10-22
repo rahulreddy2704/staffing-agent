@@ -321,7 +321,13 @@ def test_asking_for_other_times_flags_the_recruiter_once_an_hour(
     client, owner, sent, calendar, mail, scheduling_clock, admin_engine
 ):
     submitted = sent_submittal(client, owner)
-    create_offer(client, owner, submitted.submission_id, [at(scheduling_clock, 3)])
+    create_offer(
+        client,
+        owner,
+        submitted.submission_id,
+        [at(scheduling_clock, 3)],
+        notes="Recruiter only: internal client concern",
+    )
     token = link_token(sent, candidate_phone(admin_engine, submitted.candidate_id))
 
     view = pick(client, token, "other-times", note="I work nights, any time after 6 pm?")
@@ -361,6 +367,7 @@ def test_the_calendar_file_is_an_add_to_calendar_download_with_the_interviews_ui
     assert "SEQUENCE:0" in lines and "SUMMARY:Interview: Senior Java Developer" in lines
     assert f"DTSTART:{times[0].strftime('%Y%m%dT%H%M%SZ')}" in lines
     assert "URL:https://meet.example.com/abc" in lines
+    assert "Recruiter only" not in response.text
     assert not any(line.startswith(("ORGANIZER", "ATTENDEE")) for line in lines)
     assert "Ravi" not in response.text and "Contoso" not in response.text
 

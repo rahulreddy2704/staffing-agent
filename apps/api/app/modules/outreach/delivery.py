@@ -32,6 +32,7 @@ from app.core.errors import DomainError
 from app.core.tenancy import cross_tenant_lookup_all, tenant_session
 from app.events.activity import log_activity
 from app.events.actor import Actor
+from app.modules.billing import usage
 from app.modules.candidates.models import Candidate
 from app.modules.integrations import smtp_sender
 from app.modules.integrations.email_sender import (
@@ -415,6 +416,21 @@ def send_message(agency_id: uuid.UUID, message_id: uuid.UUID) -> None:
     if out is None:
         return
     body, payload = compose(out, note.text if note else None)
+    if isinstance(payload, SmsMessage):
+        with tenant_session(agency_id) as db:
+            segments = usage.sms_segments(body)
+            if not usage.check(db, usage.SMS_SEGMENTS, segments):
+                message = _locked(db, message_id)
+                if message is not None:
+                    message.status, message.block_reason = (
+                        MessageStatus.BLOCKED,
+                        BlockReason.LIMIT_REACHED,
+                    )
+                    _log(db, message, "blocked", reason=BlockReason.LIMIT_REACHED)
+                db.commit()
+                return
+            usage.record(db, usage.SMS_SEGMENTS, segments)
+            db.commit()
     error, provider_id, rejected_code, opted_out = None, None, None, False
     # The provider may have taken it: treated as sent (limits, "already contacted"), with a
     # note, so nobody gets it twice.
