@@ -12,7 +12,7 @@ from pathlib import Path
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
-doc = root / "Build Status.docx"
+doc = root / "docs" / "Build Status.docx"
 
 try:
     with zipfile.ZipFile(doc) as z:
@@ -32,7 +32,7 @@ for p in body.iter(W + "p"):
         lines.append(f"- {text}" if bullet else f"\n{text}")
 
 context = (
-    "Build Status.docx (repo root), read automatically at session start. The user requires: "
+    "Build Status.docx (docs/), read automatically at session start. The user requires: "
     "read it before starting any task, and update it after every finished task or commit "
     "(layout and steps: memory note build-status-doc).\n" + "\n".join(lines)
 )

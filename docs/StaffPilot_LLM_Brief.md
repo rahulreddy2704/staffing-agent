@@ -157,5 +157,5 @@ Full detail: `docs/data-model.md`.
 - Every new table must carry `agency_id` and RLS; every action must log an activity.
 - Never suggest auto-submitting on third-party sites or adding facts to resumes.
 - Dates shown in the UI go through the `DateTime` component (`components/date-time.tsx`), which prints UTC on the server and local time in the browser; don't call `formatDateTime` directly in server-rendered text.
-- `Build Status.docx` (repo root) is the user's progress log: read it before starting and update it after every finished task. Its "User flow of the complete system" and "Screens and UI" sections describe every screen if you are asked to redraw or extend the UI.
+- `docs/Build Status.docx` is the user's progress log: read it before starting and update it after every finished task. Its "User flow of the complete system" and "Screens and UI" sections describe every screen if you are asked to redraw or extend the UI.
 - Report results with: what changed, why, files touched, checks run and their real output, remaining risks.

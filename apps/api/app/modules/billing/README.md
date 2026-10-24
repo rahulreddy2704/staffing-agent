@@ -81,6 +81,6 @@ segs = sms_segments("Hello 👋")  # UCS-2, returns 1
 
 ## See Also
 
-- ADR 023 (docs/adr/023-billing-architecture.md)
+- ADR 023 (docs/decisions/023-billing-architecture.md)
 - BillingProvider protocol (app/modules/integrations/billing_provider.py)
 - Auth seat checks (app/modules/auth/service.py)
