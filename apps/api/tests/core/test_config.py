@@ -22,6 +22,7 @@ SAFE_PRODUCTION = {
     "twilio_account_sid": "AC1",
     "twilio_auth_token": "t",
     "inbound_sms_secret": "s" * 40,
+    "ats_use_fakes": False,
 }
 
 

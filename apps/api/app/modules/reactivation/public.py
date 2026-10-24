@@ -77,7 +77,8 @@ def answer(token: str, data: AvailabilityIn) -> AvailabilityOut:
     agency_id, recipient_id = _ids(token)
     with tenant_session(agency_id) as db:
         row = _recipient(db, recipient_id)
-        if row.expires_at <= datetime.now(UTC):
+        # Stop requests still work after expiry: the page promises them.
+        if row.expires_at <= datetime.now(UTC) and data.response is not Response.OPTED_OUT:
             raise ConflictError("This availability link has expired. Contact your recruiter.")
         # A repeated browser POST must not overwrite a recruiter's later profile edits.
         if row.response is not None:

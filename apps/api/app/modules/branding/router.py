@@ -9,6 +9,9 @@ from app.modules.branding import service
 
 router = APIRouter(tags=["branding"])
 
+# The service caps logos at 5 MB; the rest is multipart framing.
+MAX_LOGO_REQUEST_BYTES = 6 * 1024 * 1024
+
 
 class BrandingIn(BaseModel):
     brand_name: str | None = Field(None, max_length=100)
@@ -18,7 +21,7 @@ class BrandingIn(BaseModel):
 
 @router.get("/agency/branding", status_code=200)
 def get_branding(tenant: TenantAdmin) -> dict:
-    return service.get_branding(tenant.agency_id)
+    return service.get_branding(tenant)
 
 
 @router.patch("/agency/branding", status_code=200)

@@ -83,12 +83,9 @@ def update_branding(
     return agency
 
 
-def get_branding(agency_id: uuid.UUID) -> dict:
+def get_branding(tenant: TenantContext) -> dict:
     """Get branding settings for an agency (for exports)."""
-    from app.core.db import get_session
-
-    with get_session(agency_id) as db:
-        agency = db.get(Agency, agency_id)
-        if agency is None:
-            return {}
-        return agency.settings.get("branding", {}) if agency.settings else {}
+    agency = tenant.db.get(Agency, tenant.agency_id)
+    if agency is None:
+        return {}
+    return agency.settings.get("branding", {}) if agency.settings else {}

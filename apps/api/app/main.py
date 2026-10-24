@@ -21,6 +21,7 @@ from app.modules.ats.router import router as ats_router
 from app.modules.auth.router import router as auth_router
 from app.modules.bench.router import router as bench_router
 from app.modules.billing.router import router as billing_router
+from app.modules.branding.router import MAX_LOGO_REQUEST_BYTES
 from app.modules.branding.router import router as branding_router
 from app.modules.candidates import router as candidates
 from app.modules.clients.router import router as clients_router
@@ -134,6 +135,7 @@ def create_app() -> FastAPI:
             (f"{API_PREFIX}/candidate-imports/resumes", candidates.MAX_RESUME_REQUEST_BYTES),
             (f"{API_PREFIX}/candidate-imports/csv", candidates.MAX_CSV_REQUEST_BYTES),
             (f"{API_PREFIX}/candidates/[^/]+/resumes", candidates.MAX_SINGLE_RESUME_REQUEST_BYTES),
+            (f"{API_PREFIX}/agency/branding/logo", MAX_LOGO_REQUEST_BYTES),
             (f"{API_PREFIX}/inbound/email/[^/]+", jobs.MAX_INBOUND_REQUEST_BYTES),
         ],
     )
