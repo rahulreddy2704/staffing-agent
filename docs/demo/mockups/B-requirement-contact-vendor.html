@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept: Requirement contact vendor</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="ws"><span class="ws-tile"></span><div><div class="ws-name">Demo Staffing</div><div class="ws-sub">StaffPilot</div></div></div>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        <li><a href="#">Dashboard</a></li>
+        <li><a href="#">Setup</a></li>
+        <li><a href="#">Consultants</a></li>
+        <li><a href="#">Settings</a></li>
+      </ul>
+      <div class="section-label">Bench Sales</div>
+      <ul>
+        <li><a href="#">Bench</a></li>
+        <li><a href="#">Hotlists</a></li>
+        <li><a href="#" aria-current="page">Requirements</a></li>
+        <li><a href="#">Submissions</a></li>
+        <li><a href="#">Bench dashboard</a></li>
+      </ul>
+    </nav>
+    <div class="user"><span class="avatar">OO</span><div><div class="user-name">Olivia Owner</div><div class="user-role">Owner</div></div></div>
+  </aside>
+
+  <main class="main">
+    <div class="col">
+      <div class="row"><span class="concept">Concept, not built</span></div>
+
+      <div class="page-header">
+        <div>
+          <p class="eyebrow">Rivulet Tech Solutions · for Harrowgate Financial Services</p>
+          <h1>Java Developer, C2C</h1>
+          <div class="row small muted" style="margin-top:8px">
+            <span class="badge badge-dark">Open</span>
+            <span>Charlotte, NC · Hybrid · Posted 7 days ago</span>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="btn">Not the same role</button>
+          <button class="btn">Close</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="stack">
+          <!-- NEW: Contact vendor step, placed before Apply -->
+          <div class="card" style="border-color:var(--amber-line)">
+            <div class="spread">
+              <div>
+                <p class="card-title">1. Contact the vendor</p>
+                <p class="card-desc">Confirm the role is still open and that the terms fit before you prepare any consultant.</p>
+              </div>
+              <span class="badge badge-caution">Emailed 2 h ago</span>
+            </div>
+
+            <!-- Status track: Not contacted → Emailed → Replied → Confirmed open -->
+            <div class="row small" aria-label="Vendor contact status">
+              <span class="badge">Not contacted</span><span class="muted">→</span>
+              <span class="badge badge-dark">Emailed</span><span class="muted">→</span>
+              <span class="badge badge-outline">Replied</span><span class="muted">→</span>
+              <span class="badge badge-outline">Confirmed open</span>
+            </div>
+
+            <div class="grid-2" style="grid-template-columns:1fr 1fr;gap:16px">
+              <div class="field"><label>Vendor contact name</label><input class="input" value="Srikanth Rao" readonly></div>
+              <div class="field"><label>Vendor email</label><input class="input" value="srikanth@rivulettech.example" readonly></div>
+            </div>
+
+            <div class="field">
+              <label>Template message</label>
+              <textarea class="textarea" readonly>Hi Srikanth, I'm following up on the Java Developer C2C role in Charlotte for Harrowgate. Is it still open? Please confirm the C2C rate, the work type (hybrid), and whether the client accepts all visa types.</textarea>
+            </div>
+
+            <div class="row">
+              <button class="btn btn-primary">Send reply</button>
+              <button class="btn">Mark as replied</button>
+              <button class="btn btn-ghost">Edit template</button>
+            </div>
+            <p class="small muted" style="margin:0">Sent from your mailbox. Nothing goes to the vendor until you click Send.</p>
+          </div>
+
+          <div class="card">
+            <p class="card-title">Terms</p>
+            <table class="table">
+              <tbody>
+                <tr><td class="muted">Corp-to-corp</td><td>C2C</td></tr>
+                <tr><td class="muted">Visas accepted</td><td>Any (not restricted)</td></tr>
+                <tr><td class="muted">Visas refused</td><td>None</td></tr>
+                <tr><td class="muted">Third parties</td><td>Not stated</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <p class="card-title">How to apply</p>
+            <table class="table">
+              <tbody>
+                <tr><td class="muted">Method</td><td>Email the vendor</td></tr>
+                <tr><td class="muted">Vendor</td><td>Rivulet Tech Solutions</td></tr>
+                <tr><td class="muted">End client</td><td>Harrowgate Financial Services</td></tr>
+                <tr><td class="muted">Vendor status</td><td><span class="badge badge-caution">Not confirmed</span></td></tr>
+              </tbody>
+            </table>
+            <p class="small muted" style="margin:0">Apply unlocks after the vendor confirms the role is open.</p>
+            <button class="btn" disabled style="justify-content:center">Apply a consultant</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

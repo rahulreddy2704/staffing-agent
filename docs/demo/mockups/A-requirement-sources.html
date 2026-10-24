@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept: Requirement sources</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="ws"><span class="ws-tile"></span><div><div class="ws-name">Demo Staffing</div><div class="ws-sub">StaffPilot</div></div></div>
+    <nav class="nav" aria-label="Main">
+      <ul>
+        <li><a href="#">Dashboard</a></li>
+        <li><a href="#">Setup</a></li>
+        <li><a href="#">Consultants</a></li>
+        <li><a href="#" aria-current="page">Settings</a></li>
+      </ul>
+      <div class="section-label">Bench Sales</div>
+      <ul>
+        <li><a href="#">Bench</a></li>
+        <li><a href="#">Hotlists</a></li>
+        <li><a href="#">Requirements</a></li>
+        <li><a href="#">Submissions</a></li>
+        <li><a href="#">Bench dashboard</a></li>
+      </ul>
+    </nav>
+    <div class="user"><span class="avatar">OO</span><div><div class="user-name">Olivia Owner</div><div class="user-role">Owner</div></div></div>
+  </aside>
+
+  <main class="main">
+    <div class="col">
+      <div class="row"><span class="concept">Concept, not built</span></div>
+
+      <div class="page-header">
+        <div>
+          <p class="eyebrow">Settings</p>
+          <h1>Requirement sources</h1>
+          <p class="desc">Vendor inboxes and job boards that bring in C2C requirements on a schedule. Repeats are skipped, and a failing source never stops the others.</p>
+        </div>
+        <div class="page-actions"><button class="btn btn-primary">Add source</button></div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Settings sections">
+        <span class="muted">Team</span><span class="muted">Setup</span><span aria-selected="true">Requirement sources</span><span class="muted">Mailbox</span><span class="muted">Chrome extension</span>
+      </div>
+
+      <!-- Pull status bar: the new concept -->
+      <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 24px">
+        <div class="row">
+          <span class="badge badge-ok">All sources running</span>
+          <span><strong>Last pull 12 min ago</strong> · next in 48 min</span>
+        </div>
+        <div class="row">
+          <span class="badge badge-outline">+3 new this hour</span>
+          <span class="badge badge-outline">1 source failing</span>
+        </div>
+      </div>
+
+      <div class="stack">
+        <!-- Source: healthy -->
+        <div class="card">
+          <div class="spread">
+            <div class="row">
+              <span class="card-title">Vendor inbox</span>
+              <span class="badge badge-outline">Email inbox (IMAP)</span>
+              <span class="badge badge-ok">OK</span>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm">Run now</button>
+              <button class="btn btn-sm btn-ghost">Runs</button>
+            </div>
+          </div>
+          <p class="card-desc">Every hour · 6 postings · Last pull 12 min ago: 2 new, 1 repeat skipped · Next pull in 48 min</p>
+          <div class="row">
+            <button class="btn btn-sm">Test connection</button>
+            <button class="btn btn-sm">Edit</button>
+            <button class="btn btn-sm">Turn off</button>
+          </div>
+        </div>
+
+        <!-- Source: failing, with reason -->
+        <div class="card" style="border-color:var(--amber-line)">
+          <div class="spread">
+            <div class="row">
+              <span class="card-title">Dice</span>
+              <span class="badge badge-outline">Job board</span>
+              <span class="badge badge-caution">Failing</span>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm">Run now</button>
+              <button class="btn btn-sm btn-ghost">Runs</button>
+            </div>
+          </div>
+          <p class="card-desc" style="color:var(--amber-fg)">Reason: login rejected by Dice (API key expired). Last 3 pulls failed, so none of its postings came in. Other sources keep running.</p>
+          <div class="row">
+            <button class="btn btn-sm">Test connection</button>
+            <button class="btn btn-sm">Edit</button>
+            <button class="btn btn-sm">Turn off</button>
+          </div>
+        </div>
+
+        <!-- Source: healthy, job board -->
+        <div class="card">
+          <div class="spread">
+            <div class="row">
+              <span class="card-title">Indeed</span>
+              <span class="badge badge-outline">Job board</span>
+              <span class="badge badge-ok">OK</span>
+            </div>
+            <div class="row"><button class="btn btn-sm">Run now</button></div>
+          </div>
+          <p class="card-desc">Every 2 hours · 4 postings · Last pull 48 min ago: 1 new</p>
+        </div>
+
+        <!-- Source: off -->
+        <div class="card">
+          <div class="spread">
+            <div class="row">
+              <span class="card-title">LinkedIn</span>
+              <span class="badge badge-outline">Job board</span>
+              <span class="badge">Off</span>
+            </div>
+            <div class="row"><button class="btn btn-sm">Turn on</button></div>
+          </div>
+          <p class="card-desc">Not pulling. Turn on to start pulling requirements on the schedule.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="spread">
+          <div>
+            <p class="card-title">Recent postings</p>
+            <p class="card-desc">Newest postings as the sources delivered them. "New" means it arrived in the last hour.</p>
+          </div>
+        </div>
+        <table class="table">
+          <thead><tr><th>Title</th><th>From</th><th>Source</th><th>Fetched</th></tr></thead>
+          <tbody>
+            <tr><td>Java Developer, C2C, Charlotte NC <span class="badge badge-ok">New</span></td><td>Rivulet Tech Solutions</td><td>Vendor inbox</td><td class="muted">12 min ago</td></tr>
+            <tr><td>Data Engineer (Airflow), C2C, Remote <span class="badge badge-ok">New</span></td><td>Harbor Staffing Group</td><td>Vendor inbox</td><td class="muted">31 min ago</td></tr>
+            <tr><td>QA Analyst, C2C, Dallas TX <span class="badge badge-ok">New</span></td><td>Pinecrest Consulting</td><td>Indeed</td><td class="muted">48 min ago</td></tr>
+            <tr><td>Salesforce Developer, C2C</td><td>Northgate IT</td><td>Vendor inbox</td><td class="muted">2 h ago</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept: Consultant confirmation</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div style="padding:32px;display:flex;flex-direction:column;gap:24px;max-width:1600px;margin:0 auto">
+  <div class="row"><span class="concept">Concept, not built</span><span class="muted small">Part 1: recruiter sheet (desktop). Part 2: consultant view on a phone (modelled on the public quick-questions page).</span></div>
+
+  <div class="row" style="align-items:flex-start;gap:32px;flex-wrap:wrap">
+
+    <!-- Part 1: recruiter sheet over the requirement page -->
+    <div style="flex:1 1 640px;min-width:0">
+      <p class="small muted" style="margin:0 0 8px">1. Recruiter side: sheet opened from the requirement page</p>
+      <div class="sheet-overlay" style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--page)">
+        <div class="dimmed" style="padding:24px">
+          <p class="eyebrow muted small" style="margin:0">Rivulet Tech Solutions · for Harrowgate Financial Services</p>
+          <h1 style="font-size:22px;margin:4px 0 16px">Java Developer, C2C</h1>
+          <div class="card"><p class="card-title">Terms</p><p class="card-desc">Corp-to-corp · Visas accepted: Any</p></div>
+        </div>
+
+        <aside class="sheet" aria-label="Confirm with consultant">
+          <div>
+            <h2>Confirm with Lauren Fitzgerald</h2>
+            <p class="small muted" style="margin:4px 0 0">Send the job description, then record each answer. Nothing is sent without your click.</p>
+          </div>
+
+          <div class="stack" style="gap:8px">
+            <div class="tabs" role="tablist"><span aria-selected="true">Text</span><span class="muted">Email</span></div>
+            <div class="card" style="padding:12px;gap:8px;background:var(--page)">
+              <p class="small" style="margin:0">Hi Lauren, a Java Developer C2C role in Charlotte (hybrid) came in. Can you confirm the four points below? Link to the job description: <span style="text-decoration:underline">view JD</span></p>
+            </div>
+            <div class="row"><button class="btn btn-sm">Send by text</button><button class="btn btn-sm btn-ghost">Copy link</button></div>
+          </div>
+
+          <div>
+            <p class="small muted" style="margin:0 0 4px">Checklist: answer all four to enable Ready to submit</p>
+            <!-- one row per check: Yes · No · Negotiating -->
+            <div class="check" style="align-items:center">
+              <div style="flex:1"><div style="font-weight:500">Location</div><div class="small muted">Charlotte, NC, hybrid</div></div>
+              <div class="tabs"><span aria-selected="true">Yes</span><span class="muted">No</span><span class="muted">Negotiating</span></div>
+            </div>
+            <div class="check" style="align-items:center">
+              <div style="flex:1"><div style="font-weight:500">Work type</div><div class="small muted">Hybrid, 3 days on site</div></div>
+              <div class="tabs"><span aria-selected="true">Yes</span><span class="muted">No</span><span class="muted">Negotiating</span></div>
+            </div>
+            <div class="check" style="align-items:center">
+              <div style="flex:1"><div style="font-weight:500">Pay rate</div><div class="small muted">Consultant target $50 to $60/hr, C2C</div></div>
+              <div class="tabs"><span class="muted">Yes</span><span class="muted">No</span><span aria-selected="true">Negotiating</span></div>
+            </div>
+            <div class="check" style="align-items:center">
+              <div style="flex:1"><div style="font-weight:500">Availability</div><div class="small muted">Starts within 2 weeks</div></div>
+              <div class="tabs"><span class="muted">Yes</span><span class="muted">No</span><span class="muted">Negotiating</span></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Notes</label>
+            <textarea class="textarea" style="min-height:72px">Rate is open: she wants $58/hr and asked to confirm the 6-month minimum.</textarea>
+          </div>
+
+          <div class="spread" style="margin-top:auto">
+            <span class="small muted">Pay rate is negotiating. Ready to submit stays off until it is Yes or No.</span>
+          </div>
+          <button class="btn" disabled style="justify-content:center">Ready to submit</button>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Part 2: consultant view on a phone -->
+    <div style="flex:0 0 auto">
+      <p class="small muted" style="margin:0 0 8px">2. Consultant side: text link on a phone</p>
+      <div class="phone" aria-label="Consultant quick questions">
+        <div class="chat-head">
+          <div class="agency">Demo Staffing</div>
+          <div class="title">Java Developer, C2C: quick questions</div>
+          <div class="progress" aria-hidden="true"><span style="width:50%"></span></div>
+          <div class="small muted" style="margin-top:4px">2 of 4</div>
+        </div>
+        <div class="chat-log">
+          <div class="bubble bot">Hi Lauren. A Java Developer C2C role in Charlotte (hybrid) came in. Is the location OK?</div>
+          <div class="bubble me">Yes, I can do Charlotte</div>
+          <div class="bubble bot">Hybrid means 3 days on site. Is that OK?</div>
+          <div class="bubble me">Yes</div>
+          <div class="bubble bot">What is your C2C rate?</div>
+          <div class="bubble me">Around $58 an hour, open to talking</div>
+        </div>
+        <div class="chat-foot">
+          <div class="pills"><span class="pill">Yes</span><span class="pill">No</span><span class="pill">Let's talk</span></div>
+          <div class="compose">Type your answer<span class="send" aria-hidden="true"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
