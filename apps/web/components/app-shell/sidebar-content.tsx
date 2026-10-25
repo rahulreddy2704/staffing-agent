@@ -13,6 +13,7 @@ import {
   ChartColumn,
   ListChecks,
   Send,
+  Sun,
   Settings,
   TrendingUp,
   Users,
@@ -54,6 +55,7 @@ const NAV_ITEMS: readonly NavItem[] = [
 
 /** The Bench Sales section. */
 const BENCH_ITEMS: readonly NavItem[] = [
+  { href: "/bench/my-day", label: "My day", icon: Sun },
   { href: "/bench", label: "Bench", icon: Armchair },
   { href: "/bench/hotlists", label: "Hotlists", icon: ListChecks },
   { href: "/requirements", label: "Requirements", icon: ClipboardList },

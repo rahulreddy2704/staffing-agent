@@ -57,9 +57,13 @@ interface Props {
   onContact: () => void;
   /** Make a client submittal (C6); a job's matches only. */
   onSubmittal?: () => void;
+  /** Open the consultant's confirmation checklist (a requirement's matches only). */
+  onConfirm?: () => void;
+  /** Apply stays shut until the vendor confirms the role is open (requirements only). */
+  applyLocked?: boolean;
 }
 
-export function MatchCard({ match, prescreen, busy, readOnly, mode = "job", onShortlist, onReset, onReject, onContact, onSubmittal }: Props) {
+export function MatchCard({ match, prescreen, busy, readOnly, mode = "job", onShortlist, onReset, onReject, onContact, onSubmittal, onConfirm, applyLocked = false }: Props) {
   const { candidate } = match;
   const tone = scoreTone(match.score);
   const visa = mode === "requirement" && candidate.work_authorization ? workAuthorizationLabel(candidate.work_authorization) : null;
@@ -162,7 +166,18 @@ export function MatchCard({ match, prescreen, busy, readOnly, mode = "job", onSh
                 Move back to new
               </Button>
             )}
-            <Button size="sm" onClick={onContact} disabled={busy} aria-label={mode === "requirement" ? `Apply ${candidate.full_name}` : undefined}>
+            {onConfirm ? (
+              <Button size="sm" variant="outline" onClick={onConfirm} disabled={busy} aria-label={`Confirm ${candidate.full_name} is open to the role`}>
+                Confirm
+              </Button>
+            ) : null}
+            <Button
+              size="sm"
+              onClick={onContact}
+              disabled={busy || applyLocked}
+              title={applyLocked ? "Confirm with the vendor that the role is open first" : undefined}
+              aria-label={mode === "requirement" ? `Apply ${candidate.full_name}` : undefined}
+            >
               {mode === "requirement" ? "Apply" : "Contact now"}
             </Button>
             {onSubmittal ? (

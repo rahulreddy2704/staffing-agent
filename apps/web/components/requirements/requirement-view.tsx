@@ -11,6 +11,8 @@ import { MatchesPanel } from "@/components/matching/matches-panel";
 import { RelativeTime } from "@/components/relative-time";
 import { C2CBadge, SkillsReadBadge } from "@/components/requirements/requirement-badges";
 import { RequirementEdit } from "@/components/requirements/requirement-edit";
+import { ConfirmationSheet, type ConfirmTarget } from "@/components/requirements/confirmation-sheet";
+import { VendorContactCard } from "@/components/requirements/vendor-contact-card";
 import { ApplySheet, type ApplyCandidate } from "@/components/submissions/apply-sheet";
 import { RequirementSubmissions } from "@/components/submissions/requirement-submissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -95,9 +97,13 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
   const [item, setItem] = useState(initial);
   // The consultant being applied (from Bench matches, or ?apply=<id> from a hotlist).
   const [applying, setApplying] = useState<ApplyCandidate | null>(null);
+  // The consultant whose confirmation checklist is open (mockup C).
+  const [confirming, setConfirming] = useState<ConfirmTarget | null>(null);
   // Bumped after an application, so the matches and submissions reload.
   const [version, setVersion] = useState(0);
   const [editing, setEditing] = useState(false);
+  // Apply stays shut until the vendor confirms the role is open (the vendor step's own card).
+  const [vendorUnlocked, setVendorUnlocked] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const parsing = item.parse_status === "queued";
@@ -265,7 +271,9 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
                 jobStatus={item.status}
                 mode="requirement"
                 refreshKey={version}
-                onApply={(match) => setApplying({ id: match.candidate.id, full_name: match.candidate.full_name })}
+                applyLocked={!vendorUnlocked}
+                onApply={(match) => vendorUnlocked && setApplying({ id: match.candidate.id, full_name: match.candidate.full_name })}
+                onConfirm={(match) => setConfirming({ id: match.candidate.id, full_name: match.candidate.full_name })}
               />
             </CardContent>
           </Card>
@@ -296,9 +304,10 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
           </Card>
         </div>
         <div className="space-y-6">
+          <VendorContactCard jobId={item.id} onUnlockedChange={setVendorUnlocked} />
           <RequirementSubmissions
             jobId={item.id}
-            canApply={item.is_open}
+            canApply={item.is_open && vendorUnlocked}
             defaults={{ end_client: item.end_client, vendor_contact_email: item.vendor_contact_email }}
             refreshKey={version}
             onChanged={() => setVersion((value) => value + 1)}
@@ -384,6 +393,12 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
         defaults={{ end_client: item.end_client, vendor_contact_email: item.vendor_contact_email }}
         onClose={closeApply}
         onChanged={() => setVersion((value) => value + 1)}
+      />
+      <ConfirmationSheet
+        key={confirming?.id ?? "none"}
+        jobId={item.id}
+        target={confirming}
+        onClose={() => setConfirming(null)}
       />
     </div>
   );

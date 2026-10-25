@@ -131,10 +131,26 @@ def requirement(
     posting_url: str | None = None,
     **extra: Any,
 ) -> dict[str, Any]:
-    """A C2C requirement pasted through BS2's intake (apply method: email to the contact)."""
+    """A C2C requirement pasted through BS2's intake (apply method: email to the contact), with
+    the vendor step done so Apply is unlocked. Tests of the vendor step itself use `paste`."""
     text = posting(title, client=end_client, vendor=vendor, contact=contact, location=location)
     body = {"posting_url": posting_url} if posting_url else {}
-    return paste(client, account, text, **body, **extra)
+    job = paste(client, account, text, **body, **extra)
+    confirm_vendor(client, account, job["id"])
+    return job
+
+
+def confirm_vendor(client: TestClient, account: Account, job_id: str) -> None:
+    """Walk the vendor step to "confirmed open": sent, replied, confirmed."""
+    base = f"{API}/requirements/{job_id}/vendor-contact"
+    steps = [
+        ("emailed", {"subject": "Still open?", "body": "Is the role still open?"}),
+        ("replied", {"note": "Open, send candidates"}),
+        ("confirm", None),
+    ]
+    for step, body in steps:
+        response = client.post(f"{base}/{step}", json=body, headers=account.headers)
+        assert response.status_code == 200, response.text
 
 
 def set_job(admin_engine: Any, job_id: str, **columns: Any) -> None:

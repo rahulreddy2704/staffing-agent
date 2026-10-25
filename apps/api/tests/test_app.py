@@ -38,6 +38,9 @@ PUBLIC_ENDPOINTS = {
     ("POST", f"{API}/schedule/{{token}}/cancel"),
     ("POST", f"{API}/schedule/{{token}}/other-times"),
     ("GET", f"{API}/schedule/{{token}}/calendar.ics"),
+    # Consultant confirmation links: the random token is the key.
+    ("GET", f"{API}/confirm/{{token}}"),
+    ("POST", f"{API}/confirm/{{token}}/answers"),
     ("GET", f"{API}/availability/{{token}}"),
     ("POST", f"{API}/availability/{{token}}"),
 }

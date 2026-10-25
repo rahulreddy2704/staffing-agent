@@ -3,14 +3,16 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Response
 
 from app.core.csv_export import csv_response
-from app.core.tenancy import Tenant
-from app.modules.bench import dashboard, service
+from app.core.tenancy import Tenant, TenantAdmin
+from app.modules.bench import dashboard, my_day, service
 from app.modules.bench.schemas import (
     BenchActionIn,
     BenchActionOut,
     BenchConsultantOut,
     BenchListOut,
     DashboardOut,
+    MyDayOut,
+    TargetIn,
 )
 from app.modules.candidates.models import BenchStatus, TaxTerm, WorkAuthorization
 
@@ -57,6 +59,16 @@ def bench_action(data: BenchActionIn, tenant: Tenant) -> BenchActionOut:
     return BenchActionOut(
         updated=result.updated, unchanged=result.unchanged, not_found=result.not_found
     )
+
+
+@router.get("/bench/my-day")
+def bench_my_day(tenant: Tenant) -> MyDayOut:
+    return my_day.build(tenant)
+
+
+@router.patch("/bench/my-day/target")
+def set_my_day_target(data: TargetIn, tenant: TenantAdmin) -> MyDayOut:
+    return my_day.set_target(tenant, data.target)
 
 
 @router.get("/bench/dashboard")

@@ -15,6 +15,7 @@ from app.modules.candidates.models import (
     CandidateResume,
 )
 from app.modules.clients.models import Client
+from app.modules.confirmations.models import ConsultantConfirmation
 from app.modules.extension.models import ExtensionToken
 from app.modules.hotlists.models import HotlistItem, HotlistRun
 from app.modules.jobs.models import JobIntakeEmail, JobOrder
@@ -44,6 +45,7 @@ from app.modules.scheduling.models import (
 from app.modules.sources.models import RawPosting, Source, SourceRun
 from app.modules.submissions.models import Submission, SubmissionEmail
 from app.modules.submittals.models import SubmittalPack
+from app.modules.vendor_contacts.models import VendorContact
 from app.modules.vendors.models import Vendor
 
 __all__ = [
@@ -97,6 +99,8 @@ __all__ = [
     "Submission",
     "SubmissionEmail",
     "SubmittalPack",
+    "VendorContact",
+    "ConsultantConfirmation",
     "TailoredResume",
     "User",
     "UserMailbox",

@@ -130,12 +130,16 @@ export function MatchesPanel({
   jobStatus,
   mode = "job",
   onApply,
+  onConfirm,
+  applyLocked = false,
   refreshKey = 0,
 }: {
   jobId: string;
   jobStatus: JobStatus;
   mode?: MatchesMode;
   onApply?: (match: Match) => void;
+  onConfirm?: (match: Match) => void;
+  applyLocked?: boolean;
   refreshKey?: number;
 }) {
   const router = useRouter();
@@ -303,6 +307,8 @@ export function MatchesPanel({
                 busy={busy}
                 readOnly={!canRun}
                 mode={mode}
+                applyLocked={applyLocked}
+                onConfirm={mode === "requirement" && onConfirm ? () => onConfirm(match) : undefined}
                 onShortlist={() => act(() => patch(match, { status: "shortlisted" }))}
                 onReset={() => act(() => patch(match, { status: "new" }))}
                 onReject={() => {

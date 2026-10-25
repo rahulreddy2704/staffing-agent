@@ -93,6 +93,17 @@ class SourceListOut(BaseModel):
     items: list[SourceOut]
 
 
+class PullSummaryOut(BaseModel):
+    """The strip above the source list: how the feeds are doing right now."""
+
+    running: int  # enabled and the last run succeeded (or hasn't run yet)
+    failing: int  # enabled and the last run failed
+    paused: int  # turned off
+    last_pull_at: datetime | None
+    next_pull_at: datetime | None
+    new_this_hour: int  # postings fetched in the last hour
+
+
 class SourceTestOut(BaseModel):
     ok: bool
     message: str

@@ -37,6 +37,7 @@ from app.modules.submissions.models import (
 )
 from app.modules.submissions.requirement import ApplyTarget
 from app.modules.submissions.schemas import ApplyIn
+from app.modules.vendor_contacts import service as vendor_contacts
 
 APPLYABLE_JOB_STATUSES = frozenset({JobStatus.ACTIVE})
 # The main path. A move back along it is a correction: the later stages didn't happen.
@@ -363,6 +364,8 @@ def apply(
     if job is None:
         raise NotFoundError("Job not found.")
     check_can_apply(candidate, job)
+    if not vendor_contacts.apply_unlocked(db, job):
+        raise DomainError("Confirm with the vendor that the role is open before you apply.")
     end_client = data.end_client or job.end_client
     vendor_email = str(data.vendor_contact_email or job.vendor_contact_email or "") or None
 

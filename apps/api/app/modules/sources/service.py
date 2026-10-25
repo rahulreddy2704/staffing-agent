@@ -21,10 +21,11 @@ from app.events.activity import log_activity
 from app.modules.integrations.errors import IntegrationError
 from app.modules.sources import adapters, keywords
 from app.modules.sources.adapters.base import SourceConfigError
-from app.modules.sources.models import RawPosting, RunTrigger, Source, SourceRun
+from app.modules.sources.models import RawPosting, RunStatus, RunTrigger, Source, SourceRun
 from app.modules.sources.schemas import (
     CatalogAdapterOut,
     CatalogFieldOut,
+    PullSummaryOut,
     SourceCreateIn,
     SourceUpdateIn,
 )
@@ -224,6 +225,27 @@ def get_source(tenant: TenantContext, source_id: uuid.UUID) -> Source:
 
 def list_sources(tenant: TenantContext) -> list[Source]:
     return list(tenant.db.scalars(select(Source).order_by(Source.name)))
+
+
+def pull_summary(tenant: TenantContext) -> PullSummaryOut:
+    sources = list_sources(tenant)
+    enabled = [source for source in sources if source.enabled]
+    failing = [source for source in enabled if source.last_status == RunStatus.FAILED]
+    next_runs = [source.next_run_at for source in enabled if source.next_run_at is not None]
+    last_runs = [source.last_run_at for source in sources if source.last_run_at is not None]
+    new_this_hour = tenant.db.scalar(
+        select(func.count())
+        .select_from(RawPosting)
+        .where(RawPosting.fetched_at >= _now() - timedelta(hours=1))
+    )
+    return PullSummaryOut(
+        running=len(enabled) - len(failing),
+        failing=len(failing),
+        paused=len(sources) - len(enabled),
+        last_pull_at=max(last_runs, default=None),
+        next_pull_at=min(next_runs, default=None),
+        new_this_hour=new_this_hour or 0,
+    )
 
 
 def posting_counts(tenant: TenantContext, source_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:

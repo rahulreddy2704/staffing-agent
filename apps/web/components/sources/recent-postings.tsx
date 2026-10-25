@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 
 import { RelativeTime } from "@/components/relative-time";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -18,6 +19,11 @@ interface RecentPostingsProps {
 
 function from(posting: RawPosting): string {
   return posting.company ?? posting.sender_name ?? posting.sender_email ?? "Unknown";
+}
+
+/** "New" means it arrived in the last hour, the same window as the strip's count. */
+function isNew(posting: RawPosting): boolean {
+  return Date.now() - new Date(posting.fetched_at).getTime() < 60 * 60 * 1000;
 }
 
 /** What the sources brought in, as delivered. BS2 turns these into C2C requirements. */
@@ -71,6 +77,11 @@ export function RecentPostings({ postings, total, sources }: RecentPostingsProps
                       <button type="button" onClick={() => show(posting)} className="text-left underline-offset-4 hover:underline [overflow-wrap:anywhere]">
                         {posting.title ?? "Untitled posting"}
                       </button>
+                      {isNew(posting) ? (
+                        <Badge variant="secondary" className="ml-2">
+                          New
+                        </Badge>
+                      ) : null}
                       {posting.location_text ? <span className="block text-xs text-muted-foreground">{posting.location_text}</span> : null}
                     </TableCell>
                     <TableCell className="text-muted-foreground [overflow-wrap:anywhere]">{from(posting)}</TableCell>

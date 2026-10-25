@@ -168,3 +168,56 @@ class DashboardOut(BaseModel):
     quiet: list[ConsultantRowOut]
     vendors: list[VendorRowOut]
     follow_ups_due: int
+
+
+class NewMatchItem(BaseModel):
+    candidate_id: uuid.UUID
+    candidate_name: str
+    job_title: str | None
+    score: int
+
+
+class NewMatches(BaseModel):
+    count: int
+    high_score: int  # scored at or above the bar in My day (75)
+    items: list[NewMatchItem]
+
+
+class WaitingReplyItem(BaseModel):
+    thread_id: uuid.UUID
+    candidate_name: str
+    last_inbound_at: datetime | None
+
+
+class WaitingReplies(BaseModel):
+    count: int
+    oldest_at: datetime | None
+    items: list[WaitingReplyItem]
+
+
+class QuietVendorItem(BaseModel):
+    submission_id: uuid.UUID
+    candidate_name: str
+    end_client: str | None
+    applied_at: datetime | None
+
+
+class QuietVendors(BaseModel):
+    """Sent by you and no reply for 48 hours. Clicking one opens the follow-up."""
+
+    count: int
+    items: list[QuietVendorItem]
+
+
+class MyDayOut(BaseModel):
+    target: int  # the agency's daily submission target
+    submitted_today: int
+    new_matches: NewMatches
+    waiting_replies: WaitingReplies
+    quiet_vendors: QuietVendors
+
+
+class TargetIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    target: int = Field(ge=0, le=50)

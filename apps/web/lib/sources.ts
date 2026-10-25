@@ -74,6 +74,16 @@ export interface RawPosting {
   sender_name: string | null;
 }
 
+/** How the feeds are doing right now: the strip above the source list. */
+export interface PullSummary {
+  running: number;
+  failing: number;
+  paused: number;
+  last_pull_at: string | null;
+  next_pull_at: string | null;
+  new_this_hour: number;
+}
+
 export interface RawPostingDetail extends RawPosting {
   external_id: string;
   source_message_id: string | null;

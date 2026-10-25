@@ -25,6 +25,7 @@ from app.modules.branding.router import MAX_LOGO_REQUEST_BYTES
 from app.modules.branding.router import router as branding_router
 from app.modules.candidates import router as candidates
 from app.modules.clients.router import router as clients_router
+from app.modules.confirmations.router import router as confirmations_router
 from app.modules.extension.router import router as extension_router
 from app.modules.hotlists.router import router as hotlists_router
 from app.modules.jobs import router as jobs
@@ -42,6 +43,7 @@ from app.modules.scheduling.router import router as scheduling_router
 from app.modules.sources.router import router as sources_router
 from app.modules.submissions.router import router as submissions_router
 from app.modules.submittals.router import router as submittals_router
+from app.modules.vendor_contacts.router import router as vendor_contacts_router
 from app.modules.vendors.router import router as vendors_router
 
 API_PREFIX = "/api/v1"
@@ -160,6 +162,8 @@ def create_app() -> FastAPI:
         preparation_router,
         submissions_router,
         submittals_router,
+        vendor_contacts_router,
+        confirmations_router,
         analytics_router,
         mailboxes_router,
         extension_router,

@@ -8,6 +8,7 @@ from app.modules.sources import service
 from app.modules.sources.models import Source
 from app.modules.sources.schemas import (
     CatalogOut,
+    PullSummaryOut,
     RawPostingItem,
     RawPostingListOut,
     RawPostingOut,
@@ -56,10 +57,15 @@ def _many(tenant: Tenant, sources: list[Source]) -> list[SourceOut]:
     ]
 
 
-# Declared before /sources/{source_id} so "catalog" isn't read as an id.
+# Declared before /sources/{source_id} so "catalog" and "summary" aren't read as ids.
 @router.get("/sources/catalog")
 def source_catalog(tenant: Tenant) -> CatalogOut:
     return CatalogOut(adapters=service.catalog())
+
+
+@router.get("/sources/summary")
+def pull_summary(tenant: Tenant) -> PullSummaryOut:
+    return service.pull_summary(tenant)
 
 
 @router.get("/sources")
