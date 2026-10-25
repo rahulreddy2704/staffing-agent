@@ -227,6 +227,7 @@ export function SourcesView({ initialSources, catalog, canManage }: SourcesViewP
 
       <SourceSheet
         catalog={catalog}
+        sources={sources}
         source={editing}
         onClose={() => setEditing(null)}
         onSaved={async () => {

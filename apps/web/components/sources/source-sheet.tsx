@@ -26,14 +26,38 @@ const keyOf = (entry: CatalogAdapter) => `${entry.adapter}:${entry.provider}`;
 
 interface SourceSheetProps {
   catalog: CatalogAdapter[];
+  /** All the agency's sources, so a free source can name the paid one to fall back to. */
+  sources: Source[];
   source: Source | "new" | null;
   onClose: () => void;
   onSaved: () => Promise<void> | void;
 }
 
-function ConfigField({ field, value }: { field: CatalogField; value: ConfigValue }) {
+interface FallbackChoice {
+  id: string;
+  name: string;
+}
+
+function ConfigField({ field, value, fallbackChoices }: { field: CatalogField; value: ConfigValue; fallbackChoices: FallbackChoice[] }) {
   const id = `source-config-${field.name}`;
   const name = `config.${field.name}`;
+  if (field.name === "fallback_source_id") {
+    // A free source hands over to one paid source when a site refuses it (see the sources README).
+    return (
+      <Field>
+        <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
+        <NativeSelect id={id} name={name} className="w-full" defaultValue={typeof value === "string" ? value : ""}>
+          <NativeSelectOption value="">No paid source (just wait for the next run)</NativeSelectOption>
+          {fallbackChoices.map((choice) => (
+            <NativeSelectOption key={choice.id} value={choice.id}>
+              {choice.name}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+        {field.help ? <FieldDescription>{field.help}</FieldDescription> : null}
+      </Field>
+    );
+  }
   if (field.kind === "boolean") {
     const hintId = field.help ? `${id}-help` : undefined;
     return (
@@ -85,7 +109,7 @@ function ConfigField({ field, value }: { field: CatalogField; value: ConfigValue
   );
 }
 
-export function SourceSheet({ catalog, source, onClose, onSaved }: SourceSheetProps) {
+export function SourceSheet({ catalog, sources, source, onClose, onSaved }: SourceSheetProps) {
   const [kind, setKind] = useState(catalog[0] ? keyOf(catalog[0]) : "");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,6 +118,10 @@ export function SourceSheet({ catalog, source, onClose, onSaved }: SourceSheetPr
   const entry = isNew ? catalog.find((item) => keyOf(item) === kind) : source ? catalogEntry(catalog, source) : undefined;
   const values = isNew ? (entry ? defaultConfig(entry) : {}) : (source?.config ?? {});
   const schedule = isNew || !source ? 120 : source.schedule_minutes;
+  // Paid sources only: a free source can't fall back to another free one, and a source can't name itself.
+  const fallbackChoices = sources
+    .filter((item) => item.adapter !== "public_site" && item.id !== (source && source !== "new" ? source.id : null))
+    .map((item) => ({ id: item.id, name: item.name }));
   const schedules = SCHEDULE_OPTIONS.some((option) => option.minutes === schedule)
     ? SCHEDULE_OPTIONS
     : [...SCHEDULE_OPTIONS, { minutes: schedule, label: `Every ${schedule} minutes` }];
@@ -149,7 +177,9 @@ export function SourceSheet({ catalog, source, onClose, onSaved }: SourceSheetPr
                 ? "Dice has no licensed feed, so this uses a scraper on Apify. Dice's terms forbid scraping; turning it on is the agency's call."
                 : entry?.adapter === "email_inbox"
                   ? "Reads the shared inbox where vendors send requirements. Nothing in the mailbox is changed."
-                  : "Searches a licensed jobs feed. Each search costs provider credits, so keep the list short."}
+                  : entry?.adapter === "public_site"
+                    ? "Reads public job listings the site allows us to read. Free: no account. If the site refuses us, the paid source below runs instead."
+                    : "Searches a licensed jobs feed. Each search costs provider credits, so keep the list short."}
             </SheetDescription>
           </SheetHeader>
           <div className="space-y-4 px-4">
@@ -173,7 +203,14 @@ export function SourceSheet({ catalog, source, onClose, onSaved }: SourceSheetPr
               maxLength={100}
               defaultValue={isNew ? (entry?.label.split(" (")[0] ?? "") : (source?.name ?? "")}
             />
-            {entry?.fields.map((field) => <ConfigField key={field.name} field={field} value={values[field.name] ?? null} />)}
+            {entry?.fields.map((field) => (
+              <ConfigField
+                key={field.name}
+                field={field}
+                value={values[field.name] ?? null}
+                fallbackChoices={fallbackChoices}
+              />
+            ))}
             {/* A source that needs no secret (public listings) shows no secret field. */}
             {entry?.secret_label === "" ? null : (
               <TextField

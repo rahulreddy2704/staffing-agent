@@ -26,12 +26,14 @@ TITLE_LENGTHS = range(6, 121)
 
 class PublicSiteConfig(AdapterConfig):
     urls: list[str] = Field(
+        title="Listing pages",
         min_length=1,
         max_length=MAX_LISTINGS,
         description="Listing pages that publish open roles (http or https)",
     )
     fallback_source_id: str | None = Field(
         default=None,
+        title="Paid source to fall back to",
         description="A paid source to run when this site refuses us",
     )
 
