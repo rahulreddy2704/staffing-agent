@@ -30,6 +30,8 @@ class AdapterKind(StrEnum):
     DICE = "dice"
     INDEED = "indeed"
     LINKEDIN = "linkedin"
+    # Public job listings the site allows us to read (the free path). Needs no secret.
+    PUBLIC_SITE = "public_site"
 
 
 class Provider(StrEnum):
@@ -38,6 +40,8 @@ class Provider(StrEnum):
     IMAP = "imap"
     APIFY = "apify"
     THEIRSTACK = "theirstack"
+    # Our own polite fetch with the Scrapling parser. No provider account.
+    SCRAPLING = "scrapling"
 
 
 class RunStatus(StrEnum):

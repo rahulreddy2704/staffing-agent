@@ -19,6 +19,10 @@ Pydantic settings model (`CONFIG`), which also drives the settings form (`/sourc
 | `email_inbox` | `imap` | app password | A mailbox folder, read-only. UIDs after the cursor; the first run looks back `initial_days` |
 | `dice` | `apify` | Apify API token | The Dice scraper actor: one search per keyword, "Third Party" (C2C) roles by default |
 | `indeed`, `linkedin` | `theirstack` | TheirStack API key | TheirStack's licensed feed: one search per keyword, filtered by the board's domain and a C2C description pattern |
+| `public_site` | `scrapling` | none | The free path. Up to 5 listing pages the site publishes; up to 10 same-site posting pages per run. Reads with `integrations/public_fetch.py` (robots.txt, a bot User-Agent, 5 s between reads of one host). A refusal (robots, 401/403/429, a verification challenge) is never retried with anything else; the run then hands over to `fallback_source_id`, a paid source, once |
+
+The free path doesn't use stealth, fingerprint spoofing, challenge solving, proxies or logins.
+Dice, Indeed and LinkedIn disallow automated access, so they only ever use the paid providers.
 
 Board searches come from the source's `keywords`, plus, with `bench_searches` on, the titles
 of consultants who are on the bench or being marketed, most common first (`keywords.py`, at

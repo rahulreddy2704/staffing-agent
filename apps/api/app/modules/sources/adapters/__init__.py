@@ -8,6 +8,7 @@ from app.modules.sources.adapters.dice import DiceAdapter
 from app.modules.sources.adapters.email_inbox import EmailInboxAdapter
 from app.modules.sources.adapters.indeed import IndeedAdapter
 from app.modules.sources.adapters.linkedin import LinkedInAdapter
+from app.modules.sources.adapters.public_site import PublicSiteAdapter
 from app.modules.sources.models import AdapterKind, Provider
 
 REGISTRY: dict[tuple[AdapterKind, Provider], type[Any]] = {
@@ -15,6 +16,7 @@ REGISTRY: dict[tuple[AdapterKind, Provider], type[Any]] = {
     (AdapterKind.DICE, Provider.APIFY): DiceAdapter,
     (AdapterKind.INDEED, Provider.THEIRSTACK): IndeedAdapter,
     (AdapterKind.LINKEDIN, Provider.THEIRSTACK): LinkedInAdapter,
+    (AdapterKind.PUBLIC_SITE, Provider.SCRAPLING): PublicSiteAdapter,
 }
 
 

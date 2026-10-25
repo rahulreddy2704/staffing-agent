@@ -42,7 +42,8 @@ def test_without_a_calendar_the_recruiter_and_client_get_an_ics_request_by_email
     assert mine.subject == (
         f"Interview: Ravi Kumar - Senior Java Developer ({local:%a %b} {local.day}, 11:00 AM CDT)"
     )
-    assert "Join: https://meet.example.com/abc" in mine.text and "Wed" not in mine.text
+    assert "Join: https://meet.example.com/abc" in mine.text
+    assert local.strftime("%a") in mine.text  # the weekday of the interview, whatever it is
     lines = invite_of(theirs)
     row = interview_row(admin_engine, owner.agency_id, made.interview_id)
     assert "METHOD:REQUEST" in lines and f"UID:{row['uid']}" in lines and "SEQUENCE:0" in lines

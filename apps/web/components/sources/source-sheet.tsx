@@ -174,15 +174,18 @@ export function SourceSheet({ catalog, source, onClose, onSaved }: SourceSheetPr
               defaultValue={isNew ? (entry?.label.split(" (")[0] ?? "") : (source?.name ?? "")}
             />
             {entry?.fields.map((field) => <ConfigField key={field.name} field={field} value={values[field.name] ?? null} />)}
-            <TextField
-              id="source-secret"
-              name="secret"
-              label={entry?.secret_label ?? "Password or API key"}
-              type="password"
-              autoComplete="new-password"
-              maxLength={2000}
-              description={secretHint}
-            />
+            {/* A source that needs no secret (public listings) shows no secret field. */}
+            {entry?.secret_label === "" ? null : (
+              <TextField
+                id="source-secret"
+                name="secret"
+                label={entry?.secret_label ?? "Password or API key"}
+                type="password"
+                autoComplete="new-password"
+                maxLength={2000}
+                description={secretHint}
+              />
+            )}
             <Field>
               <FieldLabel htmlFor="source-schedule">How often</FieldLabel>
               <NativeSelect id="source-schedule" name="schedule_minutes" className="w-full" defaultValue={String(schedule)}>

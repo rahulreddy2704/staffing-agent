@@ -91,7 +91,7 @@ def create_source(tenant: TenantContext, data: SourceCreateIn) -> Source:
         raise DomainError(exc.message) from None
     config = _validated_config(data.adapter, data.provider, data.config)
     secret = _plain(data.secret)
-    if data.enabled and secret is None:
+    if data.enabled and secret is None and cls.SECRET_LABEL:
         raise DomainError(f"Add the {cls.SECRET_LABEL.lower()} before turning the source on.")
     source = Source(
         id=uuid.uuid4(),
@@ -145,7 +145,7 @@ def update_source(tenant: TenantContext, source_id: uuid.UUID, data: SourceUpdat
             )
         changed.append("schedule_minutes")
     if data.enabled is not None and data.enabled != source.enabled:
-        if data.enabled and source.secret_encrypted is None:
+        if data.enabled and source.secret_encrypted is None and _secret_label(source):
             raise DomainError(
                 f"Add the {_secret_label(source).lower()} before turning the source on."
             )

@@ -1,7 +1,7 @@
 /** Requirement sources (BS1): types matching apps/api/app/modules/sources/schemas.py, plus labels. */
 
-export type SourceAdapter = "email_inbox" | "dice" | "indeed" | "linkedin";
-export type SourceProvider = "imap" | "apify" | "theirstack";
+export type SourceAdapter = "email_inbox" | "dice" | "indeed" | "linkedin" | "public_site";
+export type SourceProvider = "imap" | "apify" | "theirstack" | "scrapling";
 export type RunStatus = "succeeded" | "failed";
 export type RunTrigger = "schedule" | "manual";
 

@@ -187,6 +187,7 @@ def test_the_catalog_describes_each_adapter_form(client):
         ("dice", "apify"),
         ("indeed", "theirstack"),
         ("linkedin", "theirstack"),
+        ("public_site", "scrapling"),
     }
     email = next(item for item in catalog if item["adapter"] == "email_inbox")
     fields = {field["name"]: field for field in email["fields"]}

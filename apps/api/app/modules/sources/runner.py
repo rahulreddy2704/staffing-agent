@@ -37,6 +37,7 @@ from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.integrations.errors import IntegrationError
 from app.modules.integrations.file_storage import get_file_storage
+from app.modules.integrations.public_fetch import SiteRefused
 from app.modules.sources import adapters, keywords
 from app.modules.sources.adapters.base import FetchResult, SourceConfigError
 from app.modules.sources.models import (
@@ -75,6 +76,7 @@ class _Snapshot:
     secret: bytes | None
     cursor: dict[str, Any]
     since: datetime | None
+    fallback_source_id: uuid.UUID | None = None
 
 
 def _now() -> datetime:
@@ -118,6 +120,7 @@ def run_source(
     *,
     trigger: RunTrigger,
     requested_by: uuid.UUID | None = None,
+    _fallback: bool = True,
 ) -> RunOutcome:
     with source_lock(source_id) as taken:
         if not taken:
@@ -145,31 +148,62 @@ def run_source(
                 secret=source.secret_encrypted,
                 cursor=dict(source.cursor),
                 since=source.last_success_at,
+                fallback_source_id=_fallback_id(source.config),
             )
-        result, error = _fetch(source_id, snapshot)
-        return _record(
+        result, error, refused = _fetch(source_id, snapshot)
+        outcome = _record(
             agency_id, source_id, snapshot, trigger, requested_by, started, result, error
         )
+    # A refused free source hands the agency's reads to the paid source it names, once.
+    if refused and _fallback and snapshot.fallback_source_id is not None:
+        run_source(
+            agency_id,
+            snapshot.fallback_source_id,
+            trigger=RunTrigger.MANUAL,
+            requested_by=requested_by,
+            _fallback=False,
+        )
+    return outcome
 
 
-def _fetch(source_id: uuid.UUID, snapshot: _Snapshot) -> tuple[FetchResult | None, str | None]:
+def _fallback_id(config: dict[str, Any]) -> uuid.UUID | None:
+    raw = config.get("fallback_source_id")
+    try:
+        return uuid.UUID(str(raw)) if raw else None
+    except ValueError:
+        return None
+
+
+def _fetch(
+    source_id: uuid.UUID, snapshot: _Snapshot
+) -> tuple[FetchResult | None, str | None, bool]:
     if snapshot.problem or snapshot.run_config is None:
-        return None, snapshot.problem
+        return None, snapshot.problem, False
     try:
         secret = decrypt_secret(snapshot.secret) if snapshot.secret else None
         adapter = adapters.build(
             snapshot.adapter, snapshot.provider, snapshot.run_config, secret, snapshot.cursor
         )
-        return adapter.fetch(snapshot.since), None
+        return adapter.fetch(snapshot.since), None, False
+    except SiteRefused as exc:
+        return None, exc.message, True
     except (IntegrationError, SourceConfigError) as exc:
-        return None, exc.message
+        return None, exc.message, False
     except SecretUnreadableError as exc:
-        return None, str(exc)
+        return None, str(exc), False
     except ValidationError:
-        return None, "The source's settings are no longer valid. Open the source and save it again."
+        return (
+            None,
+            "The source's settings are no longer valid. Open the source and save it again.",
+            False,
+        )
     except Exception:
         logger.exception("source %s: fetch failed", source_id)
-        return None, "Something went wrong while fetching. The details are in the worker log."
+        return (
+            None,
+            "Something went wrong while fetching. The details are in the worker log.",
+            False,
+        )
 
 
 def _record(
