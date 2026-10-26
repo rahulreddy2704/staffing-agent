@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.config import get_settings
 from app.core.db import run_after_commit
 from app.core.tenancy import tenant_session
+from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.jobs.models import JobOrder
 from app.modules.requirements import service
@@ -55,6 +56,7 @@ def _pending(db: Session, limit: int) -> list[uuid.UUID]:
             select(RawPosting.id)
             .where(
                 ~has_requirement.exists(),
+                RawPosting.ingest_failed_at.is_(None),
                 func.coalesce(RawPosting.posted_at, RawPosting.fetched_at) >= fresh_since,
             )
             .order_by(RawPosting.fetched_at, RawPosting.id)
@@ -90,6 +92,23 @@ def ingest_one(agency_id: uuid.UUID, raw_posting_id: uuid.UUID) -> bool:
         return True
 
 
+def _mark_failed(agency_id: uuid.UUID, raw_posting_id: uuid.UUID) -> None:
+    with tenant_session(agency_id) as db:
+        raw = db.get(RawPosting, raw_posting_id)
+        if raw is None:
+            return
+        raw.ingest_failed_at = service.now()
+        log_activity(
+            db,
+            actor=Actor.system(),
+            action="requirement.ingest_failed",
+            entity_type="raw_posting",
+            entity_id=raw.id,
+            metadata={"source_id": str(raw.source_id), "external_id": raw.external_id},
+        )
+        db.commit()
+
+
 def ingest_pending(agency_id: uuid.UUID, *, limit: int = BATCH) -> IngestResult:
     with tenant_session(agency_id) as db:
         pending = _pending(db, limit + 1)
@@ -99,5 +118,6 @@ def ingest_pending(agency_id: uuid.UUID, *, limit: int = BATCH) -> IngestResult:
             created += ingest_one(agency_id, raw_posting_id)
         except Exception:
             logger.exception("raw posting %s: couldn't make a requirement", raw_posting_id)
+            _mark_failed(agency_id, raw_posting_id)
             failed += 1
     return IngestResult(created=created, failed=failed, remaining=len(pending) > limit)

@@ -187,6 +187,9 @@ class RawPosting(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     # The original message in file storage (emails only).
     file_key: Mapped[str | None] = mapped_column(String(300))
     content_hash: Mapped[str] = mapped_column(String(64))
+    # Set when turning it into a requirement failed. Ingest skips it, so one bad posting can't
+    # hold back the batch behind it.
+    ingest_failed_at: Mapped[datetime | None]
 
     source: Mapped[Source] = relationship(
         primaryjoin="RawPosting.source_id == Source.id",

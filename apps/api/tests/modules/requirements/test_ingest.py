@@ -168,3 +168,37 @@ def test_a_posting_that_fails_doesnt_stop_the_others(client, owner, providers, m
     source = create_source(client, owner, email_source())
     run_now(client, owner, source["id"])
     assert len(requirements_of(owner.agency_id)) == vendor_emails.expected_postings() - 1
+
+
+def test_a_full_batch_of_failing_postings_doesnt_hold_back_the_rest(
+    client, owner, providers, monkeypatch, admin_engine
+):
+    monkeypatch.setattr(ingest, "queue", lambda db, agency_id: None)
+    providers.mailbox().load_fixtures()
+    source = create_source(client, owner, email_source())
+    run_now(client, owner, source["id"])
+    raw = postings(client, owner)["items"]
+    keep = raw[-1]["id"]
+    # The good one sorts last, behind a batch of 2 that always fails.
+    execute_as_owner(
+        admin_engine,
+        "UPDATE raw_postings SET fetched_at = now() + interval '1 day' WHERE id = :id",
+        id=keep,
+    )
+    real = ingest.posting_in
+
+    def only_keep_succeeds(raw_posting, adapter):
+        if str(raw_posting.id) != keep:
+            raise RuntimeError("bad posting")
+        return real(raw_posting, adapter)
+
+    monkeypatch.setattr(ingest, "posting_in", only_keep_succeeds)
+    agency_id = uuid.UUID(owner.agency_id)
+    # Each batch of 2 fails and is set aside, so the good one comes through within a few batches.
+    created = 0
+    for _ in range(len(raw)):
+        created += ingest.ingest_pending(agency_id, limit=2).created
+        if created:
+            break
+    assert created == 1
+    assert {str(job.raw_posting_id) for job in requirements_of(owner.agency_id)} == {keep}

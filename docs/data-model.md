@@ -372,6 +372,7 @@ is three rows. BS2 turns them into `job_orders`.
 | raw | jsonb | provider fields for BS2: subject, split rule, employment type, pay text, skills |
 | file_key | varchar(300) | the original `.eml` in file storage |
 | content_hash | varchar(64) | sha256 of title, sender or company, and body; `UNIQUE (agency_id, content_hash)` skips exact repeats |
+| ingest_failed_at | timestamptz | null; set when turning it into a requirement failed (logged as `requirement.ingest_failed`). Ingest skips these, so they can't hold back the batch |
 
 Indexes: `(agency_id, fetched_at)`, `(agency_id, source_id, fetched_at)`,
 `(agency_id, source_message_id)`.
