@@ -12,9 +12,7 @@ from app.core.tenancy import TenantScoped
 class AiCall(UUIDPrimaryKey, TenantScoped, Base):
     __tablename__ = "ai_calls"
 
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     prompt: Mapped[str] = mapped_column(String(120))
     model: Mapped[str] = mapped_column(String(120))
     status: Mapped[str] = mapped_column(String(40))

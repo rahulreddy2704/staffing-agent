@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { PathTrail } from "@/components/path-trail";
 import { ActivityItems } from "@/components/dashboard/recent-activity";
 import { RequirementView } from "@/components/requirements/requirement-view";
 import { requirementTitle, type RequirementDetail } from "@/lib/requirements";
@@ -40,5 +41,10 @@ export default async function RequirementPage({ params }: { params: Params }) {
   ) : (
     <p className="text-sm text-muted-foreground">No activity yet.</p>
   );
-  return <RequirementView key={item.id} initial={item} timeline={timeline} />;
+  return (
+    <div className="space-y-6">
+      <PathTrail trail={[{ label: "Requirements", href: "/requirements" }, { label: requirementTitle(item) }]} />
+      <RequirementView key={item.id} initial={item} timeline={timeline} />
+    </div>
+  );
 }

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { logIn, newOwnerAccount, signUp, uniqueId } from "./helpers";
+import { confirmVendor, logIn, newOwnerAccount, signUp, uniqueId } from "./helpers";
 
 const CSV = [
   "First Name,Last Name,Email,Mobile Phone,Title,City,State,Skills",
@@ -46,6 +46,7 @@ async function pasteRequirement(page: Page, title: string) {
   await sheet.getByLabel("Requirement", { exact: true }).fill(requirementText(title));
   await sheet.getByRole("button", { name: "Add requirement" }).click();
   await expect(page).toHaveURL(/\/requirements\/[0-9a-f-]{36}$/);
+  await confirmVendor(page);
 }
 
 async function openApply(page: Page, name: string) {

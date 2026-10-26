@@ -2,6 +2,7 @@
 
 import re
 
+from app.modules.confirmations import service as confirmations_service
 from tests.modules.matching.helpers import active_job
 from tests.modules.submissions.helpers import bench_consultant, requirement
 from tests.support import API, actions, signup
@@ -58,6 +59,27 @@ def test_opening_again_returns_the_same_confirmation(client):
     first = opened(client, owner, job["id"], candidate_id)
     again = opened(client, owner, job["id"], candidate_id)
     assert first["id"] == again["id"] and first["link_url"] == again["link_url"]
+
+
+def test_a_request_that_loses_the_open_race_returns_the_row_that_won(client, monkeypatch):
+    owner = signup(client)
+    job = requirement(client, owner)
+    candidate_id = bench_consultant(owner)
+    first = opened(client, owner, job["id"], candidate_id)
+
+    # Simulate the race: this request's read ran before the other request's insert, so its own
+    # insert collides with the open confirmation and must not surface as a 500.
+    real_open_row = confirmations_service._open_row
+    reads = []
+
+    def missed_first_read(db, job_id, consultant_id):
+        reads.append(consultant_id)
+        return None if len(reads) == 1 else real_open_row(db, job_id, consultant_id)
+
+    monkeypatch.setattr(confirmations_service, "_open_row", missed_first_read)
+    again = opened(client, owner, job["id"], candidate_id)
+    assert again["id"] == first["id"]
+    assert len(reads) == 2
 
 
 def test_ready_needs_all_four_answered_and_none_negotiating(client):

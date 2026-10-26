@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { newOwnerAccount, signUp } from "./helpers";
+import { confirmVendor, newOwnerAccount, signUp } from "./helpers";
 
 const CSV = [
   "First Name,Last Name,Email,Mobile Phone,Title,City,State,Skills",
@@ -49,6 +49,7 @@ async function pasteRequirement(page: Page, text: string) {
   await sheet.getByLabel("Requirement", { exact: true }).fill(text);
   await sheet.getByRole("button", { name: "Add requirement" }).click();
   await expect(page).toHaveURL(/\/requirements\/[0-9a-f-]{36}$/);
+  await confirmVendor(page);
 }
 
 /** Step 1 (BS4): record consent, override what still fails (with a reason), continue. */

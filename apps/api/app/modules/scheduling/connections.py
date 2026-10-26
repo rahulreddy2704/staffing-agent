@@ -188,7 +188,7 @@ def connect(tenant: TenantContext, provider: CalendarProviderName) -> str:
             f"{provider.value.title()} Calendar isn't set up for this installation yet. "
             "Invites are emailed as calendar files until it is."
         )
-    state = oauth.make_state(tenant.user_id, tenant.agency_id, provider, now=clock.now())
+    state = oauth.make_state(tenant.user_id, tenant.agency_id, provider)
     return oauth.authorization_url(config, state)
 
 

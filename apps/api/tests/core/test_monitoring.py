@@ -55,7 +55,9 @@ def test_init_sets_the_privacy_options(monkeypatch):
     try:
         assert init_monitoring(get_settings()) is True
         options = sentry_sdk.get_client().options
-        assert options["send_default_pii"] is False
+        assert options["data_collection"]["user_info"] is False
+        assert options["data_collection"]["gen_ai"] == {"inputs": False, "outputs": False}
+        assert options["data_collection"]["stack_frame_variables"] is False
         assert options["include_local_variables"] is False
         assert options["before_send"] is scrub
     finally:

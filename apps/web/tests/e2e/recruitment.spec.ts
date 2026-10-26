@@ -4,6 +4,7 @@ import { newOwnerAccount, sidebar, signUp, uniqueId } from "./helpers";
 
 test("Recruitment is off for a new agency: its pages are hidden until an owner turns it on", async ({ page }) => {
   await signUp(page, newOwnerAccount(), { recruitment: false });
+  await page.goto("/dashboard");
   const nav = sidebar(page);
 
   // Jobs, Inbox and Submittals are gone, the database is "Consultants", Bench Sales stays.

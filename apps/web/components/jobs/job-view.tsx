@@ -4,6 +4,7 @@ import { CircleAlert, LoaderCircle, Mail, Pencil, RotateCw } from "lucide-react"
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 
+import { BackChevron } from "@/components/back-chevron";
 import { SkillChips } from "@/components/candidates/badges";
 import { DateTime } from "@/components/date-time";
 import { JobStatusBadge, PriorityBadge } from "@/components/jobs/badges";
@@ -122,7 +123,10 @@ export function JobView({ initial, clients, team, timeline }: { initial: JobDeta
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 space-y-1">
           <p className="text-sm font-medium text-muted-foreground">{job.client?.name ?? "No client"}</p>
-          <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{jobTitle(job)}</h1>
+          <div className="flex min-w-0 items-start gap-2">
+            <BackChevron />
+            <h1 className="min-w-0 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{jobTitle(job)}</h1>
+          </div>
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             <JobStatusBadge status={job.status} />
             <PriorityBadge priority={job.priority} />

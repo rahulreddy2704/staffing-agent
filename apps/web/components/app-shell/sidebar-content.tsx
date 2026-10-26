@@ -41,7 +41,6 @@ interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/onboarding", label: "Setup", icon: ListChecks },
   { href: "/jobs", label: "Jobs", icon: BriefcaseBusiness, recruiting: true },
   { href: "/candidates", label: "Candidates", icon: Users },
   { href: "/submittals", label: "Submittals", icon: FileCheck, recruiting: true },

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { newOwnerAccount, signUp } from "./helpers";
+import { confirmVendor, newOwnerAccount, signUp } from "./helpers";
 
 const CSV = [
   "First Name,Last Name,Email,Mobile Phone,Title,City,State,Skills",
@@ -44,6 +44,7 @@ async function applyRavi(page: Page) {
   await paste.getByLabel("Requirement", { exact: true }).fill(REQUIREMENT);
   await paste.getByRole("button", { name: "Add requirement" }).click();
   await expect(page).toHaveURL(/\/requirements\/[0-9a-f-]{36}$/);
+  await confirmVendor(page);
 
   await page.getByRole("button", { name: "Apply a consultant" }).click();
   await page.getByRole("dialog", { name: "Apply a consultant" }).getByRole("button", { name: "Apply Ravi Kumar" }).click();

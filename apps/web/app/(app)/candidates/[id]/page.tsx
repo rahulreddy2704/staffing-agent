@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { BenchCard } from "@/components/bench/bench-card";
+import { PathTrail } from "@/components/path-trail";
 import { DataRequestsCard } from "@/components/candidates/data-requests-card";
 import { ExperienceCard } from "@/components/candidates/experience-card";
 import { ProfileCard } from "@/components/candidates/profile-card";
@@ -53,9 +54,12 @@ export default async function CandidatePage({ params }: { params: Params }) {
   const isAdmin = session?.user.role === "owner" || session?.user.role === "admin";
   const subtitle = [candidate.title, formatLocation(candidate)].filter(Boolean).join(" · ");
 
+  const consultant = session && personNoun(session.agency) === "consultant";
+
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={session && personNoun(session.agency) === "consultant" ? "Consultant" : "Candidate"} title={candidate.full_name} description={subtitle || undefined} />
+      <PathTrail trail={[{ label: consultant ? "Consultants" : "Candidates", href: "/candidates" }, { label: candidate.full_name }]} />
+      <PageHeader back eyebrow={consultant ? "Consultant" : "Candidate"} title={candidate.full_name} description={subtitle || undefined} />
       <div className="grid items-start gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
           <ProfileCard initial={candidate} />

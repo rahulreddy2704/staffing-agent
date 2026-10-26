@@ -2,6 +2,7 @@
 an interview going through a connected calendar, with Google answered by recorded responses."""
 
 import json
+from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -116,8 +117,9 @@ def test_nothing_is_connected_and_connecting_says_why_when_the_app_is_not_set_up
 
 
 def test_connect_returns_the_providers_sign_in_url_with_a_state_for_this_user(
-    client, owner, google
+    client, owner, google, scheduling_clock
 ):
+    scheduling_clock.now = datetime.now(UTC) - timedelta(hours=1)
     assert calendar(client, owner)["configured"] == ["google"]
 
     response = client.post(

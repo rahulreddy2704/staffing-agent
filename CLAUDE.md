@@ -1,8 +1,11 @@
 # CLAUDE.md — StaffPilot
 
 ## Project
-AI fulfillment engine for US staffing agencies: job order → match → outreach →
-pre-screen → submittal → schedule → follow-up → analytics. Full plan: docs/PROJECT_PLAN.md
+AI bench sales engine for US staffing agencies (the lead product): live C2C requirements pulled by
+our API → matched to bench consultants → one view for the bench sales team → contact the vendor on a
+proper match. Behind that: tailor resume → verify → apply → track submissions. Secondary module, off by default
+(`recruitment_enabled`, ADR 017): recruitment job order → match → outreach → pre-screen → submittal
+→ schedule → follow-up → analytics. Full plan: docs/PROJECT_PLAN.md
 
 ## Stack
 - Backend: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Celery + Redis, Postgres 16 + pgvector. Dependencies via uv (apps/api/pyproject.toml + uv.lock).

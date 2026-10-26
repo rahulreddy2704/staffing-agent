@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { BackChevron } from "@/components/back-chevron";
 import { SkillChips } from "@/components/candidates/badges";
 import { DateTime } from "@/components/date-time";
 import { MatchesPanel } from "@/components/matching/matches-panel";
@@ -169,7 +170,10 @@ export function RequirementView({ initial, timeline }: { initial: RequirementDet
             {item.vendor?.company ?? "Unknown vendor"}
             {item.end_client ? ` · for ${item.end_client}` : ""}
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{requirementTitle(item)}</h1>
+          <div className="flex min-w-0 items-start gap-2">
+            <BackChevron />
+            <h1 className="min-w-0 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{requirementTitle(item)}</h1>
+          </div>
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {item.is_open ? <Badge>Open</Badge> : <Badge variant="outline">{item.status === "active" ? "Expired" : "Closed"}</Badge>}
             <SkillsReadBadge status={item.parse_status} />

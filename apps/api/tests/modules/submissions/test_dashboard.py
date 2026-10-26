@@ -8,7 +8,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from app.modules.bench import digest
+from app.modules.bench import dashboard, digest
 from tests.modules.submissions.helpers import applied, bench_consultant, requirement
 from tests.support import API, execute_as_owner
 
@@ -25,7 +25,7 @@ def _since(admin_engine, candidate_id: str, days: int) -> None:
     execute_as_owner(
         admin_engine,
         "UPDATE candidates SET bench_since = :d WHERE id = :id",
-        d=date.today() - timedelta(days=days),
+        d=datetime.now(UTC).date() - timedelta(days=days),
         id=candidate_id,
     )
 
@@ -57,7 +57,22 @@ def _bench(client, owner, admin_engine) -> dict[str, str]:
     return people
 
 
-def test_the_numbers_match_a_hand_count(client, owner, admin_engine):
+def test_the_numbers_match_a_hand_count(client, owner, admin_engine, monkeypatch):
+    boundary = datetime.now(UTC).replace(hour=23, minute=30, second=0, microsecond=0)
+
+    class UtcClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return boundary if tz else boundary.replace(tzinfo=None)
+
+    class LocalDate(date):
+        @classmethod
+        def today(cls):
+            return (boundary + timedelta(hours=5, minutes=30)).date()
+
+    monkeypatch.setattr(f"{__name__}.datetime", UtcClock)
+    monkeypatch.setattr(f"{__name__}.date", LocalDate)
+    monkeypatch.setattr(dashboard, "datetime", UtcClock)
     people = _bench(client, owner, admin_engine)
     first = applied(client, owner, people["c2c"], people["ravi"])
     second = applied(client, owner, people["w2"], people["asha"])

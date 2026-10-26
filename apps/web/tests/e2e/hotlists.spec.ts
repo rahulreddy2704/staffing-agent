@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { newOwnerAccount, signUp } from "./helpers";
+import { confirmVendor, newOwnerAccount, signUp } from "./helpers";
 
 const CSV = [
   "First Name,Last Name,Email,Mobile Phone,Title,City,State,Skills",
@@ -47,6 +47,7 @@ async function pasteRequirement(page: Page): Promise<string> {
   await sheet.getByLabel("Requirement", { exact: true }).fill(REQUIREMENT);
   await sheet.getByRole("button", { name: "Add requirement" }).click();
   await expect(page).toHaveURL(/\/requirements\/[0-9a-f-]{36}$/);
+  await confirmVendor(page);
   return page.url();
 }
 
@@ -79,8 +80,10 @@ test.describe("bench matching and hotlists", () => {
     await expect(page.getByRole("heading", { name: "Ravi Kumar" })).toBeVisible();
     const hotlist = page.getByRole("list", { name: "Hotlist" });
     const item = hotlist.getByRole("listitem", { name: /Senior Java Developer, score/ });
+    const shortlisted = page.getByRole("group", { name: "Show jobs" }).getByRole("button", { name: /Shortlisted/ });
     await item.getByRole("button", { name: "Shortlist" }).click();
-    await page.getByRole("group", { name: "Show jobs" }).getByRole("button", { name: /Shortlisted/ }).click();
+    // The view switch comes straight after the decision: the list must show the shortlisted job.
+    await shortlisted.click();
     await expect(hotlist.getByRole("listitem", { name: /Senior Java Developer, score/ }).getByText("Shortlisted")).toBeVisible();
 
     await hotlist.getByRole("link", { name: "Apply to Senior Java Developer" }).click();

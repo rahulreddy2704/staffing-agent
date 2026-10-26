@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { PathTrail } from "@/components/path-trail";
 import { HotlistView } from "@/components/hotlists/hotlist-view";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -48,7 +49,15 @@ export default async function ConsultantHotlistPage({ params }: { params: Params
 
   return (
     <div className="space-y-6">
+      <PathTrail
+        trail={[
+          { label: "Bench", href: "/bench" },
+          { label: "Hotlists", href: "/bench/hotlists" },
+          { label: consultant.full_name },
+        ]}
+      />
       <PageHeader
+        back
         eyebrow="Hotlist"
         title={consultant.full_name}
         description={facts.join(" · ")}

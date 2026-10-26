@@ -8,7 +8,6 @@ import { FormAlert, SubmitButton, TextField, focusFirstError } from "@/component
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import { ApiError, api, formErrorsFrom } from "@/lib/api";
-import { DEFAULT_APP_PATH } from "@/lib/constants";
 import type { Session, SignupRequest } from "@/lib/types";
 import {
   EMAIL_MAX_LENGTH,
@@ -62,7 +61,8 @@ export function SignupForm() {
       // The API sets the httpOnly session cookie. The token in the body is ignored on purpose.
       const body: SignupRequest = signupCode ? { ...values, signup_code: signupCode } : values;
       await api<Session>("/auth/signup", { method: "POST", body });
-      router.replace(DEFAULT_APP_PATH);
+      // A new agency starts on Setup. It is not in the nav; Settings keeps a Setup tab.
+      router.replace("/onboarding");
     } catch (error) {
       const result = formErrorsFrom(error, FIELDS);
       // 409: the email already has an account. Show it next to the email field.

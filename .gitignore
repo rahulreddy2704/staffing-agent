@@ -34,6 +34,8 @@ pnpm-debug.log*
 apps/web/test-results/
 apps/web/playwright-report/
 apps/web/blob-report/
+apps/web/cypress/screenshots/
+apps/web/cypress/videos/
 apps/extension/dist/
 apps/extension/dist-test/
 

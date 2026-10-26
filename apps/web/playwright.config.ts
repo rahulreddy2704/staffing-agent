@@ -6,10 +6,12 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./tests/e2e",
+  // A second local run must not delete traces still being written by the first.
+  outputDir: process.env.CI ? "test-results" : `../../var/browser-testing/playwright-${process.pid}`,
   fullyParallel: true,
-  // Each worker is a browser, and the stack under test runs on the same machine. Half the
-  // cores (Playwright's default) starves the API and web server on a laptop.
-  workers: process.env.CI ? 2 : 4,
+  // Local browsers share memory with the API and Next.js; run one at a time to avoid
+  // starving the application on development laptops. CI has dedicated runners.
+  workers: process.env.CI ? 2 : 1,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",

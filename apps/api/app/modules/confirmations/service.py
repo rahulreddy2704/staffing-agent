@@ -13,6 +13,8 @@ import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.errors import NotFoundError
@@ -118,12 +120,7 @@ def start(tenant: TenantContext, job_id: uuid.UUID, candidate_id: uuid.UUID) -> 
     db = tenant.db
     if db.get(Candidate, candidate_id) is None:
         raise NotFoundError("Consultant not found.")
-    row = db.scalar(
-        select(ConsultantConfirmation).where(
-            ConsultantConfirmation.job_id == job.id,
-            ConsultantConfirmation.candidate_id == candidate_id,
-        )
-    )
+    row = _open_row(db, job.id, candidate_id)
     if row is None:
         row = ConsultantConfirmation(
             id=uuid.uuid4(),
@@ -132,18 +129,38 @@ def start(tenant: TenantContext, job_id: uuid.UUID, candidate_id: uuid.UUID) -> 
             token=secrets.token_hex(16),
             created_by_user_id=tenant.user_id,
         )
-        db.add(row)
-        db.flush()
-        log_activity(
-            db,
-            actor=tenant.actor,
-            action="consultant_confirmation.created",
-            entity_type="consultant_confirmation",
-            entity_id=row.id,
-            metadata={"job_id": str(job.id), "candidate_id": str(candidate_id)},
-        )
-        db.commit()
+        try:
+            # A savepoint: when a concurrent request opened this confirmation first, the unique
+            # (job, candidate) index refuses the insert and that request's row is returned.
+            with db.begin_nested():
+                db.add(row)
+                db.flush()
+        except IntegrityError:
+            row = _open_row(db, job.id, candidate_id)
+            if row is None:
+                raise
+        else:
+            log_activity(
+                db,
+                actor=tenant.actor,
+                action="consultant_confirmation.created",
+                entity_type="consultant_confirmation",
+                entity_id=row.id,
+                metadata={"job_id": str(job.id), "candidate_id": str(candidate_id)},
+            )
+            db.commit()
     return _out(db, row, job)
+
+
+def _open_row(
+    db: Session, job_id: uuid.UUID, candidate_id: uuid.UUID
+) -> ConsultantConfirmation | None:
+    return db.scalar(
+        select(ConsultantConfirmation).where(
+            ConsultantConfirmation.job_id == job_id,
+            ConsultantConfirmation.candidate_id == candidate_id,
+        )
+    )
 
 
 def update_answers(

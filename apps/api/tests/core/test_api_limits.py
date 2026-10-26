@@ -192,9 +192,7 @@ def test_the_cap_separates_real_clients_and_ignores_spoofing(client, monkeypatch
 
     first = client.get(f"{API}/health", headers={"X-Forwarded-For": "198.51.100.1"})
     other_user = client.get(f"{API}/health", headers={"X-Forwarded-For": "198.51.100.2"})
-    spoofed = client.get(
-        f"{API}/health", headers={"X-Forwarded-For": "203.0.113.99, 198.51.100.1"}
-    )
+    spoofed = client.get(f"{API}/health", headers={"X-Forwarded-For": "203.0.113.99, 198.51.100.1"})
 
     assert first.status_code != 429
     assert other_user.status_code != 429

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { PathTrail } from "@/components/path-trail";
 import { ActivityItems } from "@/components/dashboard/recent-activity";
 import { JobView } from "@/components/jobs/job-view";
 import { jobTitle } from "@/lib/jobs";
@@ -42,5 +43,10 @@ export default async function JobPage({ params }: { params: Params }) {
     <p className="text-sm text-muted-foreground">No activity yet.</p>
   );
 
-  return <JobView key={job.id} initial={job} clients={clients.items} team={team.items} timeline={timeline} />;
+  return (
+    <div className="space-y-6">
+      <PathTrail trail={[{ label: "Jobs", href: "/jobs" }, { label: jobTitle(job) }]} />
+      <JobView key={job.id} initial={job} clients={clients.items} team={team.items} timeline={timeline} />
+    </div>
+  );
 }

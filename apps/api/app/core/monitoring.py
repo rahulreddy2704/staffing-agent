@@ -40,7 +40,6 @@ def init_monitoring(settings: Settings) -> bool:
     sentry_sdk.init(
         dsn=settings.sentry_dsn,
         environment=settings.environment,
-        send_default_pii=False,
         include_local_variables=False,
         traces_sample_rate=settings.sentry_traces_sample_rate,
         before_send=scrub,

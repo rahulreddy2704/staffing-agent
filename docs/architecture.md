@@ -498,7 +498,10 @@ outreach email (C4) when the recruiter connected one. Texts go through
 - Parse accuracy: `scripts/eval_resume_parsing.py` runs 50 fixture resumes through the real
   pipeline with real Claude calls and scores them against ground truth.
 - Frontend: typecheck and lint.
-- End to end: Playwright (`apps/web/tests/e2e`) against a running stack.
+- End to end: Playwright (`apps/web/tests/e2e`) against a migrated running stack, with one
+  local worker and per-run local artifact directories to avoid interference between runs.
+- Cypress: five additional local workflow checks (`apps/web/cypress/e2e`), run with
+  `npm run test:cypress` from `apps/web`. Setup and limits: [browser testing](browser-testing.md).
 - Chrome extension: Playwright (`apps/extension/tests`) loads the built extension against
   fixture job sites and a mock API, plus a static scan for any submit code.
 

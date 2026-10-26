@@ -59,6 +59,11 @@ test.describe("requirements", () => {
     await expect(page.getByRole("link", { name: /maya@quillstone\.example/ })).toBeVisible();
     await expect(page.getByText("Quillstone Consulting LLC").first()).toBeVisible();
 
+    // The Back chevron sits left of the title on a detail page, and returns to the list.
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(page).toHaveURL(/\/requirements$/);
+    await expect(page.getByRole("button", { name: "Back" })).toHaveCount(0);
+
     // The same role from three vendors, and a W2-only role.
     for (const name of ["dedupe/d01a.txt", "dedupe/d01b.txt", "dedupe/d01c.txt", "r03.txt"]) {
       await pasteRequirement(page, fixture(name));

@@ -48,12 +48,18 @@ export function HotlistView({ initial }: { initial: Hotlist }) {
   // Every fetch takes a number; only the newest one may write. A reload started before the user
   // switched views would otherwise overwrite the list they are looking at.
   const latest = useRef(0);
+  // A decision's reload runs after its PATCH returns, so it must read the view as it is then,
+  // not the view from when the click happened.
+  const viewRef = useRef(view);
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
 
   const load = useCallback(async () => {
     const request = ++latest.current;
-    const next = await fetchHotlist(candidateId, view);
+    const next = await fetchHotlist(candidateId, viewRef.current);
     if (request === latest.current) setHotlist(next);
-  }, [candidateId, view]);
+  }, [candidateId]);
 
   useEffect(() => {
     const request = ++latest.current;
@@ -158,6 +164,7 @@ export function HotlistView({ initial }: { initial: Hotlist }) {
             key={item.id}
             type="button"
             aria-pressed={view === item.id}
+            disabled={busy}
             onClick={() => setView(item.id)}
             className={cn(
               "rounded-md px-3 py-1.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",

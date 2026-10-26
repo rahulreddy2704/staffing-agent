@@ -1,8 +1,8 @@
-# StaffPilot — AI Fulfillment Engine for Staffing Agencies
+# StaffPilot — AI Bench Sales Engine for Staffing Agencies
 
 > Working name. Replace "StaffPilot" everywhere once you choose a brand.
 >
-> **Status (2026-10-09):** C0–C3, the Bench Sales Module BS0–BS6, C4, C5, C6 and BS7 (the Recruitment switch and the `bench_sales` role, ADR 017) are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4, C5, C6). **Next: C7–C13** (Section 5).
+> **Status (2026-10-09):** C0–C3, the Bench Sales Module BS0–BS6, C4, C5, C6 and BS7 (the Recruitment switch and the `bench_sales` role, ADR 017) are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4, C5, C6). **Lead product:** the bench pilot is built (C0–C3 foundation, BS0–BS7). Recruitment C7–C13 is secondary and waits until the bench pilot is settled (Section 5).
 
 ## Completion audit — 2026-10-21
 
@@ -28,26 +28,71 @@ Do not mark fake-provider results as live integration evidence. No production se
 deletion jobs or deployment are part of local verification. Preserve existing migrations/data
 on rollback; disable new actions and revert application code instead of reversing sent work.
 
+## Cypress verification addition 2026-10-26
+
+User requested Cypress tests adapted from the Cypress Real World App patterns. Add Cypress
+as one web development dependency alongside Playwright. Acceptance: run independent browser
+checks for signed-out redirects, signup/dashboard/logout/login, invalid credentials,
+Recruitment switching and CSV import into the bench against the local development stack.
+Use unique synthetic agencies and candidates; these records persist locally. No database
+reset, provider sends, product changes, API changes or schema changes are in scope.
+Verify with the Cypress run, web check and existing browser tests; record exact outcomes,
+update Build Status and regenerate Repomix. This explicitly permits the requested test
+dependency as an exception to the earlier completion audit's no-new-dependencies constraint.
+
+Verification: Cypress Chrome 156 passed all 5 tests; existing Playwright run passed 22
+and failed 17 of 39 tests. Web typecheck/lint passed. Failures and environment limits are
+recorded in [browser test results](browser-test-results-2026-10-26.md); this is not a release
+approval. Microsoft Playwright's reference repository was also downloaded at the user's request.
+
+## Browser and dependency remediation 2026-10-26
+
+User authorized fixing all issues noticed during browser verification: the 17 Playwright
+failures, initial Cypress failures and 11 dependency advisory nodes. Supersedes the prior
+verification-only restriction only for demonstrated fixes. Reproduce serially, inspect
+local console-provider/worker configuration, then fix the narrow responsible layer.
+Preserve existing user changes, assertions, tenancy and provider safety. No exception
+suppression, skipped tests, blanket dependency overrides or production sends.
+
+Acceptance: all 39 existing Playwright tests and five Cypress Chrome checks pass in
+sequential runs; resolve dependency advisories using compatible patches or justified
+dependency reductions. Run web checks/build, relevant backend regressions, backend lint
+and extension gates; report unavailable prerequisites honestly. Independent code,
+correctness, scope and verification review, updated evidence/Build Status and Repomix
+are required. Record any remaining external blocker rather than claiming completion.
+
 ## 1. What We Are Building
 
-An AI system that takes a staffing agency's **job order to a submitted, interviewed and started candidate**, with as little manual work as possible.
+An AI system that turns a staffing agency's **bench of consultants into submitted, applied-to C2C requirements**, with as little manual work as possible. This is the product's winning point and what we sell and pilot first.
 
-**Core flow**
+**Pitch (lead product: Bench Sales Module)**
+
+1. Our API pulls live C2C requirements from vendor emails and job sites.
+2. Each requirement is matched to the bench consultants it fits, with visa and tax terms as hard filters.
+3. The bench sales person sees all of them in one place and contacts the vendor when there is a proper match.
+
+*Status:* the pull, match and apply code is built. The live pull (vendor inbox, Dice/Indeed/LinkedIn keys) and the live vendor send (recruiter mailbox) are still waiting on credentials (BS1, BS5), so say "live" only once those checks pass.
+
+**Core flow (lead product: Bench Sales Module)**
 
 ```
-Job order in → Parse requirement → Match candidates (own DB first) → Outreach (SMS/email)
-→ AI pre-screen → Submittal pack → Recruiter 1-click approve → Interview scheduling
-→ Follow-up nudges until start → Everything logged → KPI dashboard
+C2C requirements found (job boards, vendor emails) → Find & classify C2C requirements
+→ Match bench consultants (visa, tax, rate and location as hard filters) → Prepare & verify
+(tailored resume + checks) → "Apply" button → source site or vendor email → Track submissions
+→ Bench dashboard
 ```
 
-**Gaps this solves:** slow response to job orders, manual sourcing and screening, unused candidate database, candidate ghosting, scheduling back-and-forth, admin data entry, no KPI tracking.
+**Gaps this solves:** bench consultants sit unmarketed for days, requirements are found and matched by hand, resumes are edited one by one, the same consultant gets sent to the same end client twice, and nobody measures the result.
 
-**North-star metrics**
+**North-star metrics (bench team)**
 
-- Time-to-submit (goal: hours → under 30 minutes)
-- Submit-to-interview rate
-- Submit-to-start rate
-- Recruiter hours saved per week
+- Requirements reviewed per recruiter per day
+- Submissions per recruiter per day
+- Time from requirement posted to submission (goal: under 2 hours)
+- Average days on bench
+- Submissions rejected for eligibility or duplicates (goal: near zero)
+
+**Secondary product: Recruitment (client job orders).** Built in C0–C7 and parked. It shares the codebase and the database, and it is off by default per agency (`recruitment_enabled`, ADR 017). It is not the lead, not the demo and not the first pitch. Its flow is job order → match → outreach → pre-screen → submittal → schedule → follow-up → analytics, and it comes back only after the bench pilot is settled.
 
 **Product rules**
 
@@ -58,17 +103,17 @@ Job order in → Parse requirement → Match candidates (own DB first) → Outre
 5. **Integrations use the adapter pattern:** the core never talks to Bullhorn, Ceipal or others directly.
 Pilot: no SSN/DOB/passport/bank/visa-document storage. Volume-level encryption covers the remaining PII. Field-level encryption is required before any of these fields are added.
 
-### Added feature: Bench Sales Module (build first)
+### Lead feature: Bench Sales Module (build first)
 
-Alongside the recruiting flow above, StaffPilot adds a **Bench Sales Module** for the bench sales team. It runs the other way: the agency's own consultants → C2C requirements found on US job sites → apply.
+The **Bench Sales Module** is the product. It serves the bench sales team: the agency's own consultants → C2C requirements found on US job sites and vendor emails → apply.
 
 ```
 Dice / Indeed / LinkedIn / vendor emails → Find C2C requirements → Match bench consultants
 → Prepare & verify (tailored resume + checks) → "Apply" button → source site → Track submissions
 ```
 
-- **Added, not a replacement:** same codebase, same `candidates` and `job_orders` tables, a "Bench Sales" section in the menu, switchable per agency.
-- **Built right after C3, before C4** (Section 5.1). C4–C13 then continue as planned and reuse the module's pieces.
+- **Same codebase as Recruitment:** same `candidates` and `job_orders` tables (requirements are job orders of kind `external_requirement`). Recruitment is switched off for new agencies by default.
+- **Built right after C3, before C4** (Section 5.1). The Recruitment components C4–C13 come later and reuse the module's pieces.
 
 **Bench module rules**
 
@@ -290,10 +335,10 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 | # | Component | Phase | Est. time | Status |
 |---|---|---|---|---|
-| C0 | Foundation (repo, Docker, auth, multi-tenancy, activity log) | MVP | 3–4 days | ✅ Built |
-| C1 | Candidate database + resume parsing | MVP | 4–5 days | ✅ Built |
-| C2 | Job order intake + parsing | MVP | 3 days | ✅ Built |
-| C3 | Matching engine | MVP | 4–5 days | ✅ Built |
+| C0 | Foundation (repo, Docker, auth, multi-tenancy, activity log) | Shared | 3–4 days | ✅ Built |
+| C1 | Candidate database + resume parsing | Shared | 4–5 days | ✅ Built |
+| C2 | Job order intake + parsing | Shared | 3 days | ✅ Built |
+| C3 | Matching engine | Shared | 4–5 days | ✅ Built |
 | **BS0** | **Bench:** consultant bench fields | Bench | 1–2 days | ✅ Built |
 | **BS1** | **Bench:** requirement sources (email inbox + job boards) | Bench | 5–7 days | ✅ Built (live checks pending) |
 | **BS2** | **Bench:** C2C requirement finder | Bench | 4–5 days | ✅ Built |
@@ -302,20 +347,20 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | **BS5** | **Bench:** Apply button (+ Chrome extension) | Bench | 5–7 days | ✅ Built (live mailbox send and live Dice check pending) |
 | **BS6** | **Bench:** submission tracker + bench dashboard | Bench | 3–4 days | ✅ Built (no bench cost, by the user's decision) |
 | **BS7** | **Bench:** Recruitment switch + bench_sales role (ADR 017) | Bench | 1 day | ✅ Built |
-| C4 | Candidate outreach (SMS + email) | MVP | 4 days | ✅ Built (live Twilio check and the AI reply eval pending) |
-| C5 | AI pre-screen | MVP | 4–5 days | ✅ Built (the real-Claude check of skill questions and follow-ups pending) |
-| C6 | Submittal pack + approval queue | MVP | 4 days | ✅ Built (the real-Claude write-up check pending) |
-| C7 | KPI dashboard + analytics | MVP | 3 days | |
-| C8 | Interview scheduling | v2 | 3–4 days | |
-| C9 | Follow-up nudges (submit → start) | v2 | 3 days | |
-| C10 | Candidate database reactivation | v2 | 2–3 days | |
-| C11 | ATS integrations (Bullhorn first) | v2 | 5–7 days | |
-| C12 | Agency settings, onboarding, billing | v2 | 4 days | |
-| C13 | Hardening: security, audit, monitoring | v2 | 3–4 days | |
+| C4 | Candidate outreach (SMS + email) | Recruitment | 4 days | ✅ Built (live Twilio check and the AI reply eval pending) |
+| C5 | AI pre-screen | Recruitment | 4–5 days | ✅ Built (the real-Claude check of skill questions and follow-ups pending) |
+| C6 | Submittal pack + approval queue | Recruitment | 4 days | ✅ Built (the real-Claude write-up check pending) |
+| C7 | KPI dashboard + analytics | Recruitment | 3 days | |
+| C8 | Interview scheduling | Recruitment v2 | 3–4 days | |
+| C9 | Follow-up nudges (submit → start) | Recruitment v2 | 3 days | |
+| C10 | Candidate database reactivation | Recruitment v2 | 2–3 days | |
+| C11 | ATS integrations (Bullhorn first) | Recruitment v2 | 5–7 days | |
+| C12 | Agency settings, onboarding, billing | Recruitment v2 | 4 days | |
+| C13 | Hardening: security, audit, monitoring | Recruitment v2 | 3–4 days | |
 
-**Build order:** C0–C3 ✅ → **BS0–BS6 (Bench Sales Module, about 5–6 weeks)** → C4–C13 as planned.
+**Build order:** C0–C3 ✅ → **BS0–BS7 (Bench Sales Module, the lead product, built)** → Recruitment C4–C13 (secondary; resume only after the bench pilot is settled).
 
-**Bench pilot = C0–C3 + BS0–BS6.** Recruiting **MVP = C0–C7** (about 5–6 weeks solo with Claude Code, less with the Bench pieces reused). That is enough to pilot with 1–2 agencies.
+**Bench pilot = C0–C3 + BS0–BS6 (+ BS7 switch).** This is the product to sell and pilot. Recruitment (C4–C7) is a secondary module for later and is off by default; it is not needed for the bench pilot.
 
 ---
 
@@ -800,8 +845,10 @@ Build **one component per Claude Code session**. Each component must pass its "D
 # CLAUDE.md — StaffPilot
 
 ## Project
-AI fulfillment engine for US staffing agencies: job order → match → outreach →
-pre-screen → submittal → schedule → follow-up → analytics. Full plan: docs/PROJECT_PLAN.md
+AI bench sales engine for US staffing agencies (the lead product): C2C requirement → match bench
+consultant → tailor resume → verify → apply → track submissions. Secondary module, off by default
+(`recruitment_enabled`, ADR 017): recruitment job order → match → outreach → pre-screen → submittal
+→ schedule → follow-up → analytics. Full plan: docs/PROJECT_PLAN.md
 
 ## Stack
 - Backend: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Celery + Redis, Postgres 16 + pgvector
@@ -886,25 +933,17 @@ C0–C3 are built. We are building component <BS#> — <name> only. Do not start
 
 | Milestone | Components | Outcome |
 |---|---|---|
-| **M1 — Internal demo** ✅ | C0–C3 | Upload candidates, paste a JD, see ranked matches |
-| **M1.5 — Bench pilot** | BS0–BS6 | C2C requirements pulled in, consultants matched, prepared, applied from the portal; bench team uses it daily |
-| **M2 — Pilot-ready MVP** | C4–C7 | Full job → submittal flow with dashboard; onboard 1–2 pilot agencies |
-| **M3 — Full workflow** | C8–C10 | Scheduling, follow-ups, reactivation; measure time-to-submit and starts |
-| **M4 — Sellable SaaS** | C11–C13 | ATS sync, self-serve onboarding, billing, hardened for scale |
+| **M1 — Shared foundation** ✅ | C0–C3 | Candidates in, a JD or requirement matched against them |
+| **M2 — Bench pilot (the product)** | BS0–BS6 (+ BS7 switch) | C2C requirements pulled in, consultants matched, prepared, applied from the portal; bench team uses it daily |
+| **M3 — Recruitment (secondary)** | C4–C7 | Job order → submittal flow with dashboard; off by default, only after M2 is settled |
+| **M4 — Recruitment full workflow** | C8–C10 | Scheduling, follow-ups, reactivation; measure time-to-submit and starts |
+| **M5 — Sellable SaaS** | C11–C13 | ATS sync, self-serve onboarding, billing, hardened for scale |
 
 ---
 
 ## 9. Pilot Success Criteria (measure before and after)
 
-| Metric | Baseline (ask the agency) | Target after 30 days |
-|---|---|---|
-| Median time-to-submit | ___ hours | under 1 hour |
-| Submittals per recruiter per week | ___ | +50% |
-| Candidate reply rate | ___ % | +30% |
-| Recruiter admin hours per week | ___ | −10 hours |
-| Starts per month | ___ | +20% |
-
-**Bench pilot (M1.5) — measure before and after**
+**Bench pilot (M2, the lead product) — measure before and after**
 
 | Metric | Baseline (ask the bench team) | Target after 30 days |
 |---|---|---|
@@ -913,3 +952,13 @@ C0–C3 are built. We are building component <BS#> — <name> only. Do not start
 | Time from requirement posted to submission | ___ hours | under 2 hours |
 | Average days on bench | ___ | −25% |
 | Submissions rejected for eligibility or duplicates | ___ | near zero |
+
+**Recruitment (M3–M4, secondary) — measure only once it is switched on**
+
+| Metric | Baseline (ask the agency) | Target after 30 days |
+|---|---|---|
+| Median time-to-submit | ___ hours | under 1 hour |
+| Submittals per recruiter per week | ___ | +50% |
+| Candidate reply rate | ___ % | +30% |
+| Recruiter admin hours per week | ___ | −10 hours |
+| Starts per month | ___ | +20% |

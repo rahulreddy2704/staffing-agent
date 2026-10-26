@@ -248,6 +248,7 @@ export function MatchesPanel({
               key={item.id}
               type="button"
               aria-pressed={view === item.id}
+              disabled={busy}
               onClick={() => {
                 setView(item.id);
                 setShowAll(false);

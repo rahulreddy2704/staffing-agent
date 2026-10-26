@@ -37,7 +37,7 @@ export async function signUp(page: Page, account: OwnerAccount, options: { recru
   await page.getByRole("button", { name: "Create workspace" }).click();
   // Signup hashes the password with Argon2id (deliberately costly). When a run starts, every
   // worker signs up at once while browsers launch, which can take several seconds on a laptop.
-  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/onboarding$/, { timeout: 30_000 });
   if (options.recruitment !== false) {
     const response = await page.request.patch("/api/v1/agency/settings", { data: { recruitment_enabled: true } });
     expect(response.ok()).toBeTruthy();
@@ -56,4 +56,17 @@ export async function signOut(page: Page): Promise<void> {
   await sidebar(page).getByRole("button", { name: /account menu/i }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
+}
+
+/** Records the manual vendor exchange; these buttons do not send an email. */
+export async function confirmVendor(page: Page): Promise<void> {
+  const card = page.locator('[aria-labelledby="vendor-contact-title"]');
+  await expect(card.getByRole("button", { name: "Mark as sent", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apply a consultant", exact: true })).toHaveCount(0);
+  await card.getByRole("button", { name: "Mark as sent", exact: true }).click();
+  await card.getByLabel("Vendor reply (optional)").fill("The vendor confirmed the role is open and the stated terms apply.");
+  await card.getByRole("button", { name: "Mark as replied", exact: true }).click();
+  await card.getByRole("button", { name: "Confirm the role is open", exact: true }).click();
+  await expect(card.getByText("Confirmed open. You can apply a consultant now.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apply a consultant", exact: true })).toBeVisible();
 }

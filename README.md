@@ -1,7 +1,9 @@
 # StaffPilot
 
-AI fulfillment engine for staffing agencies: from a job order to a submitted, interviewed and
-started candidate with as little manual work as possible. The build plan is in
+AI bench sales engine for staffing agencies. Our API pulls live C2C requirements, matches them to
+the bench consultants they fit, and puts them in one place, so the bench sales team can contact the
+vendor when there is a proper match. Recruitment (client job orders) is a secondary module, off by
+default. The build plan is in
 [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md); how the code fits together is in
 [docs/architecture.md](docs/architecture.md).
 

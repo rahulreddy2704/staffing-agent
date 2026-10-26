@@ -15,6 +15,7 @@ test.describe("auth", () => {
 
     await signUp(page, owner);
 
+    await page.goto("/dashboard");
     await expect(page.getByRole("heading", { level: 1, name: /^Welcome, Olivia/ })).toBeVisible();
     await expect(sidebar(page).getByText(owner.agencyName, { exact: true })).toBeVisible();
     // Derived from the agency.created activity.

@@ -8,27 +8,20 @@
 
 ## 1. What StaffPilot is
 
-An AI **fulfillment engine for US staffing agencies**, built by Rahul Reddy Apur (Devfi). It is a multi-tenant SaaS web app (working name "StaffPilot").
+An AI **bench sales engine for US staffing agencies**, built by Rahul Reddy Apur (Devfi). It is a multi-tenant SaaS web app (working name "StaffPilot").
 
-It has two flows that share one codebase and one database:
-
-**A. Recruiting flow (client job orders → submittal to the client)**
-```
-Job order in → parse requirement → match candidates (own DB first) → outreach (SMS/email)
-→ AI pre-screen → submittal pack → approval queue (recruiter/approver) → email the client or portal download
-→ track client status. (Interview scheduling, nudges, KPI dashboard are planned, not built.)
-```
-
-**B. Bench Sales Module** — runs the other way: the agency's own consultants (on the "bench", usually H1B/OPT/GC/USC IT consultants marketed C2C) are matched to C2C requirements found on US job boards and vendor emails.
+**The product is the Bench Sales Module.** This is the winning point and what is sold and piloted first. The pitch: our API pulls live C2C requirements, matches them to the bench consultants they fit, and the bench sales team sees them all in one place and contacts the vendor when there is a proper match. (The live pull and live vendor send still wait on credentials, so do not call them live yet.) It runs on the agency's own consultants (on the "bench", usually H1B/OPT/GC/USC IT consultants marketed C2C), matched to C2C requirements found on US job boards and vendor emails.
 ```
 Dice / Indeed / LinkedIn / vendor emails → find C2C requirements → match bench consultants
-→ prepare & verify (tailored resume + checks) → "Apply" button → source site / vendor email → track submissions
+→ prepare & verify (tailored resume + checks) → "Apply" button → source site / vendor email → track submissions → bench dashboard
 ```
 
-**Immediate business goal:** Rahul's office tests StaffPilot on **Monday 5 Oct 2026** with **real employees, real consultant data and real requirements**. The first target is to **automate the Bench Sales team**. All of C0–C6 and BS0–BS6 is built and verified end to end on the Docker stack (see section 4); what is left for the live test is credentials and live-source checks (section 5).
+**Secondary module: Recruitment (client job orders → submittal to the client).** It shares the codebase and database and is off by default per agency (`recruitment_enabled`, ADR 017). Its flow is job order → parse → match → outreach → pre-screen → submittal → approval → client. Interview scheduling, nudges and the KPI dashboard are built but parked. Do not lead with it, demo it first or pitch it as the core.
 
-**North-star metrics:** time-to-submit (hours → under 30 min), submit-to-interview rate, submit-to-start rate, recruiter hours saved per week.
-**Bench pilot targets (30 days):** 3x requirements reviewed per recruiter/day, +50% submissions/day, posting-to-submission under 2 h, −25% average days on bench, near-zero eligibility/duplicate rejections.
+**Immediate business goal:** Rahul's office tests StaffPilot on **Monday 5 Oct 2026** with **real employees, real consultant data and real requirements**. The first target is to **automate the Bench Sales team**. The bench flow (C0–C3 and BS0–BS6, plus the BS7 switch) is built and verified end to end on the Docker stack (see section 4); what is left for the live test is credentials and live-source checks (section 5).
+
+**Bench pilot targets (30 days, the main metrics):** 3x requirements reviewed per recruiter/day, +50% submissions/day, posting-to-submission under 2 h, −25% average days on bench, near-zero eligibility/duplicate rejections.
+**Recruitment metrics (time-to-submit, submit-to-interview, submit-to-start) apply only if the Recruitment module is later switched on.**
 
 ---
 
@@ -99,7 +92,7 @@ Built one component per Claude Code session, each gated by a "Done when" checkli
 | C7 | KPI dashboard + analytics | Planned |
 | C8–C13 | Interview scheduling, follow-up nudges, DB reactivation, ATS integrations, settings/onboarding/billing, hardening | Planned (v2) |
 
-**Milestones:** M1 Internal demo (C0–C3) ✅ · M1.5 Bench pilot (BS0–BS6) ✅ code done, needs live credentials and real data · M2 Pilot-ready MVP (C4–C7) · M3 Full workflow (C8–C10) · M4 Sellable SaaS (C11–C13).
+**Milestones (bench first):** M1 Shared foundation (C0–C3) ✅ · M2 Bench pilot, the product (BS0–BS6, BS7 switch) ✅ code done, needs live credentials and real data · M3 Recruitment, secondary (C4–C7) · M4 Recruitment full workflow (C8–C10) · M5 Sellable SaaS (C11–C13).
 
 **Verified on 2026-10-04 (Docker stack, `main`):** 1106 backend tests pass; web typecheck and lint clean; browser tests 25 of 26 (the 26th, email intake, needs `INBOUND_WEBHOOK_SECRET`); Chrome extension suite 14 of 14; UI speed on the dev server is fine (pages settle under 1.3 s, no layout shift, even with 1,000 requirements and 240 submissions); no console errors on any of 62 routes. A date-hydration bug and two stale placeholder tabs on the job page were fixed that day.
 

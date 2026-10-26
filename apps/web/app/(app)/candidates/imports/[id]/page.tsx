@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { PathTrail } from "@/components/path-trail";
 import { ImportView } from "@/components/candidates/import-view";
 import { PageHeader } from "@/components/page-header";
 import { ServerApiError, serverApi } from "@/lib/server-api";
@@ -24,7 +25,14 @@ export default async function ImportPage({ params }: { params: Promise<{ id: str
   const title = detail.kind === "csv" ? (detail.filename ?? "CSV import") : "Resume upload";
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Candidates" title={title} />
+      <PathTrail
+        trail={[
+          { label: "Candidates", href: "/candidates" },
+          { label: "Import", href: "/candidates/import" },
+          { label: title },
+        ]}
+      />
+      <PageHeader back eyebrow="Candidates" title={title} />
       <ImportView initial={detail} />
     </div>
   );
