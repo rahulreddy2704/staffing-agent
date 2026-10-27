@@ -61,6 +61,8 @@ and extension gates; report unavailable prerequisites honestly. Independent code
 correctness, scope and verification review, updated evidence/Build Status and Repomix
 are required. Record any remaining external blocker rather than claiming completion.
 
+Remediation evidence: Playwright 39/39, Cypress Chrome 5/5 and Electron 5/5, backend combined coverage 1589 passing cases (0 skipped), extension 14/14. Backend evidence combines unchanged initial passes with remaining/affected cases after the calendar OAuth clock fix; every current collection node is covered. Web check/build, backend Ruff and npm audit (zero vulnerabilities) passed. Detailed causes and evidence: [browser results](browser-test-results-2026-10-26.md).
+
 ## 1. What We Are Building
 
 An AI system that turns a staffing agency's **bench of consultants into submitted, applied-to C2C requirements**, with as little manual work as possible. This is the product's winning point and what we sell and pilot first.

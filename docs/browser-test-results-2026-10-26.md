@@ -1,5 +1,72 @@
 # StaffPilot browser test results 26 October 2026
 
+## Remediation verified after the initial run
+
+The user authorized repairs after the initial findings below. All 39 Playwright tests now
+pass with no skips or retries; Cypress passes all five tests in both Chrome and Electron.
+The web dependency audit reports zero vulnerabilities. Existing application changes made
+by other work were preserved; these results describe the scoped remediation and its runs.
+
+| Verification | Final result |
+| --- | --- |
+| Full Playwright suite on the rebuilt Docker web app on port 3000 | 39 passed, 0 failed, 0 skipped |
+| Focused regression scenarios | 9 passed, 0 failed |
+| Cypress Chrome 156 | 5 passed, 0 failed |
+| Cypress Electron 146 | 5 passed, 0 failed |
+| Backend pytest combined coverage, unique test databases | 1589 passing cases covered, 0 skipped, 0 unresolved failures/errors |
+| Web typecheck, lint and production build | Passed |
+| Backend Ruff check and format check | Passed; two formatting-only corrections |
+| Extension typecheck, build and tests | Passed; 14 tests |
+| npm dependency audit | 0 vulnerabilities |
+| git diff --check | Passed |
+
+Confirmed repairs:
+
+- Hotlist shortlisting captured the previous filter in an action reload, overwriting the
+  selected Shortlisted view. A current-view ref and pending-mutation guard now protect
+  reloads; the test verifies the real shortlist-then-switch-to-Shortlisted flow.
+- Application specs now complete the existing manual vendor sent/replied/confirmed gate.
+  Consent, override, duplicate and download assertions remain. No vendor email is sent.
+- The inbound-email E2E precondition now requests the API's actual `/api/v1/intake-address`
+  path. The incorrect `/api/v1/jobs/intake-address` path was captured by the UUID job route.
+  With the local inbound secret enabled, the email-to-draft scenario passes.
+- Local schema drift left all three reactivation tables missing despite revision 0030.
+  The original 0021 migration was replayed transactionally only after exact object,
+  constraint and ownership checks. Indexes, RLS, grants, lookup and preserved match-row
+  counts were verified. Standard migration 0031 then added the pending ingest marker.
+- The isolated test API uses console delivery, eager tasks and the matching inbound-email
+  test secret. Windows database connections use explicit IPv4. Local browser runs use one
+  worker and unique artifact directories, avoiding resource and trace-file collisions.
+  The main API container was recreated after setting its previously missing inbound
+  secret; the rebuilt web container was then verified with the full browser suite.
+- Next.js and eslint-config-next were patched to 16.4.3, shadcn to 4.22.1, and compatible
+  transitives updated without forced overrides. No dependency was added by remediation.
+- Backend verification found calendar OAuth states using the booking clock, producing
+  immediately expired states when that clock lagged wall time. States now use OAuth's
+  wall clock; a stale-booking-clock regression and 41 calendar tests passed. JWT expiry,
+  tamper and ownership checks remain intact. Monitoring no longer passes Sentry's
+  deprecated PII option; tests assert the resolved SDK policy still excludes user PII,
+  AI inputs/outputs and local variables, with the existing scrubber unchanged.
+
+The first backend run passed 1,185 cases before finding the calendar failure. A follow-up
+run passed 379 cases and exposed a local-date mismatch in the dashboard test fixture;
+that test now uses the app's UTC date, and all submissions cases were rerun. Combined
+coverage reuses
+1436 unchanged passing cases and adds
+153 passing replacement/remaining cases. A one-to-one assertion
+maps every currently collected test to a passing JUnit case; this is combined evidence,
+not a claim that one fresh full-suite invocation passed. Raw `backend-first.xml`,
+`backend-continuation-1.xml` and `backend-remaining.xml` are preserved beside
+`backend-coverage.json` and the merged XML.
+
+Evidence artifacts are in `var/browser-testing`: `playwright-main-final.json`, Cypress JUnit
+XML, `backend-results.xml`, `extension-results.json` and `audit-final.json`. Native commands
+and prerequisites are documented in [browser testing](browser-testing.md). Independent
+code/correctness/scope review found no unresolved material defect. Live provider,
+production deployment and staging load checks remain outside this local remediation.
+
+## Initial verification evidence
+
 The requested repositories were downloaded and StaffPilot was tested using its existing
 Playwright suite and a new Cypress suite. This is local test evidence, not release approval.
 Application code and existing browser specs were preserved.

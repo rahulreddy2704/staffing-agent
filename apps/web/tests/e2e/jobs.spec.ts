@@ -77,7 +77,9 @@ test.describe("jobs", () => {
     const address = await page.getByLabel("Your agency's address").inputValue();
     expect(address).toMatch(/^jobs\+[0-9a-f]{32}@/);
     // Without INBOUND_WEBHOOK_SECRET the webhook answers 404 to every email, so fail with the fix.
-    const intake = await (await page.request.get("/api/v1/jobs/intake-address")).json();
+    const intakeResponse = await page.request.get("/api/v1/intake-address");
+    const intake = await intakeResponse.json();
+    expect(intakeResponse.ok(), `intake status returned ${intakeResponse.status()}: ${JSON.stringify(intake)}`).toBeTruthy();
     expect(intake.enabled, "email intake is off: set INBOUND_WEBHOOK_SECRET on the API to the E2E_INBOUND_SECRET value").toBe(true);
 
     const response = await page.request.post(`/api/v1/inbound/email/${INBOUND_SECRET}`, {
