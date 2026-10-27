@@ -9,6 +9,8 @@ What it never does: spoof TLS or browser fingerprints, run stealth browsers, sol
 refuses, the run falls back to a paid provider (sources/runner.py).
 """
 
+import ipaddress
+import socket
 import time
 from urllib import robotparser
 from urllib.parse import urlsplit
@@ -42,6 +44,21 @@ class SiteRefused(IntegrationError):
 
 def user_agent() -> str:
     return f"StaffPilotBot/1.0 (+{get_settings().web_app_url.rstrip('/')}/bot)"
+
+
+def host_addresses(hostname: str) -> list[str]:
+    try:
+        return [info[4][0].split("%")[0] for info in socket.getaddrinfo(hostname, None)]
+    except socket.gaierror:
+        raise ServiceUnavailableError("Couldn't reach the site. Try again later.") from None
+
+
+def _refuse_private_network(hostname: str) -> None:
+    """Sources name the sites to read, so a name must not reach internal services or cloud
+    metadata. Every address the name resolves to has to be public."""
+    for address in host_addresses(hostname):
+        if not ipaddress.ip_address(address).is_global:
+            raise RequestRejectedError("That address is on a private network, so it wasn't read.")
 
 
 class PoliteSession:
@@ -89,6 +106,7 @@ class PoliteSession:
         parts = urlsplit(url)
         if parts.scheme not in ("http", "https") or not parts.hostname:
             raise RequestRejectedError("That link isn't a web address.")
+        _refuse_private_network(parts.hostname)
         origin = f"{parts.scheme}://{parts.netloc}"
         if not self._rules(origin).can_fetch(user_agent(), url):
             raise SiteRefused("The site's robots.txt doesn't allow this page, so it wasn't read.")

@@ -48,6 +48,8 @@ def reads(monkeypatch: pytest.MonkeyPatch):
     """Patch the reader: pass in a site, get back the sleeps the pacing asked for."""
     sleeps: list[float] = []
     monkeypatch.setattr(public_fetch.time, "sleep", lambda seconds: sleeps.append(seconds))
+    # The test sites are fake names; pretend they resolve to a public address.
+    monkeypatch.setattr(public_fetch, "host_addresses", lambda hostname: ["93.184.216.34"])
 
     def use(handler):
         client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=False)
@@ -157,6 +159,25 @@ def test_only_web_addresses_are_accepted():
         PublicSiteConfig(urls=["javascript:alert(1)"])
     with pytest.raises(ValueError):
         PublicSiteConfig(urls=["ftp://example.com/jobs"])
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1/jobs",
+        "http://localhost/jobs",
+        "http://169.254.169.254/latest/meta-data/",
+        "http://10.0.0.5/jobs",
+        "http://[::1]/jobs",
+    ],
+)
+def test_a_source_cannot_read_private_or_internal_addresses(url):
+    def never_called(request):
+        raise AssertionError(f"read {request.url}")
+
+    client = httpx.Client(transport=httpx.MockTransport(never_called), follow_redirects=False)
+    with pytest.raises(public_fetch.RequestRejectedError):
+        PoliteSession(client=client).get(url)
 
 
 def test_a_refused_free_source_runs_its_paid_fallback(client, providers, reads):

@@ -13,6 +13,7 @@ from app.ai.audit import AiScopeMiddleware
 from app.core.config import get_settings
 from app.core.db import get_engine
 from app.core.errors import DomainError
+from app.core.csrf import OriginCheckMiddleware
 from app.core.limits import ApiRateLimitMiddleware, BodySizeLimitMiddleware
 from app.core.monitoring import init_monitoring
 from app.events.router import router as activities_router
@@ -128,6 +129,7 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    app.add_middleware(OriginCheckMiddleware)
     app.add_middleware(ApiRateLimitMiddleware)
     app.add_middleware(AiScopeMiddleware)
     # Uploads get room; every other body is small JSON.
