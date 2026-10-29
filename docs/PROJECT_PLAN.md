@@ -63,6 +63,37 @@ are required. Record any remaining external blocker rather than claiming complet
 
 Remediation evidence: Playwright 39/39, Cypress Chrome 5/5 and Electron 5/5, backend combined coverage 1589 passing cases (0 skipped), extension 14/14. Backend evidence combines unchanged initial passes with remaining/affected cases after the calendar OAuth clock fix; every current collection node is covered. Web check/build, backend Ruff and npm audit (zero vulnerabilities) passed. Detailed causes and evidence: [browser results](browser-test-results-2026-10-26.md).
 
+## Hyperswitch sandbox verification addition 2026-10-27
+
+User authorized Hyperswitch for payment testing only. Keep Stripe subscription billing,
+seat pricing, portal and webhooks unchanged. Add `scripts/hyperswitch_smoke.py` using
+installed httpx with a fixed hosted sandbox origin, explicit FauxPay dummy routing,
+synthetic cards and a fixed USD 1.00 test amount. No application integration, database
+writes, dependencies, production configuration or self-hosted services are needed.
+
+Acceptance: opt-in checks confirm a successful payment, a genuine card decline and a
+full refund; reject authentication/configuration errors and pending/malformed outcomes.
+Disable redirects, bound requests, and never print keys, card data or raw responses.
+`HYPERSWITCH_SANDBOX_API_KEY` and `HYPERSWITCH_SANDBOX_PROFILE_ID` are script-only inputs
+needed to authenticate and select the dedicated sandbox business profile. Document
+setup and distinguish offline checks from live provider evidence and Stripe validation.
+
+Verification from the repository root:
+`apps/api/.venv/Scripts/python.exe -m pytest -q scripts/tests/test_hyperswitch_smoke.py`;
+`apps/api/.venv/Scripts/python.exe -m ruff check --config apps/api/pyproject.toml scripts/hyperswitch_smoke.py scripts/tests`;
+`apps/api/.venv/Scripts/python.exe -m ruff format --check --config apps/api/pyproject.toml scripts/hyperswitch_smoke.py scripts/tests`;
+then opt-in `apps/api/.venv/Scripts/python.exe scripts/hyperswitch_smoke.py` when sandbox
+credentials exist. Full application/browser/extension gates are not required for this
+isolated script because no application code changes; retain existing release gates.
+Record missing live prerequisites, obtain independent review, update Build Status and
+regenerate Repomix. Rollback removes the standalone check; synthetic sandbox records may
+persist, and existing application billing/data must remain untouched.
+
+Evidence (2026-10-27): 29 offline cases passed; project-configured Ruff lint and format
+checks passed for both new Python files. Missing-credential execution stopped before
+network access. Live Hyperswitch verification remains blocked by absent sandbox API key
+and profile ID. This does not verify Stripe subscriptions or change C12 release status.
+
 ## 1. What We Are Building
 
 An AI system that turns a staffing agency's **bench of consultants into submitted, applied-to C2C requirements**, with as little manual work as possible. This is the product's winning point and what we sell and pilot first.

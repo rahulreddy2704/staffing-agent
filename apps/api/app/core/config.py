@@ -81,7 +81,7 @@ class Settings(BaseSettings):
 
     # LLM (all calls go through app/ai/llm.py)
     anthropic_api_key: SecretStr | None = None
-    llm_model: str = "claude-opus-5"
+    llm_model: str = "claude-haiku-5-5"
     llm_timeout_seconds: float = Field(default=120.0, gt=0)
     llm_max_retries: int = Field(default=3, ge=0, le=10)
     llm_refusal_fallback: bool = True

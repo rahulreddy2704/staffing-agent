@@ -23,6 +23,7 @@ os.environ.setdefault("NEW_AGENCY_RECRUITMENT_ENABLED", "true")
 from seed_bench import seed_bench  # noqa: E402
 from seed_candidates import seed_candidates  # noqa: E402
 from seed_jobs import seed_jobs, seed_matching  # noqa: E402
+from seed_requirements import seed_requirements  # noqa: E402
 
 from app import models  # noqa: E402,F401
 from app.core.config import get_settings  # noqa: E402
@@ -65,6 +66,7 @@ def main() -> None:
             count = seed_candidates(found.agency_id, found.user_id)
             bench = seed_bench(found.agency_id, found.user_id)
             jobs = seed_jobs(found.agency_id, found.user_id)
+            seed_requirements(found.agency_id, found.user_id)
             seed_matching(found.agency_id, found.user_id)
             print(
                 f"= {spec['name']} already exists ({count} candidates, {bench} on the bench,",
@@ -103,6 +105,7 @@ def main() -> None:
         count = seed_candidates(session.agency.id, session.user.id)
         bench = seed_bench(session.agency.id, session.user.id)
         jobs = seed_jobs(session.agency.id, session.user.id)
+        seed_requirements(session.agency.id, session.user.id)
         people = f"{len(spec['team'])} teammates, {count} candidates"
         print(f"+ {spec['name']}: {owner_email}, {people}, {bench} on the bench, {jobs} jobs")
     print(f"Every demo account uses the password: {DEMO_PASSWORD}")
