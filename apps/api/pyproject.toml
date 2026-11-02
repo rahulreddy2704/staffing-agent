@@ -5,7 +5,7 @@ description = "StaffPilot API: AI fulfillment engine for staffing agencies"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.14",
-    "anthropic>=1.8,<2",
+    "anthropic>=1.8,<3",
     "argon2-cffi>=23.1",
     "boto3>=1.35",
     "celery[redis]>=5.4",
