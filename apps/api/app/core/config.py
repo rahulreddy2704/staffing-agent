@@ -77,6 +77,9 @@ class Settings(BaseSettings):
     # Email
     email_backend: Literal["console", "sendgrid"] = "console"
     email_from: str = "StaffPilot <no-reply@staffpilot.local>"
+    # Operations alerts (failed sign-in bursts, forged webhooks, usage at 80%) go here: any
+    # mailbox the company reads, such as a Gmail or Outlook address or a shared alias.
+    security_alert_email: str | None = None
     sendgrid_api_key: SecretStr | None = None
 
     # LLM (all calls go through app/ai/llm.py)
@@ -233,12 +236,20 @@ class Settings(BaseSettings):
             problems.append("SMS_BACKEND=twilio requires INBOUND_SMS_SECRET")
         if self.public_api_url and not self.public_api_url.startswith("https://"):
             problems.append("PUBLIC_API_URL must be https")
+        if self.stripe_secret_key is None:
+            # Without it billing.state gives every agency an unlimited internal plan, so AI and
+            # SMS spend has no ceiling.
+            problems.append("STRIPE_SECRET_KEY must be set so usage limits apply")
         if self.stripe_secret_key is not None and self.stripe_webhook_secret is None:
             # Without it a paid subscription would never reach the agency's account.
             problems.append("STRIPE_SECRET_KEY requires STRIPE_WEBHOOK_SECRET")
         if self.inbound_email_domain.endswith(".local"):
             # Reply-To and the mailto unsubscribe use it, so replies would go nowhere.
             problems.append("INBOUND_EMAIL_DOMAIN must be the real domain that receives replies")
+        if not self.security_alert_email:
+            problems.append(
+                "SECURITY_ALERT_EMAIL must be set so failed sign-ins and forged webhooks are reported"
+            )
         if self.outreach_email_from.endswith(".local"):
             problems.append("OUTREACH_EMAIL_FROM must be an address on a real domain")
         if self.storage_backend == "local":

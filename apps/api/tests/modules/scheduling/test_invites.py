@@ -12,7 +12,7 @@ from app.modules.integrations.errors import ServiceUnavailableError
 from app.modules.integrations.smtp_sender import build_message
 from app.modules.scheduling import calendar_sync
 from tests.modules.scheduling.flows import book_first, interview_row, recruiter_call
-from tests.modules.scheduling.helpers import at, notices, rows
+from tests.modules.scheduling.helpers import at, clock_text, notices, rows
 from tests.modules.scheduling.test_ics_slots import unfold
 from tests.modules.submissions.helpers import connect_mailbox
 from tests.support import actions
@@ -40,7 +40,8 @@ def test_without_a_calendar_the_recruiter_and_client_get_an_ics_request_by_email
     assert mine.attachments[0].content_type == "text/calendar; method=REQUEST; charset=UTF-8"
     local = times[0].astimezone(ZoneInfo("America/Chicago"))  # the day follows the test clock
     assert mine.subject == (
-        f"Interview: Ravi Kumar - Senior Java Developer ({local:%a %b} {local.day}, 11:00 AM CDT)"
+        "Interview: Ravi Kumar - Senior Java Developer "
+        f"({local:%a %b} {local.day}, {clock_text(times[0])})"
     )
     assert "Join: https://meet.example.com/abc" in mine.text
     assert local.strftime("%a") in mine.text  # the weekday of the interview, whatever it is

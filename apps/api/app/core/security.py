@@ -71,17 +71,25 @@ class AccessTokenClaims:
     user_id: uuid.UUID
     agency_id: uuid.UUID
     expires_at: datetime
+    session_version: int
 
 
 def create_access_token(
-    user_id: uuid.UUID, agency_id: uuid.UUID, *, now: datetime | None = None
+    user_id: uuid.UUID,
+    agency_id: uuid.UUID,
+    *,
+    session_version: int = 0,
+    now: datetime | None = None,
 ) -> tuple[str, datetime]:
+    """`session_version` must equal users.session_version when the token is used. Bumping that
+    column (logout, password change, reset, deactivation) ends every token issued before."""
     settings = get_settings()
     issued_at = now or datetime.now(UTC)
     expires_at = issued_at + timedelta(minutes=settings.access_token_ttl_minutes)
     payload = {
         "sub": str(user_id),
         "agency_id": str(agency_id),
+        "sv": session_version,
         "typ": "access",
         "iss": JWT_ISSUER,
         "iat": issued_at,
@@ -98,7 +106,7 @@ def decode_access_token(token: str) -> AccessTokenClaims:
             get_settings().secret_key.get_secret_value(),
             algorithms=[JWT_ALGORITHM],
             issuer=JWT_ISSUER,
-            options={"require": ["exp", "iat", "iss", "sub"]},
+            options={"require": ["exp", "iat", "iss", "sub", "sv"]},
         )
         if payload.get("typ") != "access":
             raise InvalidAccessToken("not an access token")
@@ -106,6 +114,7 @@ def decode_access_token(token: str) -> AccessTokenClaims:
             user_id=uuid.UUID(payload["sub"]),
             agency_id=uuid.UUID(payload["agency_id"]),
             expires_at=datetime.fromtimestamp(payload["exp"], UTC),
+            session_version=int(payload["sv"]),
         )
     except (jwt.PyJWTError, KeyError, TypeError, ValueError) as exc:
         raise InvalidAccessToken(str(exc)) from exc

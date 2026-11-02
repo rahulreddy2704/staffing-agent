@@ -1,12 +1,17 @@
 import logging
 import uuid
 
+from app.core.config import get_settings
 from app.core.tenancy import tenant_session
 from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.auth.emails import build_invite_email, invite_token, invite_url
 from app.modules.auth.models import Agency, Invite, InviteStatus, User
-from app.modules.integrations.email_sender import EmailDeliveryError, get_email_sender
+from app.modules.integrations.email_sender import (
+    EmailDeliveryError,
+    EmailMessage,
+    get_email_sender,
+)
 from app.workers.celery_app import celery_app
 
 logger = logging.getLogger(__name__)
@@ -42,3 +47,14 @@ def send_invite_email(agency_id: str, invite_id: str, nonce: str) -> None:
             metadata={"email": invite.email},
         )
         db.commit()
+
+
+@celery_app.task(name="auth.send_security_alert", ignore_result=True)
+def send_security_alert(subject: str, body: str) -> None:
+    """Email an operations alert (core/alerts.py) to SECURITY_ALERT_EMAIL."""
+    address = get_settings().security_alert_email
+    if not address:
+        return
+    get_email_sender().send(
+        EmailMessage(to=address, subject=f"[StaffPilot alert] {subject}", text=body)
+    )

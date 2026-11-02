@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
+from app.core.alerts import security_alert
 from app.core.db import run_after_commit
 from app.core.errors import (
     AuthenticationError,
@@ -21,10 +22,13 @@ from app.core.errors import (
     PermissionDeniedError,
     TooManyRequestsError,
 )
+from app.core.limits import auth_limiter
 from app.core.security import (
+    InvalidAccessToken,
     Role,
     burn_password_check,
     create_access_token,
+    decode_access_token,
     hash_password,
     hash_url_token,
     new_token_nonce,
@@ -35,6 +39,8 @@ from app.core.tenancy import TenantContext, cross_tenant_lookup, tenant_session
 from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.events.models import Activity
+from app.modules.auth import mfa
+from app.modules.auth.accounts import end_sessions
 from app.modules.auth.emails import invite_token, invite_url
 from app.modules.auth.models import Agency, Invite, InviteStatus, User
 from app.modules.auth.schemas import (
@@ -52,6 +58,9 @@ logger = logging.getLogger(__name__)
 
 INVALID_LOGIN = "Invalid email or password."
 INVALID_INVITE = "This invite link is invalid or has expired."
+LOGIN_ATTEMPTS_PER_EMAIL_PER_MINUTE = 10
+# Same text whether or not the email has an account, so signup can't be used to find members.
+SIGNUP_UNAVAILABLE = "Couldn't create that account. If you already have one, sign in instead."
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,8 +81,27 @@ def _violated_constraint(exc: IntegrityError) -> str | None:
 
 
 def _start_session(user: User, agency: Agency) -> AuthSession:
-    token, expires_at = create_access_token(user.id, agency.id)
+    token, expires_at = create_access_token(
+        user.id, agency.id, session_version=user.session_version
+    )
     return AuthSession(token=token, expires_at=expires_at, user=user, agency=agency)
+
+
+def sign_out(token: str | None) -> None:
+    """Logout: end every session of the user behind this token. A missing or already-invalid
+    token has nothing to end, so logout still succeeds for it."""
+    if not token:
+        return
+    try:
+        claims = decode_access_token(token)
+    except InvalidAccessToken:
+        return
+    with tenant_session(claims.agency_id) as db:
+        user = db.get(User, claims.user_id)
+        if user is None or user.session_version != claims.session_version:
+            return
+        end_sessions(db, user, Actor.user(user.id), "logout")
+        db.commit()
 
 
 def _commit_new_account(db: Session, email_taken_message: str) -> None:
@@ -137,11 +165,24 @@ def signup(data: SignupIn) -> AuthSession:
             entity_id=user.id,
             metadata={"email": user.email, "role": user.role, "via": "signup"},
         )
-        _commit_new_account(db, "An account with this email already exists.")
+        _commit_new_account(db, SIGNUP_UNAVAILABLE)
     return _start_session(user, agency)
 
 
 def login(data: LoginIn) -> AuthSession:
+    # Per-account throttle: per-IP limits alone let one account be guessed from many addresses.
+    email_key = hashlib.sha256(data.email.encode()).hexdigest()
+    if not auth_limiter.allow(("login-email", email_key), LOGIN_ATTEMPTS_PER_EMAIL_PER_MINUTE):
+        security_alert(
+            f"login-throttle:{email_key}",
+            "Sign-in attempts blocked for one account",
+            "More than the allowed sign-in attempts were made for one account in a minute, so the "
+            "extra attempts were blocked. The account is identified by this hash, not the address: "
+            f"{email_key[:16]}. Failed attempts are in the activity log as user.login_failed.",
+        )
+        raise TooManyRequestsError(
+            "Too many attempts for this account. Wait a minute and try again."
+        )
     found = find_login(data.email)
     if found is None:
         burn_password_check(data.password)
@@ -159,6 +200,13 @@ def login(data: LoginIn) -> AuthSession:
         agency = db.get(Agency, found.agency_id)
         if user is None or agency is None:
             raise AuthenticationError(INVALID_LOGIN)
+        if user.mfa_enabled:
+            try:
+                mfa.require_code(user, data.otp)
+            except AuthenticationError:
+                if data.otp:  # a wrong code is a failed attempt; a missing one just asks again
+                    _record_failed_login(found, "mfa")
+                raise
         user.last_login_at = _now()
         if password_needs_rehash(user.password_hash):
             user.password_hash = hash_password(data.password)
@@ -410,5 +458,5 @@ def accept_invite(data: InviteAcceptIn) -> AuthSession:
             entity_id=invite.id,
             metadata={"email": invite.email, "role": invite.role},
         )
-        _commit_new_account(db, "This email already has a StaffPilot account. Sign in instead.")
+        _commit_new_account(db, SIGNUP_UNAVAILABLE)
     return _start_session(user, agency)

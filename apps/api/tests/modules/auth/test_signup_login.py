@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.core.security import create_access_token
+from app.modules.auth.service import SIGNUP_UNAVAILABLE
 from tests.support import (
     API,
     PASSWORD,
@@ -69,7 +70,7 @@ def test_signup_rejects_an_email_that_is_already_registered(client):
         },
     )
     assert response.status_code == 409
-    assert response.json()["detail"] == "An account with this email already exists."
+    assert response.json()["detail"] == SIGNUP_UNAVAILABLE
 
 
 @pytest.mark.parametrize(

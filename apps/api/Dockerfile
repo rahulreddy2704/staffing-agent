@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.12-slim AS base
+FROM python:3.12-slim@sha256:b18b261e1b4974b4f321451ad5251ded85abb22c2b8b262da527dda1d031ab30 AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app \
@@ -31,4 +31,5 @@ EXPOSE 8000
 # Keep idle connections open longer than the web server's proxy does (Node closes idle
 # sockets after 5 s, the same as uvicorn's default): otherwise the proxy can send a request on
 # a connection uvicorn just closed, and the user gets a 500 ("socket hang up").
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--timeout-keep-alive", "75"]
+# --no-access-log: the access log would write webhook and link secrets from the URL path.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--no-access-log", "--timeout-keep-alive", "75"]

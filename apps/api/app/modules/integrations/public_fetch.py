@@ -53,12 +53,30 @@ def host_addresses(hostname: str) -> list[str]:
         raise ServiceUnavailableError("Couldn't reach the site. Try again later.") from None
 
 
-def _refuse_private_network(hostname: str) -> None:
+def _public_address(hostname: str) -> str:
     """Sources name the sites to read, so a name must not reach internal services or cloud
-    metadata. Every address the name resolves to has to be public."""
-    for address in host_addresses(hostname):
+    metadata. Every address the name resolves to has to be public; returns the first."""
+    addresses = host_addresses(hostname)
+    for address in addresses:
         if not ipaddress.ip_address(address).is_global:
             raise RequestRejectedError("That address is on a private network, so it wasn't read.")
+    return addresses[0]
+
+
+def _pinned(url: str) -> tuple[str, dict[str, str], dict[str, str]]:
+    """The request to send for `url` with its host pinned to the address just checked.
+
+    Checking a name and then letting the client resolve it again lets DNS answer differently
+    the second time (rebinding), so the connection goes to the checked address. The original
+    host still goes in Host, and the name still goes in TLS SNI so the certificate matches."""
+    parts = urlsplit(url)
+    if parts.hostname is None:
+        raise RequestRejectedError("That link isn't a web address.")
+    address = _public_address(parts.hostname)
+    ip = f"[{address}]" if ":" in address else address
+    port = f":{parts.port}" if parts.port else ""
+    pinned = parts._replace(netloc=f"{ip}{port}").geturl()
+    return pinned, {"Host": parts.netloc}, {"sni_hostname": parts.hostname}
 
 
 class PoliteSession:
@@ -78,7 +96,8 @@ class PoliteSession:
             return self._robots[origin]
         parser = robotparser.RobotFileParser()
         try:
-            response = self._client.get(f"{origin}/robots.txt")
+            url, headers, extensions = _pinned(f"{origin}/robots.txt")
+            response = self._client.get(url, headers=headers, extensions=extensions)
         except httpx.HTTPError:
             raise ServiceUnavailableError(
                 "Couldn't reach the site's robots.txt. Try again later."
@@ -106,13 +125,13 @@ class PoliteSession:
         parts = urlsplit(url)
         if parts.scheme not in ("http", "https") or not parts.hostname:
             raise RequestRejectedError("That link isn't a web address.")
-        _refuse_private_network(parts.hostname)
         origin = f"{parts.scheme}://{parts.netloc}"
         if not self._rules(origin).can_fetch(user_agent(), url):
             raise SiteRefused("The site's robots.txt doesn't allow this page, so it wasn't read.")
         self._pace(parts.netloc)
+        pinned, headers, extensions = _pinned(url)
         try:
-            response = self._client.get(url)
+            response = self._client.get(pinned, headers=headers, extensions=extensions)
         except httpx.TimeoutException:
             raise ServiceUnavailableError(
                 "The site took too long to answer. Try again later."

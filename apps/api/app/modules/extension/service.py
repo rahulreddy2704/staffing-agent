@@ -28,7 +28,7 @@ from app.modules.submissions.models import AppliedVia, Submission, SubmissionSta
 from app.modules.submissions.requirement import safe_url
 
 TOKEN_PREFIX = "spx_"
-TOKEN_TTL = timedelta(days=90)
+TOKEN_TTL = timedelta(days=30)  # short: the token sits in chrome.storage.local
 MAX_ACTIVE_TOKENS = 10
 # last_used_at is bookkeeping, not an action: written at most this often, and not logged.
 TOUCH_EVERY = timedelta(minutes=10)

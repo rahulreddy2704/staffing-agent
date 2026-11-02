@@ -1,11 +1,12 @@
 import uuid
+from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Request, Response
 
 from app.core.config import get_settings
 from app.core.limits import limit_per_ip
 from app.core.tenancy import Tenant, TenantAdmin
-from app.modules.auth import accounts, service
+from app.modules.auth import accounts, mfa, service
 from app.modules.auth.schemas import (
     AgencyOut,
     AgencySettingsIn,
@@ -19,6 +20,9 @@ from app.modules.auth.schemas import (
     InviteTokenIn,
     LoginIn,
     MeOut,
+    MfaCodeIn,
+    MfaDisableIn,
+    MfaSetupOut,
     PasswordResetCreatedOut,
     PasswordResetIn,
     PasswordResetPreviewOut,
@@ -33,17 +37,21 @@ from app.modules.auth.schemas import (
 router = APIRouter()
 
 
-def _session_response(session: service.AuthSession, response: Response) -> SessionOut:
+def _set_session_cookie(response: Response, token: str, expires_at: datetime) -> None:
     settings = get_settings()
     response.set_cookie(
         key=settings.session_cookie_name,
-        value=session.token,
-        max_age=settings.access_token_ttl_minutes * 60,
+        value=token,
+        max_age=max(0, int((expires_at - datetime.now(UTC)).total_seconds())),
         httponly=True,
         secure=settings.cookie_secure,
         samesite="lax",
         path="/",
     )
+
+
+def _session_response(session: service.AuthSession, response: Response) -> SessionOut:
+    _set_session_cookie(response, session.token, session.expires_at)
     return SessionOut(
         expires_at=session.expires_at,
         user=UserOut.model_validate(session.user),
@@ -67,8 +75,10 @@ def login(data: LoginIn, response: Response) -> SessionOut:
 
 
 @router.post("/auth/logout", status_code=204, response_class=Response, tags=["auth"])
-def logout() -> Response:
+def logout(request: Request) -> Response:
     settings = get_settings()
+    # Ends the session server-side too, so a copied cookie stops working at logout.
+    service.sign_out(request.cookies.get(settings.session_cookie_name))
     response = Response(status_code=204)
     response.delete_cookie(
         settings.session_cookie_name,
@@ -93,7 +103,28 @@ def update_me(data: UpdateMeIn, tenant: Tenant) -> UserOut:
 
 @router.post("/auth/change-password", status_code=204, response_class=Response, tags=["auth"])
 def change_password(data: ChangePasswordIn, tenant: Tenant) -> Response:
-    accounts.change_password(tenant, data)
+    token, expires_at = accounts.change_password(tenant, data)
+    response = Response(status_code=204)
+    # Other sessions were ended; hand this browser a fresh cookie so it stays signed in.
+    _set_session_cookie(response, token, expires_at)
+    return response
+
+
+@router.post("/auth/mfa/setup", tags=["auth"])
+def mfa_setup(tenant: Tenant) -> MfaSetupOut:
+    secret, uri = mfa.setup(tenant)
+    return MfaSetupOut(secret=secret, otpauth_uri=uri)
+
+
+@router.post("/auth/mfa/enable", status_code=204, response_class=Response, tags=["auth"])
+def mfa_enable(data: MfaCodeIn, tenant: Tenant) -> Response:
+    mfa.enable(tenant, data.code)
+    return Response(status_code=204)
+
+
+@router.post("/auth/mfa/disable", status_code=204, response_class=Response, tags=["auth"])
+def mfa_disable(data: MfaDisableIn, tenant: Tenant) -> Response:
+    mfa.disable(tenant, data.password, data.code)
     return Response(status_code=204)
 
 

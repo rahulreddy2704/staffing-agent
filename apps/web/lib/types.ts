@@ -13,6 +13,7 @@ export interface User {
   role: Role;
   is_active: boolean;
   last_login_at: string | null;
+  mfa_enabled: boolean;
   created_at: string;
 }
 
@@ -133,6 +134,8 @@ export interface ResumeScanner {
 export interface LoginRequest {
   email: string;
   password: string;
+  /** The 6-digit authenticator code, sent after the server asks for it. */
+  otp?: string;
 }
 
 export interface InvitePreviewRequest {

@@ -23,6 +23,9 @@ SAFE_PRODUCTION = {
     "twilio_auth_token": "t",
     "inbound_sms_secret": "s" * 40,
     "ats_use_fakes": False,
+    "stripe_secret_key": "sk_live_test",
+    "stripe_webhook_secret": "whsec_test",
+    "security_alert_email": "alerts@staffpilot.example",
 }
 
 
@@ -60,6 +63,9 @@ def test_safe_production_settings_are_accepted():
         ({"inbound_email_domain": "inbound.staffpilot.local"}, "INBOUND_EMAIL_DOMAIN"),
         ({"outreach_email_from": "outreach@staffpilot.local"}, "OUTREACH_EMAIL_FROM"),
         ({"auth_rate_limit_per_minute": 21}, "AUTH_RATE_LIMIT_PER_MINUTE"),
+        ({"security_alert_email": None}, "SECURITY_ALERT_EMAIL"),
+        # Without a Stripe key every agency gets an unlimited internal plan (billing/state.py).
+        ({"stripe_secret_key": None, "stripe_webhook_secret": None}, "STRIPE_SECRET_KEY"),
     ],
 )
 def test_production_refuses_unsafe_settings(override, message):

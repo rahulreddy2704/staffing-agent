@@ -21,6 +21,7 @@ from app.core.errors import (
 )
 from app.core.security import (
     Role,
+    create_access_token,
     derive_url_token,
     hash_password,
     hash_url_token,
@@ -41,8 +42,21 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
-def change_password(tenant: TenantContext, data: ChangePasswordIn) -> None:
-    """Other sessions stay signed in."""
+def end_sessions(db: Session, user: User, actor: Actor, reason: str) -> None:
+    """Sign the user out everywhere: every token issued before now stops working."""
+    user.session_version += 1
+    log_activity(
+        db,
+        actor=actor,
+        action="user.sessions_ended",
+        entity_type="user",
+        entity_id=user.id,
+        metadata={"reason": reason},
+    )
+
+
+def change_password(tenant: TenantContext, data: ChangePasswordIn) -> tuple[str, datetime]:
+    """Ends every other session, and returns a fresh token for this one so it stays signed in."""
     db = tenant.db
     user = db.scalar(select(User).where(User.id == tenant.user_id).with_for_update())
     if user is None:
@@ -57,7 +71,9 @@ def change_password(tenant: TenantContext, data: ChangePasswordIn) -> None:
         entity_type="user",
         entity_id=user.id,
     )
+    end_sessions(db, user, tenant.actor, "password_changed")
     db.commit()
+    return create_access_token(user.id, user.agency_id, session_version=user.session_version)
 
 
 def _teammate(tenant: TenantContext, user_id: uuid.UUID) -> User:
@@ -189,4 +205,5 @@ def reset_password(data: PasswordResetIn) -> None:
             entity_type="user",
             entity_id=user.id,
         )
+        end_sessions(db, user, Actor.user(user.id), "password_reset")
         db.commit()

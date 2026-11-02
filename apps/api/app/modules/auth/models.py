@@ -3,7 +3,17 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import CheckConstraint, Enum, Index, String, UniqueConstraint, text
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    Index,
+    LargeBinary,
+    String,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base, Timestamps, UUIDPrimaryKey
@@ -67,7 +77,18 @@ class User(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     role: Mapped[Role] = mapped_column(_role_type("user_role"))
     # Users are deactivated, never deleted: activities keep pointing at them.
     is_active: Mapped[bool] = mapped_column(default=True, server_default=text("true"))
+    # Every access token carries this number; bumping it signs out all of the user's sessions.
+    session_version: Mapped[int] = mapped_column(default=0, server_default=text("0"))
     last_login_at: Mapped[datetime | None]
+    # Two-step sign-in. The secret is encrypted with SECRETS_ENCRYPTION_KEY (core/secrets.py).
+    # mfa_last_step stops a code from being used twice inside its time window.
+    mfa_secret: Mapped[bytes | None] = mapped_column(LargeBinary)
+    mfa_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    mfa_last_step: Mapped[int | None] = mapped_column(BigInteger)
+
+    @property
+    def mfa_enabled(self) -> bool:
+        return self.mfa_enabled_at is not None
 
 
 class InviteStatus(StrEnum):

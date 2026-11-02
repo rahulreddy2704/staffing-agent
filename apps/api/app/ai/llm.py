@@ -21,6 +21,7 @@ import anthropic
 from pydantic import BaseModel, ValidationError
 
 from app.ai.audit import current_scope, digest, record, text_digest
+from app.ai.errors import MissingAgencyError
 from app.ai.prompts import Prompt
 from app.core.config import get_settings
 from app.core.errors import TooManyRequestsError
@@ -177,8 +178,13 @@ class LLMClient:
         inputs = digest({"system": str(params.get("system")), "messages": params["messages"]})
         from app.modules.billing.usage import ai_call_allowed, record_ai_call
 
+        if scope == "system":
+            # The system scope has no agency, so its calls would skip the usage limit.
+            raise MissingAgencyError(
+                "Model calls need an agency scope; the system scope is unmetered."
+            )
         agency_id = scope if isinstance(scope, uuid.UUID) else None
-        if scope != "system" and not ai_call_allowed(agency_id):
+        if not ai_call_allowed(agency_id):
             raise TooManyRequestsError("Your agency has reached its monthly AI usage limit.")
         try:
             response, latency_ms = self._call(params, name=name)
@@ -189,8 +195,7 @@ class LLMClient:
                 input_tokens=0, output_tokens=0, latency_ms=0,
             )  # fmt: skip
             raise
-        if scope != "system":
-            record_ai_call(agency_id)
+        record_ai_call(agency_id)
         usage = _usage(response)
         record(
             scope=scope, prompt=name, model=response.model, status="ok",

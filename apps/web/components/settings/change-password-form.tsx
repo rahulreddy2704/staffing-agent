@@ -11,7 +11,7 @@ import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, hasErrors, validateFields, va
 type Field = "current_password" | "new_password";
 const FIELDS: readonly Field[] = ["current_password", "new_password"];
 
-/** POST /auth/change-password. Other signed-in devices stay signed in. */
+/** POST /auth/change-password. Other signed-in devices are signed out; this one stays in. */
 export function ChangePasswordForm() {
   const [pending, setPending] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
@@ -64,7 +64,7 @@ export function ChangePasswordForm() {
           <CardTitle>
             <h2 id="change-password-title">Change password</h2>
           </CardTitle>
-          <CardDescription>Your other signed-in devices stay signed in.</CardDescription>
+          <CardDescription>Every other signed-in device is signed out.</CardDescription>
         </CardHeader>
         <CardContent>
           <form method="post" noValidate onSubmit={handleSubmit} className="max-w-md">

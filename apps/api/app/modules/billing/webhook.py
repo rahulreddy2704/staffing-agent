@@ -6,6 +6,7 @@ import uuid
 
 from sqlalchemy import select
 
+from app.core.alerts import security_alert
 from app.core.config import get_settings
 from app.core.tenancy import tenant_session
 from app.modules.billing.models import BillingEvent
@@ -34,6 +35,11 @@ def handle_webhook(payload: bytes, header: str) -> None:
         )
     except InvalidSignatureError as exc:
         logger.warning("webhook signature invalid: %s", exc)
+        security_alert(
+            "stripe-signature",
+            "Billing webhook with an invalid signature",
+            f"A request to the Stripe webhook failed signature checking ({exc}). Someone may be posting forged billing events.",
+        )
         raise ValueError(f"Invalid signature: {exc}") from exc
 
     try:

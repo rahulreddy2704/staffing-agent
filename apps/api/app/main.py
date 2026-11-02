@@ -11,9 +11,9 @@ from app import __version__
 from app import models as _models  # noqa: F401  (register every table before the first query)
 from app.ai.audit import AiScopeMiddleware
 from app.core.config import get_settings
+from app.core.csrf import OriginCheckMiddleware
 from app.core.db import get_engine
 from app.core.errors import DomainError
-from app.core.csrf import OriginCheckMiddleware
 from app.core.limits import ApiRateLimitMiddleware, BodySizeLimitMiddleware
 from app.core.monitoring import init_monitoring
 from app.events.router import router as activities_router

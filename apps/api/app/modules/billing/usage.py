@@ -25,6 +25,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
+from app.core.alerts import security_alert
 from app.core.db import run_after_commit
 from app.core.tenancy import current_agency_id, tenant_session
 from app.events.activity import log_activity
@@ -148,6 +149,12 @@ def _warn_owners(db: Session, agency_id: uuid.UUID, meter_: Meter, counter_id: u
         metadata={"metric": meter_.metric, "used": meter_.used, "limit": meter_.limit},
     )
     args = (str(agency_id), meter_.metric, str(meter_.period_start))
+    security_alert(
+        f"usage:{agency_id}:{meter_.metric}:{meter_.period_start}",
+        "An agency reached 80% of a usage limit",
+        f"Agency {agency_id} has used {meter_.used} of {meter_.limit} {meter_.metric} this period. "
+        "Spend and quota limits apply; check the billing page before the hard stop.",
+    )
     run_after_commit(db, lambda: send_usage_warning.delay(*args))
 
 

@@ -267,7 +267,8 @@ def get_tenant(
     with tenant_session(claims.agency_id) as db:
         # Scoped by the token's agency: a token whose user isn't in that agency finds nobody.
         user = db.get(User, claims.user_id)
-        if user is None or not user.is_active:
+        # A bumped session_version (logout, password change, reset, deactivation) ends the token.
+        if user is None or not user.is_active or user.session_version != claims.session_version:
             raise AuthenticationError("Your session has expired. Please sign in again.")
         yield TenantContext(db=db, agency_id=user.agency_id, user_id=user.id, role=user.role)
 

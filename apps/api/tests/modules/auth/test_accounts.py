@@ -87,8 +87,11 @@ def test_change_password(client, admin_engine):
     assert ok.status_code == 204
     assert _login(client, owner.email).status_code == 401
     assert _login(client, owner.email, NEW_PASSWORD).status_code == 200
-    # The session it was changed from stays signed in.
-    assert client.get(f"{API}/auth/me", headers=owner.headers).status_code == 200
+    # Every older session ends, including the one the change was made from. The browser keeps
+    # working through the fresh cookie the response sets.
+    assert client.get(f"{API}/auth/me", headers=owner.headers).status_code == 401
+    fresh = ok.cookies.get("sp_session")
+    assert client.get(f"{API}/auth/me", cookies={"sp_session": fresh}).status_code == 200
     assert "user.password_changed" in actions(admin_engine, owner.agency_id)
 
 

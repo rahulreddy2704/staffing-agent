@@ -14,7 +14,7 @@ from app.modules.scheduling.models import Interview
 from app.modules.scheduling.tasks import process_interview
 from tests.modules.outreach.helpers import messages, text_in
 from tests.modules.scheduling.flows import book_first, interview_row, recruiter_call
-from tests.modules.scheduling.helpers import at, notices, rows
+from tests.modules.scheduling.helpers import at, clock_text, notices, rows, texas_at
 from tests.support import API, actions, execute_as_owner
 
 
@@ -67,7 +67,7 @@ def test_booked_with_more_than_a_day_to_go_gets_both_reminders_exactly_once(
 def test_reminder_text_gives_the_time_in_the_interviews_zone_and_the_link(
     client, owner, sent, calendar, scheduling_clock, admin_engine
 ):
-    start = at(scheduling_clock, 3)  # 16:00 UTC = 11:00 CDT
+    start = at(scheduling_clock, 3)  # 16:00 UTC: 10:00 am CST or 11:00 am CDT, by the date
     made = book_first(client, owner, sent, admin_engine, [start])
     scheduling_clock.now = start - timedelta(hours=24)
 
@@ -76,7 +76,7 @@ def test_reminder_text_gives_the_time_in_the_interviews_zone_and_the_link(
     reminder = texts(sent, made.phone)[-1]
     assert reminder.startswith("Reminder: your video interview for the Senior Java Developer role")
     local = start.astimezone(ZoneInfo("America/Chicago"))  # the day follows the test clock
-    assert f"{local:%a %b} {local.day}, 11:00 AM CDT" in reminder
+    assert f"{local:%a %b} {local.day}, {clock_text(start)}" in reminder
     assert "Join: https://meet.example.com/abc" in reminder
     assert f"/i/{made.token}" in reminder
     last = messages(admin_engine, owner.agency_id)[-1]
@@ -94,7 +94,7 @@ def test_the_recruiter_and_client_get_reminder_emails(
 
     reminders = [m for m in mail if m.subject.startswith("Interview in about an hour")]
     assert sorted(m.to for m in reminders) == sorted([owner.email, made.sent.client_email])
-    assert "Ravi Kumar" in reminders[0].subject and "11:00 AM CDT" in reminders[0].subject
+    assert "Ravi Kumar" in reminders[0].subject and clock_text(start) in reminders[0].subject
     assert "Reminder: the video interview with Ravi Kumar" in reminders[0].text
     assert all(not m.attachments for m in reminders)
 
@@ -212,9 +212,9 @@ def test_a_stop_after_booking_blocks_the_candidates_reminders_but_not_the_others
 def test_a_text_reminder_in_quiet_hours_waits_for_the_morning(
     client, owner, sent, calendar, scheduling_clock, admin_engine
 ):
-    # 12:30 UTC is 7:30 am in Texas: the 24-hour reminder is due at 7:30 am the day before, which
+    # 7:30 am in Texas: the 24-hour reminder is due at 7:30 am the day before, which
     # is quiet hours, so the text is held until the morning window opens.
-    start = at(scheduling_clock, 3, hour=12, minute=30)
+    start = texas_at(scheduling_clock, 3, 7, 30)
     made = book_first(client, owner, sent, admin_engine, [start])
     base = len(texts(sent, made.phone))
 
@@ -232,7 +232,7 @@ def test_a_text_reminder_in_quiet_hours_waits_for_the_morning(
 def test_a_one_hour_reminder_that_quiet_hours_would_hold_past_the_start_goes_by_email(
     client, owner, sent, calendar, scheduling_clock, admin_engine
 ):
-    start = at(scheduling_clock, 3, hour=12, minute=30)  # the 1-hour reminder is 6:30 am
+    start = texas_at(scheduling_clock, 3, 7, 30)  # the 1-hour reminder is 6:30 am
     made = book_first(client, owner, sent, admin_engine, [start])
     base = len(texts(sent, made.phone))
 
@@ -256,7 +256,7 @@ def test_a_one_hour_reminder_that_quiet_hours_would_hold_past_the_start_goes_by_
 def test_that_reminder_is_skipped_when_the_candidate_can_only_be_texted(
     client, owner, sent, calendar, scheduling_clock, admin_engine
 ):
-    start = at(scheduling_clock, 3, hour=12, minute=30)
+    start = texas_at(scheduling_clock, 3, 7, 30)
     made = book_first(client, owner, sent, admin_engine, [start], email_opt_out=True)
     base = len(texts(sent, made.phone))
 

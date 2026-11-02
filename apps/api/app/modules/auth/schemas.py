@@ -45,6 +45,22 @@ class SignupIn(BaseModel):
 class LoginIn(BaseModel):
     email: Email
     password: str = Field(min_length=1, max_length=128)
+    # The 6-digit code, when the account has two-step sign-in on.
+    otp: str | None = Field(default=None, min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+class MfaSetupOut(BaseModel):
+    secret: str
+    otpauth_uri: str
+
+
+class MfaCodeIn(BaseModel):
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+
+class MfaDisableIn(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
 
 
 class UserOut(BaseModel):
@@ -56,6 +72,7 @@ class UserOut(BaseModel):
     role: Role
     is_active: bool
     last_login_at: datetime | None
+    mfa_enabled: bool
     created_at: datetime
 
 

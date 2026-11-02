@@ -4,8 +4,9 @@ client's times, the public page calls, and a fake calendar provider that records
 import re
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 from sqlalchemy import text
@@ -212,3 +213,19 @@ def notices(admin_engine: Engine, agency_id: str) -> list[dict[str, Any]]:
         "SELECT * FROM interview_notices WHERE agency_id = :a ORDER BY created_at, kind, audience",
         a=agency_id,
     )
+
+
+TEXAS = ZoneInfo("America/Chicago")
+
+
+def texas_at(clock: Clock, days: int, hour: int, minute: int = 0) -> datetime:
+    """A moment `days` after the test clock's day at `hour`:`minute` Texas time. The UTC offset
+    follows daylight saving, so the local hour stays right on both sides of the change."""
+    day = (clock.now + timedelta(days=days)).date()
+    return datetime(day.year, day.month, day.day, hour, minute, tzinfo=TEXAS).astimezone(UTC)
+
+
+def clock_text(moment: datetime) -> str:
+    """The time as the app writes it in Texas, e.g. '10:00 AM CST' or '11:00 AM CDT'."""
+    local = moment.astimezone(TEXAS)
+    return f"{local.hour % 12 or 12}:{local:%M} {local:%p} {local:%Z}"
