@@ -36,7 +36,7 @@ jobs:
       run:
         working-directory: apps/api
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Create the restricted app role
         env:
           PGHOST: localhost
@@ -60,7 +60,7 @@ jobs:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
@@ -92,7 +92,7 @@ jobs:
       # The jobs e2e spec posts a job order email to the inbound webhook.
       INBOUND_WEBHOOK_SECRET: e2e-inbound-secret-0123456789abcdef0123
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Create the restricted app role
         env:
           PGHOST: localhost
