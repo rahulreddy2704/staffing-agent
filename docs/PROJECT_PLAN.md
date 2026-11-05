@@ -655,19 +655,22 @@ blocked until an agency turns enforce on.
   `raw_posting_id` (bare UUID, as in `jobs.raw_posting_id`), `fingerprint` varchar(64),
   `reason` varchar(40), `status` (`observed` | `rejected` | `held`), `mode`, `decided_at`,
   `expires_at`. Index on `(agency_id, expires_at)`.
-- `source_daily_stats`: `agency_id`, `source_id`, `day`, `fetched`, `passed`,
+- `source_daily_stats`: `agency_id`, `source_id`, `day`, `evaluated`, `passed`,
   `rejected` jsonb (reason → count), `est_cost_micros` bigint default 0, `soft_warned_at`,
   `hard_stopped_at`. `UNIQUE (agency_id, source_id, day)`.
 - Text clearing is a per-row ORM update on `raw_postings` (no bulk update, rule 1). `body`
   is set to `''` because it is NOT NULL. `title`, `company`, `location_text`, `url`,
   `sender_*`, `raw` are set to NULL or `{}`. The row itself stays as a text-free dedupe key.
-- Requires `UNIQUE (agency_id, id)` on `sources`. Verify it exists; if not, add it in 0034.
+- `job_orders.gate_fingerprint` varchar(64), null: the duplicate key (title, end client, city/state, sorted skills), indexed with `agency_id`.
+- `raw_postings.text_cleared_at` timestamptz, null: set when the gate clears a posting's text.
+- `UNIQUE (agency_id, id)` on `sources` already exists (`uq_sources_agency_id_id`); nothing to add.
 
 **Settings**
 
 - `agencies.settings["bench_gate"]` (pydantic, `modules/requirements/gate_settings.py`):
   `mode` (default `observe`), `max_age_hours` (72), `skill_overlap_pct` (50),
   `hold_on_empty_bench` (true).
+  Read and changed by owners and admins through `GET` and `PATCH /requirements/gate/settings`.
 - Env: `GATE_REJECT_TTL_DAYS=7` (`core/config.py` and `.env.example`).
 
 **Done when**
@@ -1108,6 +1111,80 @@ like `inbound_email_token`).
 - Full AI audit log (prompt version, model, input/output hashes)
 - Error monitoring (Sentry), logs, uptime alerts, daily backups
 - Load test: 50 recruiters, 100K candidates
+
+---
+
+### Recruiting Upgrade (RU0–RU6)
+
+> **Secondary module.** Everything here sits behind `recruitment_enabled` (ADR 017). Bench Sales behaviour does not change; any shared code path gets a Bench regression test.
+> **Rules for the whole upgrade:** AI never sees names, contact details or protected attributes (rule 7). Every AI output is schema-validated (rule 6). Nothing is invented. No scraping of Dice, LinkedIn or Indeed; Dice only through the agency's own licensed account via an approved integration. Every new recruiting route is added to the gate inventory in `tests/modules/auth/test_recruitment_routes.py`. Each migration follows the current head (0033 at time of writing) and has RLS and activity-guard tests. Each design decision gets an ADR at the next free number (024; 021 is unused).
+> **Build order:** RU0, RU6, RU1, RU3, RU2, RU5, RU4.
+> **Decisions taken (2026-11-05):** C10 reply-attribution gap is open and is fixed first inside RU3. Ready-within-N default is 14 days, set per agency. Stale confirmations lower rank only; they never hide a candidate. RU2 loosening order: location, rate, start-by, then nice-to-haves. RU4 is blocked until the agency confirms Ceipal API access and Dice terms. Ceipal values overwrite StaffPilot values on pull, except RU3 confirmation timestamps. RU5: per-job "Not a fit" becomes a removable constraint; per-agency reasons are only suggested, never applied automatically. RU1 drops a strength with no valid resume span; gaps stay visible. Milestones (section 8) are unchanged. Eval pass thresholds are the ones already in the Makefile and eval code.
+
+#### RU0 — Baseline
+**Goal:** know today's quality and speed before changing anything.
+- Run `make eval-parsing`, `eval-jobs`, `eval-matching`, `eval-replies`, `eval-submittal` with a real Claude key. Record pass/fail and date in Build Status. No key means "Not run", never "pass".
+- `docs/research/recruiter-baseline.md`: timing template, per-step minutes from job received to first qualified candidate (read JD, search, shortlist, contact, pre-screen, submit), with recruiter, job and date columns. One example row marked "example".
+- **Reuses:** Makefile eval targets; `tests/fixtures`; section 9 metrics.
+- **Data model:** none.
+- **Done when:** five eval results recorded in Build Status; template exists with the columns above.
+
+#### RU6 — Duplicate guard fix
+**Goal:** the bulk "already sent" check uses the client record, as the single-pack check already does.
+- `submissions/duplicates.sent_by_candidate` and `Sent.blocks` carry client record ids. `matching/bench.py` and `hotlists/ranking.py` pass `job.client_id`.
+- **Reuses:** `submissions/duplicates.py` (`find_duplicate` already uses `client_id`), `matching/bench.py`, `hotlists/ranking.py`, `submittals/service.py`.
+- **Data model:** none.
+- **Done when:** regression test with two clients sharing a name (a consultant sent to one is still listed for the other); test that the same client record under two spellings is blocked; existing Bench tests unchanged and passing.
+
+#### RU1 — Evidence and tiers
+**Goal:** every strength and gap in a match is backed by resume text, and a match shows a tier, not only a number.
+- C3 rerank returns, for each strength and gap, the resume span supporting it. A span not found in the stored resume text (after whitespace and hyphenation normalisation on both sides) is dropped. A strength with no valid span is dropped. Gaps stay visible; a gap is exempt from span checks only when it states an absence.
+- Tier = Strong / Possible / Stretch from must-have coverage plus AI score. No fixed numeric cutoff; the rule is written down and tested.
+- Deterministic order: AI score desc, must-haves covered desc, rules score desc, vector similarity desc, candidate id.
+- AI input carries no name or contact details (as today).
+- **Reuses:** `matching/rerank.py` (`CandidateAssessment`, `RerankOutput`, `_claims_missing`), `scoring.py`, `fit.py`, `skills.py`, `profile.py`, `schemas.py`, `models.py`; Match web tab.
+- **Data model:** `matches.evidence` (JSONB), `matches.tier` (CHECK enum). Migration 0034.
+- **Done when:** on 20 job fixtures every cited span exists in the stored resume text (target 100%, false-reject rate recorded); unit tests for fabricated-span rejection, tie ordering by candidate id, tier rule table; `make eval-matching` not worse than the RU0 baseline.
+
+#### RU3 — Freshness and Ready to submit
+**Goal:** rank on how recently rate, availability and work authorization were confirmed.
+- **First:** fix the open C10 gaps (reply attribution and its focused tests), after verifying the current state against `modules/reactivation/`.
+- Confirmation timestamps for rate, availability and work authorization, filled from C5 pre-screen answers and C10 reactivation replies. A newer confirmation overwrites an older one; an ATS pull never writes them.
+- Freshness lowers rank by a documented formula (written down, unit tested). Stale data never hides a candidate.
+- Ready to submit = passed pre-screen and all three confirmed within N days. N is an agency setting, default 14.
+- Read and record only: sends no messages, so opt-outs (rule 8) are untouched.
+- **Reuses:** `prescreen/`, `reactivation/` (`service.py`, `public.py`), `candidates/models.py`, `matching/scoring.py`, `submittals/agency_settings.py` (setting pattern). `modules/confirmations/` is the Bench consultant check and is left alone.
+- **Data model:** `candidates.rate_confirmed_at`, `availability_confirmed_at`, `work_auth_confirmed_at` (nullable timestamptz); agency setting `ready_within_days` (default 14). Migration 0035.
+- **Done when:** Ready tier equals a hand count on a written seed file with expected count; C10 reply-attribution tests pass; test that an ATS pull cannot set or backdate a confirmation.
+
+#### RU2 — Refine and Show more
+**Goal:** a recruiter steers the search in plain words and sees what changed.
+- "Refine" box on the job's Matches tab. Claude turns the text into a versioned search brief with fields: must, nice, exclude, domain, start-by, rate, location, work auth. The brief is a `StructuredOutput` subclass and is shown back for editing before re-rank.
+- Only the listed fields are accepted. Text about a protected attribute (age, gender, race, name, photo) is refused with a message, not passed on.
+- "Show more" gives the next tier. When none is left, loosen one constraint at a time in this order: location, rate, start-by, nice-to-haves. The UI and the run record name each loosened constraint. Work auth and rule 7 are never loosened; rule 17 blocked candidates are never ranked.
+- Re-rank runs as a Celery task (rule 5).
+- **Reuses:** `matching/pipeline.py`, `filters.py`, `retrieval.py`, `rerank.py`, `tasks.py`, `router.py`, `service.py`; `ai/llm.py` `LLMClient.structured()`; `ai/prompts/`.
+- **Data model:** `search_briefs` (agency_id, job_id, version, brief JSONB, created_by, created_at); `match_runs.brief_id` (same_agency_fk). Migration 0036.
+- **Done when:** refine to updated results under 10 s on the 10-job fixture set (timing recorded); every loosened constraint shown in UI and run record; tests that work auth is never loosened and a protected-attribute instruction is refused.
+
+#### RU5 — Learn from decisions
+**Goal:** "Not a fit" decisions steer later ranking, visibly.
+- Per-job "Not a fit" reasons become rerank constraints shown in the brief, removable by the recruiter. Per-agency reasons are suggested to the recruiter, never applied automatically. No model training.
+- `match_decisions` stores each decision with a feature snapshot (score parts, tier, coverage, freshness). The snapshot holds no name or contact details.
+- **Reuses:** `matching/models.py` (`RejectionReason`, `Match.rejection_reason`, `rejection_note`, `MatchStatus`), `matching/service.py`, RU2 brief, `hotlists/` "Not a fit" pattern.
+- **Data model:** `match_decisions` (agency_id, match_id, job_id, candidate_id, decision, reason, features JSONB, decided_by, decided_at; same_agency_fk; RLS). Migration 0037.
+- **Done when:** a "Not a fit: missing skills" decision shows as a removable constraint and changes the next ranking; removing it restores the prior order; every decision writes one `match_decisions` row with a snapshot (test).
+
+#### RU4 — Ceipal pull (read only)
+**Goal:** bring the agency's own Ceipal candidates and jobs in.
+- Live transport for `pull_candidates` and `pull_jobs` only. `push_*` stays refused and is reported off in capabilities.
+- The HTTP client lives in `modules/integrations/ceipal/` (rule 4). `modules/ats/adapters/ceipal.py` calls it. Credentials are stored encrypted per agency, never in the repo (rule 11).
+- Pagination, auth, rate limiting and field mapping are built here (the adapter is a stub today).
+- Ceipal is source of truth. Pulled records go through C1 dedupe and merge. ATS values replace StaffPilot values except RU3 confirmation timestamps.
+- Setup step: the agency confirms Ceipal API access and Dice terms in writing; the answer is recorded in ADR 024. A CSV-export fallback uses the existing import path (`candidates/imports.py`, `csv_mapping.py`).
+- **Reuses:** `ats/adapters/base.py`, `ceipal.py`, `fakes.py`, `ats/sync.py`, `ats/tasks.py`, `ats/service.py`, `candidates/dedup.py`, ADR 022.
+- **Data model:** none expected; confirm before building.
+- **Done when:** fake-adapter test (pull, dedupe, re-run produces no duplicates; push refused); live check against a real Ceipal account marked **Not run** until credentials exist.
 
 ---
 

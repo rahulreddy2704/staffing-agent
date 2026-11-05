@@ -122,6 +122,8 @@ class Settings(BaseSettings):
     # Bench requirements (BS2): a requirement leaves the feed this many days after it was
     # posted (or received, when the posting has no date).
     requirement_fresh_days: int = Field(default=14, ge=1, le=90)
+    # BS8 gate: how long a rejected posting's decision record is kept before the purge deletes it.
+    gate_reject_ttl_days: int = Field(default=7, ge=1, le=90)
 
     # ATS integrations (C11): fake adapters instead of real ones, for testing without credentials.
     ats_use_fakes: bool = False

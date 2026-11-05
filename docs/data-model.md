@@ -370,6 +370,7 @@ is three rows. BS2 turns them into `job_orders`.
 | last_seen_at | timestamptz | updated when a later run returns the same item (boards) |
 | sender_email, sender_name | varchar | the vendor who emailed it |
 | raw | jsonb | provider fields for BS2: subject, split rule, employment type, pay text, skills |
+| text_cleared_at | timestamptz | set when the BS8 gate cleared the text; null otherwise |
 | file_key | varchar(300) | the original `.eml` in file storage |
 | content_hash | varchar(64) | sha256 of title, sender or company, and body; `UNIQUE (agency_id, content_hash)` skips exact repeats |
 | ingest_failed_at | timestamptz | null; set when turning it into a requirement failed (logged as `requirement.ingest_failed`). Ingest skips these, so they can't hold back the batch |
@@ -1016,3 +1017,32 @@ activity-log guard, because the row is itself the record.
 ### Settings
 - `agencies.settings["retention"]` = `{"anonymise_after_months": int}`. Read and set through
   `GET`/`PUT /agency/retention` (owners and admins).
+
+## Intake gate (BS8)
+
+### gate_decisions (0034)
+One row per posting the gate did not let through. In observe mode these are the postings it
+would have blocked (status `observed`), and they are ingested anyway. Tenant-scoped with
+row-level security. Columns: `source_id` and `raw_posting_id` (same-agency FKs), `fingerprint`
+(varchar 64), `reason` (`stale`, `not_us`, `w2_only`, `no_third_party`, `duplicate`,
+`empty_bench`, `no_bench_fit`), `status` (`observed`, `rejected` or `held`), `mode` (`observe`
+or `enforce`), `decided_at`, and `expires_at` (decided plus `GATE_REJECT_TTL_DAYS`). `UNIQUE
+(agency_id, raw_posting_id)`. Holds no posting text.
+
+### source_daily_stats (0034)
+One row per agency, source and day: `evaluated`, `passed`, `rejected` (jsonb, reason to count),
+`est_cost_micros`, `soft_warned_at`, `hard_stopped_at` (the last three are used by BS9a).
+`UNIQUE (agency_id, source_id, day)`. Counts only.
+
+### Columns added by 0034
+- `job_orders.gate_fingerprint` varchar(64), null. The posting's duplicate key (title, end client,
+  city/state, sorted skills). Indexed with `agency_id`. Null on requirements made before the gate
+  and on pastes.
+- `raw_postings.text_cleared_at` timestamptz, null. Set when the gate cleared the posting's text.
+  Ingest never makes a requirement from such a row.
+
+### Settings
+`agencies.settings["bench_gate"]`: `mode` (`observe` by default), `max_age_hours` (72),
+`skill_overlap_pct` (50), `hold_on_empty_bench` (true). Read and changed through
+`GET` and `PATCH /requirements/gate/settings`; every change writes a
+`requirement.gate_settings_changed` activity row.

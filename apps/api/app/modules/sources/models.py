@@ -1,10 +1,12 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
+    Date,
     Enum,
     Index,
     LargeBinary,
@@ -190,6 +192,9 @@ class RawPosting(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     # Set when turning it into a requirement failed. Ingest skips it, so one bad posting can't
     # hold back the batch behind it.
     ingest_failed_at: Mapped[datetime | None]
+    # Set when the BS8 gate cleared this posting's text (rejected, or past the 72 h hold). The row
+    # stays as a dedupe key, and ingest never makes a requirement from it.
+    text_cleared_at: Mapped[datetime | None]
 
     source: Mapped[Source] = relationship(
         primaryjoin="RawPosting.source_id == Source.id",
@@ -202,3 +207,27 @@ class RawPosting(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         foreign_keys="RawPosting.run_id",
         lazy="raise",
     )
+
+
+class SourceDailyStats(UUIDPrimaryKey, TenantScoped, Base):
+    """One row per agency, source and day: what the BS8 gate evaluated and let through, and why
+    it blocked the rest. BS9a adds the spend columns and BS11 the funnel. Counts only, no text."""
+
+    __tablename__ = "source_daily_stats"
+    __table_args__ = (
+        UniqueConstraint("agency_id", "source_id", "day", name="uq_source_daily_stats_day"),
+        same_agency_fk("source_daily_stats", "source_id", "sources"),
+        CheckConstraint(
+            "evaluated >= 0 AND passed >= 0 AND est_cost_micros >= 0", name="counts_not_negative"
+        ),
+    )
+
+    source_id: Mapped[uuid.UUID]
+    day: Mapped[date] = mapped_column(Date)
+    evaluated: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    passed: Mapped[int] = mapped_column(default=0, server_default=text("0"))
+    # Blocked (or, in observe mode, would-be-blocked) postings by reason code.
+    rejected: Mapped[dict[str, Any]] = mapped_column(default=dict, server_default=text("'{}'"))
+    est_cost_micros: Mapped[int] = mapped_column(BigInteger, default=0, server_default=text("0"))
+    soft_warned_at: Mapped[datetime | None]
+    hard_stopped_at: Mapped[datetime | None]

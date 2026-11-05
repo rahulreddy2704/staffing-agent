@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
 
@@ -170,3 +170,12 @@ class RequirementDetailOut(RequirementOut):
     is_open: bool = True
     # The same role from other vendors.
     also_posted_by: list[RequirementOut] = []
+
+
+class GateSettingsIn(BaseModel):
+    """A partial update of the BS8 gate settings (owner or admin)."""
+
+    mode: Literal["observe", "enforce"] | None = None
+    max_age_hours: int | None = Field(default=None, ge=1, le=336)
+    skill_overlap_pct: int | None = Field(default=None, ge=0, le=100)
+    hold_on_empty_bench: bool | None = None

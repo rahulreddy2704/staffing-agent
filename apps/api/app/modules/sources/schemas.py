@@ -93,6 +93,17 @@ class SourceListOut(BaseModel):
     items: list[SourceOut]
 
 
+class GateSourceOut(BaseModel):
+    """One source's intake gate over the last `days` days: what it saw, passed, and blocked."""
+
+    source_id: uuid.UUID
+    source_name: str
+    days: int
+    evaluated: int
+    passed: int
+    rejected: dict[str, int]  # reason code -> postings (observe mode: would-be-blocked)
+
+
 class PullSummaryOut(BaseModel):
     """The strip above the source list: how the feeds are doing right now."""
 
@@ -102,6 +113,8 @@ class PullSummaryOut(BaseModel):
     last_pull_at: datetime | None
     next_pull_at: datetime | None
     new_this_hour: int  # postings fetched in the last hour
+    gate_mode: str  # observe (blocks nothing) or enforce, for this agency
+    gate: list[GateSourceOut] = []  # the reason breakdown, last 14 days, per source
 
 
 class SourceTestOut(BaseModel):

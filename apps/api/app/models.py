@@ -35,6 +35,7 @@ from app.modules.prescreen.models import Prescreen, PrescreenTurn
 from app.modules.reactivation.models import Campaign as ReactivationCampaign
 from app.modules.reactivation.models import Change as ReactivationChange
 from app.modules.reactivation.models import Recipient as ReactivationRecipient
+from app.modules.requirements.models import GateDecision
 from app.modules.scheduling.models import (
     CalendarConnection,
     Interview,
@@ -42,7 +43,7 @@ from app.modules.scheduling.models import (
     InterviewOffer,
     InterviewSlot,
 )
-from app.modules.sources.models import RawPosting, Source, SourceRun
+from app.modules.sources.models import RawPosting, Source, SourceDailyStats, SourceRun
 from app.modules.submissions.models import Submission, SubmissionEmail
 from app.modules.submittals.models import SubmittalPack
 from app.modules.vendor_contacts.models import VendorContact
@@ -92,7 +93,9 @@ __all__ = [
     "ReactivationRecipient",
     "Prescreen",
     "PrescreenTurn",
+    "GateDecision",
     "RawPosting",
+    "SourceDailyStats",
     "RtrConfirmation",
     "Source",
     "SourceRun",

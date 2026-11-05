@@ -34,9 +34,10 @@ class OpenJob:
     criteria: JobCriteria
     terms: RequirementTerms
     posted_at: datetime
-    # What rule 18 compares: BS2's dedupe group and the end client's key.
+    # What rule 18 compares: BS2's dedupe group, the end client's key and the agency client.
     group_id: uuid.UUID | None = None
     client_key: str | None = None
+    client_id: uuid.UUID | None = None
 
     @property
     def id(self) -> uuid.UUID:
@@ -102,7 +103,7 @@ def rank_by_rules(
         if job.id in decided:
             excluded["decided"] += 1
             continue
-        if sent is not None and sent.blocks(job.id, job.group_id, job.client_key):
+        if sent is not None and sent.blocks(job.id, job.group_id, job.client_key, job.client_id):
             excluded["submitted"] += 1
             continue
         result = fit.evaluate(terms, job.terms, now=now)

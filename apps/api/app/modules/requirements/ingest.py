@@ -8,6 +8,11 @@ hookup doesn't fill the feed history with expired roles.
 
 A raw posting becomes at most one requirement: the check runs under the agency's intake lock,
 and `UNIQUE (agency_id, raw_posting_id)` backs it up.
+
+BS8: each batch is screened by the intake gate (gate.py) before any requirement is made. In
+enforce mode the postings it blocks are skipped; in observe mode every posting goes on as before.
+A posting the gate has blocked (rejected or held) is never picked up again, and a posting whose
+text was cleared is never ingested.
 """
 
 import logging
@@ -24,7 +29,8 @@ from app.core.tenancy import tenant_session
 from app.events.activity import log_activity
 from app.events.actor import Actor
 from app.modules.jobs.models import JobOrder
-from app.modules.requirements import service
+from app.modules.requirements import gate, gate_rules, service
+from app.modules.requirements.models import BLOCKING_STATUSES, GateDecision
 from app.modules.requirements.postings import job_source, posting_in
 from app.modules.sources.models import RawPosting
 
@@ -39,6 +45,8 @@ class IngestResult:
     failed: int
     # More postings were waiting than one batch takes.
     remaining: bool
+    # Postings the gate blocked in this batch (they are not retried).
+    screened: int = 0
 
 
 def queue(db: Session, agency_id: uuid.UUID) -> None:
@@ -51,11 +59,17 @@ def queue(db: Session, agency_id: uuid.UUID) -> None:
 def _pending(db: Session, limit: int) -> list[uuid.UUID]:
     fresh_since = service.now() - timedelta(days=get_settings().requirement_fresh_days)
     has_requirement = select(JobOrder.id).where(JobOrder.raw_posting_id == RawPosting.id)
+    blocked = select(GateDecision.id).where(
+        GateDecision.raw_posting_id == RawPosting.id,
+        GateDecision.status.in_(BLOCKING_STATUSES),
+    )
     return list(
         db.scalars(
             select(RawPosting.id)
             .where(
                 ~has_requirement.exists(),
+                ~blocked.exists(),
+                RawPosting.text_cleared_at.is_(None),
                 RawPosting.ingest_failed_at.is_(None),
                 func.coalesce(RawPosting.posted_at, RawPosting.fetched_at) >= fresh_since,
             )
@@ -87,6 +101,7 @@ def ingest_one(agency_id: uuid.UUID, raw_posting_id: uuid.UUID) -> bool:
             source=job_source(adapter),
             source_id=raw.source_id,
             raw_posting_id=raw.id,
+            gate_fingerprint=gate_rules.view_of(raw, adapter).fingerprint,
         )
         db.commit()
         return True
@@ -112,12 +127,21 @@ def _mark_failed(agency_id: uuid.UUID, raw_posting_id: uuid.UUID) -> None:
 def ingest_pending(agency_id: uuid.UUID, *, limit: int = BATCH) -> IngestResult:
     with tenant_session(agency_id) as db:
         pending = _pending(db, limit + 1)
+    batch = pending[:limit]
+    blocked = gate.screen(agency_id, batch)
     created = failed = 0
-    for raw_posting_id in pending[:limit]:
+    for raw_posting_id in batch:
+        if raw_posting_id in blocked:
+            continue
         try:
             created += ingest_one(agency_id, raw_posting_id)
         except Exception:
             logger.exception("raw posting %s: couldn't make a requirement", raw_posting_id)
             _mark_failed(agency_id, raw_posting_id)
             failed += 1
-    return IngestResult(created=created, failed=failed, remaining=len(pending) > limit)
+    return IngestResult(
+        created=created,
+        failed=failed,
+        remaining=len(pending) > limit,
+        screened=len(blocked),
+    )

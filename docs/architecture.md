@@ -259,6 +259,32 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   lookup, then reads each one in its own tenant session. See
   [ADR 013](decisions/013-tracker.md).
 
+## Intake gate (BS8)
+
+- **Where.** `requirements/gate_rules.py` holds the rules (pure, no I/O, no AI). `gate.py` screens
+  each batch and runs the purge. `gate_settings.py` holds the per-agency settings.
+  `ingest.ingest_pending` screens a batch before it makes any requirement.
+- **Steps, in order; the first failure is the reason.** Stale (older than `max_age_hours`), not US
+  (the location names another country), W2 only (the classifier says no C2C), no third party,
+  duplicate (fingerprint of an open requirement, or of a posting passed earlier in the batch),
+  then bench fit: no marketed consultant (empty bench, held), or none that passes
+  `matching/fit.py` and reaches the skill-overlap minimum (no bench fit).
+- **Modes.** Observe (default) records every decision and blocks nothing; ingest is unchanged.
+  Enforce skips the blocked postings: they get no requirement and no AI parse.
+- **One transaction per batch.** Decisions, daily counts, cleared text and one `requirement.gate`
+  activity row commit together, under the agency's intake lock.
+- **Text.** Cleared at rejection, except bench-fit and empty-bench postings, whose text is kept
+  for 72 hours. The hourly `requirements.gate_purge` task clears those after 72 hours, deletes
+  decision records past `GATE_REJECT_TTL_DAYS`, and deletes the stored attachments of cleared
+  postings.
+- **Duplicates.** An enforce-mode duplicate records the vendor, creates no requirement, and is
+  logged as a decision. The existing group keeps its first vendor.
+- **Review.** `GET /sources/summary` gains `gate_mode` and, per source, the last 14 days of
+  evaluated, passed and per-reason counts. Owners read this in observe mode before enforce.
+- **Limits.** The BS8b re-check (held and bench-fit postings after a bench change) is not built.
+  Duplicates are only seen for requirements made after this change. Rates are not checked at the
+  gate; the parse and the match do that. See ADRs 024 to 026.
+
 ## Candidate outreach (C4)
 
 - **Threads are addresses.** A conversation is one phone number or email address on one

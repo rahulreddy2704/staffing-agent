@@ -73,6 +73,7 @@ def pool(db: Session, criteria: JobCriteria, *, now: datetime) -> BenchPool:
     job = db.get(JobOrder, criteria.job_id)
     group_id = job.dedupe_group_id if job else None
     client_key = end_client_key(job.end_client) if job else None
+    client_id = job.client_id if job else None
     bench = list(
         db.scalars(select(Candidate).where(Candidate.is_bench.is_(True)).order_by(Candidate.id))
     )
@@ -85,7 +86,7 @@ def pool(db: Session, criteria: JobCriteria, *, now: datetime) -> BenchPool:
         if (
             before is not None
             and criteria.job_id not in before.job_ids
-            and before.blocks(criteria.job_id, group_id, client_key)
+            and before.blocks(criteria.job_id, group_id, client_key, client_id)
         ):
             excluded["submitted"] += 1
             continue

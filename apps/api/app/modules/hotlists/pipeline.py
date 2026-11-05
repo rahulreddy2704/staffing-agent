@@ -108,6 +108,7 @@ def open_jobs(db: Session, now: datetime) -> list[OpenJob]:
             terms.posted_at(job),
             group_id=job.dedupe_group_id,
             client_key=end_client_key(job.end_client),
+            client_id=job.client_id,
         )
         for job in jobs
         if job.title  # a job still being parsed has nothing to match on

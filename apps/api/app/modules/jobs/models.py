@@ -158,6 +158,7 @@ class JobOrder(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
         Index("ix_job_orders_agency_dedupe_group", "agency_id", "dedupe_group_id"),
         Index("ix_job_orders_agency_vendor", "agency_id", "vendor_id"),
         Index("ix_job_orders_agency_source", "agency_id", "source_id"),
+        Index("ix_job_orders_agency_gate_fingerprint", "agency_id", "gate_fingerprint"),
     )
 
     client_id: Mapped[uuid.UUID | None]
@@ -259,6 +260,9 @@ class JobOrder(UUIDPrimaryKey, TenantScoped, Timestamps, Base):
     # The BS1 source and raw posting a fetched requirement came from (null for pastes).
     source_id: Mapped[uuid.UUID | None]
     raw_posting_id: Mapped[uuid.UUID | None]
+    # The BS8 gate's fingerprint of the posting (title, end client, city/state, skills); null for
+    # requirements made before the gate existed and for pastes. Duplicates are matched on it.
+    gate_fingerprint: Mapped[str | None] = mapped_column(String(64))
     interview_process: Mapped[str | None] = mapped_column(Text)
     # Fields a recruiter edited. A re-parse never overwrites them.
     edited_fields: Mapped[list[str]] = mapped_column(

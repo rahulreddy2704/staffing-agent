@@ -5,11 +5,13 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query
 
-from app.core.tenancy import Tenant
+from app.core.tenancy import Tenant, TenantAdmin
 from app.modules.candidates.models import WorkAuthorization
 from app.modules.jobs.models import JobOrder, RemoteType
-from app.modules.requirements import feed, service
+from app.modules.requirements import feed, gate, service
+from app.modules.requirements.gate_settings import BenchGateSettings
 from app.modules.requirements.schemas import (
+    GateSettingsIn,
     RequirementDetailOut,
     RequirementFeedOut,
     RequirementGroupOut,
@@ -102,3 +104,13 @@ def update_requirement(
 @router.post("/requirements/{job_id}/ungroup")
 def ungroup_requirement(job_id: uuid.UUID, tenant: Tenant) -> RequirementDetailOut:
     return _detail(tenant, service.ungroup(tenant, job_id))
+
+
+@router.get("/requirements/gate/settings")
+def get_gate_settings(tenant: Tenant) -> BenchGateSettings:
+    return gate.settings_view(tenant)
+
+
+@router.patch("/requirements/gate/settings")
+def update_gate_settings(data: GateSettingsIn, tenant: TenantAdmin) -> BenchGateSettings:
+    return gate.update_settings(tenant, data.model_dump(exclude_unset=True))
