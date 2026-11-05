@@ -611,6 +611,245 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 ---
 
+## 5.2 Bench Sourcing Quality (BS8–BS11)
+
+Goal of the section: the product is the filter, not the scraping. Fetch narrowly, gate
+before saving, show only requirements the bench can win, and measure precision and cost per
+source. Rules first, AI only after the gate. Existing requirements, submissions, hotlists and
+the 14-day feed setting keep working. Rollout is observe, then enforce per agency.
+
+### BS8 — Gate before saving (observe mode)
+
+**Goal:** postings the bench cannot win never become requirements or AI parses. Nothing is
+blocked until an agency turns enforce on.
+
+**Features**
+
+- Gate stage in `ingest_one()`, before `create_requirement()`. Rules only. Steps in order,
+  each recording a reason code: `stale` (older than `max_age_hours`), `not_us`,
+  `c2c_missing` / `terms_blocked` (classifier), `duplicate` (attach vendor to the existing
+  requirement group, create nothing), `no_bench_fit` (no on_bench or marketing consultant
+  passes `fit.evaluate()` and reaches the skill-overlap minimum), `empty_bench` (held).
+- Fingerprint: normalized title + rules-extracted end client (when present) + city/state +
+  sorted extracted skills. The post-parse dedupe in `requirements/dedupe.py` is unchanged.
+- `observe` mode: every decision is recorded with its reason. Nothing is blocked; ingest
+  proceeds exactly as today.
+- `enforce` mode (per agency): rejected postings get no requirement and no AI parse.
+  Raw text is cleared at rejection, except `no_bench_fit` and `empty_bench`, which keep text
+  for 72 h for BS8b.
+- Purge (beat, hourly): clears text past its 72 h hold, deletes `gate_decisions` past
+  `GATE_REJECT_TTL_DAYS`, deletes stored attachments for cleared rows, and writes one
+  activity row per agency per run.
+- `GET /sources/summary` gains a per-source reason breakdown. This is how observe data is
+  reviewed before enforce is turned on.
+- Counters per source per day into `source_daily_stats`.
+
+**Reuses:** `requirements/ingest.py` (`ingest_one`, `_pending`), `requirements/classifier.py`,
+`requirements/extract.py`, `requirements/dedupe.py` (unchanged), `matching/skills.py`,
+`matching/fit.py`, `matching/terms.py`, `matching/bench.py`, `sources/models.py` (`RawPosting`),
+`sources/service.py` (`pull_summary`), `ai/models.py` (`ai_calls`, for the test assertion).
+
+**Data model (migration 0034, additive)**
+
+- `gate_decisions`: `id`, `agency_id` (RLS, `TenantScoped`), `source_id` (`same_agency_fk`),
+  `raw_posting_id` (bare UUID, as in `jobs.raw_posting_id`), `fingerprint` varchar(64),
+  `reason` varchar(40), `status` (`observed` | `rejected` | `held`), `mode`, `decided_at`,
+  `expires_at`. Index on `(agency_id, expires_at)`.
+- `source_daily_stats`: `agency_id`, `source_id`, `day`, `fetched`, `passed`,
+  `rejected` jsonb (reason → count), `est_cost_micros` bigint default 0, `soft_warned_at`,
+  `hard_stopped_at`. `UNIQUE (agency_id, source_id, day)`.
+- Text clearing is a per-row ORM update on `raw_postings` (no bulk update, rule 1). `body`
+  is set to `''` because it is NOT NULL. `title`, `company`, `location_text`, `url`,
+  `sender_*`, `raw` are set to NULL or `{}`. The row itself stays as a text-free dedupe key.
+- Requires `UNIQUE (agency_id, id)` on `sources`. Verify it exists; if not, add it in 0034.
+
+**Settings**
+
+- `agencies.settings["bench_gate"]` (pydantic, `modules/requirements/gate_settings.py`):
+  `mode` (default `observe`), `max_age_hours` (72), `skill_overlap_pct` (50),
+  `hold_on_empty_bench` (true).
+- Env: `GATE_REJECT_TTL_DAYS=7` (`core/config.py` and `.env.example`).
+
+**Done when**
+
+- [ ] 1,000-posting fixture (C2C, W2-only, stale, duplicates, no fit, empty bench) in
+      enforce mode creates requirements only for the expected subset
+- [ ] Zero `ai_calls` rows for rejected postings (asserted on the audit table)
+- [ ] Rejected raw rows hold no posting text (except `no_bench_fit` / `empty_bench` within 72 h)
+- [ ] Purge clears text at 72 h, deletes gate rows at TTL, deletes attachments, logs activity
+- [ ] Observe mode records decisions and ingests every posting as today; existing
+      `tests/modules/requirements/test_ingest.py` passes unchanged, including the
+      failing-batch test
+- [ ] Enforce is switchable per agency, covered by tests for both modes
+- [ ] Source health strip shows the per-reason breakdown
+- [ ] `make test` passes; `docs/architecture.md` and `docs/data-model.md` updated
+- [ ] Before enforce is turned on for any agency: 14 days of observe data reviewed per source
+
+### BS8b — Re-check and empty-bench holds
+
+**Goal:** postings held or rejected for bench fit are re-gated when the bench changes, while
+their text is still kept.
+
+**Features**
+
+- When a consultant joins the bench or changes skills, enqueue (`run_after_commit`) a re-gate
+  of postings with `held` or `no_bench_fit` status and `expires_at` still in the future.
+- A posting that now passes becomes a requirement and is removed from the hold.
+- Banner on the feed and the source health strip while the bench is empty.
+- Limit, documented: there is no re-fetch. Text is gone after 72 h, and by then the posting
+  is stale under the same gate anyway.
+
+**Reuses:** `modules/bench/membership.py` and the bench service (hook point, to verify in the
+session), `requirements/tasks.py` (`ingest_postings`), `requirements/feed.py`.
+
+**Data model:** none beyond BS8 (`gate_decisions.status`).
+
+**Settings:** none beyond `bench_gate`.
+
+**Done when**
+
+- [ ] A consultant added inside the 72 h window turns a held posting into a requirement (test)
+- [ ] Outside the window the posting stays rejected and holds no text (test)
+- [ ] The empty-bench banner shows and clears (test)
+
+### BS9a — Bench-driven query builder, spend ledger, budgets
+
+**Goal:** fetch only what active consultants can fill, and stop at budget.
+
+**Features**
+
+- Query builder from active consultants (skill clusters, accepted visas, minimum rate),
+  merged, capped at `queries_per_source_day` per source. Manual queries remain for owner/admin.
+- Only-new fetching: provider cursors (`sources.cursor`) and the existing unique keys on
+  `raw_postings`. Adapters without a cursor are listed in the session and documented.
+- Budget per source per agency per day: postings fetched and estimated provider cost.
+  Warn once at 80%, stop at 100%, following the `billing/usage.py` pattern (check before,
+  record after, `soft_warned_at`, owner email via a Celery task, activity row).
+- Cost is a per-adapter estimate constant in `sources/adapters/`, labelled as an estimate,
+  not an invoice.
+- Activity rows for budget stops and changes to budgets or query caps.
+
+**Reuses:** `sources/keywords.py`, `sources/runner.py`, `sources/service.py`,
+`sources/tasks.py`, `sources/adapters/base.py` (`SourceAdapter`),
+`billing/usage.py` and `billing/tasks.py` (pattern, copied not imported),
+`matching/bench.py` (the consultant set).
+
+**Data model:** `source_daily_stats` (created in 0034). No new table.
+
+**Settings**
+
+- `agencies.settings["source_budget"]` (pydantic, `modules/sources/budget_settings.py`):
+  `queries_per_source_day` (25), `postings_per_source_day` (500),
+  `est_cost_usd_per_source_day` (5.00). Starting values, to be tuned from observe data.
+
+**Done when**
+
+- [ ] For 40 bench consultants the builder produces at most 25 queries per source
+- [ ] A budget stop halts fetching for the source and alerts owners once (80% warns once)
+- [ ] A second run fetches no posting ids it has already seen (test)
+- [ ] Recruiter role cannot create manual queries (test)
+- [ ] Activity rows written for stops and setting changes
+
+### BS9b — TheirStack webhook (only if the plan includes webhooks)
+
+**Goal:** new jobs arrive by push, through the same filters.
+
+**Features**
+
+- Public endpoint `POST /webhooks/theirstack/{path_secret}`, added to `PUBLIC_ENDPOINTS`
+  (rule 13). It checks the path secret and HMAC signature, and the tenant is found through
+  `cross_tenant_lookup()` (rule 1).
+- Filters identical to the BS9a query builder. Polling stays as fallback.
+- Behind `sources.theirstack_webhook_enabled`.
+- Live check: Not run until a key and confirmed plan terms exist.
+- If the plan has no webhooks, this component is dropped and polling with cursors stays.
+
+**Reuses:** `sources/adapters/theirstack.py`, `outreach/router.py` (path-secret pattern),
+`jobs/router.py` (inbound webhook pattern), the BS8 gate.
+
+**Data model:** migration 0035, additive: `create_lookup_function()` for source → agency.
+
+**Settings:** env `THEIRSTACK_WEBHOOK_SECRET` (`.env.example`); agency setting above.
+
+**Done when**
+
+- [ ] Bad signature or path secret → 401 and no row written (test)
+- [ ] Good signature with matching filters → postings go through the gate (test)
+- [ ] Live check listed as Not run
+
+### BS10 — Source tiers, alert ingest address, Apify allowlist
+
+**Goal:** safe channels first. Dice runs only where it is allowed.
+
+**Features**
+
+- Tier shown in Settings (derived in code, no migration): 1 first-party (inbox, alert
+  address, paste); 2 licensed provider; 3 public site (`public_site` adapter); 4 official
+  partner (placeholder).
+- Per-agency alert ingest address, separate from the team mailbox. It uses the forwarding
+  token pattern and SendGrid inbound webhook, but routes into `raw_postings` through the
+  gate. It parses what the email contains (`sources/splitting.py`, `sources/vendor_email.py`).
+  Links to LinkedIn, Dice and Indeed are kept as text for the human and never fetched.
+- Apify Dice: `adapters/dice.py` refuses to run for any agency not in
+  `APIFY_DICE_ALLOWED_AGENCY_IDS`. A refusal is logged as activity. Devfi is added explicitly.
+
+**Reuses:** `jobs/service.py` (token and address, lines ~403–422), `jobs/router.py`
+(inbound parse, ~line 139), `sources/adapters/email_inbox.py`, `splitting.py`,
+`vendor_email.py`, `dice.py`, `integrations/job_data.py`.
+
+**Data model:** migration 0036, additive: `agencies.alert_email_token` (unique, backfilled
+like `inbound_email_token`).
+
+**Settings:** env `APIFY_DICE_ALLOWED_AGENCY_IDS` (comma-separated UUIDs; operator-set only,
+`.env.example`).
+
+**Done when**
+
+- [ ] A forwarded Dice alert email creates gated postings with no HTTP call to dice.com
+      (network guard in the test)
+- [ ] Apify Dice refuses a non-allowlisted agency (test)
+- [ ] LinkedIn, Dice and Indeed links in alert emails are not fetched (test)
+- [ ] Tiers are shown in Settings
+- [ ] ADR 029 written
+
+### BS11 — Feed quality and measurement
+
+**Goal:** the feed shows bench-winnable requirements, and each source proves its value.
+
+**Features**
+
+- Feed default: `agencies.settings["feed"]["matched_only"]`. Absent (existing agencies) means
+  off, so current behaviour is unchanged. Signup writes `true`. The `show_all=1` URL param is
+  a search-only view and is not saved per user.
+- Funnel per source and per agency: fetched (`source_daily_stats.fetched`) → passed
+  (`passed`) → matched → shortlisted → applied. The last three are derived queries.
+- Metrics, pure functions in `modules/sources/metrics.py`: feed precision =
+  (shortlisted or applied) ÷ shown; cost per acted-on = est. cost ÷ acted-on; weekly yield =
+  acted-on per source per week.
+- Vendor quality score (ADR 031) used only to sort the feed, never to hide rows.
+- Source review list: a source below the yield threshold for 4 consecutive weeks is flagged
+  for an admin. The flag is stored in `sources.config["review_flag"]`. Nothing is turned off
+  automatically.
+
+**Reuses:** `requirements/feed.py` (`FeedFilters`), `vendors/models.py` (`response_rate`),
+`submissions/service.py` (refresh points), `bench/dashboard.py`, `sources/service.py`
+(`pull_summary`), `source_daily_stats`.
+
+**Data model:** none new. Funnel and metrics are derived. Review flag lives in JSON.
+
+**Settings:** `feed.matched_only`, `yield_threshold` (default: fewer than 1 acted-on per week).
+
+**Done when**
+
+- [ ] Funnel numbers match a hand count on seeded data (test)
+- [ ] Default feed hides unmatched requirements for `matched_only` agencies; `show_all` shows them
+- [ ] Precision, cost per acted-on and yield are covered by tests with fixtures
+- [ ] The vendor score never removes a row (test)
+- [ ] The review flag is set after 4 weeks under threshold, and nothing is turned off (test)
+- [ ] Activity row written when a flag is set or cleared
+
+---
+
 ### C0 — Foundation
 
 **Goal:** a running skeleton with login, agencies, users and the activity log.

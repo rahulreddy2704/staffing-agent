@@ -49,6 +49,8 @@ proper match. Behind that: tailor resume → verify → apply → track submissi
 
 ## Current focus
 
+Component: BS8 (Bench Sourcing Quality gate, observe mode; plan in docs/PROJECT_PLAN.md section 5.2).
+
 Live status is in "Build Status.docx" (read at session start; update after every finished task).
 
 # StaffPilot session rules
