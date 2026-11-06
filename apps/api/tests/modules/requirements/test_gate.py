@@ -113,7 +113,7 @@ def thousand_specs() -> list[Spec]:
             i,
             kind="no_bench_fit",
             client=f"Legacy Client {i:03d}",
-            skills=("COBOL", "CICS"),
+            skills=("Epic", "ICU"),  # in the skill vocabulary; the gate can't judge unknown skills
         )
         for i in range(150)
     ]
@@ -231,7 +231,7 @@ def test_observe_is_the_default_and_blocks_nothing(client, owner, source, spy_pa
         fit_spec(0),
         fit_spec(1, kind="stale", posted_at=NOW - timedelta(days=5)),
         fit_spec(2, kind="w2_only", terms=W2_TERMS),
-        fit_spec(3, kind="no_bench_fit", skills=("COBOL",)),
+        fit_spec(3, kind="no_bench_fit", skills=("Epic",)),
     ]
     seed(owner.agency_id, source["id"], specs)
 
@@ -327,7 +327,7 @@ def test_held_and_bench_fit_text_is_cleared_after_72_hours_and_decisions_expire(
     seed(
         owner.agency_id,
         source["id"],
-        [fit_spec(0, kind="no_bench_fit", skills=("COBOL",))],
+        [fit_spec(0, kind="no_bench_fit", skills=("Epic",))],
     )
     ingest_all(owner.agency_id)
     (raw,) = raw_rows(owner.agency_id)
