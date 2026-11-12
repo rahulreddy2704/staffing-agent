@@ -7,7 +7,7 @@ has requirements, so the open requirement shows its bench matches.
 import uuid
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from app.ai.llm import LLMResult, LLMUsage
 from app.core.security import Role
@@ -42,6 +42,27 @@ DEMO = [
         "bill_rate": None,
         "work_auth_allowed": ["us_citizen", "green_card", "gc_ead"],
     },
+    # The same role from two vendors: the feed shows one card with "2 vendors".
+    {
+        "file": "dedupe/d01a.txt",
+        "marker": "Job Title: Sr. Java Developer",
+        "title": "Sr. Java Developer",
+        "must_have_skills": ["Java", "Spring Boot"],
+        "nice_to_have_skills": ["Kafka", "Docker"],
+        "min_years_experience": 10,
+        "bill_rate": 68,
+        "work_auth_allowed": [],
+    },
+    {
+        "file": "dedupe/d01b.txt",
+        "marker": "from Aspenwise Technologies",
+        "title": "Senior Java Developer",
+        "must_have_skills": ["Java", "Spring Boot"],
+        "nice_to_have_skills": ["Kafka", "Docker"],
+        "min_years_experience": 10,
+        "bill_rate": 70,
+        "work_auth_allowed": [],
+    },
 ]
 
 
@@ -74,8 +95,9 @@ class _GroundTruthParser:
 
 
 def seed_requirements(agency_id: uuid.UUID, owner_id: uuid.UUID) -> int:
-    """Add each demo requirement the agency doesn't have yet (by its posting text). Returns how
-    many external requirements the agency has after."""
+    """Add each demo requirement the agency has no live copy of (by its posting text). An expired
+    copy does not count: the feed hides it, so it is pasted again. Returns how many external
+    requirements the agency has after."""
     with tenant_session(agency_id) as db:
         tenant = TenantContext(db=db, agency_id=agency_id, user_id=owner_id, role=Role.OWNER)
         parsing.get_llm = lambda: _GroundTruthParser([_truth(d) for d in DEMO])  # type: ignore[assignment]
@@ -85,6 +107,7 @@ def seed_requirements(agency_id: uuid.UUID, owner_id: uuid.UUID) -> int:
                 select(JobOrder.id).where(
                     JobOrder.kind == JobKind.EXTERNAL_REQUIREMENT,
                     JobOrder.description_raw == text,
+                    or_(JobOrder.expires_at.is_(None), JobOrder.expires_at > func.now()),
                 )
             )
             if posted is None:
