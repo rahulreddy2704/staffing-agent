@@ -19,7 +19,9 @@ from app.core.secrets import SecretUnreadableError, decrypt_secret, encrypt_secr
 from app.core.tenancy import TenantContext
 from app.events.activity import log_activity
 from app.modules.auth.models import Agency
+from app.modules.candidates.models import Candidate
 from app.modules.integrations.errors import IntegrationError
+from app.modules.matching.bench import marketable_condition
 from app.modules.requirements import gate_settings
 from app.modules.sources import adapters, keywords
 from app.modules.sources.adapters.base import SourceConfigError
@@ -261,6 +263,9 @@ def pull_summary(tenant: TenantContext) -> PullSummaryOut:
         new_this_hour=new_this_hour or 0,
         gate_mode=gate_settings.load(agency).mode,
         gate=gate_breakdown(tenant, sources),
+        bench_empty=not tenant.db.scalar(
+            select(func.count()).select_from(Candidate).where(marketable_condition())
+        ),
     )
 
 

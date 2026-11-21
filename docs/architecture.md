@@ -103,6 +103,7 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   - `integrations/inbound_email.py` turns the form into an `InboundEmail`.
   - `lookup_inbound_address` finds the agency.
   - The message becomes a draft job; Message-IDs stop duplicate deliveries.
+  - `core/log_redaction.py` masks the `<secret>` in the uvicorn access log (dev). Proxy logs are configured outside the code.
 - **The clock.** A job's `received_at` starts time-to-submit. For email it's the message's
   Date header. See [ADR 005](decisions/005-job-intake.md).
 
@@ -281,8 +282,14 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   logged as a decision. The existing group keeps its first vendor.
 - **Review.** `GET /sources/summary` gains `gate_mode` and, per source, the last 14 days of
   evaluated, passed and per-reason counts. Owners read this in observe mode before enforce.
-- **Limits.** The BS8b re-check (held and bench-fit postings after a bench change) is not built.
-  Duplicates are only seen for requirements made after this change. Rates are not checked at the
+- **Re-check (BS8b).** When a consultant joins the bench or their skills change, `gate.queue_regate`
+  (after commit) runs `requirements.gate_regate`. It re-decides the enforce-mode holds and
+  bench-fit rejections still inside the 72 h text window. A posting that now passes loses its
+  decision and goes back to the intake; one that still fails keeps its original decision, so
+  the window is not extended. Outside the window the text is already gone and nothing changes.
+- **Empty bench.** `GET /sources/summary` returns `bench_empty`; the source page shows a banner
+  while enforce mode holds postings for want of a consultant.
+- **Limits.** Duplicates are only seen for requirements made after this change. Rates are not checked at the
   gate; the parse and the match do that. See ADRs 024 to 026.
 
 ## Candidate outreach (C4)
@@ -317,6 +324,7 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
     or the unsubscribe token.
   - STOP/START/HELP are handled in the webhook's transaction. Other replies are classified by
     a Celery task seconds later.
+  - `outreach/addresses.py` reads the reply and unsubscribe addresses and strips quoted history.
 - **Compliance text is code, not template.** The first text names the agency and says how to
   stop. Every email carries the postal address, an unsubscribe page (`/u/<token>`, public) and
   `List-Unsubscribe` one-click. See [ADR 014](decisions/014-outreach.md).
@@ -417,6 +425,7 @@ There is no ADR; the module is `app/modules/scheduling/`.
 - **Recruiter routes** (Recruitment-gated): `/calendar*`, `/scheduling/settings`,
   `/interview-offers*`, and `/interviews*`, including `needs-scheduling`, `stats`, `reschedule`,
   `cancel` and `outcome`.
+- **Module layout:** `service.py` holds the actions and settings; `views.py` loads rows and builds the offer and interview views; `needs.py` builds the needs-scheduling list.
 - **Tasks:** `scheduling.process_interview` and `scheduling.alert_other_times` are queued after
   commit. Beat `scheduling.dispatch` runs every 60 s and sends the 24 h and 1 h reminders
   (`reminders.py`), each claimed under a unique key so it goes out once.

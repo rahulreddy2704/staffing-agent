@@ -250,7 +250,8 @@ class Settings(BaseSettings):
             problems.append("INBOUND_EMAIL_DOMAIN must be the real domain that receives replies")
         if not self.security_alert_email:
             problems.append(
-                "SECURITY_ALERT_EMAIL must be set so failed sign-ins and forged webhooks are reported"
+                "SECURITY_ALERT_EMAIL must be set so failed sign-ins and forged webhooks are "
+                "reported"
             )
         if self.outreach_email_from.endswith(".local"):
             problems.append("OUTREACH_EMAIL_FROM must be an address on a real domain")

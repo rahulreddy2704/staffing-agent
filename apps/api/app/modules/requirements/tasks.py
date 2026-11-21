@@ -19,6 +19,14 @@ def ingest_postings(agency_id: str) -> int:
     return result.created
 
 
+@celery_app.task(name="requirements.gate_regate")
+def gate_regate(agency_id: str) -> int:
+    """BS8b: after a consultant joins the bench, release held postings the bench now fits."""
+    from app.modules.requirements import gate
+
+    return gate.regate(uuid.UUID(agency_id))
+
+
 @celery_app.task(name="requirements.gate_purge")
 def gate_purge() -> int:
     """Hourly (beat): clear held and bench-fit posting text past 72 hours; delete decision

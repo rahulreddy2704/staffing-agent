@@ -22,12 +22,10 @@ import time
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from email.utils import formataddr, make_msgid
 
 from sqlalchemy import select, tuple_
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
 from app.core.errors import DomainError
 from app.core.tenancy import cross_tenant_lookup_all, tenant_session
 from app.events.activity import log_activity
@@ -37,7 +35,6 @@ from app.modules.candidates.models import Candidate
 from app.modules.integrations import smtp_sender
 from app.modules.integrations.email_sender import (
     EmailDeliveryError,
-    EmailMessage,
     EmailRejectedError,
     EmailUncertainError,
     get_email_sender,
@@ -58,7 +55,7 @@ from app.modules.integrations.sms_sender import (
 from app.modules.jobs.models import JobOrder
 from app.modules.mailboxes.service import get_mailbox, smtp_config
 from app.modules.matching.models import ContactChannel, Match, MatchStatus
-from app.modules.outreach import compliance, personalize, rendering
+from app.modules.outreach import compliance, personalize
 from app.modules.outreach.models import (
     BlockReason,
     Channel,
@@ -70,6 +67,14 @@ from app.modules.outreach.models import (
     SuppressionReason,
 )
 from app.modules.outreach.sending import enqueue_send, sender
+from app.modules.outreach.wire import (
+    Mailbox,
+    MailboxEmail,
+    Outgoing,
+    Payload,
+    compose,
+    from_address,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -104,40 +109,6 @@ def _log(db: Session, message: OutreachMessage, action: str, **extra: object) ->
             **extra,
         },
     )
-
-
-@dataclass(frozen=True, slots=True)
-class Mailbox:
-    """The sending recruiter's own mailbox (BS5), with its decrypted SMTP settings."""
-
-    config: smtp_sender.SmtpConfig
-    from_email: str
-    from_name: str | None
-
-
-@dataclass(frozen=True, slots=True)
-class MailboxEmail:
-    config: smtp_sender.SmtpConfig
-    email: smtp_sender.OutgoingEmail
-
-
-Payload = EmailMessage | SmsMessage | MailboxEmail
-
-
-@dataclass(frozen=True, slots=True)
-class Outgoing:
-    channel: Channel
-    to: str
-    sender_number: str | None
-    agency_name: str
-    from_name: str
-    subject: str | None
-    body: str
-    first_in_thread: bool
-    public_token: str
-    reply_token: str | None
-    postal_address: str | None
-    mailbox: Mailbox | None = None
 
 
 class _OptedOut(Exception):
@@ -287,61 +258,6 @@ def _claim(agency_id: uuid.UUID, message_id: uuid.UUID) -> Outgoing | None:
     return outgoing
 
 
-def compose(out: Outgoing, note: str | None) -> tuple[str, Payload]:
-    settings = get_settings()
-    body = rendering.fill_note(out.body, note)
-    if out.channel is Channel.SMS:
-        body = rendering.sms_body(body, out.agency_name, first_in_thread=out.first_in_thread)
-        callback = None
-        if settings.inbound_sms_secret is not None:
-            secret = settings.inbound_sms_secret.get_secret_value()
-            callback = f"{settings.api_public_url}/api/v1/inbound/sms-status/{secret}"
-        assert out.sender_number is not None
-        return body, SmsMessage(out.to, out.sender_number, body, callback)
-    domain = settings.inbound_email_domain
-    page = f"{settings.web_app_url.rstrip('/')}/u/{out.public_token}"
-    one_click = f"{settings.api_public_url}/api/v1/unsubscribe/{out.public_token}"
-    text = body + rendering.email_footer(out.agency_name, out.postal_address or "", page)
-    subject = out.subject or f"Message from {out.agency_name}"
-    reply_to = f"reply+{out.reply_token}@{domain}" if out.reply_token else None
-    headers = {
-        "List-Unsubscribe": f"<mailto:unsubscribe+{out.public_token}@{domain}>, <{one_click}>",
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-    }
-    if out.mailbox is not None:
-        own = smtp_sender.OutgoingEmail(
-            from_email=out.mailbox.from_email,
-            from_name=out.mailbox.from_name or out.from_name,
-            to=out.to,
-            cc=None,
-            subject=subject,
-            text=text,
-            message_id=make_msgid(domain=out.mailbox.from_email.rpartition("@")[2] or None),
-            reply_to=reply_to,
-            headers=tuple(headers.items()),
-        )
-        return body, MailboxEmail(out.mailbox.config, own)
-    email = EmailMessage(
-        to=out.to,
-        subject=subject,
-        text=text,
-        from_address=formataddr(
-            (f"{out.from_name} at {out.agency_name}", settings.outreach_email_from)
-        ),
-        reply_to=reply_to,
-        headers=headers,
-    )
-    return body, email
-
-
-def _from_address(payload: Payload) -> str | None:
-    if isinstance(payload, SmsMessage):
-        return payload.sender
-    if isinstance(payload, MailboxEmail):
-        return formataddr((payload.email.from_name or "", payload.email.from_email))
-    return payload.from_address
-
-
 def _opted_out(agency_id: uuid.UUID, channel: Channel, address: str) -> bool:
     with tenant_session(agency_id) as db:
         return compliance.active_suppression(db, channel, address) is not None
@@ -488,7 +404,7 @@ def send_message(agency_id: uuid.UUID, message_id: uuid.UUID) -> None:
             message.provider_message_id = provider_id
             if uncertain is not None:
                 message.error = f"Not confirmed: {uncertain}"[:500]
-            message.from_address = _from_address(payload)
+            message.from_address = from_address(payload)
             thread = db.get(OutreachThread, message.thread_id)
             if thread is not None:
                 thread.last_message_at = now

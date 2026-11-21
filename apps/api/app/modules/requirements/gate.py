@@ -21,6 +21,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import get_settings
+from app.core.db import run_after_commit
 from app.core.errors import DomainError
 from app.core.tenancy import TenantContext, cross_tenant_lookup, tenant_session
 from app.events.activity import log_activity
@@ -34,6 +35,7 @@ from app.modules.matching.terms import ConsultantTerms
 from app.modules.requirements import gate_rules as rules
 from app.modules.requirements import gate_settings, service
 from app.modules.requirements.models import BLOCKING_STATUSES, GateDecision
+from app.modules.requirements.tasks import gate_regate, ingest_postings
 from app.modules.sources.models import RawPosting, SourceDailyStats
 from app.modules.vendors import service as vendors
 
@@ -176,6 +178,68 @@ def purge(agency_id: uuid.UUID, now: datetime | None = None) -> int:
         db.commit()
     _delete_files(files)
     return len(held) + deleted
+
+
+def queue_regate(db: Session, agency_id: uuid.UUID) -> None:
+    """Re-check held and bench-fit postings once `db` commits (a consultant joined the bench)."""
+    run_after_commit(db, lambda: gate_regate.delay(str(agency_id)))
+
+
+def regate(agency_id: uuid.UUID) -> int:
+    """BS8b: release held and bench-fit postings whose text is still kept (72 h) and that the
+    bench now fits. A released posting loses its decision and goes to the intake again. Postings
+    that still fail keep their original decision, so the 72 h window is not extended."""
+    now = service.now()
+    with tenant_session(agency_id) as db:
+        service.lock(db, agency_id)
+        settings = gate_settings.load(db.get(Agency, agency_id))
+        if settings.mode != "enforce":
+            return 0  # observe mode never holds anything
+        held = db.execute(
+            select(GateDecision, RawPosting)
+            .join(RawPosting, RawPosting.id == GateDecision.raw_posting_id)
+            .options(selectinload(RawPosting.source))
+            .where(
+                GateDecision.status.in_(BLOCKING_STATUSES),
+                GateDecision.reason.in_(sorted(rules.KEEP_TEXT_REASONS)),
+                GateDecision.decided_at >= now - TEXT_HOLD,
+                RawPosting.text_cleared_at.is_(None),
+            )
+        ).all()
+        if not held:
+            return 0
+        consultants = _bench(db)
+        known = _open_fingerprints(db, now)
+        released = 0
+        for decision, raw in held:
+            view = rules.view_of(raw, raw.source.adapter)
+            reason = rules.decide(
+                view,
+                now=now,
+                max_age_hours=settings.max_age_hours,
+                overlap_pct=settings.skill_overlap_pct,
+                consultants=consultants,
+                known_fingerprints=known,
+            )
+            if reason is not None:
+                continue
+            known.setdefault(view.fingerprint, None)
+            db.delete(decision)
+            released += 1
+        if released:
+            # The intake makes the released postings (same enqueue as ingest.queue, which imports
+            # this module, so it can't be called from here).
+            run_after_commit(db, lambda: ingest_postings.delay(str(agency_id)))
+            log_activity(
+                db,
+                actor=Actor.system(),
+                action="requirement.gate_regated",
+                entity_type="agency",
+                entity_id=agency_id,
+                metadata={"released": released},
+            )
+        db.commit()
+    return released
 
 
 def purge_all() -> int:

@@ -26,6 +26,7 @@ from app.modules.jobs.schemas import (
     JobUpdateIn,
 )
 from app.modules.outreach import inbound as outreach_inbound
+from app.modules.outreach.addresses import is_outreach_email
 
 router = APIRouter()
 
@@ -156,7 +157,7 @@ async def inbound_email(secret: str, request: Request) -> JSONResponse:
     await form.close()
     email = parse_sendgrid(fields, files)
     # Replies to outreach and mailto unsubscribes (C4) arrive at the same inbound domain.
-    if outreach_inbound.is_outreach_email(email):
+    if is_outreach_email(email):
         outcome = await run_in_threadpool(outreach_inbound.receive_email, email)
         return JSONResponse({"status": outcome.value})
     outcome = await run_in_threadpool(intake.receive, email)

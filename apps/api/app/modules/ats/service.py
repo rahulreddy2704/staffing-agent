@@ -1,5 +1,6 @@
 """ATS service logic."""
 
+import logging
 import uuid
 
 from sqlalchemy import delete, select
@@ -12,6 +13,8 @@ from app.events.activity import log_activity
 from app.modules.ats.adapters import build_adapter, catalog
 from app.modules.ats.models import AtsConnection, ATSConnectionStatus, AtsExternalLink, AtsRun
 from app.modules.ats.schemas import ATSConnectionCreateIn, ATSConnectionUpdateIn
+
+logger = logging.getLogger(__name__)
 
 
 def list_connections(tenant: Tenant) -> list[AtsConnection]:
@@ -111,6 +114,7 @@ def test_connection(tenant: Tenant, connection_id: uuid.UUID) -> tuple[bool, str
         adapter = build_adapter(conn.provider, conn.config, conn.secret_encrypted)
         ok, message = adapter.health_check()
     except Exception as e:
+        logger.exception("ATS connection %s health check failed", connection_id)
         ok, message = False, f"Connection test failed ({type(e).__name__})"
     conn.status = ATSConnectionStatus.CONNECTED if ok else ATSConnectionStatus.FAILED
     conn.last_error = None if ok else message[:1000]

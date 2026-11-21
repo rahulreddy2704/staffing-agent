@@ -675,16 +675,16 @@ blocked until an agency turns enforce on.
 
 **Done when**
 
-- [ ] 1,000-posting fixture (C2C, W2-only, stale, duplicates, no fit, empty bench) in
+- [x] 1,000-posting fixture (C2C, W2-only, stale, duplicates, no fit, empty bench) in
       enforce mode creates requirements only for the expected subset
-- [ ] Zero `ai_calls` rows for rejected postings (asserted on the audit table)
-- [ ] Rejected raw rows hold no posting text (except `no_bench_fit` / `empty_bench` within 72 h)
-- [ ] Purge clears text at 72 h, deletes gate rows at TTL, deletes attachments, logs activity
-- [ ] Observe mode records decisions and ingests every posting as today; existing
+- [x] Zero `ai_calls` rows for rejected postings (asserted on the audit table)
+- [x] Rejected raw rows hold no posting text (except `no_bench_fit` / `empty_bench` within 72 h)
+- [x] Purge clears text at 72 h, deletes gate rows at TTL, deletes attachments, logs activity
+- [x] Observe mode records decisions and ingests every posting as today; existing
       `tests/modules/requirements/test_ingest.py` passes unchanged, including the
       failing-batch test
-- [ ] Enforce is switchable per agency, covered by tests for both modes
-- [ ] Source health strip shows the per-reason breakdown
+- [x] Enforce is switchable per agency, covered by tests for both modes
+- [x] Source health strip shows the per-reason breakdown
 - [ ] `make test` passes; `docs/architecture.md` and `docs/data-model.md` updated
 - [ ] Before enforce is turned on for any agency: 14 days of observe data reviewed per source
 
@@ -711,9 +711,9 @@ session), `requirements/tasks.py` (`ingest_postings`), `requirements/feed.py`.
 
 **Done when**
 
-- [ ] A consultant added inside the 72 h window turns a held posting into a requirement (test)
-- [ ] Outside the window the posting stays rejected and holds no text (test)
-- [ ] The empty-bench banner shows and clears (test)
+- [x] A consultant added inside the 72 h window turns a held posting into a requirement (test)
+- [x] Outside the window the posting stays rejected and holds no text (test)
+- [x] The empty-bench banner shows and clears (test)
 
 ### BS9a — Bench-driven query builder, spend ledger, budgets
 

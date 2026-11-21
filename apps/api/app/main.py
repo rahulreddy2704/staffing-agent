@@ -10,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app import __version__
 from app import models as _models  # noqa: F401  (register every table before the first query)
 from app.ai.audit import AiScopeMiddleware
+from app.core import log_redaction
 from app.core.config import get_settings
 from app.core.csrf import OriginCheckMiddleware
 from app.core.db import get_engine
@@ -181,4 +182,5 @@ def create_app() -> FastAPI:
     return app
 
 
+log_redaction.install()
 app = create_app()

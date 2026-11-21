@@ -12,8 +12,8 @@ from sqlalchemy import Row, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.config import get_settings
 from app.core.alerts import security_alert
+from app.core.config import get_settings
 from app.core.db import run_after_commit
 from app.core.errors import (
     AuthenticationError,

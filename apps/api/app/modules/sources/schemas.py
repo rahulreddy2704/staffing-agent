@@ -115,6 +115,7 @@ class PullSummaryOut(BaseModel):
     new_this_hour: int  # postings fetched in the last hour
     gate_mode: str  # observe (blocks nothing) or enforce, for this agency
     gate: list[GateSourceOut] = []  # the reason breakdown, last 14 days, per source
+    bench_empty: bool = False  # no marketed consultant: postings are held, not dropped
 
 
 class SourceTestOut(BaseModel):
