@@ -44,7 +44,7 @@ jobs:
           POSTGRES_USER: staffpilot
           POSTGRES_DB: staffpilot
         run: bash ../../config/postgres/init/01-app-role.sh
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.12.19"
       - run: uv sync --frozen
@@ -100,7 +100,7 @@ jobs:
           POSTGRES_USER: staffpilot
           POSTGRES_DB: staffpilot
         run: bash config/postgres/init/01-app-role.sh
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.12.19"
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
