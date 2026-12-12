@@ -1,6 +1,7 @@
 """Application settings, read from environment variables (and a .env file in development)."""
 
 import re
+import uuid
 from functools import lru_cache
 from typing import Annotated, Literal
 
@@ -128,6 +129,10 @@ class Settings(BaseSettings):
     # ATS integrations (C11): fake adapters instead of real ones, for testing without credentials.
     ats_use_fakes: bool = False
 
+    # ADR 029: the Dice (Apify) adapter runs only for these agencies, comma-separated ids. Empty
+    # means no agency may run it. Operator-set only: agency admins cannot change it.
+    apify_dice_allowed_agency_ids: Annotated[list[uuid.UUID], NoDecode] = []
+
     # Outreach (C4). Texts go through Twilio from each agency's own number (set on the
     # Outreach settings page); `console` logs them instead. Twilio posts incoming texts and
     # delivery updates to /api/v1/inbound/sms/<INBOUND_SMS_SECRET> (and .../sms-status/...),
@@ -181,6 +186,13 @@ class Settings(BaseSettings):
     def _split_origins(cls, value: object) -> object:
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @field_validator("apify_dice_allowed_agency_ids", mode="before")
+    @classmethod
+    def _split_agency_ids(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [part.strip() for part in value.split(",") if part.strip()]
         return value
 
     @field_validator("db_app_role")

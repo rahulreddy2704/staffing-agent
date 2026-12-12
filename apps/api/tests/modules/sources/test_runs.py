@@ -101,8 +101,11 @@ def test_a_vendor_resending_the_same_requirement_is_skipped_but_another_vendor_i
     ]
 
 
-def test_board_postings_seen_again_only_update_last_seen(client, providers, admin_engine):
+def test_board_postings_seen_again_only_update_last_seen(
+    client, providers, admin_engine, allowlist
+):
     owner = signup(client)
+    allowlist(owner.agency_id)
     providers.apify.items = {"Java Developer": [dice_item("d-1", "Java Developer")]}
     source = create_source(client, owner, dice_source())
     run_now(client, owner, source["id"])
@@ -120,9 +123,10 @@ def test_board_postings_seen_again_only_update_last_seen(client, providers, admi
 
 
 def test_a_failing_source_shows_its_error_and_does_not_stop_the_others(
-    client, providers, admin_engine
+    client, providers, admin_engine, allowlist
 ):
     owner = signup(client)
+    allowlist(owner.agency_id)
     providers.mailbox().error = UNAVAILABLE
     providers.apify.items = {"Java Developer": [dice_item("d-1", "Java Developer")]}
     broken = create_source(client, owner, email_source())
