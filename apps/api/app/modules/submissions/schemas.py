@@ -211,3 +211,28 @@ class ApplyOut(BaseModel):
     email_draft: EmailDraftOut | None
     # BS4's verification; null when it hasn't run.
     readiness: ReadinessOut | None
+
+
+class TrustEventOut(BaseModel):
+    action: str
+    occurred_at: datetime
+    actor: str
+    # The recorded facts this event carries (see trust.py); empty for most events.
+    detail: dict[str, object]
+
+
+class TrustOut(BaseModel):
+    """Who sent what, from what source, after which checks. Read from the audit log."""
+
+    submission_id: uuid.UUID
+    sent: bool
+    sent_at: datetime | None
+    sent_by: str | None
+    via: AppliedVia | None
+    source: str | None
+    # passed / overridden / failed / not_verified, as BS4 reported when it went out. Null for
+    # sends from before this was recorded, or for one not sent yet.
+    verification: str | None
+    # "clear" when rule 18 passed at send time. Null when not recorded.
+    duplicate_check: str | None
+    events: list[TrustEventOut]

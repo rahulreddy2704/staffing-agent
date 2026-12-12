@@ -30,6 +30,7 @@ tracker and dashboard build on this table.
 | GET | `/jobs/{job_id}/submissions` | Every submission for a requirement, newest change first |
 | GET | `/candidates/{candidate_id}/submissions` | A consultant's submissions |
 | GET | `/submissions/{id}` | One, with its latest vendor email |
+| GET | `/submissions/{id}/trust` | The trust trail: who sent it (`sent_by`, `via`, `sent_at`), `source`, `verification` and `duplicate_check` as recorded at the send, and the activity. Read from the audit log (`trust.py`); a send from before these were recorded says so |
 | GET | `/submissions/{id}/resume` | The file it sends: BS4's approved tailored resume (DOCX), else the consultant's own |
 | POST | `/submissions/{id}/applied` | "Applied? Yes". Checks rule 18 and is idempotent |
 | POST | `/submissions/{id}/email` | `{to, cc?, subject, body}`. Returns 202; the email is queued and sent from the recruiter's mailbox |

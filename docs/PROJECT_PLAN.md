@@ -106,6 +106,15 @@ An AI system that turns a staffing agency's **bench of consultants into submitte
 
 *Status:* the pull, match and apply code is built. The live pull (vendor inbox, Dice/Indeed/LinkedIn keys) and the live vendor send (recruiter mailbox) are still waiting on credentials (BS1, BS5), so say "live" only once those checks pass.
 
+**Four guarantees (the trust pitch; each is enforced by the test linked)**
+
+1. **Visa and tax terms are hard filters.** A consultant never sees a role their work authorization or tax terms block. [Test](../apps/api/tests/modules/hotlists/test_bench_filters.py): `test_a_consultant_never_sees_a_role_their_visa_or_tax_terms_block`
+2. **One send per consultant per end client,** across every vendor, checked at apply, at send and again just before an email goes out. [Test](../apps/api/tests/modules/submissions/test_apply.py): `test_the_same_end_client_through_another_vendor_is_blocked`
+3. **Nothing goes out without a person clicking send.** Preparing a submission sends nothing. [Test](../apps/api/tests/modules/submissions/test_trust.py): `test_nothing_is_sent_until_someone_clicks_send`
+4. **Every send is on the record.** Each submission's trust trail shows its source, verification result, duplicate check and who clicked send, read from the audit log. [Test](../apps/api/tests/modules/submissions/test_trust.py): `test_the_trail_shows_source_verification_duplicate_check_and_who_sent_it`
+
+The same four appear on the sign-in page (`apps/web/components/auth/guarantees.tsx`). Change them in both places.
+
 **Core flow (lead product: Bench Sales Module)**
 
 ```

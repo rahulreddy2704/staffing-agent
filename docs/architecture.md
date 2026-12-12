@@ -246,6 +246,9 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
 
 ## Submission tracker and bench dashboard (BS6)
 
+- **The trust trail** (`submissions/trust.py`, `GET /submissions/{id}/trust`) shows who sent each
+  submission, from which source, after which verification and duplicate check. It reads the
+  `submission.applied` audit event, which records those facts when the profile goes out.
 - **The board** (`submissions/board.py`) shows every submission by stage. Moves go through
   BS5's `set_status()`, which now stamps when each stage was first reached, so the funnel
   and the vendor stats don't depend on where a submission is today. A move back along the

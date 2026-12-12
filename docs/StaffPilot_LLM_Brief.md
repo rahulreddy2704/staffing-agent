@@ -11,6 +11,8 @@
 An AI **bench sales engine for US staffing agencies**, built by Rahul Reddy Apur (Devfi). It is a multi-tenant SaaS web app (working name "StaffPilot").
 
 **The product is the Bench Sales Module.** This is the winning point and what is sold and piloted first. The pitch: our API pulls live C2C requirements, matches them to the bench consultants they fit, and the bench sales team sees them all in one place and contacts the vendor when there is a proper match. (The live pull and live vendor send still wait on credentials, so do not call them live yet.) It runs on the agency's own consultants (on the "bench", usually H1B/OPT/GC/USC IT consultants marketed C2C), matched to C2C requirements found on US job boards and vendor emails.
+
+The four trust guarantees (visa and tax as hard filters; one send per end client; nothing sent without a human click; every send on the record) are listed with their enforcing tests in docs/PROJECT_PLAN.md, section 1. Keep them in step with apps/web/components/auth/guarantees.tsx.
 ```
 Dice / Indeed / LinkedIn / vendor emails → find C2C requirements → match bench consultants
 → prepare & verify (tailored resume + checks) → "Apply" button → source site / vendor email → track submissions → bench dashboard

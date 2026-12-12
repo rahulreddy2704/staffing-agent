@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { Guarantees } from "@/components/auth/guarantees";
 import { LoginForm } from "@/components/auth/login-form";
 import { DEFAULT_APP_PATH } from "@/lib/constants";
 import { safeNextPath } from "@/lib/redirect";
@@ -20,5 +21,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   if (session) redirect(DEFAULT_APP_PATH);
 
   const next = typeof params.next === "string" ? params.next : undefined;
-  return <LoginForm nextPath={safeNextPath(next)} />;
+  return (
+    <>
+      <LoginForm nextPath={safeNextPath(next)} />
+      <Guarantees />
+    </>
+  );
 }

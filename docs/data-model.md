@@ -608,7 +608,9 @@ The tokens the Chrome extension signs in with.
 
 Actions logged in BS5:
 - submissions: `submission.created` (`method`), `submission.updated` (`fields`),
-  `submission.applied` (`from`, `to`, `via`, `method`), `submission.status_changed` (`from`,
+  `submission.applied` (`from`, `to`, `via`, `method`, plus `source`, `verification` and
+  `duplicate_check`, the facts the trust trail shows; absent on sends from before they were
+  recorded), `submission.status_changed` (`from`,
   `to`, `note`), `submission.email_queued`, `submission.email_sent` and
   `submission.email_failed` (`to`, `error`). Each also carries `job_id`, `candidate_id` and
   `end_client`.

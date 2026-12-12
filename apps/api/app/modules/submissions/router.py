@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.csv_export import csv_response
 from app.core.tenancy import Tenant
 from app.modules.auth.access import in_job_scope, in_submission_scope, recruiting_allowed
-from app.modules.submissions import board, prepared, sending, service
+from app.modules.submissions import board, prepared, sending, service, trust
 from app.modules.submissions.models import Submission, SubmissionStatus
 from app.modules.submissions.schemas import (
     AppliedIn,
@@ -26,6 +26,7 @@ from app.modules.submissions.schemas import (
     SubmissionEmailOut,
     SubmissionListOut,
     SubmissionOut,
+    TrustOut,
     WithdrawIn,
 )
 
@@ -184,6 +185,11 @@ def export_board(
 @router.get("/submissions/{submission_id}", dependencies=[in_submission_scope])
 def get_submission(submission_id: uuid.UUID, tenant: Tenant) -> SubmissionOut:
     return _one(tenant.db, service.get(tenant.db, submission_id))
+
+
+@router.get("/submissions/{submission_id}/trust", dependencies=[in_submission_scope])
+def submission_trust(submission_id: uuid.UUID, tenant: Tenant) -> TrustOut:
+    return trust.build(tenant.db, service.get(tenant.db, submission_id))
 
 
 @router.get(
