@@ -14,6 +14,7 @@ from tests.modules.submissions.helpers import (
     applied,
     apply,
     bench_consultant,
+    connect_mailbox,
     requirement,
     set_job,
 )
@@ -104,6 +105,41 @@ def test_a_send_recorded_before_this_change_says_not_recorded(
     assert body["source"] is None
     assert body["verification"] is None
     assert body["duplicate_check"] is None
+
+
+def test_an_email_send_records_the_same_trail(client, owner, passed_checks, smtp):
+    connect_mailbox(client, owner)
+    job = requirement(client, owner)
+    submission_id = apply(
+        client, owner, job["id"], bench_consultant(owner), rate_submitted=65
+    ).json()["submission"]["id"]
+
+    sent = client.post(
+        f"{API}/submissions/{submission_id}/email",
+        json={
+            "to": "srikanth@rivulettech.example",
+            "subject": "Senior Java Developer – Ravi Kumar – H1B",
+            "body": "Hi Srikanth,\n\nPlease find attached the resume of Ravi Kumar.",
+        },
+        headers=owner.headers,
+    )
+    assert sent.status_code == 202, sent.text
+    assert len(smtp.sent) == 1
+
+    body = trail(client, owner, submission_id)
+    sender = client.get(f"{API}/submissions/{submission_id}", headers=owner.headers).json()
+    assert body["sent"] is True
+    assert body["via"] == "email"
+    assert body["sent_by"] == sender["applied_by"]["name"]
+    assert (body["source"], body["verification"], body["duplicate_check"]) == (
+        "Pasted by recruiter",
+        "passed",
+        "clear",
+    )
+    email_event = next(
+        event for event in body["events"] if event["action"] == "submission.email_sent"
+    )
+    assert email_event["detail"]["recipient"] == "srikanth@rivulettech.example"
 
 
 def test_another_agency_cannot_read_the_trail(client, owner, passed_checks):
