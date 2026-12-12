@@ -66,6 +66,11 @@ These tests use httpx MockTransport and make no network calls or database writes
 check payment/refund requests, genuine-decline handling, mismatched/pending outcomes,
 HTTP/transport errors, malformed responses, missing credentials and safe error output.
 Offline success is not live Hyperswitch evidence and does not validate Stripe billing.
+Note: the offline tests are unit tests and are kept per CLAUDE.md rule 9.
+
+Decision needed: `scripts/hyperswitch_smoke.py` calls a vendor API directly; CLAUDE.md rule 4
+restricts vendor calls to `integrations/` or `ai/`. Default: keep it as a standalone opt-in
+script outside the app; owner to confirm.
 
 ## Verification recorded 2026-10-27
 

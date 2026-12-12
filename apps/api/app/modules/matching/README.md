@@ -9,7 +9,7 @@ The best candidates for a job, with reasons, in seconds. Matching runs automatic
 | GET | `/jobs/{id}/matches` | signed in | `status` (repeatable), `limit`, `offset` → `{run, stale, counts, items, total}`. Ranked first, then by score. `run` is the latest run (it may still be `queued`); `stale` means the job's requirements changed after the results were made |
 | POST | `/jobs/{id}/matches/run` | signed in | Re-run matching → 202 with the queued run. 409 for a draft, filled or closed job, or while a run is queued (a run stuck for 15 minutes is replaced) |
 | PATCH | `/matches/{id}` | signed in | `{status: new \| shortlisted \| rejected, rejection_reason?, rejection_note?}`. Rejecting needs a reason; `other` needs a note |
-| POST | `/matches/{id}/contacted` | signed in | `{channel: phone \| email \| sms \| other}`: records a contact made outside StaffPilot (C4 adds sending). Sets the match to `contacted` and the candidate's `last_contacted_at`. Refused for email when the candidate opted out, and for SMS without consent |
+| POST | `/matches/{id}/contacted` | signed in | `{channel: phone \| email \| sms \| other}`: records a contact made outside StaffPilot (outreach, C4, sends the message). Sets the match to `contacted` and the candidate's `last_contacted_at`. Refused for email when the candidate opted out, and for SMS without consent |
 
 ## The run (`pipeline.py`, a Celery task)
 

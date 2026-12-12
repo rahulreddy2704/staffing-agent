@@ -45,7 +45,7 @@ An LLM fallback for emails the rules can't read is a later option.
 
 | Board | Provider | Why |
 |---|---|---|
-| Dice | Apify actor (`sian.agency/dice-jobs-scraper` by default) | No licensed feed exists. Dice's terms forbid scraping, so the agency turns this on knowingly |
+| Dice | Apify actor (`sian.agency/dice-jobs-scraper` by default) | No licensed feed exists. Dice's terms forbid scraping, so the agency turns this on knowingly. Access is governed by ADR 029 (Dice allowlist), which is the controlling decision; the agency-level wording here is superseded. ADR 029 is Accepted but NOT YET IMPLEMENTED (no allowlist check in `adapters/dice.py` as of 2026-12-12) |
 | Indeed, LinkedIn | TheirStack (licensed feed), filtered by URL domain | LinkedIn enforces its no-scraping terms, so no scraper is used |
 
 - **Dice filter:** Dice's "Third Party" employment type is its corp-to-corp flag, and it's on
@@ -88,8 +88,8 @@ A raw posting is stored once per `content_hash`:
 - Another vendor's copy is kept; BS2 groups those.
 
 The same item from one source, by board job id or `<Message-ID>#n`, is also stored once,
-even if its text changed. A repeat only updates `last_seen_at`, which BS2 uses to expire
-board postings that stop appearing.
+even if its text changed. A repeat only updates `last_seen_at`. Postings that stop appearing
+are NOT expired early; expiry is by date per ADR 009 (posting date + `REQUIREMENT_FRESH_DAYS`).
 
 ### Credentials encrypted in the database
 

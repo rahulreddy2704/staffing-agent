@@ -1,6 +1,6 @@
 # ADR 029: Apify Dice Allowlist
 
-**Status:** Accepted  
+**Status:** Accepted; NOT YET IMPLEMENTED: no allowlist check found in sources/adapters/dice.py as of 2026-12-12. Do not treat the allowlist as enforced anywhere.  
 **Date:** 2026-11-05  
 **Deciders:** StaffPilot Core Team (operator and legal decision)
 

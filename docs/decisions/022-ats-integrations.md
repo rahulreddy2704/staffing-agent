@@ -1,6 +1,10 @@
 # C11 — ATS Integrations
 
-**Decision:** Implement two-way sync with ATS providers (Bullhorn, Ceipal, JobDiva) behind adapters, with conflict rules favoring ATS as the source of truth for records.
+**Date:** not recorded
+
+**Decision:** One-way pull from the ATS for C11 (Bullhorn, Ceipal, JobDiva, behind adapters). The ATS is the source of truth for the records it pushes. Two-way sync is future work (see Future).
+
+**PENDING DECISION:** the one-way pull is the default chosen 2026-12-12 pending owner review.
 
 **Status:** In development (fake adapters for testing; live implementations require credentials)
 

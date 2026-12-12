@@ -5,6 +5,8 @@
 **Status:** In progress; not a release approval. This is a repository-level review, not legal advice
 or a production browser audit.
 
+Update 2026-12-12: Playwright 39/39 and Cypress Chrome 5/5 passed on 2026-10-26 (browser-test-results file). Items 10, 13, 14 remain partial; item 20 browser point is resolved; live providers, staging load and legal items remain open.
+
 | No. | Item | Status | Finding / evidence |
 |---:|---|---|---|
 | 1 | Privacy policy | Fail | [Privacy page](../apps/web/app/privacy/page.tsx) still contains `[Retention period]`; confirm categories, purposes, processors and retention with the operator. |

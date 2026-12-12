@@ -22,3 +22,5 @@ Rejected postings must not keep their text. Some rejections, however, can change
 - Purge is a Celery beat task; it writes one activity row per agency per run (rule 2).
 - Text clearing is a per-row ORM update, not a bulk update (rule 1).
 - If a deleted `raw_postings` row is re-fetched, it is stale and rejected again, which is cheap.
+
+**Observe mode (as in code, 2026-12-12):** no text is cleared in observe mode. Text clearing and holds apply only in enforce mode (`requirements/gate.py`). Observe writes a `gate_decisions` row with status `observed` and the posting is ingested as before.

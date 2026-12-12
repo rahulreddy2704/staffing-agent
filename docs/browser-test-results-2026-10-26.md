@@ -53,7 +53,8 @@ run passed 379 cases and exposed a local-date mismatch in the dashboard test fix
 that test now uses the app's UTC date, and all submissions cases were rerun. Combined
 coverage reuses
 1436 unchanged passing cases and adds
-153 passing replacement/remaining cases. A one-to-one assertion
+153 passing replacement/remaining cases. The 1,185 + 379 and 1,436 + 153 counts do not
+reconcile (1,564 vs 1,589); the cause is unexplained in this record. A one-to-one assertion
 maps every currently collected test to a passing JUnit case; this is combined evidence,
 not a claim that one fresh full-suite invocation passed. Raw `backend-first.xml`,
 `backend-continuation-1.xml` and `backend-remaining.xml` are preserved beside
@@ -146,11 +147,13 @@ suite, without establishing the cause of the earlier development-mode exception.
 
 ## Limits and review
 
-One development dependency was added at the user's explicit request. No existing package
-versions were changed. Independent code/correctness review found and repaired three selector
+One development dependency was added at the user's explicit request. Upgrades listed in Remediation (Next.js 16.4.3, shadcn 4.22.1, and the one dev dependency)
+were the only version changes. Independent code/correctness review found and repaired three selector
 mistakes, then reported no unresolved material code defect. Runtime failures above remain
 open and belong to the StaffPilot maintainers for diagnosis.
 
 Backend, extension, production build, load tests and live providers were not run for this
-browser testing task. Docker is not available on PATH. No deployment or live-provider
+browser testing task. Docker is not available on PATH (PATH issue during the browser-only task;
+the rebuilt container was used for the remediation run). No deployment or live-provider
 validation is claimed. See [browser testing](browser-testing.md) for rerun commands.
+Lines 16-19 are from the remediation run; the paragraph above scopes the later browser-only task.

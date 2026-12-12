@@ -20,4 +20,6 @@ Every new posting a source fetched became a requirement and an AI parse. Most po
 
 - Rejected postings cost no AI call (asserted in tests through `ai_calls`).
 - Rules accuracy is unproven until observe data is reviewed (ADR 026).
+
+**Observe mode (as in code, 2026-12-12):** the gate records a `gate_decisions` row with status `observed` and blocks nothing. The posting is ingested as before (`requirements/gate.py`, `ingest.py`). Whether the AI parse runs for observed postings follows from that ingest path; it is not stated in this ADR. See `gate.py`.
 - Protected attributes are not used (rule 7).
