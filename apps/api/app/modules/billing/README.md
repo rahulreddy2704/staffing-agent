@@ -12,6 +12,11 @@ Per-recruiter-seat subscription billing with Stripe, trial periods, and usage me
 - **ContextVar**: `current_agency_id` for AI usage in async contexts (Celery, no session).
 - **Multi-tenancy**: Every table has `agency_id`, RLS policies, FK to Agency.
 
+## Activities
+
+- `billing.customer_created`, `billing.checkout_started`, `billing.portal_opened`, `billing.seats_change_requested` (`service.py`)
+- `billing.usage_warning` (`usage.py`)
+
 ## Files
 
 | File | Purpose |

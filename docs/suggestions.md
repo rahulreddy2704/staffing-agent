@@ -1,5 +1,7 @@
 # StaffPilot: Architectural Audit & Production Readiness Recommendations
 
+Advisory. Where this file conflicts with CLAUDE.md or docs/PROJECT_PLAN.md, those win.
+
 > **Target Audience:** Engineering team, technical leads, and AI coding agents working on the StaffPilot codebase.  
 > **Repository:** `rahulreddy2704/staffing-agent`  
 > **Date:** October 2026  
@@ -32,7 +34,7 @@ StaffPilot is an AI fulfillment and recruiting automation engine designed for US
 ### Core Stack
 * **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Celery, Pydantic v2, managed with `uv`.
 * **Database:** PostgreSQL 16 with `pgvector` (0.3.6+), Row-Level Security (RLS) on `agency_id`, restricted role `staffpilot_app`.
-* **Frontend:** Next.js 16.3 (App Router, standalone output), React 19.3, Tailwind CSS v4, Radix UI primitives, `good-css` principles.
+* **Frontend:** Next.js 16.4.3 (App Router, standalone output; the code in `apps/web/package.json` is the source), React 19.3, Tailwind CSS v4, Radix UI primitives, `good-css` principles.
 * **AI & Embeddings:** Anthropic Claude (`claude-sonnet-5` / `claude-opus-5`), Voyage AI (`voyage-4`, 1024-dim vectors).
 * **Browser Extension:** Chrome Manifest V3 (`apps/extension`).
 
@@ -156,10 +158,7 @@ line-ending = "auto"
 * **Commands:** `uv run ruff format .` and `uv run ruff check --fix .`
 
 #### D. Testing Policy: Strictly End-to-End (E2E) Flow Tests Only
-* **Eliminate Unit Test Bloat:** Strictly avoid writing or running isolated unit tests with mock objects. They consume tokens, create maintenance debt, and give false confidence.
-* **Focus Exclusively on E2E Flow Tests:**
-  * Tests must validate **full user journeys and integration flows** against a real PostgreSQL test database (e.g., *Job Intake → AI Grounded Parsing → Vector Match Retrieval → Candidate Outreach Trigger → Submittal Approval Queue*).
-  * Combined with static type safety from `mypy` and runtime validation from Pydantic v2, full-flow integration tests are all that is needed to ensure rock-solid production reliability.
+Superseded: CLAUDE.md rule 9 requires tests for every service function; keep unit tests for service functions and add end-to-end tests for flows.
 
 ---
 
@@ -238,6 +237,7 @@ StaffPilot enforces strict multi-tenancy via Postgres Row-Level Security (`app.a
   * `lookup_platform_stats()`: Counts of total agencies, active recruiters, candidates, jobs, and submissions.
   * `lookup_platform_agencies()`: Agency names, plan tiers, seat counts, storage usage, and active feature toggles.
   * `lookup_platform_source_health()`: Status, last run timestamp, and error traces of all external sources (Apify, TheirStack, IMAP inboxes).
+  * Design review needed against CLAUDE.md rule 1 and rule 4 before implementation.
 
 #### B. Maintainer Backend Endpoints (`apps/api/app/modules/admin/`)
 * `GET /api/v1/admin/overview`: Aggregate system KPI cards.
@@ -275,7 +275,7 @@ def upgrade() -> None:
         "WITH (m = 16, ef_construction = 64);"
     )
 ```
-* **Performance Gain:** Query latency drops from 3,500ms down to <10ms for 50,000+ candidate pools.
+* **Performance Gain:** Query latency drops from 3,500ms down to <10ms for 50,000+ candidate pools (unmeasured claim; no benchmark recorded).
 
 #### B. Composite Indexing for Common Tenant Filters
 * Add compound indexes in a new migration to speed up feed queries:
@@ -312,6 +312,7 @@ In corporate US staffing agencies, recruiters do not want to manage separate pas
    * Check if an active agency exists with `allowed_domains` containing `apexstaffing.com`.
    * If yes, automatically provision `sarah@apexstaffing.com` with the `recruiter` role in that agency and issue the `sp_session` cookie immediately.
    * Eliminates the need for manual invite links for corporate agency staff.
+   * Design review needed against CLAUDE.md rule 1 and rule 4 before implementation.
 
 #### B. Fallback Password & Recovery (Secondary Only)
 * Retain email/password as an optional secondary tab on `/login` ("Sign in with email").
@@ -344,6 +345,7 @@ In corporate US staffing agencies, recruiters do not want to manage separate pas
 
 #### C. Sentry Exception Tracking
 * Add `sentry-sdk[fastapi,celery]` to `apps/api/pyproject.toml`. Capture unhandled 500s with full stack traces and Celery task metadata.
+* **Status:** Already present (`apps/api/pyproject.toml`, `apps/api/app/core/monitoring.py`); the PII-stripping setting is in place per the 2026-10-26 results; no new dependency needed.
 
 #### D. AI Cost & Token Telemetry
 * Record token usage in an `ai_usage_logs` table (`agency_id`, `model`, `prompt_name`, `input_tokens`, `output_tokens`, `latency_ms`) to track AI expenditures per feature.
@@ -449,14 +451,14 @@ class EmailLog(Base, TenantScoped, UUIDPrimaryKey, Timestamps):
 3. Automatically insert a record into `contact_suppressions` to prevent future messages to bad email addresses, protecting the agency's domain reputation.
 
 #### C. TCPA Compliance: Safe Window for SMS
-* When candidate state or time zone is ambiguous, restrict automated SMS outreach to the nationwide safe window (**12 PM – 5 PM EST**) to guarantee full compliance with TCPA quiet-hours regulations.
+* When candidate state or time zone is ambiguous, restrict automated SMS outreach to the nationwide safe window (**12 PM – 5 PM EST**) to guarantee full compliance with TCPA quiet-hours regulations (unsourced; legal review required before use).
 
 ---
 
 ## 12. Data Retention, Privacy & Legal Skeleton Audits
 
 ### The Legal Context
-In the US staffing industry, agencies are subject to federal and state labor regulations (EEOC, OFCCP, Department of Labor) requiring retention of hiring records, job submittals, and applicant communications for statutory retention periods (typically 1 to 3 years).
+In the US staffing industry, agencies are subject to federal and state labor regulations (EEOC, OFCCP, Department of Labor) requiring retention of hiring records, job submittals, and applicant communications for statutory retention periods (typically 1 to 3 years; unsourced; legal review required before use).
 
 ### Actionable Recommendations for the Agent
 
@@ -482,7 +484,7 @@ When a candidate or former employee requests data deletion under CCPA, GDPR, or 
 ## Verification & Implementation Protocol
 
 When an AI coding agent implements any of the suggestions above, it must adhere strictly to the repository governance guidelines:
-1. **No Unit Tests:** Do not write isolated unit tests. Write only end-to-end flow tests or integration checks (`pytest tests/e2e`).
+1. **Tests:** Superseded: CLAUDE.md rule 9 requires tests for every service function; keep unit tests for service functions and add end-to-end tests for flows.
 2. **Minimal Diff Principle:** Reuse existing project utilities (`app.core.db`, `app.core.security`, `app.core.tenancy`). Do not introduce unnecessary third-party wrapper dependencies.
 3. **Activity Logging:** Ensure any new database write operation creates an accompanying audit entry in the `activities` table.
 4. **Tenant Isolation:** Ensure any new database table includes `agency_id`, foreign keys with `same_agency_fk`, and is protected by PostgreSQL Row-Level Security.

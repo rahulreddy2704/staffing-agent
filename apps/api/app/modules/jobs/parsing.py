@@ -28,7 +28,8 @@ PARSE_MAX_TOKENS = 8_000
 MAX_SKILLS = 40
 
 WorkAuthorizationValue = Literal[
-    "us_citizen", "green_card", "gc_ead", "h1b", "h4_ead", "l2_ead", "opt_ead", "cpt", "tn"
+    "us_citizen", "green_card", "gc_ead", "h1b", "h4_ead", "l2_ead", "opt_ead", "stem_opt_ead",
+    "cpt", "tn",
 ]
 
 

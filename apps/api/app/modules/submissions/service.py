@@ -25,7 +25,7 @@ from app.modules.mailboxes.service import get_mailbox
 from app.modules.matching import service as matching
 from app.modules.nudges import placements
 from app.modules.nudges.schemas import PlacementIn
-from app.modules.submissions import prepared, requirement, stats
+from app.modules.submissions import prepared, requirement, stats, trust
 from app.modules.submissions.duplicates import end_client_key, find_duplicate
 from app.modules.submissions.emails import EmailDraft, Sender, vendor_email_draft
 from app.modules.submissions.models import (
@@ -291,11 +291,15 @@ def mark_applied(
     )
     if duplicate is not None:
         raise ConflictError(duplicate_message(candidate, duplicate))
+    # What the trust trail shows later: the checks and the source as they were at this send.
+    readiness = prepared.readiness(
+        db, candidate_id=submission.candidate_id, job_id=submission.job_id
+    )
+    job = db.get(JobOrder, submission.job_id)
     now = _now()
     submission.status = SubmissionStatus.APPLIED
     submission.status_changed_at = now
     submission.applied_at, submission.applied_by_user_id, submission.applied_via = now, user_id, via
-    job = db.get(JobOrder, submission.job_id)
     if job is not None:
         submission.time_to_submit_seconds = max(0, int((now - job.received_at).total_seconds()))
     if note:
@@ -308,6 +312,9 @@ def mark_applied(
         **{"from": previous, "to": SubmissionStatus.APPLIED},
         via=via,
         method=submission.method,
+        source=trust.source_label(db, job) if job is not None else None,
+        verification=readiness.status if readiness is not None else None,
+        duplicate_check="clear",
     )
     # The requirement's Matches tab moves the consultant from Ranked to Applied.
     matching.mark_applied(db, job_id=submission.job_id, candidate_id=submission.candidate_id)

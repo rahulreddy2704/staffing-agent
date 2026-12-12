@@ -216,6 +216,10 @@ def update_candidate(
     changed = [name for name, value in changes.items() if getattr(candidate, name) != value]
     for name in changed:
         setattr(candidate, name, changes[name])
+    if "skills" in changed and candidate.is_bench:
+        from app.modules.requirements import gate
+
+        gate.queue_regate(db, candidate.agency_id)  # BS8b: a held posting may now fit
     if "sms_opt_in" in changed and candidate.sms_opt_in:
         candidate.record_sms_consent(ConsentSource.MANUAL, tenant.user_id)
     moved = membership.set_membership(

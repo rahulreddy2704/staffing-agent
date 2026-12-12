@@ -3,7 +3,7 @@
 ## Source of Truth
 - Prioritize milestones in `PROJECT_PLAN.md` before initiating script changes.
 - Always cross-examine generated code layouts with the verification rules in `docs/quality_checklist.md`.
-- Adhere strictly to the engineering governance metrics defined inside `.Codex/agents/05-scope-and-quality-guardian.md`.
+- Adhere strictly to the engineering governance metrics defined inside `.claude/agents/05-scope-and-quality-guardian.md`.
 
 ## Execution Shortcuts
 - **Test Backend & Frontend:** `make test`
@@ -24,10 +24,10 @@ Use this pack with any `PROJECT_PLAN.md` to make Codex plan, build, review, and 
 
 ## Installation
 
-The five advisors live in `.Codex/agents/`:
+The five advisors live in `.claude/agents/`:
 
 ```text
-.Codex/agents/
+.claude/agents/
   01-plan-governor.md
   02-code-auditor.md
   03-correctness-adversary.md
@@ -37,7 +37,7 @@ The five advisors live in `.Codex/agents/`:
 
 Keep the project plan at the repository root as `PROJECT_PLAN.md`. Then add the **Project Rules** section at the end of the root `AGENTS.md` file, or create `AGENTS.md` from the template below.
 
-Subagents are Markdown files with YAML frontmatter. Project-scoped agents live in `.Codex/agents/`; user-scoped agents can instead live in `~/.Codex/agents/`. Codex also loads `AGENTS.md` at session start. Keep persistent instructions concise, and use tests, builds, linters, and other executable checks as verification evidence rather than trusting a completion claim. [web:2][web:3]
+Subagents are Markdown files with YAML frontmatter. Project-scoped agents live in `.claude/agents/`; user-scoped agents can instead live in `~/.claude/agents/`. Codex also loads `AGENTS.md` at session start. Keep persistent instructions concise, and use tests, builds, linters, and other executable checks as verification evidence rather than trusting a completion claim. [web:2][web:3]
 
 ---
 
@@ -145,8 +145,8 @@ A practical division of responsibility is:
 | Need | Best mechanism |
 |---|---|
 | Persistent project rules and `PROJECT_PLAN.md` discipline | `AGENTS.md` |
-| Reusable specialist analysis and independent review | `.Codex/agents/*.md` |
-| On-demand repeatable workflow | `.Codex/skills/*/SKILL.md` |
+| Reusable specialist analysis and independent review | `.claude/agents/*.md` |
+| On-demand repeatable workflow | `.claude/skills/*/SKILL.md` |
 | Non-negotiable command enforcement | `.Codex/settings.json` hooks |
 | High-risk file protection | `PreToolUse` hook |
 

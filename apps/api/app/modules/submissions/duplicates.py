@@ -104,14 +104,23 @@ class Sent:
     # BS2 dedupe groups of those jobs: another vendor's posting of the same role.
     group_ids: frozenset[uuid.UUID] = frozenset()
     client_keys: frozenset[str] = frozenset()
+    # The agency's own client records (JobOrder.client_id), as find_duplicate() compares them.
+    client_ids: frozenset[uuid.UUID] = frozenset()
 
-    def blocks(self, job_id: uuid.UUID, group_id: uuid.UUID | None, client_key: str | None) -> bool:
+    def blocks(
+        self,
+        job_id: uuid.UUID,
+        group_id: uuid.UUID | None,
+        client_key: str | None,
+        client_id: uuid.UUID | None = None,
+    ) -> bool:
         """Rule 18 would refuse sending the consultant to this job. That includes a job they
         were already sent to: a caller that keeps those (to show them as applied) checks first."""
         return (
             job_id in self.job_ids
             or (group_id is not None and group_id in self.group_ids)
             or (client_key is not None and client_key in self.client_keys)
+            or (client_id is not None and client_id in self.client_ids)
         )
 
 
@@ -125,19 +134,26 @@ def sent_by_candidate(db: Session, candidate_ids: list[uuid.UUID]) -> dict[uuid.
             Submission.job_id,
             Submission.end_client_key,
             JobOrder.dedupe_group_id,
+            JobOrder.client_id,
         )
         .join(JobOrder, JobOrder.id == Submission.job_id)
         .where(Submission.candidate_id.in_(candidate_ids), Submission.applied_at.is_not(None))
     )
-    found: dict[uuid.UUID, tuple[set[uuid.UUID], set[uuid.UUID], set[str]]] = {}
-    for candidate_id, job_id, client_key, group_id in rows:
-        jobs, groups, clients = found.setdefault(candidate_id, (set(), set(), set()))
+    found: dict[uuid.UUID, tuple[set[uuid.UUID], set[uuid.UUID], set[str], set[uuid.UUID]]] = {}
+    for candidate_id, job_id, client_key, group_id, client_id in rows:
+        jobs, groups, clients, client_ids = found.setdefault(
+            candidate_id, (set(), set(), set(), set())
+        )
         jobs.add(job_id)
         if group_id is not None:
             groups.add(group_id)
         if client_key is not None:
             clients.add(client_key)
+        if client_id is not None:
+            client_ids.add(client_id)
     return {
-        candidate_id: Sent(frozenset(jobs), frozenset(groups), frozenset(clients))
-        for candidate_id, (jobs, groups, clients) in found.items()
+        candidate_id: Sent(
+            frozenset(jobs), frozenset(groups), frozenset(clients), frozenset(client_ids)
+        )
+        for candidate_id, (jobs, groups, clients, client_ids) in found.items()
     }

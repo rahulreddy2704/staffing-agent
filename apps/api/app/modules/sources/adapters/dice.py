@@ -5,14 +5,16 @@ default. The default actor is sian.agency/dice-jobs-scraper; another actor works
 the same input. Results are paid per item, so each search is capped.
 """
 
+import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from pydantic import Field, field_validator
 
+from app.core.config import get_settings
 from app.modules.integrations import job_data
-from app.modules.sources.adapters.base import FetchedPosting, FetchResult
+from app.modules.sources.adapters.base import FetchedPosting, FetchResult, SourceConfigError
 from app.modules.sources.adapters.boards import (
     QUICK,
     BoardConfig,
@@ -56,6 +58,17 @@ class DiceConfig(BoardConfig):
 
 def _bucket(days: int) -> str:
     return next((name for limit, name in POSTED_BUCKETS if days <= limit), "FOURTEEN")
+
+
+def check_allowed(agency_id: uuid.UUID) -> None:
+    """ADR 029: refuse Dice for any agency not in APIFY_DICE_ALLOWED_AGENCY_IDS.
+
+    The runner calls this before every Dice fetch, so the refusal is recorded as a failed run.
+    """
+    if agency_id not in get_settings().apify_dice_allowed_agency_ids:
+        raise SourceConfigError(
+            "Dice searches aren't enabled for this agency. Ask StaffPilot support to enable them."
+        )
 
 
 class DiceAdapter:

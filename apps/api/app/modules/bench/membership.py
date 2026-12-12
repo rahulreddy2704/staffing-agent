@@ -66,6 +66,9 @@ def set_membership(
         candidate.bench_since = since or today()
         _sync_status(candidate, None)
         _log(db, actor, candidate, "candidate.bench_added", {"status": candidate.bench_status})
+        from app.modules.requirements import gate  # gate imports the bench filters
+
+        gate.queue_regate(db, candidate.agency_id)  # BS8b: held postings may now fit
         return True
     if status is None or status == previous:
         return False

@@ -25,14 +25,14 @@ No application code was changed. The capture script is `scripts/demo-screens/cap
 
 Mobile versions exist for every captured screen.
 
-## Mockups (built 2026-10-25; the HTML files are the original designs)
+## Concept mockups (not built)
 
-| File | Screen | Concept it shows | Built / concept |
+| File | Screen | Concept it shows | Status |
 |---|---|---|---|
-| `mockups/A-requirement-sources.html` | Requirement sources, with pull status | "Last pull 12 min ago · next in 48 min", "+3 new this hour", per-source health (OK, Failing with reason, Off), "New" marks on recent postings. Based on the built `/settings/sources` layout. | Built (2026-10-25) |
-| `mockups/B-requirement-contact-vendor.html` | Requirement page with a Contact vendor step | Vendor name and email, template message, status track: Not contacted → Emailed → Replied → Confirmed open. Apply stays disabled until the vendor confirms. Based on the built requirement page. | Built (2026-10-25) |
-| `mockups/C-consultant-confirmation.html` | Consultant confirmation sheet, plus consultant phone view | Recruiter sheet: send the JD by text or email, checklist for Location, Work type, Pay rate, Availability (Yes / No / Negotiating), notes, Ready to submit. Consultant view: quick-question chat on a phone, modelled on `/s/[token]`. | Built (2026-10-25) |
-| `mockups/D-my-day.html` | "My day" for a bench recruiter | New matches for my consultants, consultants waiting on my reply, vendors with no reply in 48 h, submissions today against a target. | Built (2026-10-25) |
+| `mockups/A-requirement-sources.html` | Requirement sources, with pull status | "Last pull 12 min ago · next in 48 min", "+3 new this hour", per-source health (OK, Failing with reason, Off), "New" marks on recent postings. Based on the built `/settings/sources` layout. | Concept mockup (not built) |
+| `mockups/B-requirement-contact-vendor.html` | Requirement page with a Contact vendor step | Vendor name and email, template message, status track: Not contacted → Emailed → Replied → Confirmed open. Apply stays disabled until the vendor confirms. Based on the built requirement page. | Concept mockup (not built) |
+| `mockups/C-consultant-confirmation.html` | Consultant confirmation sheet, plus consultant phone view | Recruiter sheet: send the JD by text or email, checklist for Location, Work type, Pay rate, Availability (Yes / No / Negotiating), notes, Ready to submit. Consultant view: quick-question chat on a phone, modelled on `/s/[token]`. | Concept mockup (not built) |
+| `mockups/D-my-day.html` | "My day" for a bench recruiter | New matches for my consultants, consultants waiting on my reply, vendors with no reply in 48 h, submissions today against a target. | Concept mockup (not built) |
 
 ## Concepts covered
 
@@ -45,10 +45,10 @@ Mobile versions exist for every captured screen.
 | The 9 checks | 07 |
 | Truthful resume (base vs tailored, no new facts) | 08 (fallback: reordered only) |
 | Human submit (nothing sent without a click) | 07 (consent gate), 09 not captured, 10 empty |
-| Tracking (submissions, reply, dashboard) | 10, 11 (empty), `mockups/D-my-day.html` (built 2026-10-25) |
-| Vendor contact step (new) | `mockups/B-requirement-contact-vendor.html` (built 2026-10-25) |
-| Consultant confirmation (new) | `mockups/C-consultant-confirmation.html` (built 2026-10-25) |
-| Requirement sources health (new) | `mockups/A-requirement-sources.html` (built 2026-10-25) |
+| Tracking (submissions, reply, dashboard) | 10, 11 (empty), `mockups/D-my-day.html` (concept, not built) |
+| Vendor contact step (new) | `mockups/B-requirement-contact-vendor.html` (concept, not built) |
+| Consultant confirmation (new) | `mockups/C-consultant-confirmation.html` (concept, not built) |
+| Requirement sources health (new) | `mockups/A-requirement-sources.html` (concept, not built) |
 
 ## Needs AI keys or data (fix before recording)
 

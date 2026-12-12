@@ -103,6 +103,8 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   - `integrations/inbound_email.py` turns the form into an `InboundEmail`.
   - `lookup_inbound_address` finds the agency.
   - The message becomes a draft job; Message-IDs stop duplicate deliveries.
+  - `core/log_redaction.py` masks the `<secret>` in the uvicorn access log in every environment
+    (installed at import in `main.py`). Proxy logs are configured outside the code.
 - **The clock.** A job's `received_at` starts time-to-submit. For email it's the message's
   Date header. See [ADR 005](decisions/005-job-intake.md).
 
@@ -148,6 +150,12 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   transaction; then one transaction stores new postings (exact repeats skipped by content
   hash or external id), the run row, the source's status and one activity. A failed run
   doubles the wait before the next one.
+- **Public job sites** (migration 0030). Adapter `public_site` (provider `scrapling`) reads the
+  listing pages of a free URL list and needs no paid feed. The `sources` adapter and provider
+  CHECK lists were widened to allow it.
+- **Ingest failures** (migration 0031). When turning a posting into a requirement fails,
+  `raw_postings.ingest_failed_at` is set and the posting is logged as `requirement.ingest_failed`.
+  Later ingests skip it, so one bad posting can't hold back the batch.
 - **Credentials.** Mailbox passwords and API keys are encrypted with `SECRETS_ENCRYPTION_KEY`
   (`core/secrets.py`) and never returned. See [ADR 008](decisions/008-requirement-sources.md).
 
@@ -227,6 +235,10 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   (`preparation.readiness`, `preparation.export`), and it imports lazily. Apply refuses a
   consultant whose checks failed and weren't overridden, and sends BS4's approved tailored
   resume. Without BS4, it sends the consultant's own resume.
+- **Vendor step first** (`vendor_contacts`, migration 0028). Apply stays locked until the
+  requirement's vendor step is confirmed open (`vendor_contacts.apply_unlocked`, called from
+  `submissions/service.py`). The app sends nothing: the recruiter emails the vendor from their own
+  mailbox, clicks "Sent", records the reply, then confirms the role is open.
 - **Email from the recruiter's mailbox.** Each recruiter connects an SMTP mailbox
   (`mailboxes` module; `integrations/smtp_sender.py`). Saving it signs in first. The password is
   encrypted like BS1's credentials. Sending is a Celery task: it re-checks everything under the
@@ -243,8 +255,22 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   board uses. It logs `from`/`to` and stamps `status_changed_at`. Withdrawing is final. A
   withdrawn submission still blocks its end client if it went out first.
 
+## Consultant confirmation (0029)
+
+- **Checklist** (`confirmations` module, mockup C). Four points per requirement and consultant:
+  location, work type, pay rate and availability, each yes, no or negotiating. The checklist
+  is built only from the requirement and the consultant's record. The app sends nothing: the
+  recruiter copies the link into their own text or email and clicks "Sent".
+- **Consultant link.** `/confirm/{token}` (public) lets the consultant answer. The token is found
+  through the `lookup_confirmation_link` SECURITY DEFINER function.
+- **Advisory only.** "Ready" means all four are answered and none is negotiating. It informs the
+  recruiter and does not gate Apply.
+
 ## Submission tracker and bench dashboard (BS6)
 
+- **The trust trail** (`submissions/trust.py`, `GET /submissions/{id}/trust`) shows who sent each
+  submission, from which source, after which verification and duplicate check. It reads the
+  `submission.applied` audit event, which records those facts when the profile goes out.
 - **The board** (`submissions/board.py`) shows every submission by stage. Moves go through
   BS5's `set_status()`, which now stamps when each stage was first reached, so the funnel
   and the vendor stats don't depend on where a submission is today. A move back along the
@@ -254,10 +280,47 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
 - **The dashboard** (`bench/dashboard.py`) is a dozen aggregate queries over one agency
   (row-level security scopes them), for the last 7, 14 or 30 UTC days: 0.11 s on 200
   consultants and 3,000 submissions. Bench cost is left out on purpose.
+- **My day** (`bench/my_day.py`, mockup D). `GET /bench/my-day` lists the signed-in recruiter's
+  work for today, scoped to consultants they own; `PATCH /bench/my-day/target` (admins) sets the
+  target. Routes are in `bench/router.py`.
 - **CSV** downloads go through `core/csv_export.py`, which neutralizes formula cells.
 - **The weekly email** is a Celery beat task. It lists agencies through a SECURITY DEFINER
   lookup, then reads each one in its own tenant session. See
   [ADR 013](decisions/013-tracker.md).
+
+## Intake gate (BS8)
+
+- **Where.** `requirements/gate_rules.py` holds the rules (pure, no I/O, no AI). `gate.py` screens
+  each batch and runs the purge. `gate_settings.py` holds the per-agency settings.
+  `ingest.ingest_pending` screens a batch before it makes any requirement.
+- **Steps, in order; the first failure is the reason.** Stale (older than `max_age_hours`), not US
+  (the location names another country), W2 only (the classifier says no C2C), no third party,
+  duplicate (fingerprint of an open requirement, or of a posting passed earlier in the batch),
+  then bench fit: no marketed consultant (empty bench, held), or none that passes
+  `matching/fit.py` and reaches the skill-overlap minimum (no bench fit).
+- **Modes.** Observe (default) records every decision and blocks nothing; ingest is unchanged.
+  Enforce skips the blocked postings: they get no requirement and no AI parse.
+- **One transaction per batch.** Decisions, daily counts, cleared text and one `requirement.gate`
+  activity row commit together, under the agency's intake lock.
+- **Text.** Cleared at rejection, except bench-fit and empty-bench postings, whose text is kept
+  for 72 hours. The hourly `requirements.gate_purge` task clears those after 72 hours, deletes
+  decision records past `GATE_REJECT_TTL_DAYS`, and deletes the stored attachments of cleared
+  postings.
+- **Duplicates.** An enforce-mode duplicate records the vendor, creates no requirement, and is
+  logged as a decision. The existing group keeps its first vendor.
+- **Review.** `GET /sources/summary` gains `gate_mode` and, per source, the last 14 days of
+  evaluated, passed and per-reason counts. Owners read this in observe mode before enforce.
+- **Re-check (BS8b).** When a consultant joins the bench or their skills change, `gate.queue_regate`
+  (after commit) runs `requirements.gate_regate`. It re-decides the enforce-mode holds and
+  bench-fit rejections still inside the 72 h text window. A posting that now passes loses its
+  decision and goes back to the intake; one that still fails keeps its original decision, so
+  the window is not extended. Outside the window the text is already gone and nothing changes.
+- **Empty bench.** `GET /sources/summary` returns `bench_empty`; the source page shows a banner
+  while enforce mode holds postings for want of a consultant.
+- **Limits.** Duplicates are only seen for requirements made after this change. Rates are not checked at the
+  gate; the parse and the match do that. See ADRs 024 (placement and fingerprint), 025 (text
+  retention), 026 (observe then enforce), 027 (settings store), 028 (spend ledger) and 031
+  (vendor score).
 
 ## Candidate outreach (C4)
 
@@ -291,6 +354,7 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
     or the unsubscribe token.
   - STOP/START/HELP are handled in the webhook's transaction. Other replies are classified by
     a Celery task seconds later.
+  - `outreach/addresses.py` reads the reply and unsubscribe addresses and strips quoted history.
 - **Compliance text is code, not template.** The first text names the agency and says how to
   stop. Every email carries the postal address, an unsubscribe page (`/u/<token>`, public) and
   `List-Unsubscribe` one-click. See [ADR 014](decisions/014-outreach.md).
@@ -351,6 +415,11 @@ arguments are ids, never secrets: link tokens are re-derived in the worker from 
   reactivate teammates (never themselves, never the last active owner, and only owners act on
   owners) and make 24-hour single-use reset links shown to them, not emailed. A deactivated
   user's session fails on its next request because `get_tenant` checks `is_active`.
+- **Session version and two-step sign-in** (migrations 0032, 0033). Tokens carry an `sv` claim;
+  `get_tenant` refuses a token whose `sv` no longer equals `users.session_version`
+  (`core/tenancy.py`). Logout, password change and reset bump it (`end_sessions`). Optional TOTP
+  (`auth/mfa.py`): the encrypted secret does nothing until a code proves the app has it; then
+  password sign-in also needs a current code, and each time step works once.
 - **Data-subject requests** (`candidates/erasure.py`, owners and admins): export one JSON
   document, delete (refused once a submission went out; anonymise instead), anonymise.
   Suppressions survive deletion.
@@ -391,6 +460,7 @@ There is no ADR; the module is `app/modules/scheduling/`.
 - **Recruiter routes** (Recruitment-gated): `/calendar*`, `/scheduling/settings`,
   `/interview-offers*`, and `/interviews*`, including `needs-scheduling`, `stats`, `reschedule`,
   `cancel` and `outcome`.
+- **Module layout:** `service.py` holds the actions and settings; `views.py` loads rows and builds the offer and interview views; `needs.py` builds the needs-scheduling list.
 - **Tasks:** `scheduling.process_interview` and `scheduling.alert_other_times` are queued after
   commit. Beat `scheduling.dispatch` runs every 60 s and sends the 24 h and 1 h reminders
   (`reminders.py`), each claimed under a unique key so it goes out once.
@@ -478,7 +548,7 @@ queue and are only created after a recruiter selects previewed recipients.
   changes). `GET/PATCH /agency/branding` and `POST /agency/branding/logo` (`branding/`).
   `GET /onboarding` returns the checklist and progress (`onboarding/service.py`). Web settings
   and onboarding pages are available under `/settings/*` and `/onboarding`.
-- The plan quotas in `plans.py` are the current source. [ADR 023](adr/023-billing-architecture.md)
+- The plan quotas in `plans.py` are the current source. [ADR 023](decisions/023-billing-architecture.md)
   records the original decision and predates the plan tiers.
 
 ## Email

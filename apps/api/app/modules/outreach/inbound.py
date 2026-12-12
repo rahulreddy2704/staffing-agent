@@ -18,7 +18,6 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
 from app.core.db import run_after_commit
 from app.core.errors import DomainError, NotFoundError
 from app.core.tenancy import cross_tenant_lookup, tenant_session
@@ -30,6 +29,7 @@ from app.modules.integrations.inbound_email import InboundEmail
 from app.modules.integrations.inbound_sms import InboundSms, SmsStatusUpdate
 from app.modules.matching.models import Match, MatchResponse
 from app.modules.outreach import compliance
+from app.modules.outreach.addresses import TOKEN, email_token, strip_quoted
 from app.modules.outreach.classify import Classified
 from app.modules.outreach.models import (
     Channel,
@@ -47,9 +47,7 @@ from app.modules.outreach.sending import last_job, thread_for
 
 logger = logging.getLogger(__name__)
 
-_TOKEN = r"([0-9a-f]{32})"
 NEEDS_REPLY = frozenset({ReplyLabel.INTERESTED, ReplyLabel.QUESTION, ReplyLabel.OTHER})
-_QUOTE_START = re.compile(r"^(On .+ wrote:|-{2,} ?Original Message|From: .+)$", re.I)
 
 
 class Outcome(StrEnum):
@@ -336,30 +334,6 @@ def receive_sms_status(update: SmsStatusUpdate) -> Outcome:
     return Outcome.UPDATED
 
 
-def email_token(recipients: list[str], prefix: str) -> str | None:
-    domain = re.escape(get_settings().inbound_email_domain.lower())
-    pattern = re.compile(rf"^{prefix}\+{_TOKEN}@{domain}$")
-    for recipient in recipients:
-        match = pattern.match(recipient.strip().lower())
-        if match:
-            return match.group(1)
-    return None
-
-
-def is_outreach_email(email: InboundEmail) -> bool:
-    return any(email_token(email.recipients, p) for p in ("reply", "unsubscribe"))
-
-
-def strip_quoted(text: str) -> str:
-    """The new part of an email reply, without the quoted message below it."""
-    kept = []
-    for line in text.splitlines():
-        if _QUOTE_START.match(line.strip()) or line.lstrip().startswith(">"):
-            break
-        kept.append(line)
-    return "\n".join(kept).strip() or text.strip()
-
-
 def receive_email(email: InboundEmail) -> Outcome:
     token = email_token(email.recipients, "unsubscribe")
     if token is not None:
@@ -404,7 +378,7 @@ def receive_email(email: InboundEmail) -> Outcome:
 
 def _thread_by_token(token: str) -> tuple[uuid.UUID, uuid.UUID]:
     found = (
-        cross_tenant_lookup("lookup_outreach_link", token) if re.fullmatch(_TOKEN, token) else None
+        cross_tenant_lookup("lookup_outreach_link", token) if re.fullmatch(TOKEN, token) else None
     )
     if found is None:
         raise NotFoundError("This link isn't valid.")

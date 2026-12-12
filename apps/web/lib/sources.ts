@@ -75,6 +75,15 @@ export interface RawPosting {
 }
 
 /** How the feeds are doing right now: the strip above the source list. */
+export interface GateSource {
+  source_id: string;
+  source_name: string;
+  days: number;
+  evaluated: number;
+  passed: number;
+  rejected: Record<string, number>;
+}
+
 export interface PullSummary {
   running: number;
   failing: number;
@@ -82,6 +91,9 @@ export interface PullSummary {
   last_pull_at: string | null;
   next_pull_at: string | null;
   new_this_hour: number;
+  gate_mode: "observe" | "enforce";
+  gate: GateSource[];
+  bench_empty: boolean;
 }
 
 export interface RawPostingDetail extends RawPosting {

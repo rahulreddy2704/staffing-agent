@@ -9,6 +9,8 @@ from typing import Any
 from celery.schedules import crontab
 
 BEAT_SCHEDULE: dict[str, dict[str, Any]] = {
+    # BS8: clear held and bench-fit posting text after 72 h, and delete expired gate records.
+    "requirements.gate_purge": {"task": "requirements.gate_purge", "schedule": 3600.0},
     # BS1: queue a run for every requirement source whose schedule says it's due.
     "sources.dispatch_due": {"task": "sources.dispatch_due", "schedule": 300.0},
     # BS3: every bench consultant's hotlist, before the US workday (6 am Eastern standard).

@@ -28,6 +28,10 @@ RLS key: `id` (an agency sees only itself). The app role can't delete agencies.
 | role          | varchar(20)  | `owner`, `admin`, `recruiter` or `bench_sales` (CHECK)    |
 | is_active     | boolean      | default true; inactive users can't sign in or use tokens  |
 | last_login_at | timestamptz  |                                                           |
+| session_version | integer    | default 0; bumped by logout, password change and reset. A token's `sv` must match (0032) |
+| mfa_secret    | bytea        | null; encrypted TOTP secret, set at setup (0033)          |
+| mfa_enabled_at | timestamptz | null; set once a code proves the app has the secret (0033) |
+| mfa_last_step | bigint       | null; last TOTP time step used, so a code works once (0033) |
 
 `UNIQUE (agency_id, id)` is the target of same-agency foreign keys. Users are deactivated, never
 deleted: the app role has no DELETE on `users`.
@@ -370,6 +374,7 @@ is three rows. BS2 turns them into `job_orders`.
 | last_seen_at | timestamptz | updated when a later run returns the same item (boards) |
 | sender_email, sender_name | varchar | the vendor who emailed it |
 | raw | jsonb | provider fields for BS2: subject, split rule, employment type, pay text, skills |
+| text_cleared_at | timestamptz | set when the BS8 gate cleared the text; null otherwise |
 | file_key | varchar(300) | the original `.eml` in file storage |
 | content_hash | varchar(64) | sha256 of title, sender or company, and body; `UNIQUE (agency_id, content_hash)` skips exact repeats |
 | ingest_failed_at | timestamptz | null; set when turning it into a requirement failed (logged as `requirement.ingest_failed`). Ingest skips these, so they can't hold back the batch |
@@ -607,7 +612,9 @@ The tokens the Chrome extension signs in with.
 
 Actions logged in BS5:
 - submissions: `submission.created` (`method`), `submission.updated` (`fields`),
-  `submission.applied` (`from`, `to`, `via`, `method`), `submission.status_changed` (`from`,
+  `submission.applied` (`from`, `to`, `via`, `method`, plus `source`, `verification` and
+  `duplicate_check`, the facts the trust trail shows; absent on sends from before they were
+  recorded), `submission.status_changed` (`from`,
   `to`, `note`), `submission.email_queued`, `submission.email_sent` and
   `submission.email_failed` (`to`, `error`). Each also carries `job_id`, `candidate_id` and
   `end_client`.
@@ -938,8 +945,8 @@ One per submission: `start_date`, `end_date`, `bill_rate`, `pay_rate`, `rate_uni
 
 ## C10: Candidate reactivation
 
-Migration 0021. The data model and the matching hooks are in; the service, routes and sending
-are not (see the architecture notes).
+Migration 0021. The data model, matching hooks, service, recruiter routes and the public response
+page are built; see the architecture notes.
 
 ### reactivation_campaigns
 `name`, `months` (1–60, how stale a candidate must be), `channel_mode`, `sms_body`,
@@ -1016,3 +1023,62 @@ activity-log guard, because the row is itself the record.
 ### Settings
 - `agencies.settings["retention"]` = `{"anonymise_after_months": int}`. Read and set through
   `GET`/`PUT /agency/retention` (owners and admins).
+
+## Intake gate (BS8)
+
+### gate_decisions (0034)
+One row per posting the gate did not let through. In observe mode these are the postings it
+would have blocked (status `observed`), and they are ingested anyway. Tenant-scoped with
+row-level security. Columns: `source_id` and `raw_posting_id` (same-agency FKs), `fingerprint`
+(varchar 64), `reason` (`stale`, `not_us`, `w2_only`, `no_third_party`, `duplicate`,
+`empty_bench`, `no_bench_fit`), `status` (`observed`, `rejected` or `held`), `mode` (`observe`
+or `enforce`), `decided_at`, and `expires_at` (decided plus `GATE_REJECT_TTL_DAYS`). `UNIQUE
+(agency_id, raw_posting_id)`. Holds no posting text.
+
+### source_daily_stats (0034)
+One row per agency, source and day: `evaluated`, `passed`, `rejected` (jsonb, reason to count),
+`est_cost_micros`, `soft_warned_at`, `hard_stopped_at` (the last two are reserved for BS9a and not written yet).
+`UNIQUE (agency_id, source_id, day)`. Counts only.
+
+### Columns added by 0034
+- `job_orders.gate_fingerprint` varchar(64), null. The posting's duplicate key (title, end client,
+  city/state, sorted skills). Indexed with `agency_id`. Null on requirements made before the gate
+  and on pastes.
+- `raw_postings.text_cleared_at` timestamptz, null. Set when the gate cleared the posting's text.
+  Ingest never makes a requirement from such a row.
+
+### Settings
+`agencies.settings["bench_gate"]`: `mode` (`observe` by default), `max_age_hours` (72),
+`skill_overlap_pct` (50), `hold_on_empty_bench` (true). Read and changed through
+`GET` and `PATCH /requirements/gate/settings`; every change writes a
+`requirement.gate_settings_changed` activity row.
+
+## Migrations 0028 to 0033
+
+### 0028: vendor_contacts
+One per requirement (`UNIQUE (agency_id, job_id)`): `status` (`not_contacted`, `emailed`, `replied`,
+`confirmed_open`), `sent_subject`, `sent_body`, `emailed_at`, `reply_note`, `replied_at`,
+`confirmed_at` and `confirmed_by_user_id`. Its CHECKs tie `confirmed_at` to `confirmed_open` and
+`emailed_at` to any status past `not_contacted`. RLS on. Apply is locked until it is confirmed.
+
+### 0029: consultant_confirmations
+One per requirement and consultant (`UNIQUE (agency_id, job_id, candidate_id)`): a 32-hex
+`token` (unique, format CHECK), four answers `location`, `work_type`, `pay_rate` and `availability`
+(`yes`, `no` or `negotiating`), `notes` (max 1000), `sent_at`, `answered_at` and
+`created_by_user_id`. RLS on. Adds the SECURITY DEFINER `lookup_confirmation_link(p_token)`, which
+returns the agency id and confirmation id for `/confirm/{token}`.
+
+### 0030: sources adapter and provider
+No table. Widens the `sources` CHECK constraints: adapter `public_site` and provider `scrapling`
+are allowed. The downgrade fails while any source uses them.
+
+### 0031: raw_postings.ingest_failed_at
+Adds `raw_postings.ingest_failed_at` (timestamptz, null). Set when a posting fails to become a
+requirement; ingest skips such rows.
+
+### 0032: users.session_version
+Adds `users.session_version` (integer, default 0, not null). Bumped to end every older session.
+
+### 0033: users MFA columns
+Adds `users.mfa_secret` (bytea, encrypted TOTP secret), `mfa_enabled_at` (timestamptz) and
+`mfa_last_step` (bigint, the last time step used). See the users table above.

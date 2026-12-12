@@ -120,3 +120,12 @@ def test_sent_blocks_the_same_job_group_or_end_client_and_nothing_else():
     assert not sent.blocks(other, None, None)
     assert not sent.blocks(other, uuid.uuid4(), "northwind")
     assert not Sent().blocks(job, group, "acmebank")
+
+
+def test_sent_blocks_the_same_agency_client_record_whatever_its_end_client_key():
+    client, job = uuid.uuid4(), uuid.uuid4()
+    sent = Sent(frozenset({job}), client_ids=frozenset({client}))
+
+    assert sent.blocks(uuid.uuid4(), None, "fin partners", client)
+    assert not sent.blocks(uuid.uuid4(), None, "fin partners", uuid.uuid4())
+    assert not sent.blocks(uuid.uuid4(), None, "fin partners")

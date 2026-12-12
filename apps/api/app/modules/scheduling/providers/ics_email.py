@@ -129,7 +129,7 @@ class IcsEmailProvider:
                 notified.append(person.email)
             except (IntegrationError, EmailDeliveryError, EmailRejectedError) as exc:
                 reason = getattr(exc, "message", None) or str(exc)
-                logger.warning("calendar invite to %s failed: %s", person.email, reason)
+                logger.warning("calendar invite email failed: %s", reason)
                 failed.append((person.email, reason[:300]))
         if not notified:
             raise CalendarError(

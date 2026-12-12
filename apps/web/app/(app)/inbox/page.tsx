@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { PageHeader } from "@/components/page-header";
 import { InboxView } from "@/components/outreach/inbox-view";
@@ -13,7 +14,10 @@ export default async function InboxPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Inbox" description="Candidates' replies to your texts and emails. New ones show up within a minute." />
-      <InboxView devSms={settings.sms_backend === "console"} />
+      {/* InboxView reads useSearchParams; the boundary keeps its suspend off the layout. */}
+      <Suspense fallback={null}>
+        <InboxView devSms={settings.sms_backend === "console"} />
+      </Suspense>
     </div>
   );
 }

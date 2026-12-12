@@ -35,7 +35,9 @@ npm.cmd run test:cypress:open
 
 Cypress's verified run used installed Chrome (`--browser chrome`); install Chrome before
 using that command. The default command uses bundled Electron, which is deprecated by
-Cypress 16. Both browsers passed after remediation against the production web build.
+Cypress 16. Both browsers passed after remediation. The results file records the final run
+against the rebuilt Docker web app on port 3000; the production-build steps below (port 3100)
+are separate and are not the run recorded there.
 Cypress captures screenshots of
 failures in `apps/web/cypress/screenshots`; generated screenshots and videos are ignored
 by Git. Neither suite needs Cypress Cloud or a recording key. API setup uses the web

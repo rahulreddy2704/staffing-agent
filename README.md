@@ -5,7 +5,9 @@ the bench consultants they fit, and puts them in one place, so the bench sales t
 vendor when there is a proper match. Recruitment (client job orders) is a secondary module, off by
 default. The build plan is in
 [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md); how the code fits together is in
-[docs/architecture.md](docs/architecture.md).
+[docs/architecture.md](docs/architecture.md). Bench sourcing quality gates (BS8–BS11) are in
+[PROJECT_PLAN.md](docs/PROJECT_PLAN.md) sections 5.1 and 5.2; the recruitment switch is in
+[ADR 017](docs/decisions/017-recruitment-switch.md).
 
 ## Quick start (Docker)
 
@@ -25,6 +27,8 @@ Open http://localhost:3000 and sign in as `owner@demo.staffpilot.dev`.
 | API docs | http://localhost:8000/api/docs   |
 | Postgres | localhost:5432                   |
 | Redis    | localhost:6379                   |
+
+On Windows, use 127.0.0.1 in database URLs; localhost can add seconds per connection because IPv6 is tried first.
 
 ## Commands
 

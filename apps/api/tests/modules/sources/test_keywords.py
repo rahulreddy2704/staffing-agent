@@ -48,8 +48,9 @@ def test_board_settings_need_a_search_or_the_bench():
     assert DiceConfig(bench_searches=True).keywords == []
 
 
-def test_a_bench_driven_source_runs_the_bench_titles(client, providers):
+def test_a_bench_driven_source_runs_the_bench_titles(client, providers, allowlist):
     owner = signup(client)
+    allowlist(owner.agency_id)
     _bench(client, owner, "Java Developer")
     source = create_source(
         client, owner, dice_source(config={"keywords": [], "bench_searches": True})

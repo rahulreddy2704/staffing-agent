@@ -18,13 +18,25 @@ from app.core.errors import ConflictError, DomainError, NotFoundError, TooManyRe
 from app.core.secrets import SecretUnreadableError, decrypt_secret, encrypt_secret
 from app.core.tenancy import TenantContext
 from app.events.activity import log_activity
+from app.modules.auth.models import Agency
+from app.modules.candidates.models import Candidate
 from app.modules.integrations.errors import IntegrationError
+from app.modules.matching.bench import marketable_condition
+from app.modules.requirements import gate_settings
 from app.modules.sources import adapters, keywords
 from app.modules.sources.adapters.base import SourceConfigError
-from app.modules.sources.models import RawPosting, RunStatus, RunTrigger, Source, SourceRun
+from app.modules.sources.models import (
+    RawPosting,
+    RunStatus,
+    RunTrigger,
+    Source,
+    SourceDailyStats,
+    SourceRun,
+)
 from app.modules.sources.schemas import (
     CatalogAdapterOut,
     CatalogFieldOut,
+    GateSourceOut,
     PullSummaryOut,
     SourceCreateIn,
     SourceUpdateIn,
@@ -43,6 +55,9 @@ class PostingFilters:
     q: str | None = None
     limit: int = 25
     offset: int = 0
+
+
+GATE_BREAKDOWN_DAYS = 14
 
 
 def _now() -> datetime:
@@ -238,6 +253,7 @@ def pull_summary(tenant: TenantContext) -> PullSummaryOut:
         .select_from(RawPosting)
         .where(RawPosting.fetched_at >= _now() - timedelta(hours=1))
     )
+    agency = tenant.db.get(Agency, tenant.agency_id)
     return PullSummaryOut(
         running=len(enabled) - len(failing),
         failing=len(failing),
@@ -245,7 +261,37 @@ def pull_summary(tenant: TenantContext) -> PullSummaryOut:
         last_pull_at=max(last_runs, default=None),
         next_pull_at=min(next_runs, default=None),
         new_this_hour=new_this_hour or 0,
+        gate_mode=gate_settings.load(agency).mode,
+        gate=gate_breakdown(tenant, sources),
+        bench_empty=not tenant.db.scalar(
+            select(func.count()).select_from(Candidate).where(marketable_condition())
+        ),
     )
+
+
+def gate_breakdown(tenant: TenantContext, sources: list[Source]) -> list[GateSourceOut]:
+    """Each source's intake gate over the last 14 days: evaluated, passed and the reason for
+    each block. This is the view an owner reads in observe mode before turning enforce on."""
+    since = (_now() - timedelta(days=GATE_BREAKDOWN_DAYS)).date()
+    rows = tenant.db.scalars(select(SourceDailyStats).where(SourceDailyStats.day >= since)).all()
+    out: list[GateSourceOut] = []
+    for source in sources:
+        totals = [row for row in rows if row.source_id == source.id]
+        reasons: dict[str, int] = {}
+        for row in totals:
+            for reason, count in (row.rejected or {}).items():
+                reasons[reason] = reasons.get(reason, 0) + count
+        out.append(
+            GateSourceOut(
+                source_id=source.id,
+                source_name=source.name,
+                days=GATE_BREAKDOWN_DAYS,
+                evaluated=sum(row.evaluated for row in totals),
+                passed=sum(row.passed for row in totals),
+                rejected=reasons,
+            )
+        )
+    return out
 
 
 def posting_counts(tenant: TenantContext, source_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:

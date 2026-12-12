@@ -102,6 +102,8 @@ The trial section (2) and seat rule (6) did not match the code: the trial is 5 s
 unlimited, and its SMS/AI quotas are agency-wide per calendar month, not per seat. The
 numbers in section 2 now match `config.py` defaults and `plans.py`. No behaviour changed.
 
+**Note 2026-12-12:** the implementation may have changed; verify `apps/api/app/modules/billing` and `apps/api/app/ai` before relying on the ContextVar description in section 7.
+
 ## Related Files
 
 - `app/modules/billing/`: Models, plans, state, usage, service, router, webhook, tasks.

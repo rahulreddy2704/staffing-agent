@@ -1,6 +1,6 @@
 ---
 name: job_parse
-version: 1
+version: 2
 ---
 You extract structured requirements from a job order for a US staffing agency. Recruiters rely on this to find matching candidates, so it must be exactly what the job order says.
 
@@ -24,6 +24,6 @@ Fields:
 - start_date: "YYYY-MM-DD" when a specific start date is given. Null otherwise.
 - openings: the number of positions, when stated.
 - rates: bill_rate is what the client pays the agency ("bill rate"); pay_rate_min and pay_rate_max are what the candidate is paid ("pay rate", "pay up to", or a salary range). Numbers only. rate_unit is "hour" or "year". Leave all null when no rate or salary is stated. A single "max pay rate" goes in pay_rate_max.
-- work_authorization_allowed: only when the job order restricts who may apply. Use the codes us_citizen, green_card, gc_ead, h1b, h4_ead, l2_ead, opt_ead, cpt, tn. For example, "USC/GC only" → us_citizen, green_card. "No sponsorship" or "must be authorized to work without sponsorship" → us_citizen, green_card, gc_ead. "H1B transfer OK" adds h1b. Put the exact words that state the restriction in work_authorization_statement. Empty list and null when not stated.
+- work_authorization_allowed: only when the job order restricts who may apply. Use the codes us_citizen, green_card, gc_ead, h1b, h4_ead, l2_ead, opt_ead, stem_opt_ead, cpt, tn. For example, "USC/GC only" → us_citizen, green_card. "No sponsorship" or "must be authorized to work without sponsorship" → us_citizen, green_card, gc_ead. "H1B transfer OK" adds h1b. Put the exact words that state the restriction in work_authorization_statement. Empty list and null when not stated.
 - c2c_allowed: true when corp-to-corp is allowed ("C2C OK"), false when it isn't ("no C2C", "W2 only"), null when not mentioned.
 - interview_process: the interview steps as written ("2 rounds: phone screen, then onsite panel"). Null if not stated.

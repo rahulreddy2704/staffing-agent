@@ -49,6 +49,8 @@ proper match. Behind that: tailor resume → verify → apply → track submissi
 
 ## Current focus
 
+Component: BS8 built (migration 0034, observe mode). Next: 14-day observe review before enforce (PROJECT_PLAN section 5.2), then BS8b.
+
 Live status is in "Build Status.docx" (read at session start; update after every finished task).
 
 # StaffPilot session rules
@@ -58,7 +60,7 @@ Session rules apply on top of the project rules above.
 ## Source of Truth
 - Prioritize milestones in `docs/PROJECT_PLAN.md` before initiating script changes.
 - Always cross-examine generated code layouts with the verification rules in the "Quality Checklist" section at the end of this file.
-- Adhere strictly to the engineering governance metrics defined inside `.claude/agents/05-scope-and-quality-guardian.md`.
+- Governance checks are the verdicts in `.claude/agents/05-scope-and-quality-guardian.md`.
 
 ## Execution Shortcuts
 - **Test Backend & Frontend:** `make test`

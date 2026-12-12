@@ -108,7 +108,7 @@ def test_call_llm_uses_the_versioned_prompt(llm):
     job = parsed_job()
     llm.handler = lambda text: job
     result = parsing.call_llm(job_text(job))
-    assert result.prompt_id == "job_parse@v1"
+    assert result.prompt_id == "job_parse@v2"
     call = llm.calls[0]
     assert call["schema"] is parsing.ParsedJobOrder
     assert call["text"].startswith("<job_order>\n")

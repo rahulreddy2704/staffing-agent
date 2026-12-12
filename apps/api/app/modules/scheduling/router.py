@@ -10,7 +10,7 @@ from app.core.config import get_settings
 from app.core.errors import DomainError
 from app.core.tenancy import Tenant, TenantAdmin
 from app.modules.auth.access import recruitment_only
-from app.modules.scheduling import booking, connections, offers, service
+from app.modules.scheduling import booking, connections, needs, offers, service
 from app.modules.scheduling.models import CalendarProviderName, InterviewStatus
 from app.modules.scheduling.schemas import (
     CalendarStatusOut,
@@ -179,7 +179,7 @@ def needs_scheduling(
     candidate_id: uuid.UUID | None = None,
 ) -> NeedsSchedulingListOut:
     return NeedsSchedulingListOut(
-        items=service.needs_scheduling(
+        items=needs.needs_scheduling(
             tenant, recruiter_id=recruiter_id, job_id=job_id, candidate_id=candidate_id
         )
     )

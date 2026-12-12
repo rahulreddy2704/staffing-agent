@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { Suspense, cache } from "react";
 
 import { PathTrail } from "@/components/path-trail";
 import { ActivityItems } from "@/components/dashboard/recent-activity";
@@ -44,7 +44,10 @@ export default async function RequirementPage({ params }: { params: Params }) {
   return (
     <div className="space-y-6">
       <PathTrail trail={[{ label: "Requirements", href: "/requirements" }, { label: requirementTitle(item) }]} />
-      <RequirementView key={item.id} initial={item} timeline={timeline} />
+      {/* RequirementView reads useSearchParams; the boundary keeps its suspend off the layout. */}
+      <Suspense fallback={null}>
+        <RequirementView key={item.id} initial={item} timeline={timeline} />
+      </Suspense>
     </div>
   );
 }

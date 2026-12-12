@@ -23,6 +23,7 @@ Pydantic settings model (`CONFIG`), which also drives the settings form (`/sourc
 
 The free path doesn't use stealth, fingerprint spoofing, challenge solving, proxies or logins.
 Dice, Indeed and LinkedIn disallow automated access, so they only ever use the paid providers.
+Dice also runs only for agencies listed in env `APIFY_DICE_ALLOWED_AGENCY_IDS` (ADR 029; empty by default, operator-set, not editable in agency settings). Any other agency's run is refused, recorded as `source.failed`.
 
 Board searches come from the source's `keywords`, plus, with `bench_searches` on, the titles
 of consultants who are on the bench or being marketed, most common first (`keywords.py`, at

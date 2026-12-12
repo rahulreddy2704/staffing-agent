@@ -1,6 +1,7 @@
 """Application settings, read from environment variables (and a .env file in development)."""
 
 import re
+import uuid
 from functools import lru_cache
 from typing import Annotated, Literal
 
@@ -122,9 +123,15 @@ class Settings(BaseSettings):
     # Bench requirements (BS2): a requirement leaves the feed this many days after it was
     # posted (or received, when the posting has no date).
     requirement_fresh_days: int = Field(default=14, ge=1, le=90)
+    # BS8 gate: how long a rejected posting's decision record is kept before the purge deletes it.
+    gate_reject_ttl_days: int = Field(default=7, ge=1, le=90)
 
     # ATS integrations (C11): fake adapters instead of real ones, for testing without credentials.
     ats_use_fakes: bool = False
+
+    # ADR 029: the Dice (Apify) adapter runs only for these agencies, comma-separated ids. Empty
+    # means no agency may run it. Operator-set only: agency admins cannot change it.
+    apify_dice_allowed_agency_ids: Annotated[list[uuid.UUID], NoDecode] = []
 
     # Outreach (C4). Texts go through Twilio from each agency's own number (set on the
     # Outreach settings page); `console` logs them instead. Twilio posts incoming texts and
@@ -179,6 +186,13 @@ class Settings(BaseSettings):
     def _split_origins(cls, value: object) -> object:
         if isinstance(value, str):
             return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+    @field_validator("apify_dice_allowed_agency_ids", mode="before")
+    @classmethod
+    def _split_agency_ids(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [part.strip() for part in value.split(",") if part.strip()]
         return value
 
     @field_validator("db_app_role")
@@ -248,7 +262,8 @@ class Settings(BaseSettings):
             problems.append("INBOUND_EMAIL_DOMAIN must be the real domain that receives replies")
         if not self.security_alert_email:
             problems.append(
-                "SECURITY_ALERT_EMAIL must be set so failed sign-ins and forged webhooks are reported"
+                "SECURITY_ALERT_EMAIL must be set so failed sign-ins and forged webhooks are "
+                "reported"
             )
         if self.outreach_email_from.endswith(".local"):
             problems.append("OUTREACH_EMAIL_FROM must be an address on a real domain")

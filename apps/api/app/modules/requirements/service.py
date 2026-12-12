@@ -218,6 +218,7 @@ def create_requirement(
     owner_user_id: uuid.UUID | None = None,
     source_id: uuid.UUID | None = None,
     raw_posting_id: uuid.UUID | None = None,
+    gate_fingerprint: str | None = None,
 ) -> JobOrder:
     """Add one requirement to `db` and queue its parse. The caller commits.
 
@@ -257,6 +258,7 @@ def create_requirement(
         expires_at=(posted or received) + timedelta(days=get_settings().requirement_fresh_days),
         source_id=source_id,
         raw_posting_id=raw_posting_id,
+        gate_fingerprint=gate_fingerprint,
         edited_fields=[],
     )
     _apply_details(db, job, posting, actor)

@@ -1,5 +1,7 @@
 # StaffPilot — AI Bench Sales Engine for Staffing Agencies
 
+Status update 2026-12-12: see Build Status; sections below are dated history unless marked.
+
 > Working name. Replace "StaffPilot" everywhere once you choose a brand.
 >
 > **Status (2026-10-09):** C0–C3, the Bench Sales Module BS0–BS6, C4, C5, C6 and BS7 (the Recruitment switch and the `bench_sales` role, ADR 017) are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4, C5, C6). **Lead product:** the bench pilot is built (C0–C3 foundation, BS0–BS7). Recruitment C7–C13 is secondary and waits until the bench pilot is settled (Section 5).
@@ -106,6 +108,15 @@ An AI system that turns a staffing agency's **bench of consultants into submitte
 
 *Status:* the pull, match and apply code is built. The live pull (vendor inbox, Dice/Indeed/LinkedIn keys) and the live vendor send (recruiter mailbox) are still waiting on credentials (BS1, BS5), so say "live" only once those checks pass.
 
+**Four guarantees (the trust pitch; each is enforced by the test linked)**
+
+1. **Visa and tax terms are hard filters.** A consultant never sees a role their work authorization or tax terms block. [Test](../apps/api/tests/modules/hotlists/test_bench_filters.py): `test_a_consultant_never_sees_a_role_their_visa_or_tax_terms_block`
+2. **One send per consultant per end client,** across every vendor, checked at apply, at send and again just before an email goes out. [Test](../apps/api/tests/modules/submissions/test_apply.py): `test_the_same_end_client_through_another_vendor_is_blocked`
+3. **Nothing goes out without a person clicking send.** Preparing a submission sends nothing. [Test](../apps/api/tests/modules/submissions/test_trust.py): `test_nothing_is_sent_until_someone_clicks_send`
+4. **Every send is on the record.** Each submission's trust trail shows its source, verification result, duplicate check and who clicked send, read from the audit log. [Test](../apps/api/tests/modules/submissions/test_trust.py): `test_the_trail_shows_source_verification_duplicate_check_and_who_sent_it`
+
+The same four appear on the sign-in page (`apps/web/components/auth/guarantees.tsx`). Change them in both places.
+
 **Core flow (lead product: Bench Sales Module)**
 
 ```
@@ -156,13 +167,15 @@ Dice / Indeed / LinkedIn / vendor emails → Find C2C requirements → Match ben
 9. **Visa and tax terms are hard filters:** a consultant is never matched to a role their visa or tax terms don't allow.
 10. **No duplicate submissions:** the same consultant is never sent to the same end client twice, through any vendor.
 
+*Note: rule numbers in this section are local. The enforced numbering is CLAUDE.md rules 1-18 (human submit = CLAUDE.md rule 15).*
+
 ---
 
 ## 2. Tech Stack
 
 | Layer | Choice | Why |
 |---|---|---|
-| Frontend | Next.js 15 (App Router) + TypeScript + Tailwind + shadcn/ui | Fast UI, good defaults |
+| Frontend | Next.js 16.4.3 (App Router) + TypeScript + Tailwind + shadcn/ui | Fast UI, good defaults |
 | Backend API | Python 3.12 + FastAPI | Best ecosystem for AI and resume parsing |
 | Database | PostgreSQL 16 + pgvector | Relational data and vector search in one DB |
 | ORM / migrations | SQLAlchemy 2 + Alembic | Standard, typed |
@@ -176,7 +189,7 @@ Dice / Indeed / LinkedIn / vendor emails → Find C2C requirements → Match ben
 | Auth | JWT (FastAPI) or Clerk | Org and role support |
 | Billing | Stripe | Per-seat subscriptions |
 | Local dev | Docker Compose | One command brings up everything |
-| Testing | pytest, Playwright | API and end-to-end tests |
+| Testing | pytest, Playwright, Cypress | API and end-to-end tests; Cypress added 2026-10-26 (see its section above) |
 
 ---
 
@@ -383,13 +396,13 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | C4 | Candidate outreach (SMS + email) | Recruitment | 4 days | ✅ Built (live Twilio check and the AI reply eval pending) |
 | C5 | AI pre-screen | Recruitment | 4–5 days | ✅ Built (the real-Claude check of skill questions and follow-ups pending) |
 | C6 | Submittal pack + approval queue | Recruitment | 4 days | ✅ Built (the real-Claude write-up check pending) |
-| C7 | KPI dashboard + analytics | Recruitment | 3 days | |
-| C8 | Interview scheduling | Recruitment v2 | 3–4 days | |
-| C9 | Follow-up nudges (submit → start) | Recruitment v2 | 3 days | |
-| C10 | Candidate database reactivation | Recruitment v2 | 2–3 days | |
-| C11 | ATS integrations (Bullhorn first) | Recruitment v2 | 5–7 days | |
-| C12 | Agency settings, onboarding, billing | Recruitment v2 | 4 days | |
-| C13 | Hardening: security, audit, monitoring | Recruitment v2 | 3–4 days | |
+| C7 | KPI dashboard + analytics | Recruitment | 3 days | ✅ Built |
+| C8 | Interview scheduling | Recruitment v2 | 3–4 days | ✅ Built (booking/calendar browser and live calendar checks pending, per completion audit 2026-10-21) |
+| C9 | Follow-up nudges (submit → start) | Recruitment v2 | 3 days | ✅ Built |
+| C10 | Candidate database reactivation | Recruitment v2 | 2–3 days | ◐ Partial: campaign send, response links and audited updates built; inbox reply attribution incomplete (completion audit 2026-10-21) |
+| C11 | ATS integrations (Bullhorn first) | Recruitment v2 | 5–7 days | ✅ Built (live transports and provider checks external/incomplete) |
+| C12 | Agency settings, onboarding, billing | Recruitment v2 | 4 days | ✅ Built (live Stripe verification pending) |
+| C13 | Hardening: security, audit, monitoring | Recruitment v2 | 3–4 days | ✅ Built (code); release evidence incomplete; business/legal review external |
 
 **Build order:** C0–C3 ✅ → **BS0–BS7 (Bench Sales Module, the lead product, built)** → Recruitment C4–C13 (secondary; resume only after the bench pilot is settled).
 
@@ -608,6 +621,250 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 - [x] Numbers match a manual count on seeded data (`tests/modules/submissions/test_dashboard.py`, counted by hand; a second agency and a placed consultant are kept out)
 - [x] Dashboard loads in under 2 seconds (0.11 s for 200 consultants, 2,000 requirements and 3,000 submissions)
+
+---
+
+## 5.2 Bench Sourcing Quality (BS8–BS11)
+
+**Migration numbers reassigned 2026-12-12 in build order; 0034 is BS8 (built).** Map: BS8 0034 (built); BS9b 0035; BS10 0036; RU1 0037; RU3 0038; RU2 0039; RU5 0040. RU4 adds no migration, so it has no number; 0041 is unused. BS8b, BS9a, BS11, RU0 and RU6 add no migration.
+
+Goal of the section: the product is the filter, not the scraping. Fetch narrowly, gate
+before saving, show only requirements the bench can win, and measure precision and cost per
+source. Rules first, AI only after the gate. Existing requirements, submissions, hotlists and
+the 14-day feed setting keep working. Rollout is observe, then enforce per agency.
+
+### BS8 — Gate before saving (observe mode)
+
+**Goal:** postings the bench cannot win never become requirements or AI parses. Nothing is
+blocked until an agency turns enforce on.
+
+**Features**
+
+- Gate stage in `ingest_one()`, before `create_requirement()`. Rules only. Steps in order,
+  each recording a reason code: `stale` (older than `max_age_hours`), `not_us`,
+  `c2c_missing` / `terms_blocked` (classifier), `duplicate` (attach vendor to the existing
+  requirement group, create nothing), `no_bench_fit` (no on_bench or marketing consultant
+  passes `fit.evaluate()` and reaches the skill-overlap minimum), `empty_bench` (held).
+- Fingerprint: normalized title + rules-extracted end client (when present) + city/state +
+  sorted extracted skills. The post-parse dedupe in `requirements/dedupe.py` is unchanged.
+- `observe` mode: every decision is recorded with its reason. Nothing is blocked; ingest
+  proceeds exactly as today.
+- `enforce` mode (per agency): rejected postings get no requirement and no AI parse.
+  Raw text is cleared at rejection, except `no_bench_fit` and `empty_bench`, which keep text
+  for 72 h for BS8b.
+- Purge (beat, hourly): clears text past its 72 h hold, deletes `gate_decisions` past
+  `GATE_REJECT_TTL_DAYS`, deletes stored attachments for cleared rows, and writes one
+  activity row per agency per run.
+- `GET /sources/summary` gains a per-source reason breakdown. This is how observe data is
+  reviewed before enforce is turned on.
+- Counters per source per day into `source_daily_stats`.
+
+**Reuses:** `requirements/ingest.py` (`ingest_one`, `_pending`), `requirements/classifier.py`,
+`requirements/extract.py`, `requirements/dedupe.py` (unchanged), `matching/skills.py`,
+`matching/fit.py`, `matching/terms.py`, `matching/bench.py`, `sources/models.py` (`RawPosting`),
+`sources/service.py` (`pull_summary`), `ai/models.py` (`ai_calls`, for the test assertion).
+
+**Data model (migration 0034, additive)**
+
+- `gate_decisions`: `id`, `agency_id` (RLS, `TenantScoped`), `source_id` (`same_agency_fk`),
+  `raw_posting_id` (bare UUID, as in `jobs.raw_posting_id`), `fingerprint` varchar(64),
+  `reason` varchar(40), `status` (`observed` | `rejected` | `held`), `mode`, `decided_at`,
+  `expires_at`. Index on `(agency_id, expires_at)`.
+- `source_daily_stats`: `agency_id`, `source_id`, `day`, `evaluated`, `passed`,
+  `rejected` jsonb (reason → count), `est_cost_micros` bigint default 0, `soft_warned_at`,
+  `hard_stopped_at`. `UNIQUE (agency_id, source_id, day)`.
+- Text clearing is a per-row ORM update on `raw_postings` (no bulk update, rule 1). `body`
+  is set to `''` because it is NOT NULL. `title`, `company`, `location_text`, `url`,
+  `sender_*`, `raw` are set to NULL or `{}`. The row itself stays as a text-free dedupe key.
+- `job_orders.gate_fingerprint` varchar(64), null: the duplicate key (title, end client, city/state, sorted skills), indexed with `agency_id`.
+- `raw_postings.text_cleared_at` timestamptz, null: set when the gate clears a posting's text.
+- `UNIQUE (agency_id, id)` on `sources` already exists (`uq_sources_agency_id_id`); nothing to add.
+
+**Settings**
+
+- `agencies.settings["bench_gate"]` (pydantic, `modules/requirements/gate_settings.py`):
+  `mode` (default `observe`), `max_age_hours` (72), `skill_overlap_pct` (50),
+  `hold_on_empty_bench` (true).
+  Read and changed by owners and admins through `GET` and `PATCH /requirements/gate/settings`.
+- Env: `GATE_REJECT_TTL_DAYS=7` (`core/config.py` and `.env.example`).
+
+**Done when** (status: built and in observe mode; the 14-day observe review before enforce is open)
+
+- [x] 1,000-posting fixture (C2C, W2-only, stale, duplicates, no fit, empty bench) in
+      enforce mode creates requirements only for the expected subset
+- [x] Zero `ai_calls` rows for rejected postings (asserted on the audit table)
+- [x] Rejected raw rows hold no posting text (except `no_bench_fit` / `empty_bench` within 72 h)
+- [x] Purge clears text at 72 h, deletes gate rows at TTL, deletes attachments, logs activity
+- [x] Observe mode records decisions and ingests every posting as today; existing
+      `tests/modules/requirements/test_ingest.py` passes unchanged, including the
+      failing-batch test
+- [x] Enforce is switchable per agency, covered by tests for both modes
+- [x] Source health strip shows the per-reason breakdown
+- [ ] `make test` passes; `docs/architecture.md` and `docs/data-model.md` updated
+- [ ] Before enforce is turned on for any agency: 14 days of observe data reviewed per source
+
+### BS8b — Re-check and empty-bench holds
+
+**Goal:** postings held or rejected for bench fit are re-gated when the bench changes, while
+their text is still kept.
+
+**Features**
+
+- When a consultant joins the bench or changes skills, enqueue (`run_after_commit`) a re-gate
+  of postings with `held` or `no_bench_fit` status and `expires_at` still in the future.
+- A posting that now passes becomes a requirement and is removed from the hold.
+- Banner on the feed and the source health strip while the bench is empty.
+- Limit, documented: there is no re-fetch. Text is gone after 72 h, and by then the posting
+  is stale under the same gate anyway.
+
+**Reuses:** `modules/bench/membership.py` and the bench service (hook point, to verify in the
+session), `requirements/tasks.py` (`ingest_postings`), `requirements/feed.py`.
+
+**Data model:** none beyond BS8 (`gate_decisions.status`).
+
+**Settings:** none beyond `bench_gate`.
+
+**Done when**
+
+- [x] A consultant added inside the 72 h window turns a held posting into a requirement (test)
+- [x] Outside the window the posting stays rejected and holds no text (test)
+- [x] The empty-bench banner shows and clears (test)
+
+### BS9a — Bench-driven query builder, spend ledger, budgets
+
+**Goal:** fetch only what active consultants can fill, and stop at budget.
+
+**Features**
+
+- Query builder from active consultants (skill clusters, accepted visas, minimum rate),
+  merged, capped at `queries_per_source_day` per source. Manual queries remain for owner/admin.
+- Only-new fetching: provider cursors (`sources.cursor`) and the existing unique keys on
+  `raw_postings`. Adapters without a cursor are listed in the session and documented.
+- Budget per source per agency per day: postings fetched and estimated provider cost.
+  Warn once at 80%, stop at 100%, following the `billing/usage.py` pattern (check before,
+  record after, `soft_warned_at`, owner email via a Celery task, activity row).
+- Cost is a per-adapter estimate constant in `sources/adapters/`, labelled as an estimate,
+  not an invoice.
+- Activity rows for budget stops and changes to budgets or query caps.
+
+**Reuses:** `sources/keywords.py`, `sources/runner.py`, `sources/service.py`,
+`sources/tasks.py`, `sources/adapters/base.py` (`SourceAdapter`),
+`billing/usage.py` and `billing/tasks.py` (pattern, copied not imported),
+`matching/bench.py` (the consultant set).
+
+**Data model:** `source_daily_stats` (created in 0034). No new table.
+
+**Settings**
+
+- `agencies.settings["source_budget"]` (pydantic, `modules/sources/budget_settings.py`):
+  `queries_per_source_day` (25), `postings_per_source_day` (500),
+  `est_cost_usd_per_source_day` (5.00). Starting values, to be tuned from observe data.
+
+**Done when**
+
+- [ ] For 40 bench consultants the builder produces at most 25 queries per source
+- [ ] A budget stop halts fetching for the source and alerts owners once (80% warns once)
+- [ ] A second run fetches no posting ids it has already seen (test)
+- [ ] Recruiter role cannot create manual queries (test)
+- [ ] Activity rows written for stops and setting changes
+
+### BS9b — TheirStack webhook (only if the plan includes webhooks)
+
+**Goal:** new jobs arrive by push, through the same filters.
+
+**Features**
+
+- Public endpoint `POST /webhooks/theirstack/{path_secret}`, added to `PUBLIC_ENDPOINTS`
+  (rule 13). It checks the path secret and HMAC signature, and the tenant is found through
+  `cross_tenant_lookup()` (rule 1).
+- Filters identical to the BS9a query builder. Polling stays as fallback.
+- Behind `sources.theirstack_webhook_enabled`.
+- Live check: Not run until a key and confirmed plan terms exist.
+- If the plan has no webhooks, this component is dropped and polling with cursors stays.
+
+**Reuses:** `sources/adapters/theirstack.py`, `outreach/router.py` (path-secret pattern),
+`jobs/router.py` (inbound webhook pattern), the BS8 gate.
+
+**Data model:** migration 0035, additive: `create_lookup_function()` for source → agency.
+
+**Settings:** env `THEIRSTACK_WEBHOOK_SECRET` (`.env.example`); agency setting above.
+
+**Done when**
+
+- [ ] Bad signature or path secret → 401 and no row written (test)
+- [ ] Good signature with matching filters → postings go through the gate (test)
+- [ ] Live check listed as Not run
+
+### BS10 — Source tiers, alert ingest address, Apify allowlist
+
+**Goal:** safe channels first. Dice runs only where it is allowed.
+
+**Features**
+
+- Tier shown in Settings (derived in code, no migration): 1 first-party (inbox, alert
+  address, paste); 2 licensed provider; 3 public site (`public_site` adapter); 4 official
+  partner (placeholder).
+- Per-agency alert ingest address, separate from the team mailbox. It uses the forwarding
+  token pattern and SendGrid inbound webhook, but routes into `raw_postings` through the
+  gate. It parses what the email contains (`sources/splitting.py`, `sources/vendor_email.py`).
+  Links to LinkedIn, Dice and Indeed are kept as text for the human and never fetched.
+- Apify Dice: `adapters/dice.py` refuses to run for any agency not in
+  `APIFY_DICE_ALLOWED_AGENCY_IDS`. A refusal is logged as activity. Devfi is added explicitly.
+
+**Reuses:** `jobs/service.py` (token and address, lines ~403–422), `jobs/router.py`
+(inbound parse, ~line 139), `sources/adapters/email_inbox.py`, `splitting.py`,
+`vendor_email.py`, `dice.py`, `integrations/job_data.py`.
+
+**Data model:** migration 0036, additive: `agencies.alert_email_token` (unique, backfilled
+like `inbound_email_token`).
+
+**Settings:** env `APIFY_DICE_ALLOWED_AGENCY_IDS` (comma-separated UUIDs; operator-set only,
+`.env.example`).
+
+**Done when**
+
+- [ ] A forwarded Dice alert email creates gated postings with no HTTP call to dice.com
+      (network guard in the test)
+- [ ] Apify Dice refuses a non-allowlisted agency (test)
+- [ ] LinkedIn, Dice and Indeed links in alert emails are not fetched (test)
+- [ ] Tiers are shown in Settings
+- [ ] ADR 029 written
+
+### BS11 — Feed quality and measurement
+
+**Goal:** the feed shows bench-winnable requirements, and each source proves its value.
+
+**Features**
+
+- Feed default: `agencies.settings["feed"]["matched_only"]`. Absent (existing agencies) means
+  off, so current behaviour is unchanged. Signup writes `true`. The `show_all=1` URL param is
+  a search-only view and is not saved per user.
+- Funnel per source and per agency: fetched (`source_daily_stats.fetched`) → passed
+  (`passed`) → matched → shortlisted → applied. The last three are derived queries.
+- Metrics, pure functions in `modules/sources/metrics.py`: feed precision =
+  (shortlisted or applied) ÷ shown; cost per acted-on = est. cost ÷ acted-on; weekly yield =
+  acted-on per source per week.
+- Vendor quality score (ADR 031) used only to sort the feed, never to hide rows.
+- Source review list: a source below the yield threshold for 4 consecutive weeks is flagged
+  for an admin. The flag is stored in `sources.config["review_flag"]`. Nothing is turned off
+  automatically.
+
+**Reuses:** `requirements/feed.py` (`FeedFilters`), `vendors/models.py` (`response_rate`),
+`submissions/service.py` (refresh points), `bench/dashboard.py`, `sources/service.py`
+(`pull_summary`), `source_daily_stats`.
+
+**Data model:** none new. Funnel and metrics are derived. Review flag lives in JSON.
+
+**Settings:** `feed.matched_only`, `yield_threshold` (default: fewer than 1 acted-on per week).
+
+**Done when**
+
+- [ ] Funnel numbers match a hand count on seeded data (test)
+- [ ] Default feed hides unmatched requirements for `matched_only` agencies; `show_all` shows them
+- [ ] Precision, cost per acted-on and yield are covered by tests with fixtures
+- [ ] The vendor score never removes a row (test)
+- [ ] The review flag is set after 4 weeks under threshold, and nothing is turned off (test)
+- [ ] Activity row written when a flag is set or cleared
 
 ---
 
@@ -872,6 +1129,81 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 ---
 
+### Recruiting Upgrade (RU0–RU6)
+
+> **Secondary module.** Everything here sits behind `recruitment_enabled` (ADR 017). Bench Sales behaviour does not change; any shared code path gets a Bench regression test.
+> **Rules for the whole upgrade:** AI never sees names, contact details or protected attributes (rule 7). Every AI output is schema-validated (rule 6). Nothing is invented. No scraping of Dice, LinkedIn or Indeed; Dice only through the agency's own licensed account via an approved integration. Every new recruiting route is added to the gate inventory in `tests/modules/auth/test_recruitment_routes.py`. Each migration follows the current head (0034 at time of writing, 2026-12-12) and has RLS and activity-guard tests. Each design decision gets an ADR at the next free number (032; 021 is unused).
+> **Status (2026-12-12):** RU0–RU5 are not built. RU6 is recorded as built in commits 929262f and 772f76c; this section carries no status mark, so confirm in Build Status (unverified here).
+> **Build order:** RU0, RU6, RU1, RU3, RU2, RU5, RU4.
+> **Decisions taken (2026-11-05):** C10 reply-attribution gap is open and is fixed first inside RU3. Ready-within-N default is 14 days, set per agency. Stale confirmations lower rank only; they never hide a candidate. RU2 loosening order: location, rate, start-by, then nice-to-haves. RU4 is blocked until the agency confirms Ceipal API access and Dice terms. Ceipal values overwrite StaffPilot values on pull, except RU3 confirmation timestamps. RU5: per-job "Not a fit" becomes a removable constraint; per-agency reasons are only suggested, never applied automatically. RU1 drops a strength with no valid resume span; gaps stay visible. Milestones (section 8) are unchanged. Eval pass thresholds are the ones already in the Makefile and eval code.
+
+#### RU0 — Baseline
+**Goal:** know today's quality and speed before changing anything.
+- Run `make eval-parsing`, `eval-jobs`, `eval-matching`, `eval-replies`, `eval-submittal` with a real Claude key. Record pass/fail and date in Build Status. No key means "Not run", never "pass".
+- `docs/research/recruiter-baseline.md`: timing template, per-step minutes from job received to first qualified candidate (read JD, search, shortlist, contact, pre-screen, submit), with recruiter, job and date columns. One example row marked "example".
+- **Reuses:** Makefile eval targets; `tests/fixtures`; section 9 metrics.
+- **Data model:** none.
+- **Done when:** five eval results recorded in Build Status; template exists with the columns above.
+
+#### RU6 — Duplicate guard fix
+**Goal:** the bulk "already sent" check uses the client record, as the single-pack check already does.
+- `submissions/duplicates.sent_by_candidate` and `Sent.blocks` carry client record ids. `matching/bench.py` and `hotlists/ranking.py` pass `job.client_id`.
+- **Reuses:** `submissions/duplicates.py` (`find_duplicate` already uses `client_id`), `matching/bench.py`, `hotlists/ranking.py`, `submittals/service.py`.
+- **Data model:** none.
+- **Done when:** regression test with two client records under similar names (a consultant sent to one is still listed for the other; Build Status wording is "a similar client name", while the earlier plan wording "sharing a name" is the identical-name case, a discrepancy to check against the test file); test that the same client record under two spellings is blocked; existing Bench tests unchanged and passing.
+
+#### RU1 — Evidence and tiers
+**Goal:** every strength and gap in a match is backed by resume text, and a match shows a tier, not only a number.
+- C3 rerank returns, for each strength and gap, the resume span supporting it. A span not found in the stored resume text (after whitespace and hyphenation normalisation on both sides) is dropped. A strength with no valid span is dropped. Gaps stay visible; a gap is exempt from span checks only when it states an absence.
+- Tier = Strong / Possible / Stretch from must-have coverage plus AI score. No fixed numeric cutoff; the rule is written down and tested.
+- Deterministic order: AI score desc, must-haves covered desc, rules score desc, vector similarity desc, candidate id.
+- AI input carries no name or contact details (as today).
+- **Reuses:** `matching/rerank.py` (`CandidateAssessment`, `RerankOutput`, `_claims_missing`), `scoring.py`, `fit.py`, `skills.py`, `profile.py`, `schemas.py`, `models.py`; Match web tab.
+- **Data model:** `matches.evidence` (JSONB), `matches.tier` (CHECK enum). Migration 0037.
+- **Done when:** on 20 job fixtures every cited span exists in the stored resume text (target 100%, false-reject rate recorded); unit tests for fabricated-span rejection, tie ordering by candidate id, tier rule table; `make eval-matching` not worse than the RU0 baseline.
+
+#### RU3 — Freshness and Ready to submit
+**Goal:** rank on how recently rate, availability and work authorization were confirmed.
+- **First:** fix the open C10 gaps (reply attribution and its focused tests), after verifying the current state against `modules/reactivation/`.
+- Confirmation timestamps for rate, availability and work authorization, filled from C5 pre-screen answers and C10 reactivation replies. A newer confirmation overwrites an older one; an ATS pull never writes them.
+- Freshness lowers rank by a documented formula (written down, unit tested). Stale data never hides a candidate.
+- Ready to submit = passed pre-screen and all three confirmed within N days. N is an agency setting, default 14.
+- Read and record only: sends no messages, so opt-outs (rule 8) are untouched.
+- **Reuses:** `prescreen/`, `reactivation/` (`service.py`, `public.py`), `candidates/models.py`, `matching/scoring.py`, `submittals/agency_settings.py` (setting pattern). `modules/confirmations/` is the Bench consultant check and is left alone.
+- **Data model:** `candidates.rate_confirmed_at`, `availability_confirmed_at`, `work_auth_confirmed_at` (nullable timestamptz); agency setting `ready_within_days` (default 14). Migration 0038.
+- **Done when:** Ready tier equals a hand count on a written seed file with expected count; C10 reply-attribution tests pass; test that an ATS pull cannot set or backdate a confirmation.
+
+#### RU2 — Refine and Show more
+**Goal:** a recruiter steers the search in plain words and sees what changed.
+- "Refine" box on the job's Matches tab. Claude turns the text into a versioned search brief with fields: must, nice, exclude, domain, start-by, rate, location, work auth. The brief is a `StructuredOutput` subclass and is shown back for editing before re-rank.
+- Only the listed fields are accepted. Text about a protected attribute (age, gender, race, name, photo) is refused with a message, not passed on.
+- "Show more" gives the next tier. When none is left, loosen one constraint at a time in this order: location, rate, start-by, nice-to-haves. The UI and the run record name each loosened constraint. Work auth and rule 7 are never loosened; rule 17 blocked candidates are never ranked.
+- Re-rank runs as a Celery task (rule 5).
+- **Reuses:** `matching/pipeline.py`, `filters.py`, `retrieval.py`, `rerank.py`, `tasks.py`, `router.py`, `service.py`; `ai/llm.py` `LLMClient.structured()`; `ai/prompts/`.
+- **Data model:** `search_briefs` (agency_id, job_id, version, brief JSONB, created_by, created_at); `match_runs.brief_id` (same_agency_fk). Migration 0039.
+- **Done when:** refine to updated results under 10 s on the 10-job fixture set (timing recorded); every loosened constraint shown in UI and run record; tests that work auth is never loosened and a protected-attribute instruction is refused.
+
+#### RU5 — Learn from decisions
+**Goal:** "Not a fit" decisions steer later ranking, visibly.
+- Per-job "Not a fit" reasons become rerank constraints shown in the brief, removable by the recruiter. Per-agency reasons are suggested to the recruiter, never applied automatically. No model training.
+- `match_decisions` stores each decision with a feature snapshot (score parts, tier, coverage, freshness). The snapshot holds no name or contact details.
+- **Reuses:** `matching/models.py` (`RejectionReason`, `Match.rejection_reason`, `rejection_note`, `MatchStatus`), `matching/service.py`, RU2 brief, `hotlists/` "Not a fit" pattern.
+- **Data model:** `match_decisions` (agency_id, match_id, job_id, candidate_id, decision, reason, features JSONB, decided_by, decided_at; same_agency_fk; RLS). Migration 0040.
+- **Done when:** a "Not a fit: missing skills" decision shows as a removable constraint and changes the next ranking; removing it restores the prior order; every decision writes one `match_decisions` row with a snapshot (test).
+
+#### RU4 — Ceipal pull (read only)
+**Goal:** bring the agency's own Ceipal candidates and jobs in.
+- Live transport for `pull_candidates` and `pull_jobs` only. `push_*` stays refused and is reported off in capabilities.
+- The HTTP client lives in `modules/integrations/ceipal/` (rule 4). `modules/ats/adapters/ceipal.py` calls it. Credentials are stored encrypted per agency, never in the repo (rule 11).
+- Pagination, auth, rate limiting and field mapping are built here (the adapter is a stub today).
+- Ceipal is source of truth. Pulled records go through C1 dedupe and merge. ATS values replace StaffPilot values except RU3 confirmation timestamps.
+- Setup step: the agency confirms Ceipal API access and Dice terms in writing; the Dice terms answer is recorded in ADR 029 and the Ceipal access answer in ADR 032 (unverified: not yet written). A CSV-export fallback uses the existing import path (`candidates/imports.py`, `csv_mapping.py`).
+- **Reuses:** `ats/adapters/base.py`, `ceipal.py`, `fakes.py`, `ats/sync.py`, `ats/tasks.py`, `ats/service.py`, `candidates/dedup.py`, ADR 022.
+- **Data model:** none expected; confirm before building.
+- **Done when:** fake-adapter test (pull, dedupe, re-run produces no duplicates; push refused); live check against a real Ceipal account marked **Not run** until credentials exist.
+
+---
+
 ## 6. CLAUDE.md (put this in the repo root)
 
 ```markdown
@@ -885,7 +1217,7 @@ consultant → tailor resume → verify → apply → track submissions. Seconda
 
 ## Stack
 - Backend: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Celery + Redis, Postgres 16 + pgvector
-- Frontend: Next.js 15 App Router, TypeScript, Tailwind, shadcn/ui
+- Frontend: Next.js 16.4.3 App Router, TypeScript, Tailwind, shadcn/ui
 - AI: all LLM calls go through apps/api/app/ai/llm.py. Prompts live in app/ai/prompts/.
 
 ## Rules

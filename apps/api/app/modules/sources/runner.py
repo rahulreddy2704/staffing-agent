@@ -39,6 +39,7 @@ from app.modules.integrations.errors import IntegrationError
 from app.modules.integrations.file_storage import get_file_storage
 from app.modules.integrations.public_fetch import SiteRefused
 from app.modules.sources import adapters, keywords
+from app.modules.sources.adapters import dice
 from app.modules.sources.adapters.base import FetchResult, SourceConfigError
 from app.modules.sources.models import (
     AdapterKind,
@@ -150,7 +151,7 @@ def run_source(
                 since=source.last_success_at,
                 fallback_source_id=_fallback_id(source.config),
             )
-        result, error, refused = _fetch(source_id, snapshot)
+        result, error, refused = _fetch(agency_id, source_id, snapshot)
         outcome = _record(
             agency_id, source_id, snapshot, trigger, requested_by, started, result, error
         )
@@ -175,11 +176,13 @@ def _fallback_id(config: dict[str, Any]) -> uuid.UUID | None:
 
 
 def _fetch(
-    source_id: uuid.UUID, snapshot: _Snapshot
+    agency_id: uuid.UUID, source_id: uuid.UUID, snapshot: _Snapshot
 ) -> tuple[FetchResult | None, str | None, bool]:
     if snapshot.problem or snapshot.run_config is None:
         return None, snapshot.problem, False
     try:
+        if snapshot.adapter is AdapterKind.DICE:
+            dice.check_allowed(agency_id)  # ADR 029; before any secret is decrypted
         secret = decrypt_secret(snapshot.secret) if snapshot.secret else None
         adapter = adapters.build(
             snapshot.adapter, snapshot.provider, snapshot.run_config, secret, snapshot.cursor

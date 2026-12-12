@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { TrustTrail } from "@/components/submissions/trust-trail";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ApiError, api } from "@/lib/api";
 import { APPLIED_VIA_LABELS, SUBMISSION_STATUS_LABELS, submissionRate, type Submission } from "@/lib/submissions";
@@ -144,6 +145,7 @@ export function RequirementSubmissions({
                     </Button>
                   </div>
                 ) : null}
+                <TrustTrail submissionId={submission.id} />
               </li>
             ))}
           </ul>

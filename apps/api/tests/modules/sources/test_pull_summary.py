@@ -20,6 +20,9 @@ def test_an_agency_with_no_sources_has_nothing_to_report(client):
         "last_pull_at": None,
         "next_pull_at": None,
         "new_this_hour": 0,
+        "gate": [],
+        "gate_mode": "observe",
+        "bench_empty": True,
     }
 
 
