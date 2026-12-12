@@ -66,9 +66,7 @@ tracker and dashboard build on this table.
   replied → interview → placed is a correction and clears the later ones. Each send or move
   refreshes the vendor's `response_rate` (`stats.py`, under a lock on the vendor). "No vendor
   reply in 48 hours" (`board.py`) is a submission still `applied` whose latest status change
-  or follow-up is over 48 hours old. Before BS6 it read `status_changed_at` and the
-  `submission.applied` / `submission.status_changed` activities (with `from` and `to`). "No
-  vendor reply in 48 hours" is `status = 'applied' AND applied_at < now() - 48h`.
+  or follow-up is over 48 hours old.
 
 ## Files
 

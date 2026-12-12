@@ -20,7 +20,7 @@ Dice / Indeed / LinkedIn / vendor emails → find C2C requirements → match ben
 
 **Secondary module: Recruitment (client job orders → submittal to the client).** It shares the codebase and database and is off by default per agency (`recruitment_enabled`, ADR 017). Its flow is job order → parse → match → outreach → pre-screen → submittal → approval → client. Interview scheduling, nudges and the KPI dashboard are built but parked. Do not lead with it, demo it first or pitch it as the core.
 
-**Immediate business goal:** Rahul's office tests StaffPilot on **Monday 5 Oct 2026** with **real employees, real consultant data and real requirements**. The first target is to **automate the Bench Sales team**. The bench flow (C0–C3 and BS0–BS6, plus the BS7 switch) is built and verified end to end on the Docker stack (see section 4); what is left for the live test is credentials and live-source checks (section 5).
+**Immediate business goal:** The Monday 5 Oct 2026 office test is past. The current goal is the **bench module pilot** (BS0–BS8, see PROJECT_PLAN status): **real employees, real consultant data and real requirements**, to **automate the Bench Sales team**. The bench flow (C0–C3 and BS0–BS6, plus the BS7 switch) is built and verified end to end on the Docker stack (see section 4); what is left for the live test is credentials and live-source checks (section 5).
 
 **Bench pilot targets (30 days, the main metrics):** 3x requirements reviewed per recruiter/day, +50% submissions/day, posting-to-submission under 2 h, −25% average days on bench, near-zero eligibility/duplicate rejections.
 **Recruitment metrics (time-to-submit, submit-to-interview, submit-to-start) apply only if the Recruitment module is later switched on.**
@@ -28,6 +28,8 @@ Dice / Indeed / LinkedIn / vendor emails → find C2C requirements → match ben
 ---
 
 ## 2. Non-negotiable product rules
+
+_Numbering follows PROJECT_PLAN section 1. CLAUDE.md numbering governs in code and reviews (human submit = CLAUDE.md rule 15)._
 
 1. **Human in the loop** — nothing goes to a client or vendor without a recruiter's approval. A client submittal waits in an approval queue; approval is tied to the exact write-up and resume that were reviewed.
 2. **Multi-tenant from day one** — every row has `agency_id`; isolation enforced in Postgres (row-level security), not just in code.
@@ -50,7 +52,7 @@ Dice / Indeed / LinkedIn / vendor emails → find C2C requirements → match ben
 |---|---|
 | Frontend | Next.js 16.3 (App Router) + React 19.3 + TypeScript + Tailwind + shadcn/ui (`apps/web`) |
 | Backend | Python 3.12 + FastAPI (`apps/api`), managed with `uv` |
-| DB | PostgreSQL 16 + pgvector; SQLAlchemy 2 + Alembic (16 migrations, `0001_foundation` → `0016_submittals`) |
+| DB | PostgreSQL 16 + pgvector; SQLAlchemy 2 + Alembic (34 migrations as of 2026-12-12, `0001_foundation` → `0034_bench_gate`) |
 | Jobs | Celery + Redis, Celery beat for schedules |
 | LLM | Claude API via one wrapper `app/ai/llm.py` (`LLM_MODEL`; the dev stack runs `claude-sonnet-5`), versioned prompts in `app/ai/prompts/` |
 | Embeddings | Voyage (`voyage-4`, wrapper `app/ai/embeddings.py`) |
@@ -91,23 +93,23 @@ Built one component per Claude Code session, each gated by a "Done when" checkli
 | C4 | Candidate outreach by SMS + email, replies, unified inbox, opt-out compliance, AI reply classification | ✅ Built — live Twilio/SendGrid inbound and AI reply eval pending |
 | C5 | AI pre-screen: public no-login chat link, knockout rules, score/summary/red flags on the match card | ✅ Built — real-Claude check pending |
 | C6 | Submittal pack + approval queue: client-ready resume (no contact details) + write-up; approve → email the client or download for a portal; duplicate guard; status tracking | ✅ Built — real-Claude check and a live mailbox send pending |
-| C7 | KPI dashboard + analytics | Planned |
-| C8–C13 | Interview scheduling, follow-up nudges, DB reactivation, ATS integrations, settings/onboarding/billing, hardening | Planned (v2) |
+| C7 | KPI dashboard + analytics | ✅ Built |
+| C8–C13 | Interview scheduling, follow-up nudges, DB reactivation, ATS integrations, settings/onboarding/billing, hardening | ✅ Built, with gaps: C10 inbox reply attribution incomplete; C11 live transports external; C12 live Stripe and DB-backed billing tests pending; C13 release evidence incomplete (PROJECT_PLAN status table) |
 
 **Milestones (bench first):** M1 Shared foundation (C0–C3) ✅ · M2 Bench pilot, the product (BS0–BS6, BS7 switch) ✅ code done, needs live credentials and real data · M3 Recruitment, secondary (C4–C7) · M4 Recruitment full workflow (C8–C10) · M5 Sellable SaaS (C11–C13).
 
 **Verified on 2026-10-04 (Docker stack, `main`):** 1106 backend tests pass; web typecheck and lint clean; browser tests 25 of 26 (the 26th, email intake, needs `INBOUND_WEBHOOK_SECRET`); Chrome extension suite 14 of 14; UI speed on the dev server is fine (pages settle under 1.3 s, no layout shift, even with 1,000 requirements and 240 submissions); no console errors on any of 62 routes. A date-hydration bug and two stale placeholder tabs on the job page were fixed that day.
 
-**Pilot-readiness work (R1)** — invite-only signup, password reset, candidate delete/export, legal pages, production compose — exists unreviewed on branch `pilot-ready` and is parked; it is not part of Monday's test.
+**Pilot-readiness work (R1)** — invite-only signup, password reset, candidate delete/export, legal pages, production compose — is merged to `main` (commit 29641e8).
 
 ---
 
 ## 5. What is pending / known gaps (as of 4 Oct 2026)
 
-**Credentials and config** (checked inside the containers, 2026-10-04; all are set in `.env`, then run `docker compose up -d --force-recreate api worker beat`, because a plain `restart` does not re-read `.env`):
-- `ANTHROPIC_API_KEY` and `VOYAGE_API_KEY` are **unset**. Without them: resume/JD parsing, tailoring, AI ranking and AI notes can't run (pasted requirements show "Skills not read", jobs show "Couldn't read"); matching and the pre-screen fall back to rules. The Anthropic account also needs credits.
-- `INBOUND_WEBHOOK_SECRET` (emailed job orders), `INBOUND_SMS_SECRET`, Twilio SID/token/number, a SendGrid key and inbound-parse route are **unset**. `EMAIL_BACKEND=console` and `SMS_BACKEND=console`: messages are logged, not sent.
-- `SECRETS_ENCRYPTION_KEY` unset (fine in development; needed for production). `REQUIREMENT_FRESH_DAYS` defaults to 14 (add it to `.env.example`).
+**Credentials and config** (status unknown at 2026-12-12; check `.env` for presence without printing values. After editing `.env`, run `docker compose up -d --force-recreate api worker beat`, because a plain `restart` does not re-read `.env`):
+- `ANTHROPIC_API_KEY` and `VOYAGE_API_KEY`: status unknown at 2026-12-12. Without them: resume/JD parsing, tailoring, AI ranking and AI notes can't run (pasted requirements show "Skills not read", jobs show "Couldn't read"); matching and the pre-screen fall back to rules. The Anthropic account also needs credits.
+- `INBOUND_WEBHOOK_SECRET` (emailed job orders), `INBOUND_SMS_SECRET`, Twilio SID/token/number, a SendGrid key and inbound-parse route: status unknown at 2026-12-12. `EMAIL_BACKEND=console` and `SMS_BACKEND=console`: messages are logged, not sent.
+- `SECRETS_ENCRYPTION_KEY`: status unknown at 2026-12-12 (fine in development; needed for production). `REQUIREMENT_FRESH_DAYS` defaults to 14 (add it to `.env.example`).
 - No vendor inbox app password (BS1 live), no recruiter mailbox app password (BS5/C6 live send), no Apify/TheirStack key (job boards).
 - The seeded Demo Staffing agency has 40 bench consultants and 200 candidates; its 6 requirements are leftovers from browser tests and it has no sources or mailbox.
 
@@ -122,7 +124,7 @@ Open questions: below-70% handling, is 90%+ sent as-is, working hours vs 24 h re
 
 **Not tested anywhere yet:** anything against real Claude, Twilio, SendGrid, a real mailbox, the live job boards or a real Dice page; the scheduled jobs (11:00 UTC hotlists, source schedules, Monday email) beyond unit tests.
 
-**Housekeeping:** `CLAUDE.md` points at `docs/quality_checklist.md`, which doesn't exist, and dropped the earlier 18 project rules (still in git history); old worktrees under `.claude/worktrees` can be removed.
+**Housekeeping:** `CLAUDE.md` has all 18 project rules now, and its quality checklist is at the end of that file; old worktrees under `.claude/worktrees` can be removed.
 
 ---
 

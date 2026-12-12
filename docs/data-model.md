@@ -28,6 +28,10 @@ RLS key: `id` (an agency sees only itself). The app role can't delete agencies.
 | role          | varchar(20)  | `owner`, `admin`, `recruiter` or `bench_sales` (CHECK)    |
 | is_active     | boolean      | default true; inactive users can't sign in or use tokens  |
 | last_login_at | timestamptz  |                                                           |
+| session_version | integer    | default 0; bumped by logout, password change and reset. A token's `sv` must match (0032) |
+| mfa_secret    | bytea        | null; encrypted TOTP secret, set at setup (0033)          |
+| mfa_enabled_at | timestamptz | null; set once a code proves the app has the secret (0033) |
+| mfa_last_step | bigint       | null; last TOTP time step used, so a code works once (0033) |
 
 `UNIQUE (agency_id, id)` is the target of same-agency foreign keys. Users are deactivated, never
 deleted: the app role has no DELETE on `users`.
@@ -941,8 +945,8 @@ One per submission: `start_date`, `end_date`, `bill_rate`, `pay_rate`, `rate_uni
 
 ## C10: Candidate reactivation
 
-Migration 0021. The data model and the matching hooks are in; the service, routes and sending
-are not (see the architecture notes).
+Migration 0021. The data model, matching hooks, service, recruiter routes and the public response
+page are built; see the architecture notes.
 
 ### reactivation_campaigns
 `name`, `months` (1–60, how stale a candidate must be), `channel_mode`, `sms_body`,
@@ -1033,7 +1037,7 @@ or `enforce`), `decided_at`, and `expires_at` (decided plus `GATE_REJECT_TTL_DAY
 
 ### source_daily_stats (0034)
 One row per agency, source and day: `evaluated`, `passed`, `rejected` (jsonb, reason to count),
-`est_cost_micros`, `soft_warned_at`, `hard_stopped_at` (the last three are used by BS9a).
+`est_cost_micros`, `soft_warned_at`, `hard_stopped_at` (the last two are reserved for BS9a and not written yet).
 `UNIQUE (agency_id, source_id, day)`. Counts only.
 
 ### Columns added by 0034
@@ -1048,3 +1052,33 @@ One row per agency, source and day: `evaluated`, `passed`, `rejected` (jsonb, re
 `skill_overlap_pct` (50), `hold_on_empty_bench` (true). Read and changed through
 `GET` and `PATCH /requirements/gate/settings`; every change writes a
 `requirement.gate_settings_changed` activity row.
+
+## Migrations 0028 to 0033
+
+### 0028: vendor_contacts
+One per requirement (`UNIQUE (agency_id, job_id)`): `status` (`not_contacted`, `emailed`, `replied`,
+`confirmed_open`), `sent_subject`, `sent_body`, `emailed_at`, `reply_note`, `replied_at`,
+`confirmed_at` and `confirmed_by_user_id`. Its CHECKs tie `confirmed_at` to `confirmed_open` and
+`emailed_at` to any status past `not_contacted`. RLS on. Apply is locked until it is confirmed.
+
+### 0029: consultant_confirmations
+One per requirement and consultant (`UNIQUE (agency_id, job_id, candidate_id)`): a 32-hex
+`token` (unique, format CHECK), four answers `location`, `work_type`, `pay_rate` and `availability`
+(`yes`, `no` or `negotiating`), `notes` (max 1000), `sent_at`, `answered_at` and
+`created_by_user_id`. RLS on. Adds the SECURITY DEFINER `lookup_confirmation_link(p_token)`, which
+returns the agency id and confirmation id for `/confirm/{token}`.
+
+### 0030: sources adapter and provider
+No table. Widens the `sources` CHECK constraints: adapter `public_site` and provider `scrapling`
+are allowed. The downgrade fails while any source uses them.
+
+### 0031: raw_postings.ingest_failed_at
+Adds `raw_postings.ingest_failed_at` (timestamptz, null). Set when a posting fails to become a
+requirement; ingest skips such rows.
+
+### 0032: users.session_version
+Adds `users.session_version` (integer, default 0, not null). Bumped to end every older session.
+
+### 0033: users MFA columns
+Adds `users.mfa_secret` (bytea, encrypted TOTP secret), `mfa_enabled_at` (timestamptz) and
+`mfa_last_step` (bigint, the last time step used). See the users table above.

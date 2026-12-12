@@ -1,5 +1,7 @@
 # StaffPilot — AI Bench Sales Engine for Staffing Agencies
 
+Status update 2026-12-12: see Build Status; sections below are dated history unless marked.
+
 > Working name. Replace "StaffPilot" everywhere once you choose a brand.
 >
 > **Status (2026-10-09):** C0–C3, the Bench Sales Module BS0–BS6, C4, C5, C6 and BS7 (the Recruitment switch and the `bench_sales` role, ADR 017) are built. Still waiting on credentials: the live inbox and job-board checks (BS1), a live mailbox send (BS5), a live Twilio number and SendGrid inbound route (C4), and the real-Claude evals (C1–C3, BS3, BS4, C4, C5, C6). **Lead product:** the bench pilot is built (C0–C3 foundation, BS0–BS7). Recruitment C7–C13 is secondary and waits until the bench pilot is settled (Section 5).
@@ -165,13 +167,15 @@ Dice / Indeed / LinkedIn / vendor emails → Find C2C requirements → Match ben
 9. **Visa and tax terms are hard filters:** a consultant is never matched to a role their visa or tax terms don't allow.
 10. **No duplicate submissions:** the same consultant is never sent to the same end client twice, through any vendor.
 
+*Note: rule numbers in this section are local. The enforced numbering is CLAUDE.md rules 1-18 (human submit = CLAUDE.md rule 15).*
+
 ---
 
 ## 2. Tech Stack
 
 | Layer | Choice | Why |
 |---|---|---|
-| Frontend | Next.js 15 (App Router) + TypeScript + Tailwind + shadcn/ui | Fast UI, good defaults |
+| Frontend | Next.js 16.4.3 (App Router) + TypeScript + Tailwind + shadcn/ui | Fast UI, good defaults |
 | Backend API | Python 3.12 + FastAPI | Best ecosystem for AI and resume parsing |
 | Database | PostgreSQL 16 + pgvector | Relational data and vector search in one DB |
 | ORM / migrations | SQLAlchemy 2 + Alembic | Standard, typed |
@@ -185,7 +189,7 @@ Dice / Indeed / LinkedIn / vendor emails → Find C2C requirements → Match ben
 | Auth | JWT (FastAPI) or Clerk | Org and role support |
 | Billing | Stripe | Per-seat subscriptions |
 | Local dev | Docker Compose | One command brings up everything |
-| Testing | pytest, Playwright | API and end-to-end tests |
+| Testing | pytest, Playwright, Cypress | API and end-to-end tests; Cypress added 2026-10-26 (see its section above) |
 
 ---
 
@@ -392,13 +396,13 @@ Build **one component per Claude Code session**. Each component must pass its "D
 | C4 | Candidate outreach (SMS + email) | Recruitment | 4 days | ✅ Built (live Twilio check and the AI reply eval pending) |
 | C5 | AI pre-screen | Recruitment | 4–5 days | ✅ Built (the real-Claude check of skill questions and follow-ups pending) |
 | C6 | Submittal pack + approval queue | Recruitment | 4 days | ✅ Built (the real-Claude write-up check pending) |
-| C7 | KPI dashboard + analytics | Recruitment | 3 days | |
-| C8 | Interview scheduling | Recruitment v2 | 3–4 days | |
-| C9 | Follow-up nudges (submit → start) | Recruitment v2 | 3 days | |
-| C10 | Candidate database reactivation | Recruitment v2 | 2–3 days | |
-| C11 | ATS integrations (Bullhorn first) | Recruitment v2 | 5–7 days | |
-| C12 | Agency settings, onboarding, billing | Recruitment v2 | 4 days | |
-| C13 | Hardening: security, audit, monitoring | Recruitment v2 | 3–4 days | |
+| C7 | KPI dashboard + analytics | Recruitment | 3 days | ✅ Built |
+| C8 | Interview scheduling | Recruitment v2 | 3–4 days | ✅ Built (booking/calendar browser and live calendar checks pending, per completion audit 2026-10-21) |
+| C9 | Follow-up nudges (submit → start) | Recruitment v2 | 3 days | ✅ Built |
+| C10 | Candidate database reactivation | Recruitment v2 | 2–3 days | ◐ Partial: campaign send, response links and audited updates built; inbox reply attribution incomplete (completion audit 2026-10-21) |
+| C11 | ATS integrations (Bullhorn first) | Recruitment v2 | 5–7 days | ✅ Built (live transports and provider checks external/incomplete) |
+| C12 | Agency settings, onboarding, billing | Recruitment v2 | 4 days | ✅ Built (live Stripe verification pending) |
+| C13 | Hardening: security, audit, monitoring | Recruitment v2 | 3–4 days | ✅ Built (code); release evidence incomplete; business/legal review external |
 
 **Build order:** C0–C3 ✅ → **BS0–BS7 (Bench Sales Module, the lead product, built)** → Recruitment C4–C13 (secondary; resume only after the bench pilot is settled).
 
@@ -622,6 +626,8 @@ Build **one component per Claude Code session**. Each component must pass its "D
 
 ## 5.2 Bench Sourcing Quality (BS8–BS11)
 
+**Migration numbers reassigned 2026-12-12 in build order; 0034 is BS8 (built).** Map: BS8 0034 (built); BS9b 0035; BS10 0036; RU1 0037; RU3 0038; RU2 0039; RU5 0040. RU4 adds no migration, so it has no number; 0041 is unused. BS8b, BS9a, BS11, RU0 and RU6 add no migration.
+
 Goal of the section: the product is the filter, not the scraping. Fetch narrowly, gate
 before saving, show only requirements the bench can win, and measure precision and cost per
 source. Rules first, AI only after the gate. Existing requirements, submissions, hotlists and
@@ -682,7 +688,7 @@ blocked until an agency turns enforce on.
   Read and changed by owners and admins through `GET` and `PATCH /requirements/gate/settings`.
 - Env: `GATE_REJECT_TTL_DAYS=7` (`core/config.py` and `.env.example`).
 
-**Done when**
+**Done when** (status: built and in observe mode; the 14-day observe review before enforce is open)
 
 - [x] 1,000-posting fixture (C2C, W2-only, stale, duplicates, no fit, empty bench) in
       enforce mode creates requirements only for the expected subset
@@ -1126,7 +1132,8 @@ like `inbound_email_token`).
 ### Recruiting Upgrade (RU0–RU6)
 
 > **Secondary module.** Everything here sits behind `recruitment_enabled` (ADR 017). Bench Sales behaviour does not change; any shared code path gets a Bench regression test.
-> **Rules for the whole upgrade:** AI never sees names, contact details or protected attributes (rule 7). Every AI output is schema-validated (rule 6). Nothing is invented. No scraping of Dice, LinkedIn or Indeed; Dice only through the agency's own licensed account via an approved integration. Every new recruiting route is added to the gate inventory in `tests/modules/auth/test_recruitment_routes.py`. Each migration follows the current head (0033 at time of writing) and has RLS and activity-guard tests. Each design decision gets an ADR at the next free number (024; 021 is unused).
+> **Rules for the whole upgrade:** AI never sees names, contact details or protected attributes (rule 7). Every AI output is schema-validated (rule 6). Nothing is invented. No scraping of Dice, LinkedIn or Indeed; Dice only through the agency's own licensed account via an approved integration. Every new recruiting route is added to the gate inventory in `tests/modules/auth/test_recruitment_routes.py`. Each migration follows the current head (0034 at time of writing, 2026-12-12) and has RLS and activity-guard tests. Each design decision gets an ADR at the next free number (032; 021 is unused).
+> **Status (2026-12-12):** RU0–RU5 are not built. RU6 is recorded as built in commits 929262f and 772f76c; this section carries no status mark, so confirm in Build Status (unverified here).
 > **Build order:** RU0, RU6, RU1, RU3, RU2, RU5, RU4.
 > **Decisions taken (2026-11-05):** C10 reply-attribution gap is open and is fixed first inside RU3. Ready-within-N default is 14 days, set per agency. Stale confirmations lower rank only; they never hide a candidate. RU2 loosening order: location, rate, start-by, then nice-to-haves. RU4 is blocked until the agency confirms Ceipal API access and Dice terms. Ceipal values overwrite StaffPilot values on pull, except RU3 confirmation timestamps. RU5: per-job "Not a fit" becomes a removable constraint; per-agency reasons are only suggested, never applied automatically. RU1 drops a strength with no valid resume span; gaps stay visible. Milestones (section 8) are unchanged. Eval pass thresholds are the ones already in the Makefile and eval code.
 
@@ -1143,7 +1150,7 @@ like `inbound_email_token`).
 - `submissions/duplicates.sent_by_candidate` and `Sent.blocks` carry client record ids. `matching/bench.py` and `hotlists/ranking.py` pass `job.client_id`.
 - **Reuses:** `submissions/duplicates.py` (`find_duplicate` already uses `client_id`), `matching/bench.py`, `hotlists/ranking.py`, `submittals/service.py`.
 - **Data model:** none.
-- **Done when:** regression test with two clients sharing a name (a consultant sent to one is still listed for the other); test that the same client record under two spellings is blocked; existing Bench tests unchanged and passing.
+- **Done when:** regression test with two client records under similar names (a consultant sent to one is still listed for the other; Build Status wording is "a similar client name", while the earlier plan wording "sharing a name" is the identical-name case, a discrepancy to check against the test file); test that the same client record under two spellings is blocked; existing Bench tests unchanged and passing.
 
 #### RU1 — Evidence and tiers
 **Goal:** every strength and gap in a match is backed by resume text, and a match shows a tier, not only a number.
@@ -1152,7 +1159,7 @@ like `inbound_email_token`).
 - Deterministic order: AI score desc, must-haves covered desc, rules score desc, vector similarity desc, candidate id.
 - AI input carries no name or contact details (as today).
 - **Reuses:** `matching/rerank.py` (`CandidateAssessment`, `RerankOutput`, `_claims_missing`), `scoring.py`, `fit.py`, `skills.py`, `profile.py`, `schemas.py`, `models.py`; Match web tab.
-- **Data model:** `matches.evidence` (JSONB), `matches.tier` (CHECK enum). Migration 0034.
+- **Data model:** `matches.evidence` (JSONB), `matches.tier` (CHECK enum). Migration 0037.
 - **Done when:** on 20 job fixtures every cited span exists in the stored resume text (target 100%, false-reject rate recorded); unit tests for fabricated-span rejection, tie ordering by candidate id, tier rule table; `make eval-matching` not worse than the RU0 baseline.
 
 #### RU3 — Freshness and Ready to submit
@@ -1163,7 +1170,7 @@ like `inbound_email_token`).
 - Ready to submit = passed pre-screen and all three confirmed within N days. N is an agency setting, default 14.
 - Read and record only: sends no messages, so opt-outs (rule 8) are untouched.
 - **Reuses:** `prescreen/`, `reactivation/` (`service.py`, `public.py`), `candidates/models.py`, `matching/scoring.py`, `submittals/agency_settings.py` (setting pattern). `modules/confirmations/` is the Bench consultant check and is left alone.
-- **Data model:** `candidates.rate_confirmed_at`, `availability_confirmed_at`, `work_auth_confirmed_at` (nullable timestamptz); agency setting `ready_within_days` (default 14). Migration 0035.
+- **Data model:** `candidates.rate_confirmed_at`, `availability_confirmed_at`, `work_auth_confirmed_at` (nullable timestamptz); agency setting `ready_within_days` (default 14). Migration 0038.
 - **Done when:** Ready tier equals a hand count on a written seed file with expected count; C10 reply-attribution tests pass; test that an ATS pull cannot set or backdate a confirmation.
 
 #### RU2 — Refine and Show more
@@ -1173,7 +1180,7 @@ like `inbound_email_token`).
 - "Show more" gives the next tier. When none is left, loosen one constraint at a time in this order: location, rate, start-by, nice-to-haves. The UI and the run record name each loosened constraint. Work auth and rule 7 are never loosened; rule 17 blocked candidates are never ranked.
 - Re-rank runs as a Celery task (rule 5).
 - **Reuses:** `matching/pipeline.py`, `filters.py`, `retrieval.py`, `rerank.py`, `tasks.py`, `router.py`, `service.py`; `ai/llm.py` `LLMClient.structured()`; `ai/prompts/`.
-- **Data model:** `search_briefs` (agency_id, job_id, version, brief JSONB, created_by, created_at); `match_runs.brief_id` (same_agency_fk). Migration 0036.
+- **Data model:** `search_briefs` (agency_id, job_id, version, brief JSONB, created_by, created_at); `match_runs.brief_id` (same_agency_fk). Migration 0039.
 - **Done when:** refine to updated results under 10 s on the 10-job fixture set (timing recorded); every loosened constraint shown in UI and run record; tests that work auth is never loosened and a protected-attribute instruction is refused.
 
 #### RU5 — Learn from decisions
@@ -1181,7 +1188,7 @@ like `inbound_email_token`).
 - Per-job "Not a fit" reasons become rerank constraints shown in the brief, removable by the recruiter. Per-agency reasons are suggested to the recruiter, never applied automatically. No model training.
 - `match_decisions` stores each decision with a feature snapshot (score parts, tier, coverage, freshness). The snapshot holds no name or contact details.
 - **Reuses:** `matching/models.py` (`RejectionReason`, `Match.rejection_reason`, `rejection_note`, `MatchStatus`), `matching/service.py`, RU2 brief, `hotlists/` "Not a fit" pattern.
-- **Data model:** `match_decisions` (agency_id, match_id, job_id, candidate_id, decision, reason, features JSONB, decided_by, decided_at; same_agency_fk; RLS). Migration 0037.
+- **Data model:** `match_decisions` (agency_id, match_id, job_id, candidate_id, decision, reason, features JSONB, decided_by, decided_at; same_agency_fk; RLS). Migration 0040.
 - **Done when:** a "Not a fit: missing skills" decision shows as a removable constraint and changes the next ranking; removing it restores the prior order; every decision writes one `match_decisions` row with a snapshot (test).
 
 #### RU4 — Ceipal pull (read only)
@@ -1190,7 +1197,7 @@ like `inbound_email_token`).
 - The HTTP client lives in `modules/integrations/ceipal/` (rule 4). `modules/ats/adapters/ceipal.py` calls it. Credentials are stored encrypted per agency, never in the repo (rule 11).
 - Pagination, auth, rate limiting and field mapping are built here (the adapter is a stub today).
 - Ceipal is source of truth. Pulled records go through C1 dedupe and merge. ATS values replace StaffPilot values except RU3 confirmation timestamps.
-- Setup step: the agency confirms Ceipal API access and Dice terms in writing; the answer is recorded in ADR 024. A CSV-export fallback uses the existing import path (`candidates/imports.py`, `csv_mapping.py`).
+- Setup step: the agency confirms Ceipal API access and Dice terms in writing; the Dice terms answer is recorded in ADR 029 and the Ceipal access answer in ADR 032 (unverified: not yet written). A CSV-export fallback uses the existing import path (`candidates/imports.py`, `csv_mapping.py`).
 - **Reuses:** `ats/adapters/base.py`, `ceipal.py`, `fakes.py`, `ats/sync.py`, `ats/tasks.py`, `ats/service.py`, `candidates/dedup.py`, ADR 022.
 - **Data model:** none expected; confirm before building.
 - **Done when:** fake-adapter test (pull, dedupe, re-run produces no duplicates; push refused); live check against a real Ceipal account marked **Not run** until credentials exist.
@@ -1210,7 +1217,7 @@ consultant → tailor resume → verify → apply → track submissions. Seconda
 
 ## Stack
 - Backend: Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Celery + Redis, Postgres 16 + pgvector
-- Frontend: Next.js 15 App Router, TypeScript, Tailwind, shadcn/ui
+- Frontend: Next.js 16.4.3 App Router, TypeScript, Tailwind, shadcn/ui
 - AI: all LLM calls go through apps/api/app/ai/llm.py. Prompts live in app/ai/prompts/.
 
 ## Rules
